@@ -105,6 +105,148 @@ void main() {
       expect(captured!.charmap, equals(<int>[64, 65, 66, 67]));
     });
 
+    test('rejects blank path before native load', () {
+      var loadCalls = 0;
+
+      expect(
+        () => internal.loadTcodTilesetForTest(
+          path: '',
+          columns: 16,
+          rows: 16,
+          charmap: const <int>[1, 2, 3],
+          loadNativeTileset:
+              ({
+                required String path,
+                required int columns,
+                required int rows,
+                required List<int> charmap,
+              }) {
+                loadCalls++;
+                return ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA03);
+              },
+          deleteNativeTileset: (_) {},
+        ),
+        throwsA(
+          isA<ArgumentError>()
+              .having((error) => error.name, 'name', 'path')
+              .having((error) => error.invalidValue, 'value', ''),
+        ),
+      );
+      expect(loadCalls, 0);
+
+      expect(
+        () => internal.loadTcodTilesetForTest(
+          path: '   ',
+          columns: 16,
+          rows: 16,
+          charmap: const <int>[1, 2, 3],
+          loadNativeTileset:
+              ({
+                required String path,
+                required int columns,
+                required int rows,
+                required List<int> charmap,
+              }) {
+                loadCalls++;
+                return ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA03);
+              },
+          deleteNativeTileset: (_) {},
+        ),
+        throwsA(
+          isA<ArgumentError>()
+              .having((error) => error.name, 'name', 'path')
+              .having((error) => error.invalidValue, 'value', '   '),
+        ),
+      );
+      expect(loadCalls, 0);
+    });
+
+    test('rejects non-positive columns and rows before native load', () {
+      var loadCalls = 0;
+
+      expect(
+        () => internal.loadTcodTilesetForTest(
+          path: 'terminal.png',
+          columns: 0,
+          rows: 16,
+          charmap: const <int>[1, 2, 3],
+          loadNativeTileset:
+              ({
+                required String path,
+                required int columns,
+                required int rows,
+                required List<int> charmap,
+              }) {
+                loadCalls++;
+                return ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA03);
+              },
+          deleteNativeTileset: (_) {},
+        ),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'columns')
+              .having((error) => error.invalidValue, 'value', 0),
+        ),
+      );
+      expect(loadCalls, 0);
+
+      expect(
+        () => internal.loadTcodTilesetForTest(
+          path: 'terminal.png',
+          columns: 16,
+          rows: -1,
+          charmap: const <int>[1, 2, 3],
+          loadNativeTileset:
+              ({
+                required String path,
+                required int columns,
+                required int rows,
+                required List<int> charmap,
+              }) {
+                loadCalls++;
+                return ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA03);
+              },
+          deleteNativeTileset: (_) {},
+        ),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'rows')
+              .having((error) => error.invalidValue, 'value', -1),
+        ),
+      );
+      expect(loadCalls, 0);
+    });
+
+    test('rejects empty charmap before native load', () {
+      var loadCalls = 0;
+
+      expect(
+        () => internal.loadTcodTilesetForTest(
+          path: 'terminal.png',
+          columns: 16,
+          rows: 16,
+          charmap: const <int>[],
+          loadNativeTileset:
+              ({
+                required String path,
+                required int columns,
+                required int rows,
+                required List<int> charmap,
+              }) {
+                loadCalls++;
+                return ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA03);
+              },
+          deleteNativeTileset: (_) {},
+        ),
+        throwsA(
+          isA<ArgumentError>()
+              .having((error) => error.name, 'name', 'charmap')
+              .having((error) => error.invalidValue, 'value', isEmpty),
+        ),
+      );
+      expect(loadCalls, 0);
+    });
+
     test('charmap metadata is isolated from external mutation', () {
       final inputCharmap = <int>[10, 11, 12];
 

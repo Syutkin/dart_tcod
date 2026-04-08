@@ -98,6 +98,11 @@ TcodTileset _loadTcodTileset({
   required LoadNativeTilesetCallback loadNativeTileset,
   required DeleteNativeTilesetCallback deleteNativeTileset,
 }) {
+  _requireNonBlankPath(path);
+  _requirePositiveGridDimension(columns, 'columns');
+  _requirePositiveGridDimension(rows, 'rows');
+  _requireNonEmptyCharmap(charmap);
+
   final nativeCharmap = List<int>.of(charmap, growable: false);
   final nativeTileset = loadNativeTileset(
     path: path,
@@ -121,4 +126,22 @@ ffi.Pointer<bindings.TCOD_Tileset> nativeTilesetHandleForContext(
 }) {
   tileset.ensureNotDisposed(operation);
   return tileset._nativeTileset;
+}
+
+void _requireNonBlankPath(String path) {
+  if (path.trim().isEmpty) {
+    throw ArgumentError.value(path, 'path', 'must not be empty');
+  }
+}
+
+void _requirePositiveGridDimension(int value, String name) {
+  if (value <= 0) {
+    throw RangeError.range(value, 1, null, name);
+  }
+}
+
+void _requireNonEmptyCharmap(List<int> charmap) {
+  if (charmap.isEmpty) {
+    throw ArgumentError.value(charmap, 'charmap', 'must not be empty');
+  }
 }

@@ -2,7 +2,7 @@ import 'tcod_renderer_type.dart';
 
 /// Immutable public configuration for creating a libtcod rendering context.
 final class TcodContextOptions {
-  const TcodContextOptions({
+  TcodContextOptions({
     required this.columns,
     required this.rows,
     this.windowTitle = 'dart_tcod',
@@ -10,7 +10,10 @@ final class TcodContextOptions {
     this.renderer = TcodRendererType.sdl2,
     this.windowPosition,
     this.pixelSize,
-  });
+  }) {
+    _requirePositive(columns, 'columns');
+    _requirePositive(rows, 'rows');
+  }
 
   static const Object _unset = Object();
 
@@ -81,5 +84,11 @@ final class TcodContextOptions {
         'windowPosition: $windowPosition, '
         'pixelSize: $pixelSize'
         ')';
+  }
+}
+
+void _requirePositive(int value, String name) {
+  if (value <= 0) {
+    throw RangeError.range(value, 1, null, name);
   }
 }

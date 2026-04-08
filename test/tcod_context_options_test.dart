@@ -3,8 +3,8 @@ import 'package:test/test.dart';
 
 void main() {
   group('TcodContextOptions', () {
-    test('supports const construction with safe defaults', () {
-      const options = TcodContextOptions(columns: 80, rows: 25);
+    test('supports construction with safe defaults', () {
+      final options = TcodContextOptions(columns: 80, rows: 25);
 
       expect(options.columns, 80);
       expect(options.rows, 25);
@@ -13,6 +13,44 @@ void main() {
       expect(options.renderer, TcodRendererType.sdl2);
       expect(options.windowPosition, isNull);
       expect(options.pixelSize, isNull);
+    });
+
+    test('rejects non-positive columns', () {
+      expect(
+        () => TcodContextOptions(columns: 0, rows: 25),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'columns')
+              .having((error) => error.invalidValue, 'value', 0),
+        ),
+      );
+      expect(
+        () => TcodContextOptions(columns: -1, rows: 25),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'columns')
+              .having((error) => error.invalidValue, 'value', -1),
+        ),
+      );
+    });
+
+    test('rejects non-positive rows', () {
+      expect(
+        () => TcodContextOptions(columns: 80, rows: 0),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'rows')
+              .having((error) => error.invalidValue, 'value', 0),
+        ),
+      );
+      expect(
+        () => TcodContextOptions(columns: 80, rows: -1),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'rows')
+              .having((error) => error.invalidValue, 'value', -1),
+        ),
+      );
     });
 
     test('stores explicit custom values', () {
@@ -91,7 +129,7 @@ void main() {
     });
 
     test('is available from the public package entrypoint', () {
-      const options = TcodContextOptions(columns: 90, rows: 30);
+      final options = TcodContextOptions(columns: 90, rows: 30);
 
       expect(options, isA<TcodContextOptions>());
       expect(TcodRendererType.values, contains(TcodRendererType.sdl2));

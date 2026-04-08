@@ -69,6 +69,46 @@ void main() {
       expect(captured!.height, 50);
     });
 
+    test('rejects non-positive width and height before native create', () {
+      var createCalls = 0;
+
+      expect(
+        () => internal.createTcodConsoleForTest(
+          width: 0,
+          height: 25,
+          createNativeConsole: ({required int width, required int height}) {
+            createCalls++;
+            return ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x903);
+          },
+          deleteNativeConsole: (_) {},
+        ),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'width')
+              .having((error) => error.invalidValue, 'value', 0),
+        ),
+      );
+      expect(createCalls, 0);
+
+      expect(
+        () => internal.createTcodConsoleForTest(
+          width: 80,
+          height: -1,
+          createNativeConsole: ({required int width, required int height}) {
+            createCalls++;
+            return ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x903);
+          },
+          deleteNativeConsole: (_) {},
+        ),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'height')
+              .having((error) => error.invalidValue, 'value', -1),
+        ),
+      );
+      expect(createCalls, 0);
+    });
+
     test('native create failures are propagated unchanged', () {
       expect(
         () => internal.createTcodConsoleForTest(
@@ -136,7 +176,163 @@ void main() {
         ]),
       );
     });
+
+    test(
+      'setChar rejects out-of-bounds coordinates and negative code points',
+      () {
+        final calls = <Object>[];
+        final console = _createConsoleWithCapturedCalls(calls);
+
+        expect(
+          () => console.setChar(-1, 0, 65),
+          throwsA(
+            isA<RangeError>()
+                .having((error) => error.name, 'name', 'x')
+                .having((error) => error.invalidValue, 'value', -1),
+          ),
+        );
+        expect(
+          () => console.setChar(80, 0, 65),
+          throwsA(
+            isA<RangeError>()
+                .having((error) => error.name, 'name', 'x')
+                .having((error) => error.invalidValue, 'value', 80),
+          ),
+        );
+        expect(
+          () => console.setChar(0, -1, 65),
+          throwsA(
+            isA<RangeError>()
+                .having((error) => error.name, 'name', 'y')
+                .having((error) => error.invalidValue, 'value', -1),
+          ),
+        );
+        expect(
+          () => console.setChar(0, 25, 65),
+          throwsA(
+            isA<RangeError>()
+                .having((error) => error.name, 'name', 'y')
+                .having((error) => error.invalidValue, 'value', 25),
+          ),
+        );
+        expect(
+          () => console.setChar(0, 0, -1),
+          throwsA(
+            isA<RangeError>()
+                .having((error) => error.name, 'name', 'codePoint')
+                .having((error) => error.invalidValue, 'value', -1),
+          ),
+        );
+
+        expect(calls, isEmpty);
+      },
+    );
+
+    test('setForeground rejects out-of-bounds coordinates', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+      const color = TcodColor(r: 10, g: 20, b: 30);
+
+      expect(
+        () => console.setForeground(-1, 0, color),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => console.setForeground(80, 0, color),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => console.setForeground(0, -1, color),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+      expect(
+        () => console.setForeground(0, 25, color),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+
+      expect(calls, isEmpty);
+    });
+
+    test('setBackground rejects out-of-bounds coordinates', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+      const color = TcodColor(r: 40, g: 50, b: 60);
+
+      expect(
+        () => console.setBackground(-1, 0, color),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => console.setBackground(80, 0, color),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => console.setBackground(0, -1, color),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+      expect(
+        () => console.setBackground(0, 25, color),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+
+      expect(calls, isEmpty);
+    });
+
+    test(
+      'putCharEx rejects out-of-bounds coordinates and negative code points',
+      () {
+        final calls = <Object>[];
+        final console = _createConsoleWithCapturedCalls(calls);
+        const foreground = TcodColor(r: 10, g: 20, b: 30);
+        const background = TcodColor(r: 40, g: 50, b: 60);
+
+        expect(
+          () => console.putCharEx(-1, 0, 65, foreground, background),
+          throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+        );
+        expect(
+          () => console.putCharEx(80, 0, 65, foreground, background),
+          throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+        );
+        expect(
+          () => console.putCharEx(0, -1, 65, foreground, background),
+          throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+        );
+        expect(
+          () => console.putCharEx(0, 25, 65, foreground, background),
+          throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+        );
+        expect(
+          () => console.putCharEx(0, 0, -1, foreground, background),
+          throwsA(
+            isA<RangeError>().having(
+              (error) => error.name,
+              'name',
+              'codePoint',
+            ),
+          ),
+        );
+
+        expect(calls, isEmpty);
+      },
+    );
   });
+}
+
+TcodConsole _createConsoleWithCapturedCalls(List<Object> calls) {
+  return internal.createTcodConsoleForTest(
+    width: 80,
+    height: 25,
+    createNativeConsole: ({required int width, required int height}) =>
+        ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x904),
+    deleteNativeConsole: (_) {},
+    clearNativeConsole: () => calls.add('clear'),
+    setNativeChar: (x, y, codePoint) => calls.add((x, y, codePoint)),
+    setNativeForeground: (x, y, color) => calls.add((x, y, color)),
+    setNativeBackground: (x, y, color) => calls.add((x, y, color)),
+    putNativeCharEx: (x, y, codePoint, foreground, background) =>
+        calls.add((x, y, codePoint, foreground, background)),
+  );
 }
 
 final class _CapturedCreateArgs {

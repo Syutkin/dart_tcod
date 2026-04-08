@@ -33,7 +33,7 @@ void main() {
       charmap: TcodTilesetCharmap.cp437,
     );
     context = TcodContext.create(
-      options: const TcodContextOptions(
+      options: TcodContextOptions(
         columns: exampleConsoleColumns,
         rows: exampleConsoleRows,
         windowTitle: 'dart_tcod example',
@@ -76,7 +76,7 @@ void _drawExampleFrame(TcodConsole console) {
 
   console.clear();
 
-  const title = 'P5-15';
+  const title = 'Rogue demo';
   for (var index = 0; index < title.length; index++) {
     console.putCharEx(
       1 + index,

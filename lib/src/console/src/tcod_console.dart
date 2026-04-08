@@ -39,10 +39,7 @@ final class TcodConsole extends OwnedNativeResource {
     this._putNativeCharEx,
   );
 
-  factory TcodConsole.create({
-    required int width,
-    required int height,
-  }) {
+  factory TcodConsole.create({required int width, required int height}) {
     final nativeCalls = TcodConsoleNativeCalls.forDefaultRuntime();
     return _createTcodConsole(
       nativeCalls: nativeCalls,
@@ -72,16 +69,20 @@ final class TcodConsole extends OwnedNativeResource {
 
   void setChar(int x, int y, int codePoint) {
     ensureNotDisposed('setChar');
+    _requireCoordinates(width: width, height: height, x: x, y: y);
+    _requireNonNegativeCodePoint(codePoint);
     _setNativeChar(x, y, codePoint);
   }
 
   void setForeground(int x, int y, TcodColor color) {
     ensureNotDisposed('setForeground');
+    _requireCoordinates(width: width, height: height, x: x, y: y);
     _setNativeForeground(x, y, color);
   }
 
   void setBackground(int x, int y, TcodColor color) {
     ensureNotDisposed('setBackground');
+    _requireCoordinates(width: width, height: height, x: x, y: y);
     _setNativeBackground(x, y, color);
   }
 
@@ -93,6 +94,8 @@ final class TcodConsole extends OwnedNativeResource {
     TcodColor background,
   ) {
     ensureNotDisposed('putCharEx');
+    _requireCoordinates(width: width, height: height, x: x, y: y);
+    _requireNonNegativeCodePoint(codePoint);
     _putNativeCharEx(x, y, codePoint, foreground, background);
   }
 
@@ -140,6 +143,9 @@ TcodConsole _createTcodConsole({
   SetNativeConsoleColorCallback? setNativeBackground,
   PutNativeConsoleCharExCallback? putNativeCharEx,
 }) {
+  _requirePositiveDimension(width, 'width');
+  _requirePositiveDimension(height, 'height');
+
   final nativeConsole = createNativeConsole(width: width, height: height);
   return TcodConsole._(
     width,
@@ -191,3 +197,29 @@ void _noopPutNativeCharEx(
   TcodColor foreground,
   TcodColor background,
 ) {}
+
+void _requirePositiveDimension(int value, String name) {
+  if (value <= 0) {
+    throw RangeError.range(value, 1, null, name);
+  }
+}
+
+void _requireCoordinates({
+  required int width,
+  required int height,
+  required int x,
+  required int y,
+}) {
+  if (x < 0 || x >= width) {
+    throw RangeError.range(x, 0, width - 1, 'x');
+  }
+  if (y < 0 || y >= height) {
+    throw RangeError.range(y, 0, height - 1, 'y');
+  }
+}
+
+void _requireNonNegativeCodePoint(int codePoint) {
+  if (codePoint < 0) {
+    throw RangeError.range(codePoint, 0, null, 'codePoint');
+  }
+}

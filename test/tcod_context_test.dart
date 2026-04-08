@@ -13,7 +13,7 @@ void main() {
   group('TcodContext', () {
     test('is available from the public package entrypoint', () {
       final context = internal.createTcodContextForTest(
-        options: const TcodContextOptions(columns: 80, rows: 25),
+        options: TcodContextOptions(columns: 80, rows: 25),
         createNativeContext:
             ({
               required int columns,
@@ -35,11 +35,11 @@ void main() {
       );
 
       expect(context, isA<TcodContext>());
-      expect(context.options, const TcodContextOptions(columns: 80, rows: 25));
+      expect(context.options, TcodContextOptions(columns: 80, rows: 25));
     });
 
     test('test seam preserves options and dispose calls cleanup once', () {
-      final options = const TcodContextOptions(columns: 90, rows: 30);
+      final options = TcodContextOptions(columns: 90, rows: 30);
       final createdPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
         0x802,
       );
@@ -171,7 +171,7 @@ void main() {
       );
 
       final context = internal.createTcodContextForTest(
-        options: const TcodContextOptions(columns: 80, rows: 25),
+        options: TcodContextOptions(columns: 80, rows: 25),
         tileset: tileset,
         createNativeContext:
             ({
@@ -211,7 +211,7 @@ void main() {
         deleteNativeContext: (_) {},
       );
 
-      expect(context.options, const TcodContextOptions(columns: 80, rows: 25));
+      expect(context.options, TcodContextOptions(columns: 80, rows: 25));
       expect(captured, isNotNull);
       expect(captured!.tileset?.address, 0xA90);
     });
@@ -222,7 +222,7 @@ void main() {
         _CapturedCreateArgs? captured;
 
         final context = internal.createTcodContextForTest(
-          options: const TcodContextOptions(columns: 80, rows: 25),
+          options: TcodContextOptions(columns: 80, rows: 25),
           createNativeContext:
               ({
                 required int columns,
@@ -261,10 +261,7 @@ void main() {
           deleteNativeContext: (_) {},
         );
 
-        expect(
-          context.options,
-          const TcodContextOptions(columns: 80, rows: 25),
-        );
+        expect(context.options, TcodContextOptions(columns: 80, rows: 25));
         expect(captured, isNotNull);
         expect(
           captured!.rendererType,
@@ -287,7 +284,7 @@ void main() {
     test('native create failures are propagated unchanged', () {
       expect(
         () => internal.createTcodContextForTest(
-          options: const TcodContextOptions(columns: 80, rows: 25),
+          options: TcodContextOptions(columns: 80, rows: 25),
           createNativeContext:
               ({
                 required int columns,
@@ -341,7 +338,7 @@ void main() {
       ffi.Pointer<bindings.TCOD_Console>? presentedConsole;
 
       final context = internal.createTcodContextForTest(
-        options: const TcodContextOptions(columns: 80, rows: 25),
+        options: TcodContextOptions(columns: 80, rows: 25),
         createNativeContext:
             ({
               required int columns,
@@ -382,7 +379,7 @@ void main() {
         deleteNativeConsole: (_) {},
       );
       final context = internal.createTcodContextForTest(
-        options: const TcodContextOptions(columns: 80, rows: 25),
+        options: TcodContextOptions(columns: 80, rows: 25),
         createNativeContext:
             ({
               required int columns,

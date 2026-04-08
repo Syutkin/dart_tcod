@@ -1,7 +1,6 @@
 import 'dart:collection';
 import 'dart:ffi' as ffi;
 
-import '../example/render_example_support.dart';
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
 import 'package:dart_tcod/src/tileset/src/tcod_tileset.dart' as internal;
@@ -231,7 +230,7 @@ void main() {
     });
   });
 
-  group('example support', () {
+  group('TcodTilesetCharmap', () {
     test('predefined charmap constants are public and immutable', () {
       final tcod = TcodTilesetCharmap.tcod;
       final cp437 = TcodTilesetCharmap.cp437;
@@ -254,18 +253,6 @@ void main() {
       expect(TcodTilesetCharmap.cp437[1], 0x263A);
       expect(TcodTilesetCharmap.cp437[127], 0x2302);
       expect(TcodTilesetCharmap.cp437[255], 0x00A0);
-    });
-
-    test('resolveExampleTilesetPath resolves the repo-local PNG path', () {
-      final path = resolveExampleTilesetPath(
-        Uri.parse('file:///workspace/dart-tcod/example/dart_tcod_example.dart'),
-        windows: false,
-      );
-
-      expect(
-        path,
-        '/workspace/dart-tcod/libtcod/data/fonts/terminal8x8_gs_ro.png',
-      );
     });
   });
 }

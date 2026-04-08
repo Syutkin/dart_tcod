@@ -2,7 +2,13 @@ import 'dart:io';
 
 import 'package:dart_tcod/dart_tcod.dart';
 
-import 'render_example_support.dart';
+const int exampleTilesetColumns = 16;
+const int exampleTilesetRows = 16;
+const int exampleConsoleColumns = 80;
+const int exampleConsoleRows = 50;
+const Duration exampleFramePause = Duration(seconds: 2);
+const String exampleTilesetRelativePath =
+    '../../libtcod/data/fonts/terminal8x8_gs_ro.png';
 
 void main() {
   TcodTileset? tileset;
@@ -10,7 +16,9 @@ void main() {
   TcodConsole? console;
 
   try {
-    final tilesetPath = resolveExampleTilesetPath(Platform.script);
+    final tilesetPath = Platform.script
+        .resolve(exampleTilesetRelativePath)
+        .toFilePath(windows: Platform.isWindows);
     if (!File(tilesetPath).existsSync()) {
       stderr.writeln('Could not find the example tileset PNG.');
       stderr.writeln('Expected repo-local file: $tilesetPath');
@@ -20,9 +28,9 @@ void main() {
 
     tileset = TcodTileset.loadTilesheet(
       path: tilesetPath,
-      columns: exampleConsoleColumns,
-      rows: exampleConsoleRows,
-      charmap: TcodTilesetCharmap.tcod,
+      columns: exampleTilesetColumns,
+      rows: exampleTilesetRows,
+      charmap: TcodTilesetCharmap.cp437,
     );
     context = TcodContext.create(
       options: const TcodContextOptions(
@@ -63,6 +71,8 @@ void _drawExampleFrame(TcodConsole console) {
   const titleForeground = TcodColor(r: 200, g: 220, b: 255);
   const accentForeground = TcodColor(r: 255, g: 210, b: 64);
   const accentBackground = TcodColor(r: 32, g: 56, b: 96);
+  final centerX = console.width ~/ 2;
+  final centerY = console.height ~/ 2;
 
   console.clear();
 
@@ -78,13 +88,10 @@ void _drawExampleFrame(TcodConsole console) {
   }
 
   console.putCharEx(
-    7,
-    7,
+    centerX,
+    centerY,
     '@'.codeUnitAt(0),
     accentForeground,
     accentBackground,
   );
-  console.setChar(8, 7, '*'.codeUnitAt(0));
-  console.setForeground(8, 7, const TcodColor(r: 120, g: 255, b: 160));
-  console.setBackground(8, 7, const TcodColor(r: 16, g: 32, b: 16));
 }

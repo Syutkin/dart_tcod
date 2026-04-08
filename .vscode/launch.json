@@ -5,8 +5,23 @@
             "name": "Dart: Run Example",
             "type": "dart",
             "request": "launch",
-            "program": "${workspaceFolder}/example/dart_tcod_example.dart",
-            "cwd": "${workspaceFolder}"
+            "program": "${workspaceFolder}/example/bin/dart_tcod_example.dart",
+            "cwd": "${workspaceFolder}/example",
+            "linux": {
+                "env": {
+                    "DART_TCOD_LIB_PATH": "${workspaceFolder}/tcod/libtcod-2.2.2-x64-linux/lib/libtcod.so.2.2.2"
+                }
+            },
+            "osx": {
+                "env": {
+                    "DART_TCOD_LIB_PATH": "${workspaceFolder}/tcod/libtcod-2.2.2-x64-osx/lib/libtcod.2.2.2.dylib"
+                }
+            },
+            "windows": {
+                "env": {
+                    "DART_TCOD_LIB_PATH": "${workspaceFolder}\\tcod\\libtcod-2.2.2-x64-windows\\bin\\libtcod.dll"
+                }
+            }
         },
         {
             "name": "Dart: Run all Tests",

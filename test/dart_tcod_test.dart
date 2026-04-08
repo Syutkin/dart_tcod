@@ -1,15 +1,41 @@
+import 'dart:ffi';
+
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/runtime/src/bundled_asset_layout.dart';
 import 'package:dart_tcod/src/runtime/src/runtime_loader.dart';
 import 'package:dart_tcod/src/runtime/src/runtime_platform.dart';
-import 'dart:ffi';
-
+import 'package:dart_tcod/src/runtime/src/tcod_library.dart'
+    as internal_runtime;
 import 'package:test/test.dart';
 
 void main() {
   group('dart_tcod package', () {
     test('can be imported', () {
-      expect(TcodLibrary, isNotNull);
+      expect(TcodContext, isNotNull);
+      expect(TcodConsole, isNotNull);
+      expect(TcodTileset, isNotNull);
+    });
+  });
+
+  group('default runtime', () {
+    tearDown(internal_runtime.debugResetDefaultTcodRuntimeForTest);
+
+    test('loads the default runtime lazily once per process', () {
+      var loadCalls = 0;
+      internal_runtime.debugSetDefaultTcodLibraryLoaderForTest(() {
+        loadCalls++;
+        return internal_runtime.createTcodLibraryForTest(
+          DynamicLibrary.process(),
+        );
+      });
+
+      expect(loadCalls, 0);
+
+      final first = internal_runtime.loadDefaultTcodLibrary();
+      final second = internal_runtime.loadDefaultTcodLibrary();
+
+      expect(loadCalls, 1);
+      expect(identical(first, second), isTrue);
     });
   });
 
@@ -51,7 +77,7 @@ void main() {
       expect(openedPaths, equals(<String>['/env/libtcod.so']));
     });
 
-    test('bundled native asset wins when explicit path and env are absent', () {
+    test('current working directory candidates win over bundled assets', () {
       final openedPaths = <String>[];
       final loader = RuntimeLoader(
         openDynamicLibrary: (path) {
@@ -62,11 +88,47 @@ void main() {
         detectPlatform: () => DesktopPlatform.windows,
         detectArchitecture: () => DesktopArchitecture.x64,
         resolveBundledLibrary: (_, _) => r'C:\bundle\libtcod.dll',
+        resolveCurrentDirectory: () => r'C:\workspace',
       );
 
       loader.load();
 
-      expect(openedPaths, equals(<String>[r'C:\bundle\libtcod.dll']));
+      expect(openedPaths, equals(<String>[r'C:\workspace\libtcod.dll']));
+    });
+
+    test('bundled native asset wins when cwd candidates fail', () {
+      final openedPaths = <String>[];
+      const cwdCandidates = <String>[
+        '/cwd/libtcod.so',
+        '/cwd/libtcod.so.1',
+        '/cwd/libtcod.so.2',
+      ];
+      final loader = RuntimeLoader(
+        openDynamicLibrary: (path) {
+          openedPaths.add(path);
+          if (cwdCandidates.contains(path)) {
+            throw StateError('cannot open $path');
+          }
+          return DynamicLibrary.process();
+        },
+        readEnvironment: (_) => null,
+        detectPlatform: () => DesktopPlatform.linux,
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => '/bundled/libtcod.so',
+        resolveCurrentDirectory: () => '/cwd',
+      );
+
+      loader.load();
+
+      expect(
+        openedPaths,
+        equals(<String>[
+          '/cwd/libtcod.so',
+          '/cwd/libtcod.so.1',
+          '/cwd/libtcod.so.2',
+          '/bundled/libtcod.so',
+        ]),
+      );
     });
 
     test('throws a load exception on unsupported platforms', () {
@@ -128,6 +190,7 @@ void main() {
         detectPlatform: () => DesktopPlatform.linux,
         detectArchitecture: () => DesktopArchitecture.x64,
         resolveBundledLibrary: (_, _) => null,
+        resolveCurrentDirectory: () => '',
       );
 
       expect(
@@ -168,6 +231,7 @@ void main() {
         detectPlatform: () => DesktopPlatform.macos,
         detectArchitecture: () => DesktopArchitecture.x64,
         resolveBundledLibrary: (_, _) => null,
+        resolveCurrentDirectory: () => '',
       );
 
       expect(
@@ -206,6 +270,7 @@ void main() {
         detectPlatform: () => DesktopPlatform.windows,
         detectArchitecture: () => DesktopArchitecture.x64,
         resolveBundledLibrary: (_, _) => null,
+        resolveCurrentDirectory: () => '',
       );
 
       expect(
@@ -222,6 +287,51 @@ void main() {
       expect(
         openedPaths,
         equals(<String>['libtcod.dll', 'tcod.dll']),
+      );
+    });
+
+    test('tries current working directory candidates before system names', () {
+      final openedPaths = <String>[];
+      final loader = RuntimeLoader(
+        openDynamicLibrary: (path) {
+          openedPaths.add(path);
+          throw StateError('cannot open $path');
+        },
+        readEnvironment: (_) => null,
+        detectPlatform: () => DesktopPlatform.linux,
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => null,
+        resolveCurrentDirectory: () => '/workspace/app',
+      );
+
+      expect(
+        loader.load,
+        throwsA(
+          isA<TcodLoadException>().having(
+            (error) => error.attemptedSources,
+            'attemptedSources',
+            equals(<String>[
+              '/workspace/app/libtcod.so',
+              '/workspace/app/libtcod.so.1',
+              '/workspace/app/libtcod.so.2',
+              'libtcod.so',
+              'libtcod.so.1',
+              'libtcod.so.2',
+            ]),
+          ),
+        ),
+      );
+
+      expect(
+        openedPaths,
+        equals(<String>[
+          '/workspace/app/libtcod.so',
+          '/workspace/app/libtcod.so.1',
+          '/workspace/app/libtcod.so.2',
+          'libtcod.so',
+          'libtcod.so.1',
+          'libtcod.so.2',
+        ]),
       );
     });
   });

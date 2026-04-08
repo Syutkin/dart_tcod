@@ -11,6 +11,10 @@ import 'native_pointer_guard.dart';
 final class TcodConsoleNativeCalls {
   TcodConsoleNativeCalls(this._bindingsLibrary);
 
+  factory TcodConsoleNativeCalls.forDefaultRuntime() {
+    return TcodConsoleNativeCalls(tcodDefaultBindings());
+  }
+
   factory TcodConsoleNativeCalls.fromLibrary(TcodLibrary library) {
     return TcodConsoleNativeCalls(tcodBindingsForLibrary(library));
   }

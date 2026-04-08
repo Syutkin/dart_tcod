@@ -25,6 +25,11 @@ Bundled runtime binaries and upstream source inputs are split on purpose:
 The runtime loader and build hook resolve bundled runtime binaries directly
 from platform-specific package directories under `tcod/`.
 
+Public wrappers load `libtcod` implicitly on first use. Runtime resolution
+checks `DART_TCOD_LIB_PATH`, then matching library filenames in the current
+working directory, then bundled assets under `tcod/`, and finally the default
+system library names for the active desktop platform.
+
 For supported vendored targets in the current package matrix, those packaged
 binaries are required inputs for build and release validation. Missing
 packaged binaries under `tcod/` are treated as packaging errors, while targets

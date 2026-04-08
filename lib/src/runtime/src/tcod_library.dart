@@ -25,3 +25,35 @@ final class TcodLibrary {
 bindings.TcodBindings tcodBindingsForLibrary(TcodLibrary library) {
   return library._bindings;
 }
+
+TcodLibrary? _defaultLibrary;
+bindings.TcodBindings? _defaultBindings;
+TcodLibrary Function() _defaultLibraryLoader = _loadSystemDefaultLibrary;
+
+/// Internal-only shared runtime loader for the default process-wide libtcod.
+TcodLibrary loadDefaultTcodLibrary() {
+  return _defaultLibrary ??= _defaultLibraryLoader();
+}
+
+/// Internal-only bridge to cached bindings for the default process-wide libtcod.
+bindings.TcodBindings tcodDefaultBindings() {
+  return _defaultBindings ??= tcodBindingsForLibrary(loadDefaultTcodLibrary());
+}
+
+TcodLibrary createTcodLibraryForTest(DynamicLibrary library) {
+  return TcodLibrary._(library);
+}
+
+void debugSetDefaultTcodLibraryLoaderForTest(TcodLibrary Function() loader) {
+  _defaultLibrary = null;
+  _defaultBindings = null;
+  _defaultLibraryLoader = loader;
+}
+
+void debugResetDefaultTcodRuntimeForTest() {
+  _defaultLibrary = null;
+  _defaultBindings = null;
+  _defaultLibraryLoader = _loadSystemDefaultLibrary;
+}
+
+TcodLibrary _loadSystemDefaultLibrary() => TcodLibrary.load();

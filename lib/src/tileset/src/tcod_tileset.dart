@@ -2,7 +2,6 @@ import 'dart:collection';
 import 'dart:ffi' as ffi;
 
 import '../../bindings/tcod.g.dart' as bindings;
-import '../../runtime/src/tcod_library.dart';
 import '../../wrapper/wrapper.dart';
 
 typedef LoadNativeTilesetCallback =
@@ -26,14 +25,13 @@ final class TcodTileset extends OwnedNativeResource {
     this._deleteNativeTileset,
   ) : _charmap = List<int>.unmodifiable(charmap);
 
-  factory TcodTileset.loadTilesheet(
-    TcodLibrary library, {
+  factory TcodTileset.loadTilesheet({
     required String path,
     required int columns,
     required int rows,
     required List<int> charmap,
   }) {
-    final nativeCalls = TcodTilesetNativeCalls.fromLibrary(library);
+    final nativeCalls = TcodTilesetNativeCalls.forDefaultRuntime();
     return _loadTcodTileset(
       path: path,
       columns: columns,

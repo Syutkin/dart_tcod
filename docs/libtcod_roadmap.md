@@ -108,12 +108,12 @@ Create the cross-platform runtime policy for locating and opening `libtcod` on L
 ### Raw/native work
 
 - Implement dynamic library discovery policy.
-- Support explicit `libraryPath`, environment override, bundled native-asset lookup hook, and system fallback names.
+- Support an internal explicit `libraryPath`, environment override, bundled native-asset lookup hook, current-working-directory lookup, and system fallback names.
 - Introduce platform-aware naming and error handling.
 
 ### Safe Dart API
 
-- Expose a minimal library bootstrap such as `TcodLibrary.load(...)`.
+- Keep runtime loading behind safe public wrappers instead of a required long-lived public library handle.
 - Defer all functional `libtcod` operations.
 
 ### Test strategy

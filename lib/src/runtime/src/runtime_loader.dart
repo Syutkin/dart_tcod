@@ -9,6 +9,7 @@ typedef DynamicLibraryOpener = DynamicLibrary Function(String path);
 typedef EnvironmentReader = String? Function(String name);
 typedef PlatformResolver = DesktopPlatform? Function();
 typedef ArchitectureResolver = DesktopArchitecture? Function();
+typedef CurrentDirectoryResolver = String Function();
 typedef BundledLibraryResolver =
     String? Function(DesktopPlatform platform, DesktopArchitecture? architecture);
 
@@ -39,11 +40,14 @@ final class RuntimeLoader {
     required PlatformResolver detectPlatform,
     required ArchitectureResolver detectArchitecture,
     required BundledLibraryResolver resolveBundledLibrary,
+    CurrentDirectoryResolver? resolveCurrentDirectory,
   })  : _openDynamicLibrary = openDynamicLibrary,
         _readEnvironment = readEnvironment,
         _detectPlatform = detectPlatform,
         _detectArchitecture = detectArchitecture,
-        _resolveBundledLibrary = resolveBundledLibrary;
+        _resolveBundledLibrary = resolveBundledLibrary,
+        _resolveCurrentDirectory =
+            resolveCurrentDirectory ?? _systemCurrentDirectoryPath;
 
   factory RuntimeLoader.system() {
     return RuntimeLoader(
@@ -72,6 +76,7 @@ final class RuntimeLoader {
             platform,
             architecture: architecture,
           ),
+      resolveCurrentDirectory: _systemCurrentDirectoryPath,
     );
   }
 
@@ -80,6 +85,7 @@ final class RuntimeLoader {
   final PlatformResolver _detectPlatform;
   final ArchitectureResolver _detectArchitecture;
   final BundledLibraryResolver _resolveBundledLibrary;
+  final CurrentDirectoryResolver _resolveCurrentDirectory;
 
   DynamicLibrary load({String? libraryPath}) {
     final platform = _detectPlatform();
@@ -107,19 +113,22 @@ final class RuntimeLoader {
       );
     }
 
+    final defaultLibraryNames = _defaultLibraryNames[platform]!;
+    final currentDirectoryCandidates = _currentDirectoryCandidates(
+      platform,
+      defaultLibraryNames,
+    );
     final bundledLibraryPath = _normalizePath(
       _resolveBundledLibrary(platform, architecture),
     );
-    if (bundledLibraryPath != null) {
-      return _openSingle(
-        bundledLibraryPath,
-        attemptedSources: <String>['bundled:$bundledLibraryPath'],
-      );
-    }
-
     return _openFirstAvailable(
-      _defaultLibraryNames[platform]!,
-      platform: platform,
+      <String>[
+        ...currentDirectoryCandidates,
+        if (bundledLibraryPath case final String bundledPath) bundledPath,
+        ...defaultLibraryNames,
+      ],
+      failureMessage:
+          'Failed to load libtcod from the current working directory, bundled assets, or default ${platform.displayName} library names.',
     );
   }
 
@@ -140,7 +149,7 @@ final class RuntimeLoader {
 
   DynamicLibrary _openFirstAvailable(
     List<String> candidates, {
-    required DesktopPlatform platform,
+    required String failureMessage,
   }) {
     final attemptedSources = <String>[];
     Object? lastError;
@@ -155,9 +164,29 @@ final class RuntimeLoader {
     }
 
     throw TcodLoadException(
-      'Failed to load libtcod from default ${platform.displayName} library names.',
+      failureMessage,
       attemptedSources: attemptedSources,
       cause: lastError,
+    );
+  }
+
+  List<String> _currentDirectoryCandidates(
+    DesktopPlatform platform,
+    List<String> libraryNames,
+  ) {
+    final currentDirectoryPath = _normalizePath(_resolveCurrentDirectory());
+    if (currentDirectoryPath == null) {
+      return const <String>[];
+    }
+
+    return List<String>.generate(
+      libraryNames.length,
+      (index) => _joinLibraryCandidatePath(
+        currentDirectoryPath,
+        libraryNames[index],
+        windows: platform == DesktopPlatform.windows,
+      ),
+      growable: false,
     );
   }
 
@@ -172,4 +201,23 @@ final class RuntimeLoader {
     }
     return trimmed;
   }
+}
+
+String _systemCurrentDirectoryPath() => Directory.current.path;
+
+String _joinLibraryCandidatePath(
+  String directoryPath,
+  String libraryName, {
+  required bool windows,
+}) {
+  if (windows) {
+    final normalizedDirectory = directoryPath.replaceAll('/', r'\');
+    if (normalizedDirectory.endsWith(r'\')) {
+      return '$normalizedDirectory$libraryName';
+    }
+    return '$normalizedDirectory\\$libraryName';
+  }
+
+  final currentDirectoryUri = Directory(directoryPath).uri;
+  return currentDirectoryUri.resolve(libraryName).toFilePath();
 }

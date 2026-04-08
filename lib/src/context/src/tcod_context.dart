@@ -1,7 +1,6 @@
 import 'dart:ffi' as ffi;
 
 import '../../bindings/tcod.g.dart' as bindings;
-import '../../runtime/src/tcod_library.dart';
 import '../../console/src/tcod_console.dart';
 import '../../tileset/src/tcod_tileset.dart';
 import '../../wrapper/wrapper.dart';
@@ -38,12 +37,11 @@ final class TcodContext extends OwnedNativeResource {
     this._presentNativeConsole,
   );
 
-  factory TcodContext.create(
-    TcodLibrary library, {
+  factory TcodContext.create({
     required TcodContextOptions options,
     TcodTileset? tileset,
   }) {
-    final nativeCalls = TcodContextNativeCalls.fromLibrary(library);
+    final nativeCalls = TcodContextNativeCalls.forDefaultRuntime();
     return _createTcodContext(
       nativeCalls: nativeCalls,
       options: options,

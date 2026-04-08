@@ -6,7 +6,6 @@ export 'src/runtime/runtime.dart'
     show
         TcodDisposedException,
         TcodException,
-        TcodLibrary,
         TcodLoadException,
         TcodNativeException;
 export 'src/context/context.dart'

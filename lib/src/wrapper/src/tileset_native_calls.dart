@@ -10,6 +10,10 @@ import 'native_pointer_guard.dart';
 final class TcodTilesetNativeCalls {
   TcodTilesetNativeCalls(this._bindingsLibrary);
 
+  factory TcodTilesetNativeCalls.forDefaultRuntime() {
+    return TcodTilesetNativeCalls(tcodDefaultBindings());
+  }
+
   factory TcodTilesetNativeCalls.fromLibrary(TcodLibrary library) {
     return TcodTilesetNativeCalls(tcodBindingsForLibrary(library));
   }

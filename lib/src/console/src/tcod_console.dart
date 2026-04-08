@@ -2,7 +2,6 @@ import 'dart:ffi' as ffi;
 
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../color/src/tcod_color.dart';
-import '../../runtime/src/tcod_library.dart';
 import '../../wrapper/wrapper.dart';
 
 typedef CreateNativeConsoleCallback =
@@ -40,12 +39,11 @@ final class TcodConsole extends OwnedNativeResource {
     this._putNativeCharEx,
   );
 
-  factory TcodConsole.create(
-    TcodLibrary library, {
+  factory TcodConsole.create({
     required int width,
     required int height,
   }) {
-    final nativeCalls = TcodConsoleNativeCalls.fromLibrary(library);
+    final nativeCalls = TcodConsoleNativeCalls.forDefaultRuntime();
     return _createTcodConsole(
       nativeCalls: nativeCalls,
       width: width,

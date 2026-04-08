@@ -4,14 +4,12 @@ import 'package:dart_tcod/dart_tcod.dart';
 
 import 'render_example_support.dart';
 
-void main(List<String> args) {
-  final libraryPath = args.isEmpty ? null : args.first;
+void main() {
   TcodTileset? tileset;
   TcodContext? context;
   TcodConsole? console;
 
   try {
-    final library = TcodLibrary.load(libraryPath: libraryPath);
     final tilesetPath = resolveExampleTilesetPath(Platform.script);
     if (!File(tilesetPath).existsSync()) {
       stderr.writeln('Could not find the example tileset PNG.');
@@ -21,14 +19,12 @@ void main(List<String> args) {
     }
 
     tileset = TcodTileset.loadTilesheet(
-      library,
       path: tilesetPath,
       columns: exampleConsoleColumns,
       rows: exampleConsoleRows,
       charmap: TcodTilesetCharmap.tcod,
     );
     context = TcodContext.create(
-      library,
       options: const TcodContextOptions(
         columns: exampleConsoleColumns,
         rows: exampleConsoleRows,
@@ -37,7 +33,6 @@ void main(List<String> args) {
       tileset: tileset,
     );
     console = TcodConsole.create(
-      library,
       width: exampleConsoleColumns,
       height: exampleConsoleRows,
     );
@@ -49,7 +44,7 @@ void main(List<String> args) {
     stderr.writeln('Failed to load libtcod.');
     stderr.writeln(error);
     stderr.writeln(
-      'Pass a library path as the first argument, set DART_TCOD_LIB_PATH, or use extracted vendored packages under tcod/.',
+      'Set DART_TCOD_LIB_PATH, place the native library in the current working directory, or use extracted vendored packages under tcod/.',
     );
     exitCode = 1;
   } on TcodException catch (error) {

@@ -1,10 +1,11 @@
 import 'dart:ffi';
 import 'dart:io';
 
-import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/runtime/src/bundled_asset_layout.dart';
 import 'package:dart_tcod/src/runtime/src/runtime_loader.dart';
 import 'package:dart_tcod/src/runtime/src/runtime_platform.dart';
+import 'package:dart_tcod/src/runtime/src/tcod_library.dart'
+    as internal_runtime;
 import 'package:test/test.dart';
 
 typedef _SmokeHost = ({
@@ -40,9 +41,11 @@ void main() {
       test('explicit packaged path opens', () {
         final host = _resolveHostVendoredLibrary();
 
-        final library = TcodLibrary.load(libraryPath: host.packagedLibraryPath);
+        final library = internal_runtime.TcodLibrary.load(
+          libraryPath: host.packagedLibraryPath,
+        );
 
-        expect(library, isA<TcodLibrary>());
+        expect(library, isA<internal_runtime.TcodLibrary>());
       });
 
       test('default loader opens vendored packaged path', () {
@@ -56,9 +59,14 @@ void main() {
         }
 
         final host = _resolveHostVendoredLibrary();
-        final library = TcodLibrary.load();
+        internal_runtime.debugResetDefaultTcodRuntimeForTest();
+        final library = internal_runtime.loadDefaultTcodLibrary();
 
-        expect(library, isA<TcodLibrary>(), reason: host.packagedLibraryPath);
+        expect(
+          library,
+          isA<internal_runtime.TcodLibrary>(),
+          reason: host.packagedLibraryPath,
+        );
       });
     },
   );

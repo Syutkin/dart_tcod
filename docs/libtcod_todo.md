@@ -38,12 +38,12 @@ Status: in progress. Foundation structure is in place, but the execution tracker
 
 ## Phase 1: Desktop Runtime Loader
 
-Status: partially complete. The public bootstrap and desktop-aware loader exist, but diagnostics and edge-case behavior still need polishing as native usage expands.
+Status: partially complete. The desktop-aware loader exists and now supports implicit wrapper-driven loading, but diagnostics and edge-case behavior still need polishing as native usage expands.
 
 ### Completed
 
 - [x] P1-01 Add `ffi` as a runtime dependency.
-- [x] P1-02 Introduce `TcodLibrary.load({String? libraryPath})`.
+- [x] P1-02 Introduce the internal runtime bootstrap loader.
 - [x] P1-03 Add a project exception base type for loader/runtime failures.
 - [x] P1-04 Add a loader-specific exception type for dynamic library open failures.
 - [x] P1-05 Implement explicit `libraryPath` resolution.
@@ -56,15 +56,16 @@ Status: partially complete. The public bootstrap and desktop-aware loader exist,
 - [x] P1-12 Add loader unit tests for precedence rules.
 - [x] P1-13 Add loader unit tests for Linux, macOS, and Windows fallback branches.
 - [x] P1-14 Add unsupported-platform error coverage.
+- [x] P1-15 Support implicit wrapper-driven runtime loading and current-working-directory fallback.
 
 ### Next
 
-- [ ] P1-15 Tighten failure diagnostics so bundled-path and system-fallback attempts remain easy to distinguish after raw symbol lookups begin.
-- [ ] P1-16 Add tests for transitive native dependency failure messaging where practical.
+- [ ] P1-16 Tighten failure diagnostics so bundled-path and system-fallback attempts remain easy to distinguish after raw symbol lookups begin.
+- [ ] P1-17 Add tests for transitive native dependency failure messaging where practical.
 
 ### Later
 
-- [ ] P1-17 Add loader smoke coverage against real vendored binaries in guarded native-enabled tests.
+- [ ] P1-18 Add loader smoke coverage against real vendored binaries in guarded native-enabled tests.
 
 ### Exit Criteria
 

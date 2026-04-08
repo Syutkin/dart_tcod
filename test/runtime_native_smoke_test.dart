@@ -1,0 +1,135 @@
+import 'dart:ffi';
+import 'dart:io';
+
+import 'package:dart_tcod/dart_tcod.dart';
+import 'package:dart_tcod/src/runtime/src/bundled_asset_layout.dart';
+import 'package:dart_tcod/src/runtime/src/runtime_loader.dart';
+import 'package:dart_tcod/src/runtime/src/runtime_platform.dart';
+import 'package:test/test.dart';
+
+typedef _SmokeHost = ({
+  DesktopPlatform platform,
+  DesktopArchitecture architecture,
+  VendoredPackage vendoredPackage,
+  Uri packagedLibraryUri,
+  String packagedLibraryPath,
+});
+
+/// Enables the opt-in native smoke tests for opening vendored `libtcod`.
+///
+/// These tests stay skipped during normal `dart test` runs because they depend
+/// on a host-compatible native binary under `tcod/` and intentionally exercise
+/// real dynamic-library loading.
+///
+/// Run them explicitly with:
+/// `DART_TCOD_NATIVE_SMOKE=1 dart test test/runtime_native_smoke_test.dart`
+///
+/// Or include them in the full suite with:
+/// `DART_TCOD_NATIVE_SMOKE=1 dart test`
+const _nativeSmokeFlag = 'DART_TCOD_NATIVE_SMOKE';
+
+void main() {
+  final nativeSmokeEnabled = Platform.environment[_nativeSmokeFlag] == '1';
+
+  group(
+    'native bundled runtime smoke',
+    skip: nativeSmokeEnabled
+        ? false
+        : 'Set $_nativeSmokeFlag=1 to enable bundled runtime smoke tests.',
+    () {
+      test('explicit packaged path opens', () {
+        final host = _resolveHostVendoredLibrary();
+
+        final library = TcodLibrary.load(libraryPath: host.packagedLibraryPath);
+
+        expect(library, isA<TcodLibrary>());
+      });
+
+      test('default loader opens vendored packaged path', () {
+        final environmentOverride =
+            Platform.environment[environmentLibraryPath];
+        if (environmentOverride != null &&
+            environmentOverride.trim().isNotEmpty) {
+          fail(
+            'Unset $environmentLibraryPath before running $_nativeSmokeFlag=1 smoke tests.',
+          );
+        }
+
+        final host = _resolveHostVendoredLibrary();
+        final library = TcodLibrary.load();
+
+        expect(library, isA<TcodLibrary>(), reason: host.packagedLibraryPath);
+      });
+    },
+  );
+}
+
+_SmokeHost _resolveHostVendoredLibrary() {
+  final platform = _detectHostPlatform();
+  if (platform == null) {
+    throw StateError(
+      '$_nativeSmokeFlag=1 requires Linux, macOS, or Windows, but the current host is unsupported.',
+    );
+  }
+
+  final architecture = _detectHostArchitecture();
+  if (architecture == null) {
+    throw StateError(
+      '$_nativeSmokeFlag=1 could not map ABI ${Abi.current()} to a supported desktop architecture.',
+    );
+  }
+
+  final vendoredPackage = vendoredPackageForTarget(
+    platform,
+    architecture: architecture,
+  );
+  if (vendoredPackage == null) {
+    throw StateError(
+      '$_nativeSmokeFlag=1 has no vendored runtime for ${platform.displayName} ${architecture.displayName}.',
+    );
+  }
+
+  final packagedLibraryUri = Directory.current.uri.resolve(
+    vendoredPackage.bundledLibraryPath,
+  );
+  final packagedLibraryPath = packagedLibraryUri.toFilePath(
+    windows: platform == DesktopPlatform.windows,
+  );
+  final packagedLibraryFile = File.fromUri(packagedLibraryUri);
+  if (!packagedLibraryFile.existsSync()) {
+    throw StateError(
+      '$_nativeSmokeFlag=1 expected vendored runtime at $packagedLibraryPath, but the file is missing.',
+    );
+  }
+
+  return (
+    platform: platform,
+    architecture: architecture,
+    vendoredPackage: vendoredPackage,
+    packagedLibraryUri: packagedLibraryUri,
+    packagedLibraryPath: packagedLibraryPath,
+  );
+}
+
+DesktopPlatform? _detectHostPlatform() {
+  if (Platform.isLinux) {
+    return DesktopPlatform.linux;
+  }
+  if (Platform.isMacOS) {
+    return DesktopPlatform.macos;
+  }
+  if (Platform.isWindows) {
+    return DesktopPlatform.windows;
+  }
+  return null;
+}
+
+DesktopArchitecture? _detectHostArchitecture() {
+  return switch (Abi.current()) {
+    Abi.linuxX64 || Abi.macosX64 || Abi.windowsX64 => DesktopArchitecture.x64,
+    Abi.macosArm64 ||
+    Abi.windowsArm64 ||
+    Abi.linuxArm64 => DesktopArchitecture.arm64,
+    _ => null,
+  };
+}

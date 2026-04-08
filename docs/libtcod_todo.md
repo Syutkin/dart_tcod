@@ -175,13 +175,12 @@ Status: not started. No functional rendering wrapper slice exists yet.
 
 ### Completed
 
-No completed tasks yet.
+- [x] P5-02 Identify the exact raw symbols needed for minimal context creation.
+- [x] P5-03 Identify the exact raw symbols needed for minimal console creation and mutation.
+- [x] P5-04 Identify the exact raw symbols needed for minimal tileset loading.
 
 ### Next
 
-- [ ] P5-02 Identify the exact raw symbols needed for minimal context creation.
-- [ ] P5-03 Identify the exact raw symbols needed for minimal console creation and mutation.
-- [ ] P5-04 Identify the exact raw symbols needed for minimal tileset loading.
 - [ ] P5-05 Add internal native call wrappers for context creation and disposal.
 - [ ] P5-06 Add internal native call wrappers for console creation and disposal.
 - [ ] P5-07 Add internal native call wrappers for tileset load and disposal.

@@ -1,8 +1,40 @@
+import 'dart:io';
+
+import 'package:code_assets/code_assets.dart';
+import 'package:dart_tcod/src/runtime/src/bundled_asset_layout.dart';
+import 'package:dart_tcod/src/runtime/src/runtime_platform.dart';
 import 'package:hooks/hooks.dart';
 
 Future<void> main(List<String> args) async {
   await build(args, (input, output) async {
-    // Bundled desktop libtcod assets will be produced here in a later slice.
-    // The hook is added now so the package structure is ready for native assets.
+    if (!input.config.buildCodeAssets) {
+      return;
+    }
+
+    final platform = switch (input.config.code.targetOS) {
+      OS.linux => DesktopPlatform.linux,
+      OS.macOS => DesktopPlatform.macos,
+      OS.windows => DesktopPlatform.windows,
+      _ => null,
+    };
+    if (platform == null) {
+      return;
+    }
+
+    final bundledLibraryUri = input.packageRoot.resolve(
+      platform.bundledAssetRelativePath,
+    );
+    if (!File.fromUri(bundledLibraryUri).existsSync()) {
+      return;
+    }
+
+    output.assets.code.add(
+      CodeAsset(
+        package: input.packageName,
+        name: bundledAssetName,
+        linkMode: DynamicLoadingBundled(),
+        file: bundledLibraryUri,
+      ),
+    );
   });
 }

@@ -1,6 +1,7 @@
 import 'dart:ffi';
 import 'dart:io';
 
+import 'bundled_asset_layout.dart';
 import 'runtime_platform.dart';
 import 'tcod_exception.dart';
 
@@ -56,7 +57,7 @@ final class RuntimeLoader {
         }
         return null;
       },
-      resolveBundledLibrary: (_) => null,
+      resolveBundledLibrary: BundledAssetResolver.system().resolve,
     );
   }
 

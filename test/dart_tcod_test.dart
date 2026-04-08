@@ -1,4 +1,5 @@
 import 'package:dart_tcod/dart_tcod.dart';
+import 'package:dart_tcod/src/runtime/src/bundled_asset_layout.dart';
 import 'package:dart_tcod/src/runtime/src/runtime_loader.dart';
 import 'package:dart_tcod/src/runtime/src/runtime_platform.dart';
 import 'package:test/test.dart';
@@ -212,6 +213,61 @@ void main() {
       expect(
         openedPaths,
         equals(<String>['libtcod.dll', 'tcod.dll']),
+      );
+    });
+  });
+
+  group('BundledAssetResolver', () {
+    test('resolves a bundled asset from the current directory first', () {
+      final existingPaths = <String>{
+        '/workspace/native/linux/libtcod.so',
+      };
+      final resolver = BundledAssetResolver(
+        currentDirectoryPath: '/workspace',
+        executableDirectoryPath: '/sdk/bin',
+        fileExists: existingPaths.contains,
+      );
+
+      expect(
+        resolver.resolve(DesktopPlatform.linux),
+        '/workspace/native/linux/libtcod.so',
+      );
+    });
+
+    test('falls back to the executable directory when needed', () {
+      final existingPaths = <String>{
+        '/sdk/bin/native/macos/libtcod.dylib',
+      };
+      final resolver = BundledAssetResolver(
+        currentDirectoryPath: '/workspace',
+        executableDirectoryPath: '/sdk/bin',
+        fileExists: existingPaths.contains,
+      );
+
+      expect(
+        resolver.resolve(DesktopPlatform.macos),
+        '/sdk/bin/native/macos/libtcod.dylib',
+      );
+    });
+
+    test('uses the canonical Windows bundled asset path', () {
+      final checkedPaths = <String>[];
+      final resolver = BundledAssetResolver(
+        currentDirectoryPath: r'C:\workspace',
+        executableDirectoryPath: r'C:\dart-sdk\bin',
+        fileExists: (path) {
+          checkedPaths.add(path);
+          return false;
+        },
+      );
+
+      expect(resolver.resolve(DesktopPlatform.windows), isNull);
+      expect(
+        checkedPaths,
+        equals(<String>[
+          r'C:\workspace\native\windows\libtcod.dll',
+          r'C:\dart-sdk\bin\native\windows\libtcod.dll',
+        ]),
       );
     });
   });

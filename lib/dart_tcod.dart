@@ -1,8 +1,3 @@
-/// Support for doing something awesome.
-///
-/// More dartdocs go here.
-library;
-
-export 'src/dart_tcod_base.dart';
-
-// TODO: Export any libraries intended for clients of this package.
+// Public entrypoint for the `dart_tcod` package.
+//
+// The public API is intentionally minimal during the project foundation phase.

@@ -1,16 +1,12 @@
+// ignore_for_file: unused_import
+
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('A group of tests', () {
-    final awesome = Awesome();
-
-    setUp(() {
-      // Additional setup goes here.
-    });
-
-    test('First Test', () {
-      expect(awesome.isAwesome, isTrue);
+  group('dart_tcod package', () {
+    test('can be imported', () {
+      expect(true, isTrue);
     });
   });
 }

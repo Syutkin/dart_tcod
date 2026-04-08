@@ -12,7 +12,17 @@
             "name": "Dart: Run all Tests",
             "type": "dart",
             "request": "launch",
-            "program": "./test/"
+            "program": "${workspaceFolder}/test",
+            "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Dart: Run all Tests with Coverage",
+            "type": "dart",
+            "request": "launch",
+            "noDebug": true,
+            "console": "terminal",
+            "program": "${workspaceFolder}/tool/run_tests_with_coverage.dart",
+            "cwd": "${workspaceFolder}"
         }
     ]
 }

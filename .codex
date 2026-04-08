@@ -1,0 +1,134 @@
+# Codex Working Instructions For `dart_tcod`
+
+This file defines how Codex should implement the `dart_tcod` roadmap in this repository.
+
+## Source Of Truth
+
+Before implementing any feature, read these sources in this order:
+
+1. `docs/libtcod_roadmap.md`
+2. This `.codex` file
+3. Official upstream documentation:
+   - `libtcod` repository: <https://github.com/libtcod/libtcod>
+   - `libtcod` docs: <https://libtcod.readthedocs.io/en/latest/>
+   - `libtcod` context API: <https://libtcod.readthedocs.io/en/stable/api/context.html>
+   - `libtcod` console API: <https://libtcod.readthedocs.io/en/latest/core/console.html>
+   - Dart C interop guide: <https://dart.dev/interop/c-interop>
+   - Dart `dart:ffi` API reference: <https://api.dart.dev/dart-ffi/>
+   - `ffigen` docs: <https://pub.dev/packages/ffigen>
+
+If the roadmap and implementation diverge, preserve the roadmap order unless the user explicitly changes it.
+
+## Required Workflow
+
+- Implement the roadmap strictly in milestone order.
+- Keep each change set small and self-contained.
+- Finish one coherent slice before starting the next.
+- Do not widen the public API casually.
+- Keep generated raw FFI bindings internal by default.
+- Add tests for each new capability.
+- Update examples and docs whenever public behavior changes.
+- Prefer stability of lifecycle and ownership rules over feature count.
+
+## Public API Rules
+
+- The public API should expose safe Dart wrappers, not raw pointers.
+- Do not export generated binding files from `lib/dart_tcod.dart`.
+- Prefer a small object model:
+  - `TcodLibrary`
+  - `TcodContext`
+  - `TcodConsole`
+  - `TcodTileset`
+  - value types such as `TcodColor`
+- Public API additions must map clearly to a supported `libtcod` concept.
+- Convenience helpers are allowed only when they remove repetitive unsafe interop details without redefining `libtcod` semantics.
+
+## Naming Conventions
+
+- Use `Tcod` prefix for public wrapper types.
+- Keep raw generated symbols close to upstream naming.
+- Keep internal helper names descriptive and implementation-focused.
+- Prefer `load`, `create`, `dispose`, `present`, `clear`, `setChar`, `putCharEx` style names for wrapper methods when they align with native concepts.
+
+## Ownership And Lifecycle
+
+- Every native resource wrapper must have explicit ownership semantics.
+- Public wrappers must provide `dispose()`.
+- `dispose()` must be idempotent.
+- Use-after-dispose should throw a project-specific exception.
+- `Finalizer` may be used only as a fallback safety net.
+- Never rely on garbage collection as the primary release mechanism.
+- Document which wrapper owns which native pointer.
+
+## Error Handling
+
+- Convert loader and native call failures into clear Dart exceptions.
+- Prefer project-specific exceptions over generic `Exception` strings.
+- Error messages should identify:
+  - the operation that failed
+  - the native library or symbol involved
+  - the relevant path or parameter when available
+- Do not leak raw ABI details into public error text unless they help diagnosis.
+
+## Loader Policy
+
+For Linux-first implementation, the loader should resolve `libtcod` in this order:
+
+1. Explicit `libraryPath` argument.
+2. Environment override such as `DART_TCOD_LIB_PATH`.
+3. Default shared library names and system loader resolution.
+
+Do not add bundled binaries or build-from-source packaging unless the roadmap phase explicitly requires it.
+
+## FFI Generation Rules
+
+- Use `ffigen` to generate raw bindings from controlled C headers only.
+- Pin the input headers to the selected supported `libtcod` 2.2.x surface.
+- Generate only the subset required by the current milestone.
+- Keep generation reproducible through checked-in config or script under `tool/`.
+- Do not manually edit generated output except where generation tooling explicitly expects it.
+
+## Testing Rules
+
+- Add unit tests for all loader logic, lifecycle rules, and argument validation.
+- Add native-enabled integration tests only for features already implemented.
+- Guard integration tests when the native library or runtime environment is unavailable.
+- Do not skip tests silently; document why a test is guarded or deferred.
+
+## Documentation Rules
+
+- README must describe only what is currently implemented.
+- Roadmap updates are required when milestone scope changes.
+- Examples must compile against the public API and demonstrate real supported behavior.
+- Avoid stale “planned” language inside API docs for already shipped features.
+
+## Boundaries And Deferrals
+
+Until the roadmap explicitly reaches later phases, avoid:
+
+- public raw binding exports
+- broad multi-platform packaging work
+- large utility/helper layers unrelated to direct `libtcod` concepts
+- speculative abstractions for callbacks, async flows, or framework integration
+
+## When To Stop And Ask
+
+Stop and ask the user before proceeding if:
+
+- upstream `libtcod` behavior is ambiguous and would force a public API choice
+- a milestone requires breaking the documented lifecycle model
+- Linux-only assumptions no longer hold for the requested change
+- a requested feature depends on deferred roadmap work and would skip prerequisites
+- repository state contains conflicting user edits in the same files or subsystem
+
+## Preferred Next Steps
+
+When continuing implementation from this point, start with:
+
+1. internal package structure for raw bindings and wrappers
+2. Linux loader and related tests
+3. `ffi` and `ffigen` setup
+4. first context/console/tileset binding slice
+5. wrapper lifecycle and exception layer
+
+Do not jump ahead to FOV, pathfinding, BSP, noise, or packaging work before the core console/context slice is working and tested.

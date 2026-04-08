@@ -2,4 +2,5 @@
 //
 // The public API is intentionally minimal during the project foundation phase.
 
-export 'src/runtime/runtime.dart' show TcodException, TcodLibrary, TcodLoadException;
+export 'src/runtime/runtime.dart'
+    show TcodDisposedException, TcodException, TcodLibrary, TcodLoadException;

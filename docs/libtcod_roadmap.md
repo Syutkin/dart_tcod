@@ -191,7 +191,9 @@ Generate and stabilize the internal raw FFI layer for the first supported subset
 ### Test strategy
 
 - Validate generation is reproducible.
-- Add smoke tests that instantiate binding classes and resolve expected symbols against a loaded library.
+- Keep generated bindings internal and validate them indirectly through wrapper
+  tests and native-enabled integration coverage once public wrapper slices begin
+  to depend on them.
 
 ### Risks
 

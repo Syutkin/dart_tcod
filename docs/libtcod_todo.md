@@ -116,12 +116,12 @@ Status: in progress. The generation pipeline exists and a broad generated bindin
 - [x] P3-05 Point header discovery at the local `libtcod/` submodule instead of system includes.
 - [x] P3-06 Generate internal bindings into the package source tree.
 - [x] P3-07 Keep generated bindings internal-only and out of the public package entrypoint.
-- [x] P3-08 Add a smoke test for importing the generated bindings.
+- [x] P3-08 Add initial internal validation that generated bindings can be consumed during infrastructure setup.
 - [x] P3-09 Centralize vendored runtime version naming in the runtime layout layer.
 
 ### Next
 
-- [ ] P3-10 Simplify `test/raw_bindings_test.dart` so it only verifies the smallest useful internal contract.
+- [x] P3-10 Remove the standalone generated-bindings test and validate raw bindings only indirectly through wrapper and native integration coverage.
 - [ ] P3-11 Audit the current `ffigen` config against the broad generated surface and remove accidental inclusions.
 - [ ] P3-12 Decide whether the broad generated file should be split by subsystem before wrapper work begins.
 - [ ] P3-13 Add a documented regeneration command to contributor-facing docs if the current script name or usage is not obvious enough.
@@ -140,20 +140,21 @@ Status: in progress. The generation pipeline exists and a broad generated bindin
 
 ## Phase 4: Shared Wrapper Infrastructure
 
-Status: not started. The `wrapper/` namespace exists, but the reusable lifecycle and error model for safe wrappers is not implemented yet.
+Status: in progress. The lifecycle and temporary-allocation foundations exist,
+but error extraction and the first functional wrappers are still pending.
 
 ### Completed
 
 - [x] P4-01 Reserve the internal `wrapper/` namespace.
+- [x] P4-02 Add a base disposal guard for owned native resources.
+- [x] P4-03 Add idempotent `dispose()` behavior helpers for wrapper classes.
+- [x] P4-04 Add a use-after-dispose exception path for wrappers.
+- [x] P4-05 Add a small internal allocation helper layer for common native struct patterns.
+- [x] P4-07 Add unit tests for disposal, double-dispose, and use-after-dispose rules.
 
 ### Next
 
-- [ ] P4-02 Add a base disposal guard for owned native resources.
-- [ ] P4-03 Add idempotent `dispose()` behavior helpers for wrapper classes.
-- [ ] P4-04 Add a use-after-dispose exception path for wrappers.
-- [ ] P4-05 Add a small internal allocation helper layer for common native struct patterns.
 - [ ] P4-06 Define native error extraction helpers using the generated raw bindings.
-- [ ] P4-07 Add unit tests for disposal, double-dispose, and use-after-dispose rules.
 
 ### Later
 

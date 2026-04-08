@@ -21,6 +21,22 @@ final class NativeAllocationScope {
     return pointer;
   }
 
+  /// Allocates zero-initialized memory for a contiguous array of native values.
+  ffi.Pointer<S> allocateArray<S extends ffi.NativeType>(int count) {
+    _ensureOpen('allocateArray');
+
+    if (count < 0) {
+      throw RangeError.range(count, 0, null, 'count');
+    }
+    if (count == 0) {
+      return ffi.nullptr.cast<S>();
+    }
+
+    final pointer = _allocateBytes<S>(_sizeInBytesFor<S>() * count);
+    _allocations.add(pointer.cast<ffi.Void>());
+    return pointer;
+  }
+
   /// Allocates a zero-initialized out-pointer for native APIs.
   ffi.Pointer<ffi.Pointer<S>> allocateOutPointer<S extends ffi.NativeType>() {
     _ensureOpen('allocateOutPointer');
@@ -80,6 +96,9 @@ final class NativeAllocationScope {
     }
     if (T == ffi.Uint8) {
       return ffi.sizeOf<ffi.Uint8>();
+    }
+    if (T == ffi.Pointer<ffi.Char>) {
+      return ffi.sizeOf<ffi.Pointer<ffi.Void>>();
     }
     if (T == bindings.TCOD_ColorRGBA) {
       return ffi.sizeOf<bindings.TCOD_ColorRGBA>();

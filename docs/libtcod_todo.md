@@ -181,9 +181,9 @@ Status: not started. No functional rendering wrapper slice exists yet.
 
 ### Next
 
-- [ ] P5-05 Add internal native call wrappers for context creation and disposal.
-- [ ] P5-06 Add internal native call wrappers for console creation and disposal.
-- [ ] P5-07 Add internal native call wrappers for tileset load and disposal.
+- [x] P5-05 Add internal native call wrappers for context creation and disposal.
+- [x] P5-06 Add internal native call wrappers for console creation and disposal.
+- [x] P5-07 Add internal native call wrappers for tileset load and disposal.
 - [ ] P5-08 Add `TcodContextOptions`.
 - [ ] P5-09 Add `TcodContext`.
 - [ ] P5-10 Add `TcodConsole`.

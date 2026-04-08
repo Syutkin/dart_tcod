@@ -1,0 +1,187 @@
+import 'dart:collection';
+import 'dart:ffi' as ffi;
+
+import 'package:dart_tcod/dart_tcod.dart';
+import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
+import 'package:dart_tcod/src/tileset/src/tcod_tileset.dart' as internal;
+import 'package:test/test.dart';
+
+void main() {
+  group('TcodTileset', () {
+    test('is available from the public package entrypoint', () {
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'terminal.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[64, 65, 66],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA01),
+        deleteNativeTileset: (_) {},
+      );
+
+      expect(tileset, isA<TcodTileset>());
+      expect(tileset.path, 'terminal.png');
+      expect(tileset.columns, 16);
+      expect(tileset.rows, 16);
+      expect(tileset.charmap, equals(<int>[64, 65, 66]));
+    });
+
+    test('test seam preserves metadata and dispose calls cleanup once', () {
+      final createdPointer = ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(
+        0xA02,
+      );
+      ffi.Pointer<bindings.TCOD_Tileset>? deletedPointer;
+      var deleteCalls = 0;
+
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'font.png',
+        columns: 8,
+        rows: 8,
+        charmap: const <int>[1, 2, 3],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => createdPointer,
+        deleteNativeTileset: (nativeTileset) {
+          deleteCalls++;
+          deletedPointer = nativeTileset;
+        },
+      );
+
+      expect(tileset.path, 'font.png');
+      expect(tileset.columns, 8);
+      expect(tileset.rows, 8);
+      expect(tileset.charmap, equals(<int>[1, 2, 3]));
+
+      tileset.dispose();
+      tileset.dispose();
+
+      expect(deleteCalls, 1);
+      expect(deletedPointer?.address, createdPointer.address);
+    });
+
+    test('load mapping forwards path grid and charmap to native load', () {
+      _CapturedLoadArgs? captured;
+
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'terminal8x8.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[64, 65, 66, 67],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) {
+              captured = _CapturedLoadArgs(
+                path: path,
+                columns: columns,
+                rows: rows,
+                charmap: List<int>.of(charmap, growable: false),
+              );
+              return ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA03);
+            },
+        deleteNativeTileset: (_) {},
+      );
+
+      expect(tileset.path, 'terminal8x8.png');
+      expect(tileset.columns, 16);
+      expect(tileset.rows, 16);
+      expect(tileset.charmap, equals(<int>[64, 65, 66, 67]));
+      expect(captured, isNotNull);
+      expect(captured!.path, 'terminal8x8.png');
+      expect(captured!.columns, 16);
+      expect(captured!.rows, 16);
+      expect(captured!.charmap, equals(<int>[64, 65, 66, 67]));
+    });
+
+    test('charmap metadata is isolated from external mutation', () {
+      final inputCharmap = <int>[10, 11, 12];
+
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'isolated.png',
+        columns: 4,
+        rows: 4,
+        charmap: inputCharmap,
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA04),
+        deleteNativeTileset: (_) {},
+      );
+
+      inputCharmap[0] = 99;
+
+      expect(tileset.charmap, equals(<int>[10, 11, 12]));
+      expect(tileset.charmap, isA<UnmodifiableListView<int>>());
+      expect(() => tileset.charmap.add(13), throwsUnsupportedError);
+      expect(tileset.charmap, equals(<int>[10, 11, 12]));
+    });
+
+    test('native load failures are propagated unchanged', () {
+      expect(
+        () => internal.loadTcodTilesetForTest(
+          path: 'broken.png',
+          columns: 16,
+          rows: 16,
+          charmap: const <int>[1, 2, 3],
+          loadNativeTileset:
+              ({
+                required String path,
+                required int columns,
+                required int rows,
+                required List<int> charmap,
+              }) {
+                throw TcodNativeException(
+                  operation: 'load tileset',
+                  nativeSymbol: 'TCOD_tileset_load',
+                  nativeMessage: 'Could not load PNG.',
+                );
+              },
+          deleteNativeTileset: (_) {},
+        ),
+        throwsA(
+          isA<TcodNativeException>()
+              .having((error) => error.operation, 'operation', 'load tileset')
+              .having(
+                (error) => error.nativeSymbol,
+                'nativeSymbol',
+                'TCOD_tileset_load',
+              )
+              .having(
+                (error) => error.nativeMessage,
+                'nativeMessage',
+                'Could not load PNG.',
+              ),
+        ),
+      );
+    });
+  });
+}
+
+final class _CapturedLoadArgs {
+  const _CapturedLoadArgs({
+    required this.path,
+    required this.columns,
+    required this.rows,
+    required this.charmap,
+  });
+
+  final String path;
+  final int columns;
+  final int rows;
+  final List<int> charmap;
+}

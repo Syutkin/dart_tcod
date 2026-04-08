@@ -185,10 +185,10 @@ place, and the first public context configuration type now exists.
 - [x] P5-08 Add `TcodContextOptions`.
 - [x] P5-09 Add `TcodContext`.
 - [x] P5-10 Add `TcodConsole`.
+- [x] P5-11 Add `TcodTileset`.
 
 ### Next
 
-- [ ] P5-11 Add `TcodTileset`.
 - [ ] P5-12 Add minimal draw methods: `clear`, `setChar`, `setForeground`, `setBackground`, `putCharEx`, `present`.
 - [ ] P5-13 Add parameter validation tests for the first wrapper methods.
 - [ ] P5-14 Add guarded integration smoke tests for creating and disposing context, console, and tileset.

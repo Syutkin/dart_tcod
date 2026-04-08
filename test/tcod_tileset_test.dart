@@ -1,9 +1,9 @@
 import 'dart:collection';
 import 'dart:ffi' as ffi;
 
+import '../example/render_example_support.dart';
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
-import 'package:dart_tcod/src/example_support/example_support.dart';
 import 'package:dart_tcod/src/tileset/src/tcod_tileset.dart' as internal;
 import 'package:test/test.dart';
 
@@ -232,12 +232,28 @@ void main() {
   });
 
   group('example support', () {
-    test('buildExampleCharmap returns the first 256 code points', () {
-      final charmap = buildExampleCharmap();
+    test('predefined charmap constants are public and immutable', () {
+      final tcod = TcodTilesetCharmap.tcod;
+      final cp437 = TcodTilesetCharmap.cp437;
 
-      expect(charmap.length, 256);
-      expect(charmap.first, 0);
-      expect(charmap.last, 255);
+      expect(tcod.length, 256);
+      expect(cp437.length, 256);
+      expect(tcod, isA<List<int>>());
+      expect(cp437, isA<List<int>>());
+      expect(() => tcod.add(1), throwsUnsupportedError);
+      expect(() => cp437.add(1), throwsUnsupportedError);
+    });
+
+    test('predefined charmap values match upstream sentinel entries', () {
+      expect(TcodTilesetCharmap.tcod[0], 0x20);
+      expect(TcodTilesetCharmap.tcod[43], 0x2591);
+      expect(TcodTilesetCharmap.tcod[64], 0x2191);
+      expect(TcodTilesetCharmap.tcod[255], 0x00);
+
+      expect(TcodTilesetCharmap.cp437[0], 0x0000);
+      expect(TcodTilesetCharmap.cp437[1], 0x263A);
+      expect(TcodTilesetCharmap.cp437[127], 0x2302);
+      expect(TcodTilesetCharmap.cp437[255], 0x00A0);
     });
 
     test('resolveExampleTilesetPath resolves the repo-local PNG path', () {

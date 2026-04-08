@@ -16,7 +16,7 @@ final class TcodTilesetNativeCalls {
 
   final bindings.TcodBindings _bindingsLibrary;
 
-  ffi.Pointer<bindings.TCOD_Tileset> loadTilesetPng({
+  ffi.Pointer<bindings.TCOD_Tileset> loadTilesheet({
     required String path,
     required int columns,
     required int rows,

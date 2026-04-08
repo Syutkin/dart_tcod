@@ -10,3 +10,6 @@ Current tooling:
   surface used by internal raw generation.
 - `tool/generate_raw_bindings.dart`: reproducible entrypoint for regenerating
   `lib/src/bindings/tcod.g.dart`.
+- `tool/generate_tileset_charmaps.dart`: reproducible entrypoint for
+  regenerating `lib/src/tileset/src/tcod_tileset_charmap.dart` from the
+  upstream `libtcod/src/libtcod/tileset.h` header.

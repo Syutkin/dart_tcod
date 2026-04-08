@@ -26,7 +26,7 @@ final class TcodTileset extends OwnedNativeResource {
     this._deleteNativeTileset,
   ) : _charmap = List<int>.unmodifiable(charmap);
 
-  factory TcodTileset.loadPng(
+  factory TcodTileset.loadTilesheet(
     TcodLibrary library, {
     required String path,
     required int columns,
@@ -46,7 +46,7 @@ final class TcodTileset extends OwnedNativeResource {
             required int rows,
             required List<int> charmap,
           }) {
-            return nativeCalls.loadTilesetPng(
+            return nativeCalls.loadTilesheet(
               path: path,
               columns: columns,
               rows: rows,

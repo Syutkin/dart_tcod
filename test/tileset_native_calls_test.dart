@@ -31,13 +31,13 @@ void main() {
   tearDown(_resetFakeState);
 
   group('TcodTilesetNativeCalls', () {
-    test('loadTilesetPng marshals path and charmap before loading', () {
+    test('loadTilesheet marshals path and charmap before loading', () {
       _createdTilesetPointer = ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(
         0x901,
       );
       final calls = TcodTilesetNativeCalls(_fakeBindings);
 
-      final tileset = calls.loadTilesetPng(
+      final tileset = calls.loadTilesheet(
         path: 'terminal8x8.png',
         columns: 16,
         rows: 16,
@@ -53,13 +53,13 @@ void main() {
       expect(_capturedCharmap, equals(<int>[64, 65, 66, 67]));
     });
 
-    test('loadTilesetPng passes n zero and null charmap for an empty list', () {
+    test('loadTilesheet passes n zero and null charmap for an empty list', () {
       _createdTilesetPointer = ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(
         0x902,
       );
       final calls = TcodTilesetNativeCalls(_fakeBindings);
 
-      final tileset = calls.loadTilesetPng(
+      final tileset = calls.loadTilesheet(
         path: 'empty.png',
         columns: 8,
         rows: 8,
@@ -73,13 +73,13 @@ void main() {
     });
 
     test(
-      'loadTilesetPng converts a null pointer return into TcodNativeException',
+      'loadTilesheet converts a null pointer return into TcodNativeException',
       () {
         _nextTilesetLoadErrorMessage = 'Could not load tileset PNG.';
         final calls = TcodTilesetNativeCalls(_fakeBindings);
 
         expect(
-          () => calls.loadTilesetPng(
+          () => calls.loadTilesheet(
             path: 'missing.png',
             columns: 16,
             rows: 16,

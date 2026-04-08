@@ -6,10 +6,6 @@ const Duration exampleFramePause = Duration(seconds: 2);
 const String exampleTilesetRelativePath =
     '../libtcod/data/fonts/terminal8x8_gs_ro.png';
 
-List<int> buildExampleCharmap() {
-  return List<int>.generate(256, (index) => index, growable: false);
-}
-
 String resolveExampleTilesetPath(
   Uri scriptUri, {
   bool? windows,

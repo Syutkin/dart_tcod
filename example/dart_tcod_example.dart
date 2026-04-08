@@ -1,7 +1,8 @@
 import 'dart:io';
 
 import 'package:dart_tcod/dart_tcod.dart';
-import 'package:dart_tcod/src/example_support/example_support.dart';
+
+import 'render_example_support.dart';
 
 void main(List<String> args) {
   final libraryPath = args.isEmpty ? null : args.first;
@@ -19,19 +20,19 @@ void main(List<String> args) {
       return;
     }
 
-    tileset = TcodTileset.loadPng(
+    tileset = TcodTileset.loadTilesheet(
       library,
       path: tilesetPath,
       columns: exampleConsoleColumns,
       rows: exampleConsoleRows,
-      charmap: buildExampleCharmap(),
+      charmap: TcodTilesetCharmap.tcod,
     );
     context = TcodContext.create(
       library,
       options: const TcodContextOptions(
         columns: exampleConsoleColumns,
         rows: exampleConsoleRows,
-        windowTitle: 'dart_tcod P5-15',
+        windowTitle: 'dart_tcod example',
       ),
       tileset: tileset,
     );

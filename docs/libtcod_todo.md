@@ -91,6 +91,8 @@ Status: partially complete. The repo has hook scaffolding and a documented bundl
 
 ### Next
 
+No immediate Phase 4 tasks remain before the first functional wrapper slice.
+
 ### Later
 
 - [ ] P2-12 Add CI coverage for bundled runtime layout validation on Linux, macOS, and Windows.
@@ -140,8 +142,8 @@ Status: in progress. The generation pipeline exists and a broad generated bindin
 
 ## Phase 4: Shared Wrapper Infrastructure
 
-Status: in progress. The lifecycle and temporary-allocation foundations exist,
-but error extraction and the first functional wrappers are still pending.
+Status: in progress. The lifecycle, temporary-allocation, and native-error
+foundations exist, but the first functional wrappers are still pending.
 
 ### Completed
 
@@ -150,11 +152,12 @@ but error extraction and the first functional wrappers are still pending.
 - [x] P4-03 Add idempotent `dispose()` behavior helpers for wrapper classes.
 - [x] P4-04 Add a use-after-dispose exception path for wrappers.
 - [x] P4-05 Add a small internal allocation helper layer for common native struct patterns.
+- [x] P4-06 Define native error extraction helpers using the generated raw bindings.
 - [x] P4-07 Add unit tests for disposal, double-dispose, and use-after-dispose rules.
 
 ### Next
 
-- [ ] P4-06 Define native error extraction helpers using the generated raw bindings.
+No immediate Phase 4 tasks remain before the first functional wrapper slice.
 
 ### Later
 

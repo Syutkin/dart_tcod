@@ -65,3 +65,58 @@ final class TcodDisposedException extends TcodException {
   @override
   String toString() => 'TcodDisposedException: $message';
 }
+
+/// Exception thrown when a native libtcod call reports a runtime failure.
+final class TcodNativeException extends TcodException {
+  TcodNativeException({
+    required this.operation,
+    required this.nativeSymbol,
+    this.errorCode,
+    this.nativeMessage,
+    String? fallbackMessage,
+  }) : super(
+         _buildMessage(
+           operation: operation,
+           nativeSymbol: nativeSymbol,
+           errorCode: errorCode,
+           nativeMessage: nativeMessage,
+           fallbackMessage: fallbackMessage,
+         ),
+       );
+
+  final String operation;
+  final String nativeSymbol;
+  final int? errorCode;
+  final String? nativeMessage;
+
+  static String _buildMessage({
+    required String operation,
+    required String nativeSymbol,
+    required int? errorCode,
+    required String? nativeMessage,
+    required String? fallbackMessage,
+  }) {
+    final buffer = StringBuffer(
+      'Native libtcod call failed during $operation ($nativeSymbol)',
+    );
+    if (errorCode != null) {
+      buffer.write(' with error code $errorCode');
+    }
+    buffer.write('.');
+
+    final normalizedMessage = nativeMessage?.trim();
+    if (normalizedMessage != null && normalizedMessage.isNotEmpty) {
+      buffer.write(' $normalizedMessage');
+      return buffer.toString();
+    }
+
+    final normalizedFallback = fallbackMessage?.trim();
+    if (normalizedFallback != null && normalizedFallback.isNotEmpty) {
+      buffer.write(' $normalizedFallback');
+    }
+    return buffer.toString();
+  }
+
+  @override
+  String toString() => 'TcodNativeException: $message';
+}

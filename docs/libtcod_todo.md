@@ -171,20 +171,21 @@ No immediate Phase 4 tasks remain before the first functional wrapper slice.
 
 ## Phase 5: Console / Context / Tileset Core
 
-Status: not started. No functional rendering wrapper slice exists yet.
+Status: in progress. Raw inventories and internal native-call layers are in
+place, and the first public context configuration type now exists.
 
 ### Completed
 
 - [x] P5-02 Identify the exact raw symbols needed for minimal context creation.
 - [x] P5-03 Identify the exact raw symbols needed for minimal console creation and mutation.
 - [x] P5-04 Identify the exact raw symbols needed for minimal tileset loading.
-
-### Next
-
 - [x] P5-05 Add internal native call wrappers for context creation and disposal.
 - [x] P5-06 Add internal native call wrappers for console creation and disposal.
 - [x] P5-07 Add internal native call wrappers for tileset load and disposal.
-- [ ] P5-08 Add `TcodContextOptions`.
+- [x] P5-08 Add `TcodContextOptions`.
+
+### Next
+
 - [ ] P5-09 Add `TcodContext`.
 - [ ] P5-10 Add `TcodConsole`.
 - [ ] P5-11 Add `TcodTileset`.

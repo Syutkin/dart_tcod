@@ -9,3 +9,4 @@ export 'src/runtime/runtime.dart'
         TcodLibrary,
         TcodLoadException,
         TcodNativeException;
+export 'src/context/context.dart' show TcodContextOptions, TcodRendererType;

@@ -7,8 +7,9 @@ This file defines how Codex should implement the `dart_tcod` roadmap in this rep
 Before implementing any feature, read these sources in this order:
 
 1. `docs/libtcod_roadmap.md`
-2. This `.codex` file
-3. Official upstream documentation:
+2. `docs/libtcod_todo.md`
+3. This `.codex` file
+4. Official upstream documentation:
    - `libtcod` repository: <https://github.com/libtcod/libtcod>
    - `libtcod` docs: <https://libtcod.readthedocs.io/en/latest/>
    - `libtcod` context API: <https://libtcod.readthedocs.io/en/stable/api/context.html>
@@ -21,11 +22,14 @@ Before implementing any feature, read these sources in this order:
 
 If the roadmap and implementation diverge, preserve the roadmap order unless the user explicitly changes it.
 
+Use `docs/libtcod_roadmap.md` as the strategic source of truth and `docs/libtcod_todo.md` as the execution tracker. If milestone scope changes, update the roadmap first and the TODO second.
+
 The repository-root `libtcod/` directory is a pinned git submodule. Treat its checked-out commit as intentional project state, and do not retarget or update that submodule unless the user explicitly asks for it.
 
 ## Required Workflow
 
 - Implement the roadmap strictly in milestone order.
+- Keep `docs/libtcod_todo.md` current as tasks are completed.
 - Keep each change set small and self-contained.
 - Finish one coherent slice before starting the next.
 - Do not widen the public API casually.
@@ -130,6 +134,7 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 
 - README must describe only what is currently implemented.
 - Roadmap updates are required when milestone scope changes.
+- TODO updates are required when implementation status changes.
 - Examples must compile against the public API and demonstrate real supported behavior.
 - Avoid stale “planned” language inside API docs for already shipped features.
 

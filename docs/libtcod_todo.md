@@ -1,0 +1,374 @@
+# `dart_tcod` Execution TODO
+
+This checklist is the execution tracker derived from `docs/libtcod_roadmap.md`.
+
+- Roadmap: strategic source of truth for scope and ordering.
+- TODO: operational tracker for small, checkable implementation steps.
+- Rule: when scope changes, update the roadmap first, then this file.
+- Rule: when a task is finished, check it off in this file in the same change set.
+
+## Phase 0: Project Foundation
+
+Status: in progress. Foundation structure is in place, but the execution tracker and maintenance habits are still being tightened.
+
+### Completed
+
+- [x] P0-01 Replace template-facing package structure with `lib/src/` namespaces.
+- [x] P0-02 Add high-level project documentation in `README.md`.
+- [x] P0-03 Add a long-term phased roadmap in `docs/libtcod_roadmap.md`.
+- [x] P0-04 Add repository-local Codex instructions in `.codex`.
+- [x] P0-05 Reserve `tool/` for generation and maintenance scripts.
+- [x] P0-06 Replace placeholder example and test intent with package smoke coverage.
+
+### Next
+
+- [x] P0-07 Add a detailed execution TODO derived from the roadmap.
+- [ ] P0-08 Keep roadmap and TODO cross-referenced and in sync after each implementation slice.
+
+### Later
+
+- [ ] P0-09 Add a short contributor-facing note describing how roadmap/TODO updates should be done in practice.
+- [ ] P0-10 Review file and namespace conventions once the first safe wrapper slice lands.
+
+### Exit Criteria
+
+- Docs are present and consistent.
+- File structure conventions are agreed and documented.
+- Execution tracking is current enough to cut the next task directly from this file.
+
+## Phase 1: Desktop Runtime Loader
+
+Status: partially complete. The public bootstrap and desktop-aware loader exist, but diagnostics and edge-case behavior still need polishing as native usage expands.
+
+### Completed
+
+- [x] P1-01 Add `ffi` as a runtime dependency.
+- [x] P1-02 Introduce `TcodLibrary.load({String? libraryPath})`.
+- [x] P1-03 Add a project exception base type for loader/runtime failures.
+- [x] P1-04 Add a loader-specific exception type for dynamic library open failures.
+- [x] P1-05 Implement explicit `libraryPath` resolution.
+- [x] P1-06 Implement `DART_TCOD_LIB_PATH` override handling.
+- [x] P1-07 Add bundled-runtime resolution seam ahead of system fallback.
+- [x] P1-08 Implement Linux default fallback names.
+- [x] P1-09 Implement macOS default fallback names.
+- [x] P1-10 Implement Windows default fallback names.
+- [x] P1-11 Add platform-aware runtime target selection logic.
+- [x] P1-12 Add loader unit tests for precedence rules.
+- [x] P1-13 Add loader unit tests for Linux, macOS, and Windows fallback branches.
+- [x] P1-14 Add unsupported-platform error coverage.
+
+### Next
+
+- [ ] P1-15 Tighten failure diagnostics so bundled-path and system-fallback attempts remain easy to distinguish after raw symbol lookups begin.
+- [ ] P1-16 Add tests for transitive native dependency failure messaging where practical.
+
+### Later
+
+- [ ] P1-17 Add loader smoke coverage against real vendored binaries in guarded native-enabled tests.
+
+### Exit Criteria
+
+- Loader behavior is deterministic.
+- A caller can distinguish explicit-path failure, bundled-asset failure, and system fallback failure through diagnostics.
+
+## Phase 2: Hooks/Native-Assets Packaging Foundation
+
+Status: partially complete. The repo has hook scaffolding and a documented bundling direction, but the packaging path is not yet validated end to end.
+
+### Completed
+
+- [x] P2-01 Add `hook/build.dart`.
+- [x] P2-02 Add hook helper dependencies required by the current build script.
+- [x] P2-03 Define bundled-runtime layout helpers for desktop targets.
+- [x] P2-04 Wire bundled-runtime resolution into the runtime loader.
+- [x] P2-05 Add unit tests for bundled-runtime path resolution.
+- [x] P2-06 Keep system-installed fallback active after bundled resolution fails.
+- [x] P2-07 Document the split between bundled runtime packages and upstream source checkout.
+- [x] P2-08 Move bundled runtime assumptions to extracted packages under `tcod/`.
+
+### Next
+
+- [ ] P2-09 Validate that the hook emits the expected code assets for the current extracted package layout.
+- [ ] P2-10 Add a guarded smoke check that a vendored runtime binary can actually be opened through the packaged path.
+- [ ] P2-11 Decide how missing vendored targets should be reported in build and release workflows.
+
+### Later
+
+- [ ] P2-12 Add CI coverage for bundled runtime layout validation on Linux, macOS, and Windows.
+- [ ] P2-13 Document the expected runtime package refresh procedure under `tcod/`.
+
+### Exit Criteria
+
+- Desktop packaging direction is encoded in repo structure, package dependencies, and runtime seams.
+- Bundled asset behavior is validated rather than only documented.
+
+## Phase 3: Generated Raw FFI Layer
+
+Status: in progress. The generation pipeline exists and a broad generated bindings file is checked in, but the generated surface still needs stabilization and milestone-based curation.
+
+### Completed
+
+- [x] P3-01 Add `ffigen` to `dev_dependencies`.
+- [x] P3-02 Add a checked-in `ffigen` configuration under `tool/`.
+- [x] P3-03 Add a reproducible generation script under `tool/`.
+- [x] P3-04 Add a shim header for controlled `ffigen` input.
+- [x] P3-05 Point header discovery at the local `libtcod/` submodule instead of system includes.
+- [x] P3-06 Generate internal bindings into the package source tree.
+- [x] P3-07 Keep generated bindings internal-only and out of the public package entrypoint.
+- [x] P3-08 Add a smoke test for importing the generated bindings.
+- [x] P3-09 Centralize vendored runtime version naming in the runtime layout layer.
+
+### Next
+
+- [ ] P3-10 Simplify `test/raw_bindings_test.dart` so it only verifies the smallest useful internal contract.
+- [ ] P3-11 Audit the current `ffigen` config against the broad generated surface and remove accidental inclusions.
+- [ ] P3-12 Decide whether the broad generated file should be split by subsystem before wrapper work begins.
+- [ ] P3-13 Add a documented regeneration command to contributor-facing docs if the current script name or usage is not obvious enough.
+
+### Later
+
+- [ ] P3-14 Reduce the generated raw surface to milestone-owned subsets if the all-at-once generation becomes unstable.
+- [ ] P3-15 Add symbol-resolution smoke checks against a loaded library for the first native-enabled subset.
+- [ ] P3-16 Review generated naming and type mappings before the first public wrapper slice depends on them.
+
+### Exit Criteria
+
+- Bindings regenerate cleanly.
+- Generated code remains internal and consumable by wrapper code.
+- The generated surface is stable enough that wrapper work can depend on it without frequent regeneration churn.
+
+## Phase 4: Shared Wrapper Infrastructure
+
+Status: not started. The `wrapper/` namespace exists, but the reusable lifecycle and error model for safe wrappers is not implemented yet.
+
+### Completed
+
+- [x] P4-01 Reserve the internal `wrapper/` namespace.
+
+### Next
+
+- [ ] P4-02 Add a base disposal guard for owned native resources.
+- [ ] P4-03 Add idempotent `dispose()` behavior helpers for wrapper classes.
+- [ ] P4-04 Add a use-after-dispose exception path for wrappers.
+- [ ] P4-05 Add a small internal allocation helper layer for common native struct patterns.
+- [ ] P4-06 Define native error extraction helpers using the generated raw bindings.
+- [ ] P4-07 Add unit tests for disposal, double-dispose, and use-after-dispose rules.
+
+### Later
+
+- [ ] P4-08 Add `Finalizer` fallback strategy only after explicit disposal rules are covered by tests.
+- [ ] P4-09 Introduce small immutable value types such as `TcodColor`.
+- [ ] P4-10 Document wrapper ownership rules for future public API types.
+
+### Exit Criteria
+
+- All future wrapper types can use the same lifecycle and error model.
+
+## Phase 5: Console / Context / Tileset Core
+
+Status: not started. No functional rendering wrapper slice exists yet.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P5-02 Identify the exact raw symbols needed for minimal context creation.
+- [ ] P5-03 Identify the exact raw symbols needed for minimal console creation and mutation.
+- [ ] P5-04 Identify the exact raw symbols needed for minimal tileset loading.
+- [ ] P5-05 Add internal native call wrappers for context creation and disposal.
+- [ ] P5-06 Add internal native call wrappers for console creation and disposal.
+- [ ] P5-07 Add internal native call wrappers for tileset load and disposal.
+- [ ] P5-08 Add `TcodContextOptions`.
+- [ ] P5-09 Add `TcodContext`.
+- [ ] P5-10 Add `TcodConsole`.
+- [ ] P5-11 Add `TcodTileset`.
+- [ ] P5-12 Add minimal draw methods: `clear`, `setChar`, `setForeground`, `setBackground`, `putCharEx`, `present`.
+- [ ] P5-13 Add parameter validation tests for the first wrapper methods.
+- [ ] P5-14 Add guarded integration smoke tests for creating and disposing context, console, and tileset.
+- [ ] P5-15 Update the example to render real content instead of only loading the library.
+
+### Later
+
+- [ ] P5-16 Add documentation for the first public rendering slice.
+- [ ] P5-17 Review whether any essential enums or structs need to be promoted into safe value types.
+
+### Exit Criteria
+
+- A minimal example renders successfully on all three desktop platforms.
+- Public API for core rendering concepts is documented and stable enough for follow-on phases.
+
+## Phase 6: Input and Event APIs
+
+Status: not started.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P6-02 Identify the exact polling and waiting symbols needed for a minimal event loop.
+- [ ] P6-03 Add raw/native coverage for the first event structs and enums.
+- [ ] P6-04 Add immutable Dart event value types for keyboard input.
+- [ ] P6-05 Add immutable Dart event value types for mouse input.
+- [ ] P6-06 Add basic polling or wait API on the appropriate wrapper type.
+- [ ] P6-07 Add unit tests for event conversion and enum mapping.
+
+### Later
+
+- [ ] P6-08 Add guarded integration coverage for a minimal event loop where deterministic testing is practical.
+- [ ] P6-09 Reassess whether a stream-based API is justified after basic polling exists.
+
+### Exit Criteria
+
+- A basic app loop can present frames and handle exit/input conditions.
+
+## Phase 7: Colors, Chars, and Text Utilities
+
+Status: not started.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P7-02 Decide the smallest text-print API that maps cleanly to `libtcod`.
+- [ ] P7-03 Add selected raw/native helpers for text and rect operations.
+- [ ] P7-04 Expand `TcodColor` only where required by the native usage already exposed.
+- [ ] P7-05 Add representative unit tests for argument validation and wrapper routing.
+
+### Later
+
+- [ ] P7-06 Add integration tests for representative text and color operations.
+- [ ] P7-07 Review convenience methods for API bloat before exposing more helpers.
+
+### Exit Criteria
+
+- Common single-console drawing workflows no longer require raw concepts.
+
+## Phase 8: RNG
+
+Status: not started.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P8-02 Identify the minimal RNG symbol subset.
+- [ ] P8-03 Add a managed RNG wrapper with explicit disposal.
+- [ ] P8-04 Add typed sampling methods.
+- [ ] P8-05 Add unit tests for disposal and parameter validation.
+
+### Later
+
+- [ ] P8-06 Add determinism tests for fixed seeds where upstream behavior guarantees it.
+- [ ] P8-07 Document supported RNG configuration options.
+
+### Exit Criteria
+
+- Consumers can use RNG safely without touching raw pointers.
+
+## Phase 9: Map / FOV
+
+Status: not started.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P9-02 Identify the minimal map allocation and FOV symbol subset.
+- [ ] P9-03 Add a managed map wrapper with explicit bounds checks.
+- [ ] P9-04 Add focused cell mutation and visibility query methods.
+- [ ] P9-05 Add deterministic grid-based tests for FOV behavior.
+
+### Later
+
+- [ ] P9-06 Add example coverage for a small map and visibility scenario.
+- [ ] P9-07 Review coordinate conventions in public docs before expanding map helpers.
+
+### Exit Criteria
+
+- A sample map and FOV scenario is covered by tests and example code.
+
+## Phase 10: Pathfinding
+
+Status: not started.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P10-02 Identify the minimal path allocation and traversal symbol subset.
+- [ ] P10-03 Add a managed path wrapper with explicit lifecycle rules.
+- [ ] P10-04 Add deterministic path tests on known grids.
+- [ ] P10-05 Add error-case coverage for invalid coordinates and disposed paths.
+
+### Later
+
+- [ ] P10-06 Reassess callback-based APIs only after simple synchronous traversal is stable.
+- [ ] P10-07 Add docs/example coverage for a basic pathfinding flow.
+
+### Exit Criteria
+
+- Core pathfinding workflows are available without exposing callback-heavy raw APIs.
+
+## Phase 11: BSP / Noise / Heightmap / Image
+
+Status: not started.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P11-02 Pick one subsystem at a time instead of opening this whole phase at once.
+- [ ] P11-03 Define the first candidate subsystem based on user demand and raw-surface stability.
+- [ ] P11-04 Add subsystem-specific lifecycle and test requirements before implementation starts.
+
+### Later
+
+- [ ] P11-05 Add `TcodBsp` only after its own raw subset and tests are ready.
+- [ ] P11-06 Add `TcodNoise` only after its own raw subset and tests are ready.
+- [ ] P11-07 Add `TcodHeightmap` only after its own raw subset and tests are ready.
+- [ ] P11-08 Add `TcodImage` only after its own raw subset and tests are ready.
+
+### Exit Criteria
+
+- Each subsystem is released only after it has its own tests, docs, and wrapper conventions.
+
+## Phase 12: Examples, CI, Packaging, and Release Management
+
+Status: not started. Some docs and local scaffolding exist, but there is no real desktop CI or release discipline yet.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P12-02 Add CI analysis coverage for the package.
+- [ ] P12-03 Add CI unit-test coverage for the package.
+- [ ] P12-04 Add guarded native-enabled CI jobs for Linux, macOS, and Windows once the first rendering slice exists.
+- [ ] P12-05 Add example smoke validation in CI.
+- [ ] P12-06 Document installation and runtime expectations for supported desktop targets.
+
+### Later
+
+- [ ] P12-07 Validate bundled-binary production and loading in CI for each desktop target.
+- [ ] P12-08 Add release notes/checklist for runtime package refresh, submodule state, and compatibility notes.
+- [ ] P12-09 Tighten package publishing guidance once the public wrapper API is real.
+
+### Exit Criteria
+
+- Desktop CI is reliable.
+- Packaging strategy is implemented rather than merely documented.

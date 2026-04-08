@@ -6,6 +6,8 @@ This roadmap defines the long-term implementation plan for `dart_tcod`: a Dart p
 
 The roadmap is intentionally phased. Each phase is small enough to implement, review, and validate independently. Later phases must not start before the runtime, ownership, packaging, and API boundaries from earlier phases are stable.
 
+Day-to-day execution tracking lives in `docs/libtcod_todo.md`. Keep the TODO aligned with this roadmap, but keep this file focused on phase scope and architecture.
+
 Primary initial target:
 
 - Dart Native desktop on Linux, macOS, and Windows.

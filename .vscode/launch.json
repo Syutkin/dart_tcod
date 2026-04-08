@@ -27,8 +27,20 @@
             "name": "Dart: Run all Tests",
             "type": "dart",
             "request": "launch",
-            "program": "${workspaceFolder}/test",
+            "program": "test",
             "cwd": "${workspaceFolder}"
+        },
+        {
+            "name": "Dart: Run Smoke Tests",
+            "type": "dart",
+            "request": "launch",
+            "noDebug": true,
+            "console": "terminal",
+            "program": "${workspaceFolder}/tool/run_smoke_tests.dart",
+            "cwd": "${workspaceFolder}",
+            "env": {
+                "DART_TCOD_NATIVE_SMOKE": "1"
+            }
         },
         {
             "name": "Dart: Run all Tests with Coverage",

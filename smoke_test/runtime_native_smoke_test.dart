@@ -16,17 +16,18 @@ typedef _SmokeHost = ({
   String packagedLibraryPath,
 });
 
-/// Enables the opt-in native smoke tests for opening vendored `libtcod`.
+/// Enables the opt-in smoke suite for opening vendored `libtcod`.
 ///
-/// These tests stay skipped during normal `dart test` runs because they depend
-/// on a host-compatible native binary under `tcod/` and intentionally exercise
-/// real dynamic-library loading.
+/// These tests live under `smoke_test/` on purpose so ordinary `dart test`
+/// runs stay focused on deterministic unit coverage. They depend on a
+/// host-compatible native binary under `tcod/` and intentionally exercise real
+/// dynamic-library loading.
 ///
 /// Run them explicitly with:
-/// `DART_TCOD_NATIVE_SMOKE=1 dart test test/runtime_native_smoke_test.dart`
+/// `DART_TCOD_NATIVE_SMOKE=1 dart test smoke_test/runtime_native_smoke_test.dart`
 ///
-/// Or include them in the full suite with:
-/// `DART_TCOD_NATIVE_SMOKE=1 dart test`
+/// Or include the whole smoke suite with:
+/// `DART_TCOD_NATIVE_SMOKE=1 dart test smoke_test`
 const _nativeSmokeFlag = 'DART_TCOD_NATIVE_SMOKE';
 
 void main() {

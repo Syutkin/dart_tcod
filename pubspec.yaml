@@ -1,14 +1,13 @@
 name: dart_tcod
-description: A starting point for Dart libraries or applications.
+description: Dart FFI bindings and safe wrappers for libtcod.
 version: 1.0.0
 # repository: https://github.com/my_org/my_repo
 
 environment:
   sdk: ^3.11.0
 
-# Add regular dependencies here.
 dependencies:
-  # path: ^1.9.0
+  ffi: ^2.1.4
 
 dev_dependencies:
   lints: ^6.0.0

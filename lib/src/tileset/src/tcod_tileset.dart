@@ -116,3 +116,11 @@ TcodTileset _loadTcodTileset({
     deleteNativeTileset,
   );
 }
+
+ffi.Pointer<bindings.TCOD_Tileset> nativeTilesetHandleForContext(
+  TcodTileset tileset, {
+  required String operation,
+}) {
+  tileset.ensureNotDisposed(operation);
+  return tileset._nativeTileset;
+}

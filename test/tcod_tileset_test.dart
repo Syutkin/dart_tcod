@@ -3,6 +3,7 @@ import 'dart:ffi' as ffi;
 
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
+import 'package:dart_tcod/src/example_support/example_support.dart';
 import 'package:dart_tcod/src/tileset/src/tcod_tileset.dart' as internal;
 import 'package:test/test.dart';
 
@@ -167,6 +168,87 @@ void main() {
                 'Could not load PNG.',
               ),
         ),
+      );
+    });
+
+    test('internal handle helper returns the live native pointer', () {
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'helper.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[0, 1, 2],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA05),
+        deleteNativeTileset: (_) {},
+      );
+
+      final nativePointer = internal.nativeTilesetHandleForContext(
+        tileset,
+        operation: 'create',
+      );
+
+      expect(nativePointer.address, 0xA05);
+    });
+
+    test('internal handle helper throws after dispose', () {
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'disposed.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[0, 1, 2],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA06),
+        deleteNativeTileset: (_) {},
+      );
+
+      tileset.dispose();
+
+      expect(
+        () => internal.nativeTilesetHandleForContext(
+          tileset,
+          operation: 'create',
+        ),
+        throwsA(
+          isA<TcodDisposedException>()
+              .having(
+                (error) => error.resourceType,
+                'resourceType',
+                'TcodTileset',
+              )
+              .having((error) => error.operation, 'operation', 'create'),
+        ),
+      );
+    });
+  });
+
+  group('example support', () {
+    test('buildExampleCharmap returns the first 256 code points', () {
+      final charmap = buildExampleCharmap();
+
+      expect(charmap.length, 256);
+      expect(charmap.first, 0);
+      expect(charmap.last, 255);
+    });
+
+    test('resolveExampleTilesetPath resolves the repo-local PNG path', () {
+      final path = resolveExampleTilesetPath(
+        Uri.parse('file:///workspace/dart-tcod/example/dart_tcod_example.dart'),
+        windows: false,
+      );
+
+      expect(
+        path,
+        '/workspace/dart-tcod/libtcod/data/fonts/terminal8x8_gs_ro.png',
       );
     });
   });

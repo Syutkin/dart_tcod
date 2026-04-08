@@ -3,6 +3,7 @@ import 'dart:ffi' as ffi;
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../runtime/src/tcod_library.dart';
 import '../../console/src/tcod_console.dart';
+import '../../tileset/src/tcod_tileset.dart';
 import '../../wrapper/wrapper.dart';
 import 'tcod_context_options.dart';
 import 'tcod_renderer_type.dart';
@@ -40,11 +41,13 @@ final class TcodContext extends OwnedNativeResource {
   factory TcodContext.create(
     TcodLibrary library, {
     required TcodContextOptions options,
+    TcodTileset? tileset,
   }) {
     final nativeCalls = TcodContextNativeCalls.fromLibrary(library);
     return _createTcodContext(
       nativeCalls: nativeCalls,
       options: options,
+      tileset: tileset,
       createNativeContext:
           ({
             required int columns,
@@ -106,9 +109,11 @@ TcodContext createTcodContextForTest({
   required CreateNativeContextCallback createNativeContext,
   required DeleteNativeContextCallback deleteNativeContext,
   PresentNativeConsoleCallback presentNativeConsole = _noopPresentNativeConsole,
+  TcodTileset? tileset,
 }) {
   return _createTcodContext(
     options: options,
+    tileset: tileset,
     createNativeContext: createNativeContext,
     deleteNativeContext: deleteNativeContext,
     presentNativeConsole: presentNativeConsole,
@@ -118,6 +123,7 @@ TcodContext createTcodContextForTest({
 TcodContext _createTcodContext({
   TcodContextNativeCalls? nativeCalls,
   required TcodContextOptions options,
+  TcodTileset? tileset,
   required CreateNativeContextCallback createNativeContext,
   required DeleteNativeContextCallback deleteNativeContext,
   PresentNativeConsoleCallback? presentNativeConsole,
@@ -138,7 +144,9 @@ TcodContext _createTcodContext({
     pixelWidth: pixelSize?.width ?? 0,
     pixelHeight: pixelSize?.height ?? 0,
     console: null,
-    tileset: null,
+    tileset: tileset == null
+        ? null
+        : nativeTilesetHandleForContext(tileset, operation: 'create'),
   );
   final presentCallback =
       presentNativeConsole ??

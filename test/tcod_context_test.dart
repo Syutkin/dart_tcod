@@ -5,6 +5,8 @@ import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
 import 'package:dart_tcod/src/console/src/tcod_console.dart'
     as internal_console;
 import 'package:dart_tcod/src/context/src/tcod_context.dart' as internal;
+import 'package:dart_tcod/src/tileset/src/tcod_tileset.dart'
+    as internal_tileset;
 import 'package:test/test.dart';
 
 void main() {
@@ -149,6 +151,69 @@ void main() {
       expect(captured!.pixelHeight, 600);
       expect(captured!.console, isNull);
       expect(captured!.tileset, isNull);
+    });
+
+    test('create mapping forwards an explicit tileset pointer', () {
+      _CapturedCreateArgs? captured;
+      final tileset = internal_tileset.loadTcodTilesetForTest(
+        path: 'terminal8x8.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[0, 1, 2],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA90),
+        deleteNativeTileset: (_) {},
+      );
+
+      final context = internal.createTcodContextForTest(
+        options: const TcodContextOptions(columns: 80, rows: 25),
+        tileset: tileset,
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) {
+              captured = _CapturedCreateArgs(
+                columns: columns,
+                rows: rows,
+                rendererType: rendererType,
+                vsync: vsync,
+                sdlWindowFlags: sdlWindowFlags,
+                windowTitle: windowTitle,
+                argv: argv,
+                windowX: windowX,
+                windowY: windowY,
+                windowXyDefined: windowXyDefined,
+                pixelWidth: pixelWidth,
+                pixelHeight: pixelHeight,
+                console: console,
+                tileset: tileset,
+              );
+              return ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x809);
+            },
+        deleteNativeContext: (_) {},
+      );
+
+      expect(context.options, const TcodContextOptions(columns: 80, rows: 25));
+      expect(captured, isNotNull);
+      expect(captured!.tileset?.address, 0xA90);
     });
 
     test(

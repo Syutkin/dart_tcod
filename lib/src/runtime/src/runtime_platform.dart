@@ -6,19 +6,13 @@ enum DesktopPlatform {
   const DesktopPlatform(this.displayName);
 
   final String displayName;
+}
 
-  String get bundledAssetDirectoryName => switch (this) {
-    DesktopPlatform.linux => 'linux',
-    DesktopPlatform.macos => 'macos',
-    DesktopPlatform.windows => 'windows',
-  };
+enum DesktopArchitecture {
+  x64('x64'),
+  arm64('arm64');
 
-  String get bundledLibraryFileName => switch (this) {
-    DesktopPlatform.linux => 'libtcod.so',
-    DesktopPlatform.macos => 'libtcod.dylib',
-    DesktopPlatform.windows => 'libtcod.dll',
-  };
+  const DesktopArchitecture(this.displayName);
 
-  String get bundledAssetRelativePath =>
-      'native/$bundledAssetDirectoryName/$bundledLibraryFileName';
+  final String displayName;
 }

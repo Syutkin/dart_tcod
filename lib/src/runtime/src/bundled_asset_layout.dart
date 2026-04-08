@@ -2,8 +2,78 @@ import 'dart:io';
 
 import 'runtime_platform.dart';
 
-const String bundledAssetsRootDirectory = 'native';
+const String bundledAssetsRootDirectory = 'tcod';
 const String bundledAssetName = 'libtcod';
+const String vendoredLibtcodVersion = '2.2.2';
+const String vendoredUnixLibraryName =
+    '$bundledAssetName.so.$vendoredLibtcodVersion';
+const String vendoredMacosLibraryName =
+    '$bundledAssetName.$vendoredLibtcodVersion.dylib';
+
+enum VendoredPackage {
+  linuxX64(
+    platform: DesktopPlatform.linux,
+    architecture: DesktopArchitecture.x64,
+    targetDirectorySuffix: 'x64-linux',
+    bundledLibraryRelativePath: 'lib/$vendoredUnixLibraryName',
+  ),
+  macosX64(
+    platform: DesktopPlatform.macos,
+    architecture: DesktopArchitecture.x64,
+    targetDirectorySuffix: 'x64-osx',
+    bundledLibraryRelativePath: 'lib/$vendoredMacosLibraryName',
+  ),
+  macosArm64(
+    platform: DesktopPlatform.macos,
+    architecture: DesktopArchitecture.arm64,
+    targetDirectorySuffix: 'arm64-osx',
+    bundledLibraryRelativePath: 'lib/$vendoredMacosLibraryName',
+  ),
+  windowsX64(
+    platform: DesktopPlatform.windows,
+    architecture: DesktopArchitecture.x64,
+    targetDirectorySuffix: 'x64-windows',
+    bundledLibraryRelativePath: 'bin/libtcod.dll',
+  );
+
+  const VendoredPackage({
+    required this.platform,
+    required this.architecture,
+    required this.targetDirectorySuffix,
+    required this.bundledLibraryRelativePath,
+  });
+
+  final DesktopPlatform platform;
+  final DesktopArchitecture architecture;
+  final String targetDirectorySuffix;
+  final String bundledLibraryRelativePath;
+
+  String get directoryName =>
+      '$bundledAssetName-$vendoredLibtcodVersion-$targetDirectorySuffix';
+
+  String get packageRootRelativePath => '$bundledAssetsRootDirectory/$directoryName';
+
+  String get bundledLibraryPath => '$packageRootRelativePath/$bundledLibraryRelativePath';
+}
+
+VendoredPackage? vendoredPackageForTarget(
+  DesktopPlatform platform, {
+  required DesktopArchitecture? architecture,
+}) {
+  if (architecture == null) {
+    return null;
+  }
+
+  return switch ((platform, architecture)) {
+    (DesktopPlatform.linux, DesktopArchitecture.x64) => VendoredPackage.linuxX64,
+    (DesktopPlatform.macos, DesktopArchitecture.x64) => VendoredPackage.macosX64,
+    (DesktopPlatform.macos, DesktopArchitecture.arm64) =>
+      VendoredPackage.macosArm64,
+    (DesktopPlatform.windows, DesktopArchitecture.x64) =>
+      VendoredPackage.windowsX64,
+    _ => null,
+  };
+}
 
 final class BundledAssetResolver {
   BundledAssetResolver({
@@ -26,8 +96,19 @@ final class BundledAssetResolver {
   final String _executableDirectoryPath;
   final bool Function(String path) _fileExists;
 
-  String? resolve(DesktopPlatform platform) {
-    for (final path in _candidatePaths(platform)) {
+  String? resolve(
+    DesktopPlatform platform, {
+    required DesktopArchitecture? architecture,
+  }) {
+    final vendoredPackage = vendoredPackageForTarget(
+      platform,
+      architecture: architecture,
+    );
+    if (vendoredPackage == null) {
+      return null;
+    }
+
+    for (final path in _candidatePaths(vendoredPackage)) {
       if (_fileExists(path)) {
         return path;
       }
@@ -35,12 +116,20 @@ final class BundledAssetResolver {
     return null;
   }
 
-  List<String> _candidatePaths(DesktopPlatform platform) {
-    final relativePath = platform.bundledAssetRelativePath;
+  List<String> _candidatePaths(VendoredPackage vendoredPackage) {
+    final relativePath = vendoredPackage.bundledLibraryPath;
 
     return <String>[
-      _resolvePath(_currentDirectoryPath, relativePath, platform: platform),
-      _resolvePath(_executableDirectoryPath, relativePath, platform: platform),
+      _resolvePath(
+        _currentDirectoryPath,
+        relativePath,
+        platform: vendoredPackage.platform,
+      ),
+      _resolvePath(
+        _executableDirectoryPath,
+        relativePath,
+        platform: vendoredPackage.platform,
+      ),
     ];
   }
 

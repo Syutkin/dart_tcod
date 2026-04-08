@@ -2,8 +2,9 @@ import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/runtime/src/bundled_asset_layout.dart';
 import 'package:dart_tcod/src/runtime/src/runtime_loader.dart';
 import 'package:dart_tcod/src/runtime/src/runtime_platform.dart';
-import 'package:test/test.dart';
 import 'dart:ffi';
+
+import 'package:test/test.dart';
 
 void main() {
   group('dart_tcod package', () {
@@ -22,7 +23,8 @@ void main() {
         },
         readEnvironment: (_) => '/env/libtcod.so',
         detectPlatform: () => DesktopPlatform.linux,
-        resolveBundledLibrary: (_) => '/bundled/libtcod.so',
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => '/bundled/libtcod.so',
       );
 
       loader.load(libraryPath: '/explicit/libtcod.so');
@@ -40,7 +42,8 @@ void main() {
         readEnvironment: (name) =>
             name == environmentLibraryPath ? '/env/libtcod.so' : null,
         detectPlatform: () => DesktopPlatform.linux,
-        resolveBundledLibrary: (_) => '/bundled/libtcod.so',
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => '/bundled/libtcod.so',
       );
 
       loader.load();
@@ -57,7 +60,8 @@ void main() {
         },
         readEnvironment: (_) => null,
         detectPlatform: () => DesktopPlatform.windows,
-        resolveBundledLibrary: (_) => r'C:\bundle\libtcod.dll',
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => r'C:\bundle\libtcod.dll',
       );
 
       loader.load();
@@ -70,7 +74,8 @@ void main() {
         openDynamicLibrary: (_) => DynamicLibrary.process(),
         readEnvironment: (_) => null,
         detectPlatform: () => null,
-        resolveBundledLibrary: (_) => null,
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => null,
       );
 
       expect(
@@ -90,7 +95,8 @@ void main() {
         openDynamicLibrary: (_) => throw ArgumentError('missing library'),
         readEnvironment: (_) => null,
         detectPlatform: () => DesktopPlatform.linux,
-        resolveBundledLibrary: (_) => null,
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => null,
       );
 
       expect(
@@ -120,7 +126,8 @@ void main() {
         },
         readEnvironment: (_) => null,
         detectPlatform: () => DesktopPlatform.linux,
-        resolveBundledLibrary: (_) => null,
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => null,
       );
 
       expect(
@@ -159,7 +166,8 @@ void main() {
         },
         readEnvironment: (_) => null,
         detectPlatform: () => DesktopPlatform.macos,
-        resolveBundledLibrary: (_) => null,
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => null,
       );
 
       expect(
@@ -196,7 +204,8 @@ void main() {
         },
         readEnvironment: (_) => null,
         detectPlatform: () => DesktopPlatform.windows,
-        resolveBundledLibrary: (_) => null,
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => null,
       );
 
       expect(
@@ -218,9 +227,11 @@ void main() {
   });
 
   group('BundledAssetResolver', () {
-    test('resolves a bundled asset from the current directory first', () {
+    test('resolves a vendored bundled asset from the current directory first', () {
+      final vendoredPackage = VendoredPackage.linuxX64;
+      final expectedPath = '/workspace/${vendoredPackage.bundledLibraryPath}';
       final existingPaths = <String>{
-        '/workspace/native/linux/libtcod.so',
+        expectedPath,
       };
       final resolver = BundledAssetResolver(
         currentDirectoryPath: '/workspace',
@@ -229,14 +240,19 @@ void main() {
       );
 
       expect(
-        resolver.resolve(DesktopPlatform.linux),
-        '/workspace/native/linux/libtcod.so',
+        resolver.resolve(
+          DesktopPlatform.linux,
+          architecture: DesktopArchitecture.x64,
+        ),
+        expectedPath,
       );
     });
 
     test('falls back to the executable directory when needed', () {
+      final vendoredPackage = VendoredPackage.macosX64;
+      final expectedPath = '/sdk/bin/${vendoredPackage.bundledLibraryPath}';
       final existingPaths = <String>{
-        '/sdk/bin/native/macos/libtcod.dylib',
+        expectedPath,
       };
       final resolver = BundledAssetResolver(
         currentDirectoryPath: '/workspace',
@@ -245,12 +261,20 @@ void main() {
       );
 
       expect(
-        resolver.resolve(DesktopPlatform.macos),
-        '/sdk/bin/native/macos/libtcod.dylib',
+        resolver.resolve(
+          DesktopPlatform.macos,
+          architecture: DesktopArchitecture.x64,
+        ),
+        expectedPath,
       );
     });
 
-    test('uses the canonical Windows bundled asset path', () {
+    test('uses the canonical Windows vendored asset path', () {
+      final vendoredPackage = VendoredPackage.windowsX64;
+      final windowsRelativePath = vendoredPackage.bundledLibraryPath.replaceAll(
+        '/',
+        r'\',
+      );
       final checkedPaths = <String>[];
       final resolver = BundledAssetResolver(
         currentDirectoryPath: r'C:\workspace',
@@ -261,13 +285,77 @@ void main() {
         },
       );
 
-      expect(resolver.resolve(DesktopPlatform.windows), isNull);
+      expect(
+        resolver.resolve(
+          DesktopPlatform.windows,
+          architecture: DesktopArchitecture.x64,
+        ),
+        isNull,
+      );
       expect(
         checkedPaths,
         equals(<String>[
-          r'C:\workspace\native\windows\libtcod.dll',
-          r'C:\dart-sdk\bin\native\windows\libtcod.dll',
+          'C:\\workspace\\$windowsRelativePath',
+          'C:\\dart-sdk\\bin\\$windowsRelativePath',
         ]),
+      );
+    });
+
+    test('selects the x64 macOS package on Intel', () {
+      final vendoredPackage = VendoredPackage.macosX64;
+      final expectedPath = '/workspace/${vendoredPackage.bundledLibraryPath}';
+      final existingPaths = <String>{
+        expectedPath,
+      };
+      final resolver = BundledAssetResolver(
+        currentDirectoryPath: '/workspace',
+        executableDirectoryPath: '/sdk/bin',
+        fileExists: existingPaths.contains,
+      );
+
+      expect(
+        resolver.resolve(
+          DesktopPlatform.macos,
+          architecture: DesktopArchitecture.x64,
+        ),
+        expectedPath,
+      );
+    });
+
+    test('selects the arm64 macOS package on Apple Silicon', () {
+      final vendoredPackage = VendoredPackage.macosArm64;
+      final expectedPath = '/workspace/${vendoredPackage.bundledLibraryPath}';
+      final existingPaths = <String>{
+        expectedPath,
+      };
+      final resolver = BundledAssetResolver(
+        currentDirectoryPath: '/workspace',
+        executableDirectoryPath: '/sdk/bin',
+        fileExists: existingPaths.contains,
+      );
+
+      expect(
+        resolver.resolve(
+          DesktopPlatform.macos,
+          architecture: DesktopArchitecture.arm64,
+        ),
+        expectedPath,
+      );
+    });
+
+    test('does not vend a Linux binary for unsupported desktop architectures', () {
+      final resolver = BundledAssetResolver(
+        currentDirectoryPath: '/workspace',
+        executableDirectoryPath: '/sdk/bin',
+        fileExists: (_) => true,
+      );
+
+      expect(
+        resolver.resolve(
+          DesktopPlatform.linux,
+          architecture: DesktopArchitecture.arm64,
+        ),
+        isNull,
       );
     });
   });

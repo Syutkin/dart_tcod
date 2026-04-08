@@ -8,7 +8,9 @@ import 'tcod_exception.dart';
 typedef DynamicLibraryOpener = DynamicLibrary Function(String path);
 typedef EnvironmentReader = String? Function(String name);
 typedef PlatformResolver = DesktopPlatform? Function();
-typedef BundledLibraryResolver = String? Function(DesktopPlatform platform);
+typedef ArchitectureResolver = DesktopArchitecture? Function();
+typedef BundledLibraryResolver =
+    String? Function(DesktopPlatform platform, DesktopArchitecture? architecture);
 
 const String environmentLibraryPath = 'DART_TCOD_LIB_PATH';
 
@@ -35,10 +37,12 @@ final class RuntimeLoader {
     required DynamicLibraryOpener openDynamicLibrary,
     required EnvironmentReader readEnvironment,
     required PlatformResolver detectPlatform,
+    required ArchitectureResolver detectArchitecture,
     required BundledLibraryResolver resolveBundledLibrary,
   })  : _openDynamicLibrary = openDynamicLibrary,
         _readEnvironment = readEnvironment,
         _detectPlatform = detectPlatform,
+        _detectArchitecture = detectArchitecture,
         _resolveBundledLibrary = resolveBundledLibrary;
 
   factory RuntimeLoader.system() {
@@ -57,13 +61,24 @@ final class RuntimeLoader {
         }
         return null;
       },
-      resolveBundledLibrary: BundledAssetResolver.system().resolve,
+      detectArchitecture: () => switch (Abi.current()) {
+        Abi.linuxX64 || Abi.macosX64 || Abi.windowsX64 => DesktopArchitecture.x64,
+        Abi.macosArm64 || Abi.windowsArm64 || Abi.linuxArm64 =>
+          DesktopArchitecture.arm64,
+        _ => null,
+      },
+      resolveBundledLibrary: (platform, architecture) =>
+          BundledAssetResolver.system().resolve(
+            platform,
+            architecture: architecture,
+          ),
     );
   }
 
   final DynamicLibraryOpener _openDynamicLibrary;
   final EnvironmentReader _readEnvironment;
   final PlatformResolver _detectPlatform;
+  final ArchitectureResolver _detectArchitecture;
   final BundledLibraryResolver _resolveBundledLibrary;
 
   DynamicLibrary load({String? libraryPath}) {
@@ -73,6 +88,7 @@ final class RuntimeLoader {
         'dart_tcod currently supports libtcod loading on Linux, macOS, and Windows only.',
       );
     }
+    final architecture = _detectArchitecture();
 
     final explicitPath = _normalizePath(libraryPath);
     if (explicitPath != null) {
@@ -91,7 +107,9 @@ final class RuntimeLoader {
       );
     }
 
-    final bundledLibraryPath = _normalizePath(_resolveBundledLibrary(platform));
+    final bundledLibraryPath = _normalizePath(
+      _resolveBundledLibrary(platform, architecture),
+    );
     if (bundledLibraryPath != null) {
       return _openSingle(
         bundledLibraryPath,

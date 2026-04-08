@@ -21,6 +21,8 @@ Before implementing any feature, read these sources in this order:
 
 If the roadmap and implementation diverge, preserve the roadmap order unless the user explicitly changes it.
 
+The repository-root `libtcod/` directory is a pinned git submodule. Treat its checked-out commit as intentional project state, and do not retarget or update that submodule unless the user explicitly asks for it.
+
 ## Required Workflow
 
 - Implement the roadmap strictly in milestone order.
@@ -94,6 +96,13 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 
 - Use `ffigen` to generate raw bindings from controlled C headers only.
 - Pin the input headers to the selected supported `libtcod` 2.2.x surface.
+- Read headers from the local upstream `libtcod/` checkout, not from system includes.
+- The `libtcod/` checkout is expected to come from the repository submodule, not from an ad hoc local clone.
+- Default header roots:
+  - public/header subset root: `libtcod/src/libtcod/`
+  - top-level umbrella header: `libtcod/src/libtcod.h`
+  - namespaced umbrella header: `libtcod/src/libtcod/libtcod.h`
+- Use the `libtcod/` checkout as the main local documentation source during binding work.
 - Generate only the subset required by the current milestone.
 - Keep generation reproducible through checked-in config or script under `tool/`.
 - Do not manually edit generated output except where generation tooling explicitly expects it.
@@ -105,6 +114,9 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 - Use hooks/native assets as the default packaging strategy for desktop binaries.
 - Keep system-install fallback working for local development and debugging.
 - Do not introduce per-platform asset naming drift; prefer stable cross-platform asset IDs and predictable binary file names.
+- Treat the extracted upstream release packages under `tcod/` as the source of truth for bundled runtime binaries.
+- Treat the pinned `libtcod/` submodule as the source of truth for headers and local documentation inputs.
+- Resolve bundled runtime libraries directly from the extracted package directories under `tcod/`, not from a normalized repacked vendor tree.
 
 ## Testing Rules
 

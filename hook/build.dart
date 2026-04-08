@@ -21,8 +21,20 @@ Future<void> main(List<String> args) async {
       return;
     }
 
+    final vendoredPackage = vendoredPackageForTarget(
+      platform,
+      architecture: switch (input.config.code.targetArchitecture) {
+        Architecture.x64 => DesktopArchitecture.x64,
+        Architecture.arm64 => DesktopArchitecture.arm64,
+        _ => null,
+      },
+    );
+    if (vendoredPackage == null) {
+      return;
+    }
+
     final bundledLibraryUri = input.packageRoot.resolve(
-      platform.bundledAssetRelativePath,
+      vendoredPackage.bundledLibraryPath,
     );
     if (!File.fromUri(bundledLibraryUri).existsSync()) {
       return;

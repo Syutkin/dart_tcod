@@ -15,13 +15,35 @@ The project is now desktop-first and targets Linux, macOS, and Windows equally. 
 
 The long-term goal is to support the main `libtcod` domains, including contexts, consoles, tilesets, events, colors, RNG, FOV, pathfinding, and related roguelike utilities. Features are added incrementally and documented in the project roadmap.
 
-## Bundled Binary Layout
+## Local Upstream Layout
 
-When testing bundled desktop binaries locally, place them here:
+Bundled runtime binaries and upstream source inputs are split on purpose:
 
-- `native/linux/libtcod.so`
-- `native/macos/libtcod.dylib`
-- `native/windows/libtcod.dll`
+- `tcod/` contains extracted upstream runtime packages used for bundled desktop binaries.
+- `libtcod/` is a pinned git submodule pointing at the upstream `libtcod` repository and is used as the source of headers and local docs for future FFI generation work.
+
+The runtime loader and build hook resolve bundled runtime binaries directly
+from platform-specific package directories under `tcod/`.
+
+The local upstream source checkout is expected at:
+
+- `libtcod/src/libtcod/` for headers
+- `libtcod/docs/` for upstream documentation sources
+
+Future `ffigen` setup should read headers from `libtcod/`, not from system
+include paths and not from the extracted runtime packages under `tcod/`.
+
+When cloning this repository, initialize the submodule as well:
+
+```bash
+git clone --recurse-submodules <repo>
+```
+
+or after an existing clone:
+
+```bash
+git submodule update --init --recursive
+```
 
 ## Project Docs
 

@@ -12,7 +12,7 @@ void main(List<String> args) {
     stderr.writeln('Failed to load libtcod.');
     stderr.writeln(error);
     stderr.writeln(
-      'Pass a library path as the first argument, set DART_TCOD_LIB_PATH, or place bundled binaries under native/<platform>/.',
+      'Pass a library path as the first argument, set DART_TCOD_LIB_PATH, or use extracted vendored packages under tcod/.',
     );
     exitCode = 1;
   }

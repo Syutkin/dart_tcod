@@ -175,6 +175,8 @@ Generate and stabilize the internal raw FFI layer for the first supported subset
 - Add `ffi` and `ffigen` dependencies.
 - Introduce a generation script under `tool/`.
 - Pin header inputs for the selected `libtcod` 2.2.x subset.
+- Read those headers from the local upstream `libtcod/` checkout under `libtcod/src/libtcod/`.
+- Use `libtcod/docs/` as the local upstream documentation source while defining the generated subset.
 - Generate bindings only for symbols needed by near-term phases.
 
 ### Safe Dart API

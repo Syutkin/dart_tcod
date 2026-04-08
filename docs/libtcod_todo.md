@@ -87,10 +87,9 @@ Status: partially complete. The repo has hook scaffolding and a documented bundl
 - [x] P2-08 Move bundled runtime assumptions to extracted packages under `tcod/`.
 - [x] P2-09 Validate that the hook emits the expected code assets for the current extracted package layout.
 - [x] P2-10 Add a guarded smoke check that a vendored runtime binary can actually be opened through the packaged path.
+- [x] P2-11 Decide how missing vendored targets should be reported in build and release workflows.
 
 ### Next
-
-- [ ] P2-11 Decide how missing vendored targets should be reported in build and release workflows.
 
 ### Later
 
@@ -101,6 +100,8 @@ Status: partially complete. The repo has hook scaffolding and a documented bundl
 
 - Desktop packaging direction is encoded in repo structure, package dependencies, and runtime seams.
 - Bundled asset behavior is validated rather than only documented.
+- Missing packaged binaries for supported vendored targets are treated as
+  release-blocking packaging errors.
 
 ## Phase 3: Generated Raw FFI Layer
 

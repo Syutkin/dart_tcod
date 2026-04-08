@@ -148,6 +148,9 @@ Introduce the packaging foundation for bundled desktop binaries via Dart hooks/n
 - Add hook helper dependencies in `pubspec.yaml`.
 - Define the asset naming policy and where per-platform bundled binaries will come from.
 - Keep system-installed fallback available during development.
+- Treat missing packaged binaries for supported vendored targets as build and
+  release-blocking packaging errors, while leaving unsupported targets outside
+  the vendored matrix as non-errors.
 
 ### Safe Dart API
 

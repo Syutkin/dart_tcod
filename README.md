@@ -25,6 +25,11 @@ Bundled runtime binaries and upstream source inputs are split on purpose:
 The runtime loader and build hook resolve bundled runtime binaries directly
 from platform-specific package directories under `tcod/`.
 
+For supported vendored targets in the current package matrix, those packaged
+binaries are required inputs for build and release validation. Missing
+packaged binaries under `tcod/` are treated as packaging errors, while targets
+outside the supported vendored matrix simply do not emit bundled assets.
+
 The local upstream source checkout is expected at:
 
 - `libtcod/src/libtcod/` for headers

@@ -1,4 +1,12 @@
 # Tooling
 
-This directory is reserved for future maintenance scripts such as `ffigen`
-generation helpers and other project tooling.
+This directory contains maintenance scripts and checked-in generation config for
+internal project tooling.
+
+Current tooling:
+
+- `tool/ffigen.yaml`: `ffigen` config for the internal raw `libtcod` bindings.
+- `tool/headers/tcod_ffi_shim.h`: shim header for the public C `libtcod`
+  surface used by internal raw generation.
+- `tool/generate_raw_bindings.dart`: reproducible entrypoint for regenerating
+  `lib/src/bindings/tcod.g.dart`.

@@ -1,0 +1,42 @@
+name: TcodBindings
+description: Bindings to libtcod C API.
+output: ../lib/src/bindings/tcod.g.dart
+preamble: |
+  // ignore_for_file: type=lint
+exclude-all-by-default: true
+comments:
+  style: any
+  length: brief
+use-supported-typedefs: true
+silence-enum-warning: true
+headers:
+  entry-points:
+    - headers/tcod_ffi_shim.h
+compiler-opts:
+  - -I../libtcod/src
+  - -I../libtcod/src/libtcod
+ignore-source-errors: true
+functions:
+  include:
+    - dart_tcod_.*
+    - TCOD_.*
+structs:
+  include:
+    - TCOD_.*
+    - SDL_.*
+  exclude:
+    - .*Internal.*
+unions:
+  include:
+    - TCOD_.*
+enums:
+  include:
+    - TCOD_.*
+macros:
+  include:
+    - TCOD_.*
+typedefs:
+  include:
+    - TCOD_.*
+    - SDL_.*
+    - colornum_t

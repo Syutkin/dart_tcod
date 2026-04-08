@@ -114,7 +114,7 @@ void main() {
               )
               .having(
                 (error) => error.toString(),
-                'toString',https://github.com/libtcod/libtcod
+                'toString',
                 contains('libtcod.so.2'),
               ),
         ),

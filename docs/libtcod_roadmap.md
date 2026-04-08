@@ -4,13 +4,14 @@
 
 This roadmap defines the long-term implementation plan for `dart_tcod`: a Dart package that exposes `libtcod` through `dart:ffi`, with generated raw bindings kept internal and a thin, safe public Dart API layered on top.
 
-The roadmap is intentionally phased. Each phase is small enough to implement, review, and validate independently. Later phases must not start before the runtime, ownership, and API boundaries from earlier phases are stable.
+The roadmap is intentionally phased. Each phase is small enough to implement, review, and validate independently. Later phases must not start before the runtime, ownership, packaging, and API boundaries from earlier phases are stable.
 
 Primary initial target:
 
-- Dart Native on Linux.
+- Dart Native desktop on Linux, macOS, and Windows.
 - `libtcod` 2.2.x.
 - Public API style: safe object wrappers over internal raw FFI.
+- Native delivery: bundled binaries via Dart hooks/native assets, plus optional system-installed fallback.
 
 ## Principles
 
@@ -20,11 +21,13 @@ Primary initial target:
 - Make native resource ownership explicit and testable.
 - Add tests and docs alongside every milestone.
 - Keep examples aligned with implemented functionality only.
+- Treat Linux, macOS, and Windows as equal desktop targets for runtime and core milestones.
 
 ## Terminology
 
 - `raw bindings`: generated `dart:ffi` declarations mirroring selected C API.
 - `safe wrappers`: public Dart classes hiding pointers, allocation details, and ABI concerns.
+- `bundled assets`: desktop dynamic libraries produced or staged through Dart hooks/native assets.
 - `Context`: `libtcod` presentation/runtime object used to present consoles.
 - `Console`: tile grid storing chars and colors.
 - `Tileset`: font/tile resource used by a `Context`.
@@ -33,25 +36,25 @@ Primary initial target:
 
 ```text
 Phase 0  Project foundation
-  -> Phase 1  Native loading and runtime contracts
-    -> Phase 2  Generated raw FFI layer
-      -> Phase 3  Shared wrapper infrastructure
-        -> Phase 4  Console / Context / Tileset core
-          -> Phase 5  Input and event APIs
-          -> Phase 6  Colors, chars, text utilities
-          -> Phase 7  RNG
-          -> Phase 8  Map / FOV
-          -> Phase 9  Pathfinding
-          -> Phase 10 BSP / Noise / Heightmap / Image
-        -> Phase 11 Examples, CI, packaging, platform expansion
+  -> Phase 1  Desktop runtime loader
+    -> Phase 2  Hooks/native-assets packaging foundation
+      -> Phase 3  Generated raw FFI layer
+        -> Phase 4  Shared wrapper infrastructure
+          -> Phase 5  Console / Context / Tileset core
+            -> Phase 6  Input and event APIs
+            -> Phase 7  Colors, chars, text utilities
+            -> Phase 8  RNG
+            -> Phase 9  Map / FOV
+            -> Phase 10 Pathfinding
+            -> Phase 11 BSP / Noise / Heightmap / Image
+          -> Phase 12 Examples, CI, packaging, release management
 ```
 
 ## Not In Early Milestones
 
-The following items are explicitly deferred until the core runtime and console stack is stable:
+The following items are explicitly deferred until the runtime, packaging, and core console stack are stable:
 
 - Broad public export of generated raw FFI symbols.
-- Multi-platform packaging and bundled native binaries.
 - High-level gameplay helpers beyond direct `libtcod` concepts.
 - Large utility layers that reinterpret `libtcod` semantics.
 - Experimental APIs without a clear resource ownership model.
@@ -60,7 +63,7 @@ The following items are explicitly deferred until the core runtime and console s
 
 ### Goal
 
-Prepare the Dart package so later FFI work has a stable structure, naming convention, and documentation baseline.
+Prepare the Dart package so later FFI and desktop packaging work has a stable structure, naming convention, and documentation baseline.
 
 ### User-visible outcome
 
@@ -69,8 +72,8 @@ Prepare the Dart package so later FFI work has a stable structure, naming conven
 
 ### Internal work
 
-- Establish `docs/`, `lib/src/`, `tool/`, and `test/` conventions.
-- Reserve internal namespaces for raw bindings, loading, memory, and wrappers.
+- Establish `docs/`, `lib/src/`, `tool/`, `hook/`, and `test/` conventions.
+- Reserve internal namespaces for raw bindings, loading, memory, wrappers, and platform packaging.
 - Define baseline terminology and phase order.
 
 ### Public API scope
@@ -90,21 +93,21 @@ Prepare the Dart package so later FFI work has a stable structure, naming conven
 - Docs are present and consistent.
 - File structure conventions are agreed and documented.
 
-## Phase 1: Native Loading and Runtime Contracts
+## Phase 1: Desktop Runtime Loader
 
 ### Goal
 
-Create the loader and runtime policy for locating and opening `libtcod` on Linux.
+Create the cross-platform runtime policy for locating and opening `libtcod` on Linux, macOS, and Windows.
 
 ### User-visible outcome
 
-- A Dart entry point can attempt to load `libtcod` and fail with clear diagnostics.
+- A Dart entry point can attempt to load `libtcod` on all three desktop platforms and fail with clear diagnostics.
 
 ### Raw/native work
 
 - Implement dynamic library discovery policy.
-- Support explicit `libraryPath`, environment override, and default library names.
-- Normalize loader errors into project-specific exceptions.
+- Support explicit `libraryPath`, environment override, bundled native-asset lookup hook, and system fallback names.
+- Introduce platform-aware naming and error handling.
 
 ### Safe Dart API
 
@@ -114,20 +117,50 @@ Create the loader and runtime policy for locating and opening `libtcod` on Linux
 ### Test strategy
 
 - Unit tests for path precedence and error text.
+- Unit tests for Linux, macOS, and Windows default-name resolution.
 - Tests for unsupported platform handling.
-- Tests for repeated load behavior if a singleton or cache is used.
 
 ### Risks
 
-- Linux distro differences in library naming and linker paths.
+- Platform-specific differences in library naming and linker behavior.
 - Confusing error messages when transitive native dependencies are missing.
 
 ### Done criteria
 
-- Loader behavior is deterministic and documented.
-- A caller can distinguish “library not found” from “symbol load failed”.
+- Loader behavior is deterministic.
+- A caller can distinguish explicit-path failure, bundled-asset failure, and system fallback failure through diagnostics.
 
-## Phase 2: Generated Raw FFI Layer
+## Phase 2: Hooks/Native-Assets Packaging Foundation
+
+### Goal
+
+Introduce the packaging foundation for bundled desktop binaries via Dart hooks/native assets.
+
+### User-visible outcome
+
+- The package contains build-hook scaffolding and a documented asset strategy for all three desktop platforms.
+
+### Raw/native work
+
+- Add `hook/build.dart`.
+- Add hook helper dependencies in `pubspec.yaml`.
+- Define the asset naming policy and where per-platform bundled binaries will come from.
+- Keep system-installed fallback available during development.
+
+### Safe Dart API
+
+- No new public surface beyond the runtime loader.
+
+### Test strategy
+
+- Hook script compiles and does not break `dart test` or `dart run`.
+- Loader unit tests can inject bundled-asset paths independent of real binaries.
+
+### Done criteria
+
+- Desktop packaging direction is encoded in repo structure, package dependencies, and runtime seams.
+
+## Phase 3: Generated Raw FFI Layer
 
 ### Goal
 
@@ -163,7 +196,7 @@ Generate and stabilize the internal raw FFI layer for the first supported subset
 - Bindings regenerate cleanly.
 - Generated code remains internal and consumable by wrapper code.
 
-## Phase 3: Shared Wrapper Infrastructure
+## Phase 4: Shared Wrapper Infrastructure
 
 ### Goal
 
@@ -200,15 +233,15 @@ Build the reusable Dart-side machinery needed by all safe wrappers.
 
 - All future wrapper types can use the same lifecycle and error model.
 
-## Phase 4: Console / Context / Tileset Core
+## Phase 5: Console / Context / Tileset Core
 
 ### Goal
 
-Deliver the first real vertical slice: open a context, create a console, draw tiles, and present them.
+Deliver the first real vertical slice: open a context, create a console, draw tiles, and present them across all three desktop platforms.
 
 ### User-visible outcome
 
-- A Linux example can open a window and draw simple content with `libtcod`.
+- A desktop example can open a window and draw simple content with `libtcod`.
 
 ### Raw/native work
 
@@ -241,7 +274,7 @@ Deferred within this phase:
 
 - Unit tests for parameter validation and wrapper lifecycle.
 - Integration tests, guarded by environment availability, for creating and disposing context/console/tileset.
-- Example-based manual validation for a visible render cycle.
+- Example-based manual validation for Linux, macOS, and Windows.
 
 ### Risks
 
@@ -250,10 +283,10 @@ Deferred within this phase:
 
 ### Done criteria
 
-- A minimal example renders successfully on Linux.
+- A minimal example renders successfully on all three desktop platforms.
 - Public API for core rendering concepts is documented and stable enough for follow-on phases.
 
-## Phase 5: Input and Event APIs
+## Phase 6: Input and Event APIs
 
 ### Goal
 
@@ -292,7 +325,7 @@ Deferred:
 
 - A basic app loop can present frames and handle exit/input conditions.
 
-## Phase 6: Colors, Chars, and Text Utilities
+## Phase 7: Colors, Chars, and Text Utilities
 
 ### Goal
 
@@ -325,7 +358,7 @@ Fill in the most commonly used console manipulation helpers without widening the
 
 - Common single-console drawing workflows no longer require raw concepts.
 
-## Phase 7: RNG
+## Phase 8: RNG
 
 ### Goal
 
@@ -358,7 +391,7 @@ Expose `libtcod` random number generation with explicit ownership and determinis
 
 - Consumers can use RNG safely without touching raw pointers.
 
-## Phase 8: Map / FOV
+## Phase 9: Map / FOV
 
 ### Goal
 
@@ -391,7 +424,7 @@ Add the map representation and field-of-view APIs central to roguelike use cases
 
 - A sample map and FOV scenario is covered by tests and example code.
 
-## Phase 9: Pathfinding
+## Phase 10: Pathfinding
 
 ### Goal
 
@@ -424,7 +457,7 @@ Expose A* and related pathfinding support in a wrapper API that is predictable f
 
 - Core pathfinding workflows are available without exposing callback-heavy raw APIs.
 
-## Phase 10: BSP / Noise / Heightmap / Image
+## Phase 11: BSP / Noise / Heightmap / Image
 
 ### Goal
 
@@ -462,11 +495,11 @@ Expand into the broader procedural-generation and utility modules once the base 
 
 - Each subsystem is released only after it has its own tests, docs, and wrapper conventions.
 
-## Phase 11: Examples, CI, Packaging, and Platform Expansion
+## Phase 12: Examples, CI, Packaging, and Release Management
 
 ### Goal
 
-Turn the implementation into a maintainable package with reliable validation and a path to broader platform support.
+Turn the implementation into a maintainable package with reliable validation and desktop release discipline.
 
 ### User-visible outcome
 
@@ -474,9 +507,9 @@ Turn the implementation into a maintainable package with reliable validation and
 
 ### Raw/native work
 
-- Add CI jobs for analysis, unit tests, and native-enabled integration coverage where feasible.
-- Decide whether and how to support bundled native binaries or build-from-source workflows later.
-- Evaluate macOS and Windows after Linux is stable.
+- Add CI jobs for analysis, unit tests, and native-enabled integration coverage on Linux, macOS, and Windows.
+- Validate bundled-binary production and loading for all three platforms.
+- Refine release packaging and compatibility notes.
 
 ### Safe Dart API
 
@@ -490,12 +523,12 @@ Turn the implementation into a maintainable package with reliable validation and
 
 ### Risks
 
-- Platform expansion can force loader and packaging redesign.
+- Desktop packaging and release pipelines can force loader and packaging redesign.
 
 ### Done criteria
 
-- Linux path is reliable in CI.
-- Packaging strategy for future platforms is documented before implementation starts.
+- Desktop CI is reliable.
+- Packaging strategy is implemented rather than merely documented.
 
 ## Milestone Delivery Rules
 
@@ -506,18 +539,20 @@ Every implementation milestone must:
 - add or adjust tests before the milestone is considered complete
 - avoid exporting raw bindings publicly unless the roadmap explicitly calls for it
 - preserve terminology and lifecycle rules from earlier phases
+- maintain desktop parity unless a milestone explicitly documents a temporary exception
 
 ## Suggested First Small Steps
 
 These are the first coding tasks to cut from the roadmap:
 
 1. Introduce internal folder structure and package metadata cleanup.
-2. Implement Linux dynamic loader and loader tests.
-3. Add `ffi` and `ffigen`, plus a reproducible generation script.
-4. Generate the first raw binding subset for context/console/tileset.
-5. Add exception and disposal infrastructure.
-6. Build the first `TcodContext`, `TcodConsole`, and `TcodTileset` wrappers.
-7. Add a minimal render example and integration smoke test.
+2. Implement desktop-aware runtime loader and loader tests.
+3. Add hooks/native-assets scaffolding and bundled-asset seams.
+4. Add `ffi` and `ffigen`, plus a reproducible generation script.
+5. Generate the first raw binding subset for context/console/tileset.
+6. Add exception and disposal infrastructure.
+7. Build the first `TcodContext`, `TcodConsole`, and `TcodTileset` wrappers.
+8. Add a minimal render example and integration smoke tests for all three desktop platforms.
 
 ## Source Documentation
 
@@ -527,6 +562,8 @@ Use these as the primary references while implementing the roadmap:
 - `libtcod` documentation root: <https://libtcod.readthedocs.io/en/latest/>
 - `libtcod` context API: <https://libtcod.readthedocs.io/en/stable/api/context.html>
 - `libtcod` console API: <https://libtcod.readthedocs.io/en/latest/core/console.html>
+- Dart hooks/native assets: <https://dart.dev/tools/hooks>
+- Dart `@Native` asset binding: <https://api.dart.dev/dart-ffi/Native-class.html>
 - Dart C interop guide: <https://dart.dev/interop/c-interop>
 - Dart `dart:ffi` API reference: <https://api.dart.dev/dart-ffi/>
 - `ffigen` package docs: <https://pub.dev/packages/ffigen>

@@ -1,5 +1,6 @@
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/runtime/src/runtime_loader.dart';
+import 'package:dart_tcod/src/runtime/src/runtime_platform.dart';
 import 'package:test/test.dart';
 import 'dart:ffi';
 
@@ -19,7 +20,8 @@ void main() {
           return DynamicLibrary.process();
         },
         readEnvironment: (_) => '/env/libtcod.so',
-        isLinux: () => true,
+        detectPlatform: () => DesktopPlatform.linux,
+        resolveBundledLibrary: (_) => '/bundled/libtcod.so',
       );
 
       loader.load(libraryPath: '/explicit/libtcod.so');
@@ -35,8 +37,9 @@ void main() {
           return DynamicLibrary.process();
         },
         readEnvironment: (name) =>
-            name == 'DART_TCOD_LIB_PATH' ? '/env/libtcod.so' : null,
-        isLinux: () => true,
+            name == environmentLibraryPath ? '/env/libtcod.so' : null,
+        detectPlatform: () => DesktopPlatform.linux,
+        resolveBundledLibrary: (_) => '/bundled/libtcod.so',
       );
 
       loader.load();
@@ -44,11 +47,29 @@ void main() {
       expect(openedPaths, equals(<String>['/env/libtcod.so']));
     });
 
+    test('bundled native asset wins when explicit path and env are absent', () {
+      final openedPaths = <String>[];
+      final loader = RuntimeLoader(
+        openDynamicLibrary: (path) {
+          openedPaths.add(path);
+          return DynamicLibrary.process();
+        },
+        readEnvironment: (_) => null,
+        detectPlatform: () => DesktopPlatform.windows,
+        resolveBundledLibrary: (_) => r'C:\bundle\libtcod.dll',
+      );
+
+      loader.load();
+
+      expect(openedPaths, equals(<String>[r'C:\bundle\libtcod.dll']));
+    });
+
     test('throws a load exception on unsupported platforms', () {
       final loader = RuntimeLoader(
         openDynamicLibrary: (_) => DynamicLibrary.process(),
         readEnvironment: (_) => null,
-        isLinux: () => false,
+        detectPlatform: () => null,
+        resolveBundledLibrary: (_) => null,
       );
 
       expect(
@@ -57,7 +78,7 @@ void main() {
           isA<TcodLoadException>().having(
             (error) => error.message,
             'message',
-            contains('Linux only'),
+            contains('Linux, macOS, and Windows only'),
           ),
         ),
       );
@@ -67,7 +88,8 @@ void main() {
       final loader = RuntimeLoader(
         openDynamicLibrary: (_) => throw ArgumentError('missing library'),
         readEnvironment: (_) => null,
-        isLinux: () => true,
+        detectPlatform: () => DesktopPlatform.linux,
+        resolveBundledLibrary: (_) => null,
       );
 
       expect(
@@ -88,7 +110,7 @@ void main() {
       );
     });
 
-    test('includes attempted default names when default resolution fails', () {
+    test('includes attempted Linux default names when default resolution fails', () {
       final openedPaths = <String>[];
       final loader = RuntimeLoader(
         openDynamicLibrary: (path) {
@@ -96,7 +118,8 @@ void main() {
           throw StateError('cannot open $path');
         },
         readEnvironment: (_) => null,
-        isLinux: () => true,
+        detectPlatform: () => DesktopPlatform.linux,
+        resolveBundledLibrary: (_) => null,
       );
 
       expect(
@@ -123,6 +146,72 @@ void main() {
       expect(
         openedPaths,
         equals(<String>['libtcod.so', 'libtcod.so.1', 'libtcod.so.2']),
+      );
+    });
+
+    test('includes attempted macOS default names when default resolution fails', () {
+      final openedPaths = <String>[];
+      final loader = RuntimeLoader(
+        openDynamicLibrary: (path) {
+          openedPaths.add(path);
+          throw StateError('cannot open $path');
+        },
+        readEnvironment: (_) => null,
+        detectPlatform: () => DesktopPlatform.macos,
+        resolveBundledLibrary: (_) => null,
+      );
+
+      expect(
+        loader.load,
+        throwsA(
+          isA<TcodLoadException>().having(
+            (error) => error.attemptedSources,
+            'attemptedSources',
+            equals(<String>[
+              'libtcod.dylib',
+              'libtcod.1.dylib',
+              'libtcod.2.dylib',
+            ]),
+          ),
+        ),
+      );
+
+      expect(
+        openedPaths,
+        equals(<String>[
+          'libtcod.dylib',
+          'libtcod.1.dylib',
+          'libtcod.2.dylib',
+        ]),
+      );
+    });
+
+    test('includes attempted Windows default names when default resolution fails', () {
+      final openedPaths = <String>[];
+      final loader = RuntimeLoader(
+        openDynamicLibrary: (path) {
+          openedPaths.add(path);
+          throw StateError('cannot open $path');
+        },
+        readEnvironment: (_) => null,
+        detectPlatform: () => DesktopPlatform.windows,
+        resolveBundledLibrary: (_) => null,
+      );
+
+      expect(
+        loader.load,
+        throwsA(
+          isA<TcodLoadException>().having(
+            (error) => error.attemptedSources,
+            'attemptedSources',
+            equals(<String>['libtcod.dll', 'tcod.dll']),
+          ),
+        ),
+      );
+
+      expect(
+        openedPaths,
+        equals(<String>['libtcod.dll', 'tcod.dll']),
       );
     });
   });

@@ -13,6 +13,8 @@ Before implementing any feature, read these sources in this order:
    - `libtcod` docs: <https://libtcod.readthedocs.io/en/latest/>
    - `libtcod` context API: <https://libtcod.readthedocs.io/en/stable/api/context.html>
    - `libtcod` console API: <https://libtcod.readthedocs.io/en/latest/core/console.html>
+   - Dart hooks/native assets: <https://dart.dev/tools/hooks>
+   - Dart `@Native` asset binding: <https://api.dart.dev/dart-ffi/Native-class.html>
    - Dart C interop guide: <https://dart.dev/interop/c-interop>
    - Dart `dart:ffi` API reference: <https://api.dart.dev/dart-ffi/>
    - `ffigen` docs: <https://pub.dev/packages/ffigen>
@@ -29,6 +31,7 @@ If the roadmap and implementation diverge, preserve the roadmap order unless the
 - Add tests for each new capability.
 - Update examples and docs whenever public behavior changes.
 - Prefer stability of lifecycle and ownership rules over feature count.
+- Treat Linux, macOS, and Windows as equal desktop targets for runtime and core milestones.
 
 ## Public API Rules
 
@@ -41,7 +44,7 @@ If the roadmap and implementation diverge, preserve the roadmap order unless the
   - `TcodTileset`
   - value types such as `TcodColor`
 - Public API additions must map clearly to a supported `libtcod` concept.
-- Convenience helpers are allowed only when they remove repetitive unsafe interop details without redefining `libtcod` semantics.
+- Avoid platform-specific public API unless an upstream incompatibility makes it unavoidable.
 
 ## Naming Conventions
 
@@ -72,13 +75,20 @@ If the roadmap and implementation diverge, preserve the roadmap order unless the
 
 ## Loader Policy
 
-For Linux-first implementation, the loader should resolve `libtcod` in this order:
+For desktop support, the loader should resolve `libtcod` in this order:
 
 1. Explicit `libraryPath` argument.
 2. Environment override such as `DART_TCOD_LIB_PATH`.
-3. Default shared library names and system loader resolution.
+3. Bundled native asset for the current platform.
+4. Default system library names for the current platform.
 
-Do not add bundled binaries or build-from-source packaging unless the roadmap phase explicitly requires it.
+Platform fallback names:
+
+- Linux: `libtcod.so`, `libtcod.so.1`, `libtcod.so.2`
+- macOS: `libtcod.dylib`, `libtcod.1.dylib`, `libtcod.2.dylib`
+- Windows: `libtcod.dll`, `tcod.dll`
+
+Bundled binaries via Dart hooks/native assets are the primary delivery path. System-installed `libtcod` remains an optional override and fallback.
 
 ## FFI Generation Rules
 
@@ -88,9 +98,18 @@ Do not add bundled binaries or build-from-source packaging unless the roadmap ph
 - Keep generation reproducible through checked-in config or script under `tool/`.
 - Do not manually edit generated output except where generation tooling explicitly expects it.
 
+## Native Asset Rules
+
+- Keep hook scripts in `hook/`.
+- Put hook helper dependencies in normal `dependencies`, not `dev_dependencies`.
+- Use hooks/native assets as the default packaging strategy for desktop binaries.
+- Keep system-install fallback working for local development and debugging.
+- Do not introduce per-platform asset naming drift; prefer stable cross-platform asset IDs and predictable binary file names.
+
 ## Testing Rules
 
 - Add unit tests for all loader logic, lifecycle rules, and argument validation.
+- Add branch coverage for Linux, macOS, and Windows loader behavior.
 - Add native-enabled integration tests only for features already implemented.
 - Guard integration tests when the native library or runtime environment is unavailable.
 - Do not skip tests silently; document why a test is guarded or deferred.
@@ -107,7 +126,6 @@ Do not add bundled binaries or build-from-source packaging unless the roadmap ph
 Until the roadmap explicitly reaches later phases, avoid:
 
 - public raw binding exports
-- broad multi-platform packaging work
 - large utility/helper layers unrelated to direct `libtcod` concepts
 - speculative abstractions for callbacks, async flows, or framework integration
 
@@ -117,7 +135,7 @@ Stop and ask the user before proceeding if:
 
 - upstream `libtcod` behavior is ambiguous and would force a public API choice
 - a milestone requires breaking the documented lifecycle model
-- Linux-only assumptions no longer hold for the requested change
+- desktop parity would be broken by a platform-specific change
 - a requested feature depends on deferred roadmap work and would skip prerequisites
 - repository state contains conflicting user edits in the same files or subsystem
 
@@ -125,10 +143,10 @@ Stop and ask the user before proceeding if:
 
 When continuing implementation from this point, start with:
 
-1. internal package structure for raw bindings and wrappers
-2. Linux loader and related tests
+1. desktop-aware runtime loader and tests
+2. hooks/native-asset scaffolding
 3. `ffi` and `ffigen` setup
 4. first context/console/tileset binding slice
 5. wrapper lifecycle and exception layer
 
-Do not jump ahead to FOV, pathfinding, BSP, noise, or packaging work before the core console/context slice is working and tested.
+Do not jump ahead to FOV, pathfinding, BSP, or noise work before the core console/context slice is working and tested across desktop targets.

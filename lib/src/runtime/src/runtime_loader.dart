@@ -1,44 +1,75 @@
 import 'dart:ffi';
 import 'dart:io';
 
+import 'runtime_platform.dart';
 import 'tcod_exception.dart';
 
 typedef DynamicLibraryOpener = DynamicLibrary Function(String path);
 typedef EnvironmentReader = String? Function(String name);
-typedef PlatformChecker = bool Function();
+typedef PlatformResolver = DesktopPlatform? Function();
+typedef BundledLibraryResolver = String? Function(DesktopPlatform platform);
 
-const String _environmentLibraryPath = 'DART_TCOD_LIB_PATH';
-const List<String> _defaultLinuxLibraryNames = <String>[
-  'libtcod.so',
-  'libtcod.so.1',
-  'libtcod.so.2',
-];
+const String environmentLibraryPath = 'DART_TCOD_LIB_PATH';
+
+const Map<DesktopPlatform, List<String>> _defaultLibraryNames =
+    <DesktopPlatform, List<String>>{
+      DesktopPlatform.linux: <String>[
+        'libtcod.so',
+        'libtcod.so.1',
+        'libtcod.so.2',
+      ],
+      DesktopPlatform.macos: <String>[
+        'libtcod.dylib',
+        'libtcod.1.dylib',
+        'libtcod.2.dylib',
+      ],
+      DesktopPlatform.windows: <String>[
+        'libtcod.dll',
+        'tcod.dll',
+      ],
+    };
 
 final class RuntimeLoader {
   RuntimeLoader({
     required DynamicLibraryOpener openDynamicLibrary,
     required EnvironmentReader readEnvironment,
-    required PlatformChecker isLinux,
+    required PlatformResolver detectPlatform,
+    required BundledLibraryResolver resolveBundledLibrary,
   })  : _openDynamicLibrary = openDynamicLibrary,
         _readEnvironment = readEnvironment,
-        _isLinux = isLinux;
+        _detectPlatform = detectPlatform,
+        _resolveBundledLibrary = resolveBundledLibrary;
 
   factory RuntimeLoader.system() {
     return RuntimeLoader(
       openDynamicLibrary: DynamicLibrary.open,
       readEnvironment: (name) => Platform.environment[name],
-      isLinux: () => Platform.isLinux,
+      detectPlatform: () {
+        if (Platform.isLinux) {
+          return DesktopPlatform.linux;
+        }
+        if (Platform.isMacOS) {
+          return DesktopPlatform.macos;
+        }
+        if (Platform.isWindows) {
+          return DesktopPlatform.windows;
+        }
+        return null;
+      },
+      resolveBundledLibrary: (_) => null,
     );
   }
 
   final DynamicLibraryOpener _openDynamicLibrary;
   final EnvironmentReader _readEnvironment;
-  final PlatformChecker _isLinux;
+  final PlatformResolver _detectPlatform;
+  final BundledLibraryResolver _resolveBundledLibrary;
 
   DynamicLibrary load({String? libraryPath}) {
-    if (!_isLinux()) {
+    final platform = _detectPlatform();
+    if (platform == null) {
       throw const TcodLoadException(
-        'dart_tcod currently supports loading libtcod on Linux only.',
+        'dart_tcod currently supports libtcod loading on Linux, macOS, and Windows only.',
       );
     }
 
@@ -48,16 +79,29 @@ final class RuntimeLoader {
     }
 
     final environmentPath = _normalizePath(
-      _readEnvironment(_environmentLibraryPath),
+      _readEnvironment(environmentLibraryPath),
     );
     if (environmentPath != null) {
       return _openSingle(
         environmentPath,
-        attemptedSources: <String>['$_environmentLibraryPath=$environmentPath'],
+        attemptedSources: <String>[
+          '$environmentLibraryPath=$environmentPath',
+        ],
       );
     }
 
-    return _openFirstAvailable(_defaultLinuxLibraryNames);
+    final bundledLibraryPath = _normalizePath(_resolveBundledLibrary(platform));
+    if (bundledLibraryPath != null) {
+      return _openSingle(
+        bundledLibraryPath,
+        attemptedSources: <String>['bundled:$bundledLibraryPath'],
+      );
+    }
+
+    return _openFirstAvailable(
+      _defaultLibraryNames[platform]!,
+      platform: platform,
+    );
   }
 
   DynamicLibrary _openSingle(
@@ -75,7 +119,10 @@ final class RuntimeLoader {
     }
   }
 
-  DynamicLibrary _openFirstAvailable(List<String> candidates) {
+  DynamicLibrary _openFirstAvailable(
+    List<String> candidates, {
+    required DesktopPlatform platform,
+  }) {
     final attemptedSources = <String>[];
     Object? lastError;
 
@@ -89,7 +136,7 @@ final class RuntimeLoader {
     }
 
     throw TcodLoadException(
-      'Failed to load libtcod from default Linux library names.',
+      'Failed to load libtcod from default ${platform.displayName} library names.',
       attemptedSources: attemptedSources,
       cause: lastError,
     );

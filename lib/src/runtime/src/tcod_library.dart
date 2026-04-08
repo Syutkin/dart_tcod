@@ -8,7 +8,7 @@ final class TcodLibrary {
 
   final DynamicLibrary _library;
 
-  /// Loads the native `libtcod` library on Linux.
+  /// Loads the native `libtcod` library on Linux, macOS, or Windows.
   static TcodLibrary load({String? libraryPath}) {
     final loader = RuntimeLoader.system();
     final library = loader.load(libraryPath: libraryPath);

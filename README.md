@@ -2,13 +2,14 @@
 
 `dart_tcod` is an early-stage Dart package for building `dart:ffi` bindings and safe Dart wrappers around [`libtcod`](https://github.com/libtcod/libtcod).
 
-The project is currently roadmap-driven and Linux-first. The implementation starts with the native loading/runtime foundation and then expands through small, reviewable milestones toward broader `libtcod` coverage.
+The project is now desktop-first and targets Linux, macOS, and Windows equally. The implementation starts with cross-platform loading/runtime foundations, bundled native-asset scaffolding, and then expands through small, reviewable milestones toward broader `libtcod` coverage.
 
 ## Status
 
 - Early development.
-- Initial target: Dart Native on Linux.
+- Initial target: Dart Native desktop on Linux, macOS, and Windows.
 - Planned API style: internal raw FFI bindings plus a thin, safe public Dart layer.
+- Native delivery direction: bundled binaries via Dart hooks/native assets, with optional system-installed fallback.
 
 ## Scope
 

@@ -183,10 +183,10 @@ place, and the first public context configuration type now exists.
 - [x] P5-06 Add internal native call wrappers for console creation and disposal.
 - [x] P5-07 Add internal native call wrappers for tileset load and disposal.
 - [x] P5-08 Add `TcodContextOptions`.
+- [x] P5-09 Add `TcodContext`.
 
 ### Next
 
-- [ ] P5-09 Add `TcodContext`.
 - [ ] P5-10 Add `TcodConsole`.
 - [ ] P5-11 Add `TcodTileset`.
 - [ ] P5-12 Add minimal draw methods: `clear`, `setChar`, `setForeground`, `setBackground`, `putCharEx`, `present`.

@@ -2,6 +2,8 @@ import 'dart:ffi' as ffi;
 
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
+import 'package:dart_tcod/src/console/src/tcod_console.dart'
+    as internal_console;
 import 'package:dart_tcod/src/context/src/tcod_context.dart' as internal;
 import 'package:test/test.dart';
 
@@ -258,6 +260,109 @@ void main() {
                 (error) => error.nativeMessage,
                 'nativeMessage',
                 'Bad arguments.',
+              ),
+        ),
+      );
+    });
+
+    test('present routes the console through the injected callback', () {
+      final console = internal_console.createTcodConsoleForTest(
+        width: 80,
+        height: 25,
+        createNativeConsole: ({required int width, required int height}) =>
+            ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x805),
+        deleteNativeConsole: (_) {},
+      );
+      ffi.Pointer<bindings.TCOD_Console>? presentedConsole;
+
+      final context = internal.createTcodContextForTest(
+        options: const TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x806),
+        deleteNativeContext: (_) {},
+        presentNativeConsole: (console) {
+          presentedConsole = internal_console.nativeConsoleHandleForContext(
+            console,
+            operation: 'present',
+          );
+        },
+      );
+
+      context.present(console);
+
+      expect(presentedConsole?.address, 0x805);
+    });
+
+    test('present propagates native failures unchanged', () {
+      final console = internal_console.createTcodConsoleForTest(
+        width: 80,
+        height: 25,
+        createNativeConsole: ({required int width, required int height}) =>
+            ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x807),
+        deleteNativeConsole: (_) {},
+      );
+      final context = internal.createTcodContextForTest(
+        options: const TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x808),
+        deleteNativeContext: (_) {},
+        presentNativeConsole: (_) {
+          throw TcodNativeException(
+            operation: 'present context',
+            nativeSymbol: 'TCOD_context_present',
+            nativeMessage: 'Presentation failed.',
+          );
+        },
+      );
+
+      expect(
+        () => context.present(console),
+        throwsA(
+          isA<TcodNativeException>()
+              .having(
+                (error) => error.operation,
+                'operation',
+                'present context',
+              )
+              .having(
+                (error) => error.nativeSymbol,
+                'nativeSymbol',
+                'TCOD_context_present',
+              )
+              .having(
+                (error) => error.nativeMessage,
+                'nativeMessage',
+                'Presentation failed.',
               ),
         ),
       );

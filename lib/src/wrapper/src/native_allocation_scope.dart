@@ -100,6 +100,9 @@ final class NativeAllocationScope {
     if (T == ffi.Pointer<ffi.Char>) {
       return ffi.sizeOf<ffi.Pointer<ffi.Void>>();
     }
+    if (T == bindings.TCOD_ColorRGB) {
+      return ffi.sizeOf<bindings.TCOD_ColorRGB>();
+    }
     if (T == bindings.TCOD_ColorRGBA) {
       return ffi.sizeOf<bindings.TCOD_ColorRGBA>();
     }

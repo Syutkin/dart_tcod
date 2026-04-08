@@ -2,6 +2,7 @@ import 'dart:ffi' as ffi;
 
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../runtime/src/tcod_library.dart';
+import '../../console/src/tcod_console.dart';
 import '../../wrapper/wrapper.dart';
 import 'tcod_context_options.dart';
 import 'tcod_renderer_type.dart';
@@ -25,10 +26,16 @@ typedef CreateNativeContextCallback =
     });
 typedef DeleteNativeContextCallback =
     void Function(ffi.Pointer<bindings.TCOD_Context> nativeContext);
+typedef PresentNativeConsoleCallback = void Function(TcodConsole console);
 
 /// Safe owner for a native libtcod rendering context.
 final class TcodContext extends OwnedNativeResource {
-  TcodContext._(this.options, this._nativeContext, this._deleteNativeContext);
+  TcodContext._(
+    this.options,
+    this._nativeContext,
+    this._deleteNativeContext,
+    this._presentNativeConsole,
+  );
 
   factory TcodContext.create(
     TcodLibrary library, {
@@ -36,6 +43,7 @@ final class TcodContext extends OwnedNativeResource {
   }) {
     final nativeCalls = TcodContextNativeCalls.fromLibrary(library);
     return _createTcodContext(
+      nativeCalls: nativeCalls,
       options: options,
       createNativeContext:
           ({
@@ -78,6 +86,12 @@ final class TcodContext extends OwnedNativeResource {
   final TcodContextOptions options;
   ffi.Pointer<bindings.TCOD_Context> _nativeContext;
   final DeleteNativeContextCallback _deleteNativeContext;
+  final PresentNativeConsoleCallback _presentNativeConsole;
+
+  void present(TcodConsole console) {
+    ensureNotDisposed('present');
+    _presentNativeConsole(console);
+  }
 
   @override
   void disposeResource() {
@@ -91,18 +105,22 @@ TcodContext createTcodContextForTest({
   required TcodContextOptions options,
   required CreateNativeContextCallback createNativeContext,
   required DeleteNativeContextCallback deleteNativeContext,
+  PresentNativeConsoleCallback presentNativeConsole = _noopPresentNativeConsole,
 }) {
   return _createTcodContext(
     options: options,
     createNativeContext: createNativeContext,
     deleteNativeContext: deleteNativeContext,
+    presentNativeConsole: presentNativeConsole,
   );
 }
 
 TcodContext _createTcodContext({
+  TcodContextNativeCalls? nativeCalls,
   required TcodContextOptions options,
   required CreateNativeContextCallback createNativeContext,
   required DeleteNativeContextCallback deleteNativeContext,
+  PresentNativeConsoleCallback? presentNativeConsole,
 }) {
   final windowPosition = options.windowPosition;
   final pixelSize = options.pixelSize;
@@ -122,8 +140,21 @@ TcodContext _createTcodContext({
     console: null,
     tileset: null,
   );
-  return TcodContext._(options, nativeContext, deleteNativeContext);
+  final presentCallback =
+      presentNativeConsole ??
+      (console) => nativeCalls!.present(
+        context: nativeContext,
+        console: nativeConsoleHandleForContext(console, operation: 'present'),
+      );
+  return TcodContext._(
+    options,
+    nativeContext,
+    deleteNativeContext,
+    presentCallback,
+  );
 }
+
+void _noopPresentNativeConsole(TcodConsole console) {}
 
 bindings.TCOD_renderer_t _mapRendererType(TcodRendererType renderer) {
   return switch (renderer) {

@@ -13,6 +13,12 @@ typedef _ContextNewNative =
     );
 typedef _ContextDeleteNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_Context>);
+typedef _ContextPresentNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Context>,
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Pointer<bindings.TCOD_ViewportOptions>,
+    );
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
 typedef _ClearErrorNative = ffi.Void Function();
 
@@ -22,7 +28,11 @@ _CapturedContextParams? _capturedParams;
 List<String> _capturedArgv = <String>[];
 ffi.Pointer<bindings.TCOD_Context>? _deletedContext;
 bindings.TCOD_Error _contextNewResult = bindings.TCOD_Error.TCOD_E_OK;
+bindings.TCOD_Error _contextPresentResult = bindings.TCOD_Error.TCOD_E_OK;
 String? _nextContextNewErrorMessage;
+String? _nextContextPresentErrorMessage;
+({int contextAddress, int consoleAddress, int viewportAddress})?
+_capturedPresentArgs;
 
 void main() {
   setUp(_resetFakeState);
@@ -176,6 +186,58 @@ void main() {
 
       expect(_deletedContext?.address, contextPointer.address);
     });
+
+    test('present routes to TCOD_context_present with null viewport', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x504,
+      );
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x604,
+      );
+
+      calls.present(context: contextPointer, console: consolePointer);
+
+      expect(_capturedPresentArgs, (
+        contextAddress: contextPointer.address,
+        consoleAddress: consolePointer.address,
+        viewportAddress: 0,
+      ));
+    });
+
+    test('present converts native errors into TcodNativeException', () {
+      _contextPresentResult = bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT;
+      _nextContextPresentErrorMessage = 'Could not present frame.';
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x505,
+      );
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x605,
+      );
+
+      expect(
+        () => calls.present(context: contextPointer, console: consolePointer),
+        throwsA(
+          isA<TcodNativeException>()
+              .having(
+                (error) => error.operation,
+                'operation',
+                'present context',
+              )
+              .having(
+                (error) => error.nativeSymbol,
+                'nativeSymbol',
+                'TCOD_context_present',
+              )
+              .having(
+                (error) => error.nativeMessage,
+                'nativeMessage',
+                'Could not present frame.',
+              ),
+        ),
+      );
+    });
   });
 }
 
@@ -187,6 +249,10 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     ).cast<T>(),
     'TCOD_context_delete' => ffi.Pointer.fromFunction<_ContextDeleteNative>(
       _fakeContextDelete,
+    ).cast<T>(),
+    'TCOD_context_present' => ffi.Pointer.fromFunction<_ContextPresentNative>(
+      _fakeContextPresent,
+      -1,
     ).cast<T>(),
     'TCOD_get_error' => ffi.Pointer.fromFunction<_GetErrorNative>(
       _fakeGetError,
@@ -239,6 +305,22 @@ void _fakeContextDelete(ffi.Pointer<bindings.TCOD_Context> context) {
   _deletedContext = context;
 }
 
+int _fakeContextPresent(
+  ffi.Pointer<bindings.TCOD_Context> context,
+  ffi.Pointer<bindings.TCOD_Console> console,
+  ffi.Pointer<bindings.TCOD_ViewportOptions> viewport,
+) {
+  _capturedPresentArgs = (
+    contextAddress: context.address,
+    consoleAddress: console.address,
+    viewportAddress: viewport.address,
+  );
+  if (_nextContextPresentErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  return _contextPresentResult.value;
+}
+
 ffi.Pointer<ffi.Char> _fakeGetError() => _fakeErrorPointer;
 
 void _fakeClearError() {
@@ -266,7 +348,10 @@ void _resetFakeState() {
   _capturedArgv = <String>[];
   _deletedContext = null;
   _contextNewResult = bindings.TCOD_Error.TCOD_E_OK;
+  _contextPresentResult = bindings.TCOD_Error.TCOD_E_OK;
   _nextContextNewErrorMessage = null;
+  _nextContextPresentErrorMessage = null;
+  _capturedPresentArgs = null;
 }
 
 final class _CapturedContextParams {

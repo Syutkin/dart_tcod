@@ -86,6 +86,29 @@ final class TcodContextNativeCalls {
     _bindingsLibrary.TCOD_context_delete(context);
   }
 
+  void present({
+    required ffi.Pointer<bindings.TCOD_Context> context,
+    required ffi.Pointer<bindings.TCOD_Console> console,
+  }) {
+    requireNonNullPointer(
+      context,
+      operation: 'present context',
+      nativeSymbol: 'TCOD_context_present',
+    );
+    requireNonNullPointer(
+      console,
+      operation: 'present context',
+      nativeSymbol: 'TCOD_context_present',
+    );
+    callAndRequireSuccess(
+      _bindingsLibrary,
+      () =>
+          _bindingsLibrary.TCOD_context_present(context, console, ffi.nullptr),
+      operation: 'present context',
+      nativeSymbol: 'TCOD_context_present',
+    );
+  }
+
   ffi.Pointer<ffi.Pointer<ffi.Char>> _marshalArgv(
     List<String> argv,
     NativeAllocationScope scope,

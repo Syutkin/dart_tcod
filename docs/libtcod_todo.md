@@ -154,6 +154,7 @@ foundations exist, but the first functional wrappers are still pending.
 - [x] P4-05 Add a small internal allocation helper layer for common native struct patterns.
 - [x] P4-06 Define native error extraction helpers using the generated raw bindings.
 - [x] P4-07 Add unit tests for disposal, double-dispose, and use-after-dispose rules.
+- [x] P4-09 Introduce small immutable value types such as `TcodColor`.
 
 ### Next
 
@@ -162,7 +163,6 @@ No immediate Phase 4 tasks remain before the first functional wrapper slice.
 ### Later
 
 - [ ] P4-08 Add `Finalizer` fallback strategy only after explicit disposal rules are covered by tests.
-- [ ] P4-09 Introduce small immutable value types such as `TcodColor`.
 - [ ] P4-10 Document wrapper ownership rules for future public API types.
 
 ### Exit Criteria
@@ -186,10 +186,10 @@ place, and the first public context configuration type now exists.
 - [x] P5-09 Add `TcodContext`.
 - [x] P5-10 Add `TcodConsole`.
 - [x] P5-11 Add `TcodTileset`.
+- [x] P5-12 Add minimal draw methods: `clear`, `setChar`, `setForeground`, `setBackground`, `putCharEx`, `present`.
 
 ### Next
 
-- [ ] P5-12 Add minimal draw methods: `clear`, `setChar`, `setForeground`, `setBackground`, `putCharEx`, `present`.
 - [ ] P5-13 Add parameter validation tests for the first wrapper methods.
 - [ ] P5-14 Add guarded integration smoke tests for creating and disposing context, console, and tileset.
 - [ ] P5-15 Update the example to render real content instead of only loading the library.

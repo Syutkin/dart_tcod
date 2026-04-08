@@ -1,6 +1,7 @@
 import 'dart:ffi' as ffi;
 
 import '../../bindings/tcod.g.dart' as bindings;
+import '../../color/src/tcod_color.dart';
 import '../../runtime/src/tcod_library.dart';
 import '../../wrapper/wrapper.dart';
 
@@ -11,6 +12,19 @@ typedef CreateNativeConsoleCallback =
     });
 typedef DeleteNativeConsoleCallback =
     void Function(ffi.Pointer<bindings.TCOD_Console> nativeConsole);
+typedef ClearNativeConsoleCallback = void Function();
+typedef SetNativeConsoleCharCallback =
+    void Function(int x, int y, int codePoint);
+typedef SetNativeConsoleColorCallback =
+    void Function(int x, int y, TcodColor color);
+typedef PutNativeConsoleCharExCallback =
+    void Function(
+      int x,
+      int y,
+      int codePoint,
+      TcodColor foreground,
+      TcodColor background,
+    );
 
 /// Safe owner for a native libtcod console.
 final class TcodConsole extends OwnedNativeResource {
@@ -19,6 +33,11 @@ final class TcodConsole extends OwnedNativeResource {
     this.height,
     this._nativeConsole,
     this._deleteNativeConsole,
+    this._clearNativeConsole,
+    this._setNativeChar,
+    this._setNativeForeground,
+    this._setNativeBackground,
+    this._putNativeCharEx,
   );
 
   factory TcodConsole.create(
@@ -28,6 +47,7 @@ final class TcodConsole extends OwnedNativeResource {
   }) {
     final nativeCalls = TcodConsoleNativeCalls.fromLibrary(library);
     return _createTcodConsole(
+      nativeCalls: nativeCalls,
       width: width,
       height: height,
       createNativeConsole: ({required int width, required int height}) {
@@ -41,6 +61,42 @@ final class TcodConsole extends OwnedNativeResource {
   final int height;
   ffi.Pointer<bindings.TCOD_Console> _nativeConsole;
   final DeleteNativeConsoleCallback _deleteNativeConsole;
+  final ClearNativeConsoleCallback _clearNativeConsole;
+  final SetNativeConsoleCharCallback _setNativeChar;
+  final SetNativeConsoleColorCallback _setNativeForeground;
+  final SetNativeConsoleColorCallback _setNativeBackground;
+  final PutNativeConsoleCharExCallback _putNativeCharEx;
+
+  void clear() {
+    ensureNotDisposed('clear');
+    _clearNativeConsole();
+  }
+
+  void setChar(int x, int y, int codePoint) {
+    ensureNotDisposed('setChar');
+    _setNativeChar(x, y, codePoint);
+  }
+
+  void setForeground(int x, int y, TcodColor color) {
+    ensureNotDisposed('setForeground');
+    _setNativeForeground(x, y, color);
+  }
+
+  void setBackground(int x, int y, TcodColor color) {
+    ensureNotDisposed('setBackground');
+    _setNativeBackground(x, y, color);
+  }
+
+  void putCharEx(
+    int x,
+    int y,
+    int codePoint,
+    TcodColor foreground,
+    TcodColor background,
+  ) {
+    ensureNotDisposed('putCharEx');
+    _putNativeCharEx(x, y, codePoint, foreground, background);
+  }
 
   @override
   void disposeResource() {
@@ -55,21 +111,85 @@ TcodConsole createTcodConsoleForTest({
   required int height,
   required CreateNativeConsoleCallback createNativeConsole,
   required DeleteNativeConsoleCallback deleteNativeConsole,
+  ClearNativeConsoleCallback clearNativeConsole = _noopClearNativeConsole,
+  SetNativeConsoleCharCallback setNativeChar = _noopSetNativeChar,
+  SetNativeConsoleColorCallback setNativeForeground = _noopSetNativeForeground,
+  SetNativeConsoleColorCallback setNativeBackground = _noopSetNativeBackground,
+  PutNativeConsoleCharExCallback putNativeCharEx = _noopPutNativeCharEx,
 }) {
   return _createTcodConsole(
     width: width,
     height: height,
     createNativeConsole: createNativeConsole,
     deleteNativeConsole: deleteNativeConsole,
+    clearNativeConsole: clearNativeConsole,
+    setNativeChar: setNativeChar,
+    setNativeForeground: setNativeForeground,
+    setNativeBackground: setNativeBackground,
+    putNativeCharEx: putNativeCharEx,
   );
 }
 
 TcodConsole _createTcodConsole({
+  TcodConsoleNativeCalls? nativeCalls,
   required int width,
   required int height,
   required CreateNativeConsoleCallback createNativeConsole,
   required DeleteNativeConsoleCallback deleteNativeConsole,
+  ClearNativeConsoleCallback? clearNativeConsole,
+  SetNativeConsoleCharCallback? setNativeChar,
+  SetNativeConsoleColorCallback? setNativeForeground,
+  SetNativeConsoleColorCallback? setNativeBackground,
+  PutNativeConsoleCharExCallback? putNativeCharEx,
 }) {
   final nativeConsole = createNativeConsole(width: width, height: height);
-  return TcodConsole._(width, height, nativeConsole, deleteNativeConsole);
+  return TcodConsole._(
+    width,
+    height,
+    nativeConsole,
+    deleteNativeConsole,
+    clearNativeConsole ?? (() => nativeCalls!.clearConsole(nativeConsole)),
+    setNativeChar ??
+        ((x, y, codePoint) =>
+            nativeCalls!.setChar(nativeConsole, x, y, codePoint)),
+    setNativeForeground ??
+        ((x, y, color) =>
+            nativeCalls!.setForeground(nativeConsole, x, y, color)),
+    setNativeBackground ??
+        ((x, y, color) =>
+            nativeCalls!.setBackground(nativeConsole, x, y, color)),
+    putNativeCharEx ??
+        ((x, y, codePoint, foreground, background) => nativeCalls!.putCharEx(
+          nativeConsole,
+          x,
+          y,
+          codePoint,
+          foreground,
+          background,
+        )),
+  );
 }
+
+ffi.Pointer<bindings.TCOD_Console> nativeConsoleHandleForContext(
+  TcodConsole console, {
+  required String operation,
+}) {
+  console.ensureNotDisposed(operation);
+  return console._nativeConsole;
+}
+
+void _noopClearNativeConsole() {}
+
+void _noopSetNativeChar(int x, int y, int codePoint) {}
+
+void _noopSetNativeForeground(int x, int y, TcodColor color) {}
+
+void _noopSetNativeBackground(int x, int y, TcodColor color) {}
+
+void _noopPutNativeCharEx(
+  int x,
+  int y,
+  int codePoint,
+  TcodColor foreground,
+  TcodColor background,
+) {}

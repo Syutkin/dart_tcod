@@ -99,6 +99,43 @@ void main() {
         ),
       );
     });
+
+    test('draw methods route through injected callbacks', () {
+      final calls = <Object>[];
+      final foreground = TcodColor(r: 10, g: 20, b: 30);
+      final background = TcodColor(r: 40, g: 50, b: 60);
+
+      final console = internal.createTcodConsoleForTest(
+        width: 80,
+        height: 25,
+        createNativeConsole: ({required int width, required int height}) =>
+            ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x904),
+        deleteNativeConsole: (_) {},
+        clearNativeConsole: () => calls.add('clear'),
+        setNativeChar: (x, y, codePoint) => calls.add((x, y, codePoint)),
+        setNativeForeground: (x, y, color) => calls.add((x, y, color)),
+        setNativeBackground: (x, y, color) => calls.add((x, y, color)),
+        putNativeCharEx: (x, y, codePoint, foreground, background) =>
+            calls.add((x, y, codePoint, foreground, background)),
+      );
+
+      console.clear();
+      console.setChar(1, 2, 65);
+      console.setForeground(3, 4, foreground);
+      console.setBackground(5, 6, background);
+      console.putCharEx(7, 8, 66, foreground, background);
+
+      expect(
+        calls,
+        equals(<Object>[
+          'clear',
+          (1, 2, 65),
+          (3, 4, foreground),
+          (5, 6, background),
+          (7, 8, 66, foreground, background),
+        ]),
+      );
+    });
   });
 }
 

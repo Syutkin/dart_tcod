@@ -14,12 +14,18 @@
 Правила этого TODO:
 
 - Он не зависит от текущего состояния `dart_tcod`.
+- Он должен регулярно сверяться с оригинальным tutorial `tcod/v2` и по
+  возможности максимально близко повторять его структуру, порядок шагов и
+  реализацию, адаптируя только то, что действительно требуется из-за различий
+  между Python и Dart или из-за API `dart_tcod`.
 - Он перечисляет требуемые публичные возможности и методы, а не текущие
   реализации, внутренние классы или ограничения репозитория.
 - Gameplay-логика, ECS/компоненты, inventory, save/load и menu system
   предполагаются частью самого примера, а не `tcod`-обертки.
 - Tutorial-пример должен активно использовать комментарии, поясняющие ключевые
   шаги, структуру и нетривиальные решения, чтобы код оставался учебным.
+- Для самого tutorial-примера не нужно писать тесты, если это не запрошено
+  явно отдельным требованием.
 - Если для очередной главы нужна новая возможность, она добавляется сюда как
   требуемый публичный метод или тип.
 
@@ -55,7 +61,9 @@
 
 ## Chapter TODO
 
-### Part 0-1: окно, тайлсет, игрок, движение
+### Part 1: окно, тайлсет, игрок, движение
+
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-1/
 
 - Нужные методы:
   - [x] `TcodTileset.loadTilesheet`
@@ -73,16 +81,20 @@
 
 ### Part 2: сущности, карта, рендер
 
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-2/
+
 - Нужные методы:
   - [x] `TcodConsole.putCharEx`
   - [x] `TcodConsole.print`
 - Результат:
-  - [ ] отделить сущности от рендера;
-  - [ ] хранить карту тайлов;
-  - [ ] рисовать стены, пол и сущности;
-  - [ ] запрещать проход через блокирующие клетки.
+  - [x] отделить сущности от рендера;
+  - [x] хранить карту тайлов;
+  - [x] рисовать стены, пол и сущности;
+  - [x] запрещать проход через блокирующие клетки.
 
 ### Part 3: генерация подземелья
+
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-3/
 
 - Нужные методы:
   - [x] базовые консольные draw-операции из предыдущих частей;
@@ -93,6 +105,8 @@
   - [ ] получить новый dungeon на старте игры.
 
 ### Part 4: field of view
+
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-4/
 
 - Нужные методы:
   - [ ] `TcodMap.create`
@@ -106,6 +120,8 @@
 
 ### Part 5: враги, bump, очередность ходов
 
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-5/
+
 - Нужные методы:
   - API предыдущих частей.
 - Результат:
@@ -114,6 +130,8 @@
   - [ ] после хода игрока выполняются ходы врагов.
 
 ### Part 6: бой, смерть, AI, pathfinding
+
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-6/
 
 - Нужные методы:
   - [ ] `TcodPath.createFromMap`
@@ -127,6 +145,8 @@
   - [ ] появляется базовый `message log`.
 
 ### Part 7: интерфейс
+
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-7/
 
 - Нужные методы:
   - [x] `TcodConsole.print`
@@ -142,6 +162,8 @@
 
 ### Part 8: предметы и инвентарь
 
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-8/
+
 - Нужные методы:
   - [x] `TcodConsole.print`
   - [x] `TcodConsole.drawFrame`
@@ -152,6 +174,8 @@
   - [ ] использовать и выбрасывать предметы.
 
 ### Part 9: target selection и ranged items
+
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-9/
 
 - Нужные методы:
   - [x] mouse events;
@@ -164,6 +188,8 @@
 
 ### Part 10: save/load
 
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-10/
+
 - Нужные методы:
   - прямых `tcod`-методов не требуется сверх уже имеющихся.
 - Результат:
@@ -172,6 +198,8 @@
   - [ ] иметь main menu с `new game` / `continue`.
 
 ### Part 11: этажи и progression
+
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-11/
 
 - Нужные методы:
   - [ ] `TcodRandom.nextInt`;
@@ -184,6 +212,8 @@
 
 ### Part 12: scaling difficulty
 
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-12/
+
 - Нужные методы:
   - [ ] `TcodRandom.nextInt`
 - Результат:
@@ -192,6 +222,8 @@
   - [ ] `floor-based tables` для генерации.
 
 ### Part 13: equipment
+
+- Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-13/
 
 - Нужные методы:
   - [x] `TcodConsole.print`

@@ -45,6 +45,8 @@ The repository-root `libtcod/` directory is a pinned git submodule. Treat its ch
 - Preferred prefixes include: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
 - Do not suggest or create commit messages without one of these prefixes.
 - Choose the prefix by the primary purpose of the staged change set, not by incidental edits.
+- If the change set primarily affects the tutorial example under `example/`,
+  use the `example:` prefix instead of the standard type prefixes.
 
 ## Public API Rules
 

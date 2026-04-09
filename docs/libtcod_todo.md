@@ -257,7 +257,7 @@ coverage in place.
 
 ## Phase 8: RNG
 
-Status: in progress.
+Status: completed.
 
 ### Completed
 
@@ -270,8 +270,6 @@ Status: in progress.
 ### Next
 
 ### Later
-
-- [ ] P8-07 Document supported RNG configuration options.
 
 ### Exit Criteria
 

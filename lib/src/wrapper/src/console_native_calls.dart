@@ -61,9 +61,9 @@ final class TcodConsoleNativeCalls {
     requireNonNullPointer(
       console,
       operation: 'set console char',
-      nativeSymbol: 'TCOD_console_set_char',
+      nativeSymbol: 'TCOD_console_put_rgb',
     );
-    _bindingsLibrary.TCOD_console_set_char(console, x, y, codePoint);
+    _putRgb(console: console, x: x, y: y, codePoint: codePoint);
   }
 
   void setForeground(
@@ -75,16 +75,9 @@ final class TcodConsoleNativeCalls {
     requireNonNullPointer(
       console,
       operation: 'set console foreground',
-      nativeSymbol: 'TCOD_console_set_char_foreground',
+      nativeSymbol: 'TCOD_console_put_rgb',
     );
-    withNativeAllocationScope((scope) {
-      _bindingsLibrary.TCOD_console_set_char_foreground(
-        console,
-        x,
-        y,
-        _toNativeColor(scope, color),
-      );
-    });
+    _putRgb(console: console, x: x, y: y, foreground: color);
   }
 
   void setBackground(
@@ -96,17 +89,9 @@ final class TcodConsoleNativeCalls {
     requireNonNullPointer(
       console,
       operation: 'set console background',
-      nativeSymbol: 'TCOD_console_set_char_background',
+      nativeSymbol: 'TCOD_console_put_rgb',
     );
-    withNativeAllocationScope((scope) {
-      _bindingsLibrary.TCOD_console_set_char_background(
-        console,
-        x,
-        y,
-        _toNativeColor(scope, color),
-        bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET,
-      );
-    });
+    _putRgb(console: console, x: x, y: y, background: color);
   }
 
   void putCharEx(
@@ -120,29 +105,52 @@ final class TcodConsoleNativeCalls {
     requireNonNullPointer(
       console,
       operation: 'put console char with colors',
-      nativeSymbol: 'TCOD_console_put_char_ex',
+      nativeSymbol: 'TCOD_console_put_rgb',
     );
+    _putRgb(
+      console: console,
+      x: x,
+      y: y,
+      codePoint: codePoint,
+      foreground: foreground,
+      background: background,
+    );
+  }
+
+  void _putRgb({
+    required ffi.Pointer<bindings.TCOD_Console> console,
+    required int x,
+    required int y,
+    int codePoint = 0,
+    TcodColor? foreground,
+    TcodColor? background,
+  }) {
     withNativeAllocationScope((scope) {
-      _bindingsLibrary.TCOD_console_put_char_ex(
+      _bindingsLibrary.TCOD_console_put_rgb(
         console,
         x,
         y,
         codePoint,
-        _toNativeColor(scope, foreground),
-        _toNativeColor(scope, background),
+        _toNativeColorPointer(scope, foreground),
+        _toNativeColorPointer(scope, background),
+        bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET,
       );
     });
   }
 
-  static bindings.TCOD_color_t _toNativeColor(
+  static ffi.Pointer<bindings.TCOD_color_t> _toNativeColorPointer(
     NativeAllocationScope scope,
-    TcodColor color,
+    TcodColor? color,
   ) {
+    if (color == null) {
+      return ffi.nullptr;
+    }
+
     final nativeColor = scope.allocate<bindings.TCOD_ColorRGB>();
     nativeColor.ref
       ..r = color.r
       ..g = color.g
       ..b = color.b;
-    return nativeColor.ref;
+    return nativeColor.cast<bindings.TCOD_color_t>();
   }
 }

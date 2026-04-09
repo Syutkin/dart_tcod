@@ -12,36 +12,15 @@ typedef _ConsoleDeleteNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_Console>);
 typedef _ConsoleClearNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_Console>);
-typedef _ConsoleSetCharNative =
+typedef _ConsolePutRgbNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_Console>,
       ffi.Int,
       ffi.Int,
       ffi.Int,
-    );
-typedef _ConsoleSetForegroundNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_Console>,
-      ffi.Int,
-      ffi.Int,
-      bindings.TCOD_color_t,
-    );
-typedef _ConsoleSetBackgroundNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_Console>,
-      ffi.Int,
-      ffi.Int,
-      bindings.TCOD_color_t,
-      ffi.Int,
-    );
-typedef _ConsolePutCharExNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_Console>,
-      ffi.Int,
-      ffi.Int,
-      ffi.Int,
-      bindings.TCOD_color_t,
-      bindings.TCOD_color_t,
+      ffi.Pointer<bindings.TCOD_color_t>,
+      ffi.Pointer<bindings.TCOD_color_t>,
+      ffi.UnsignedInt,
     );
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
 typedef _ClearErrorNative = ffi.Void Function();
@@ -51,11 +30,15 @@ ffi.Pointer<bindings.TCOD_Console> _createdConsolePointer = ffi.nullptr;
 ({int width, int height})? _capturedCreateArgs;
 ffi.Pointer<bindings.TCOD_Console>? _deletedConsole;
 ffi.Pointer<bindings.TCOD_Console>? _clearedConsole;
-({int x, int y, int codePoint})? _capturedSetCharArgs;
-({int x, int y, TcodColor color})? _capturedForegroundArgs;
-({int x, int y, TcodColor color, int flag})? _capturedBackgroundArgs;
-({int x, int y, int codePoint, TcodColor foreground, TcodColor background})?
-_capturedPutCharExArgs;
+({
+  int x,
+  int y,
+  int codePoint,
+  TcodColor? foreground,
+  TcodColor? background,
+  int flag,
+})?
+_capturedPutRgbArgs;
 String? _nextConsoleErrorMessage;
 
 void main() {
@@ -132,7 +115,7 @@ void main() {
       expect(_clearedConsole?.address, consolePointer.address);
     });
 
-    test('setChar routes to TCOD_console_set_char', () {
+    test('setChar routes to TCOD_console_put_rgb with only a character', () {
       final calls = TcodConsoleNativeCalls(_fakeBindings);
       final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
         0x804,
@@ -140,25 +123,36 @@ void main() {
 
       calls.setChar(consolePointer, 1, 2, 65);
 
-      expect(_capturedSetCharArgs, (x: 1, y: 2, codePoint: 65));
+      expect(_capturedPutRgbArgs, (
+        x: 1,
+        y: 2,
+        codePoint: 65,
+        foreground: null,
+        background: null,
+        flag: bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET.value,
+      ));
     });
 
-    test(
-      'setForeground routes RGB color to TCOD_console_set_char_foreground',
-      () {
-        final calls = TcodConsoleNativeCalls(_fakeBindings);
-        final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
-          0x805,
-        );
-        const color = TcodColor(r: 10, g: 20, b: 30);
+    test('setForeground routes RGB color to TCOD_console_put_rgb', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x805,
+      );
+      const color = TcodColor(r: 10, g: 20, b: 30);
 
-        calls.setForeground(consolePointer, 3, 4, color);
+      calls.setForeground(consolePointer, 3, 4, color);
 
-        expect(_capturedForegroundArgs, (x: 3, y: 4, color: color));
-      },
-    );
+      expect(_capturedPutRgbArgs, (
+        x: 3,
+        y: 4,
+        codePoint: 0,
+        foreground: color,
+        background: null,
+        flag: bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET.value,
+      ));
+    });
 
-    test('setBackground always uses TCOD_BKGND_SET', () {
+    test('setBackground routes RGB color to TCOD_console_put_rgb', () {
       final calls = TcodConsoleNativeCalls(_fakeBindings);
       final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
         0x806,
@@ -167,15 +161,17 @@ void main() {
 
       calls.setBackground(consolePointer, 5, 6, color);
 
-      expect(_capturedBackgroundArgs, (
+      expect(_capturedPutRgbArgs, (
         x: 5,
         y: 6,
-        color: color,
+        codePoint: 0,
+        foreground: null,
+        background: color,
         flag: bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET.value,
       ));
     });
 
-    test('putCharEx routes colors to TCOD_console_put_char_ex', () {
+    test('putCharEx routes colors to TCOD_console_put_rgb', () {
       final calls = TcodConsoleNativeCalls(_fakeBindings);
       final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
         0x807,
@@ -185,12 +181,13 @@ void main() {
 
       calls.putCharEx(consolePointer, 7, 8, 66, foreground, background);
 
-      expect(_capturedPutCharExArgs, (
+      expect(_capturedPutRgbArgs, (
         x: 7,
         y: 8,
         codePoint: 66,
         foreground: foreground,
         background: background,
+        flag: bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET.value,
       ));
     });
   });
@@ -207,21 +204,9 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     'TCOD_console_clear' => ffi.Pointer.fromFunction<_ConsoleClearNative>(
       _fakeConsoleClear,
     ).cast<T>(),
-    'TCOD_console_set_char' => ffi.Pointer.fromFunction<_ConsoleSetCharNative>(
-      _fakeConsoleSetChar,
+    'TCOD_console_put_rgb' => ffi.Pointer.fromFunction<_ConsolePutRgbNative>(
+      _fakeConsolePutRgb,
     ).cast<T>(),
-    'TCOD_console_set_char_foreground' =>
-      ffi.Pointer.fromFunction<_ConsoleSetForegroundNative>(
-        _fakeConsoleSetForeground,
-      ).cast<T>(),
-    'TCOD_console_set_char_background' =>
-      ffi.Pointer.fromFunction<_ConsoleSetBackgroundNative>(
-        _fakeConsoleSetBackground,
-      ).cast<T>(),
-    'TCOD_console_put_char_ex' =>
-      ffi.Pointer.fromFunction<_ConsolePutCharExNative>(
-        _fakeConsolePutCharEx,
-      ).cast<T>(),
     'TCOD_get_error' => ffi.Pointer.fromFunction<_GetErrorNative>(
       _fakeGetError,
     ).cast<T>(),
@@ -248,58 +233,32 @@ void _fakeConsoleClear(ffi.Pointer<bindings.TCOD_Console> console) {
   _clearedConsole = console;
 }
 
-void _fakeConsoleSetChar(
+void _fakeConsolePutRgb(
   ffi.Pointer<bindings.TCOD_Console> console,
   int x,
   int y,
   int codePoint,
-) {
-  _capturedSetCharArgs = (x: x, y: y, codePoint: codePoint);
-}
-
-void _fakeConsoleSetForeground(
-  ffi.Pointer<bindings.TCOD_Console> console,
-  int x,
-  int y,
-  bindings.TCOD_color_t color,
-) {
-  _capturedForegroundArgs = (
-    x: x,
-    y: y,
-    color: TcodColor(r: color.r, g: color.g, b: color.b),
-  );
-}
-
-void _fakeConsoleSetBackground(
-  ffi.Pointer<bindings.TCOD_Console> console,
-  int x,
-  int y,
-  bindings.TCOD_color_t color,
+  ffi.Pointer<bindings.TCOD_color_t> foreground,
+  ffi.Pointer<bindings.TCOD_color_t> background,
   int flag,
 ) {
-  _capturedBackgroundArgs = (
+  _capturedPutRgbArgs = (
     x: x,
     y: y,
-    color: TcodColor(r: color.r, g: color.g, b: color.b),
+    codePoint: codePoint,
+    foreground: _readColor(foreground),
+    background: _readColor(background),
     flag: flag,
   );
 }
 
-void _fakeConsolePutCharEx(
-  ffi.Pointer<bindings.TCOD_Console> console,
-  int x,
-  int y,
-  int codePoint,
-  bindings.TCOD_color_t foreground,
-  bindings.TCOD_color_t background,
-) {
-  _capturedPutCharExArgs = (
-    x: x,
-    y: y,
-    codePoint: codePoint,
-    foreground: TcodColor(r: foreground.r, g: foreground.g, b: foreground.b),
-    background: TcodColor(r: background.r, g: background.g, b: background.b),
-  );
+TcodColor? _readColor(ffi.Pointer<bindings.TCOD_color_t> colorPointer) {
+  if (colorPointer == ffi.nullptr) {
+    return null;
+  }
+
+  final color = colorPointer.ref;
+  return TcodColor(r: color.r, g: color.g, b: color.b);
 }
 
 ffi.Pointer<ffi.Char> _fakeGetError() => _fakeErrorPointer;
@@ -328,9 +287,6 @@ void _resetFakeState() {
   _capturedCreateArgs = null;
   _deletedConsole = null;
   _clearedConsole = null;
-  _capturedSetCharArgs = null;
-  _capturedForegroundArgs = null;
-  _capturedBackgroundArgs = null;
-  _capturedPutCharExArgs = null;
+  _capturedPutRgbArgs = null;
   _nextConsoleErrorMessage = null;
 }

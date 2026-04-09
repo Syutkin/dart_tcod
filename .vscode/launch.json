@@ -5,7 +5,7 @@
             "name": "Dart: Run Example",
             "type": "dart",
             "request": "launch",
-            "program": "${workspaceFolder}/example/bin/dart_tcod_example.dart",
+            "program": "${workspaceFolder}/example/bin/main.dart",
             "cwd": "${workspaceFolder}/example",
             "linux": {
                 "env": {

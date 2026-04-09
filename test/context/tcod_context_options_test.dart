@@ -59,7 +59,7 @@ void main() {
         rows: 40,
         windowTitle: 'Phase 5',
         vsync: false,
-        renderer: TcodRendererType.opengl2,
+        renderer: TcodRendererType.glsl,
         windowPosition: (x: 11, y: 22),
         pixelSize: (width: 800, height: 600),
       );
@@ -68,7 +68,7 @@ void main() {
       expect(options.rows, 40);
       expect(options.windowTitle, 'Phase 5');
       expect(options.vsync, isFalse);
-      expect(options.renderer, TcodRendererType.opengl2);
+      expect(options.renderer, TcodRendererType.glsl);
       expect(options.windowPosition, (x: 11, y: 22));
       expect(options.pixelSize, (width: 800, height: 600));
     });
@@ -132,7 +132,14 @@ void main() {
       final options = TcodContextOptions(columns: 90, rows: 30);
 
       expect(options, isA<TcodContextOptions>());
-      expect(TcodRendererType.values, contains(TcodRendererType.sdl2));
+      expect(
+        TcodRendererType.values,
+        equals(<TcodRendererType>[
+          TcodRendererType.glsl,
+          TcodRendererType.sdl2,
+          TcodRendererType.xterm,
+        ]),
+      );
     });
   });
 }

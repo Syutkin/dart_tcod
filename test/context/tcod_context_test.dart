@@ -86,7 +86,7 @@ void main() {
         rows: 40,
         windowTitle: 'Phase 5',
         vsync: false,
-        renderer: TcodRendererType.opengl2,
+        renderer: TcodRendererType.glsl,
         windowPosition: (x: 11, y: 22),
         pixelSize: (width: 800, height: 600),
       );
@@ -138,7 +138,7 @@ void main() {
       expect(captured!.rows, 40);
       expect(
         captured!.rendererType,
-        bindings.TCOD_renderer_t.TCOD_RENDERER_OPENGL2,
+        bindings.TCOD_renderer_t.TCOD_RENDERER_GLSL,
       );
       expect(captured!.vsync, isFalse);
       expect(captured!.sdlWindowFlags, 0);

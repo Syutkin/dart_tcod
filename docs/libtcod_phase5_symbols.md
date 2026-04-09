@@ -213,10 +213,7 @@ internal wrappers in `P5-06` and the first public console API in `P5-10` and
 - `TCOD_console_new`
 - `TCOD_console_delete`
 - `TCOD_console_clear`
-- `TCOD_console_set_char`
-- `TCOD_console_set_char_foreground`
-- `TCOD_console_set_char_background`
-- `TCOD_console_put_char_ex`
+- `TCOD_console_put_rgb`
 
 #### Types And Structs
 
@@ -224,7 +221,7 @@ internal wrappers in `P5-06` and the first public console API in `P5-10` and
 
 #### Color Dependency
 
-- `TCOD_color_t` as the pass-by-value alias of `TCOD_ColorRGB`
+- `TCOD_color_t` as the console color struct alias used by pointer arguments
 
 #### Enum Dependency
 
@@ -238,15 +235,20 @@ internal wrappers in `P5-06` and the first public console API in `P5-10` and
   layout is available in bindings.
 - `width` and `height` should be stored in the Dart wrapper from constructor
   arguments rather than queried with native getters.
-- `setBackground` should call `TCOD_console_set_char_background` with
+- `setChar`, `setForeground`, `setBackground`, and `putCharEx` should all
+  route through `TCOD_console_put_rgb`.
+- `setChar` should pass `ch` with `fg == NULL` and `bg == NULL`.
+- `setForeground` should pass `ch == 0` with `fg != NULL` and `bg == NULL`.
+- `setBackground` should pass `ch == 0` with `fg == NULL`, `bg != NULL`, and
   `TCOD_BKGND_SET`.
+- `putCharEx` should pass `ch`, `fg`, and `bg` together with `TCOD_BKGND_SET`.
 - `clear` should rely on the default white-on-black state established by
   `TCOD_console_new`.
 - Colors should be passed as raw `TCOD_color_t` values only; `TCOD_color_*`
   helper functions are not part of this inventory.
 
 ### Explicitly Deferred Symbols
-TcodBindings
+
 These symbols are not owned by `P5-03` and must not be treated as part of the
 minimal console inventory:
 
@@ -274,6 +276,10 @@ minimal console inventory:
 - `TCOD_console_set_char_background_wrapper`
 - `TCOD_console_set_char_foreground_wrapper`
 - `TCOD_console_put_char_ex_wrapper`
+- `TCOD_console_set_char`
+- `TCOD_console_set_char_foreground`
+- `TCOD_console_set_char_background`
+- `TCOD_console_put_char_ex`
 - `TCOD_ConsoleTile` as a direct wrapper dependency
 
 ### Boundaries With Neighbor Tasks
@@ -291,10 +297,7 @@ can serve this console slice with only:
 - `TCOD_console_new`
 - `TCOD_console_delete`
 - `TCOD_console_clear`
-- `TCOD_console_set_char`
-- `TCOD_console_set_char_foreground`
-- `TCOD_console_set_char_background`
-- `TCOD_console_put_char_ex`
+- `TCOD_console_put_rgb`
 
 If a future change needs extra lookups for this slice, then this note and the
 task breakdown should be updated in the same change set.

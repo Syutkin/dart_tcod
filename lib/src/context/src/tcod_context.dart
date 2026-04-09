@@ -165,10 +165,7 @@ void _noopPresentNativeConsole(TcodConsole console) {}
 bindings.TCOD_renderer_t _mapRendererType(TcodRendererType renderer) {
   return switch (renderer) {
     TcodRendererType.glsl => bindings.TCOD_renderer_t.TCOD_RENDERER_GLSL,
-    TcodRendererType.opengl => bindings.TCOD_renderer_t.TCOD_RENDERER_OPENGL,
-    TcodRendererType.sdl => bindings.TCOD_renderer_t.TCOD_RENDERER_SDL,
     TcodRendererType.sdl2 => bindings.TCOD_renderer_t.TCOD_RENDERER_SDL2,
-    TcodRendererType.opengl2 => bindings.TCOD_renderer_t.TCOD_RENDERER_OPENGL2,
     TcodRendererType.xterm => bindings.TCOD_renderer_t.TCOD_RENDERER_XTERM,
   };
 }

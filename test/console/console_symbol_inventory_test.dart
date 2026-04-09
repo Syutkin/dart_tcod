@@ -10,36 +10,15 @@ typedef _ConsoleDeleteNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_Console>);
 typedef _ConsoleClearNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_Console>);
-typedef _ConsoleSetCharNative =
+typedef _ConsolePutRgbNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_Console>,
       ffi.Int,
       ffi.Int,
       ffi.Int,
-    );
-typedef _ConsoleSetCharForegroundNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_Console>,
-      ffi.Int,
-      ffi.Int,
-      bindings.TCOD_color_t,
-    );
-typedef _ConsoleSetCharBackgroundNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_Console>,
-      ffi.Int,
-      ffi.Int,
-      bindings.TCOD_color_t,
+      ffi.Pointer<bindings.TCOD_color_t>,
+      ffi.Pointer<bindings.TCOD_color_t>,
       ffi.UnsignedInt,
-    );
-typedef _ConsolePutCharExNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_Console>,
-      ffi.Int,
-      ffi.Int,
-      ffi.Int,
-      bindings.TCOD_color_t,
-      bindings.TCOD_color_t,
     );
 
 void main() {
@@ -73,6 +52,10 @@ void main() {
           'TCOD_console_set_char_background_wrapper',
           'TCOD_console_set_char_foreground_wrapper',
           'TCOD_console_put_char_ex_wrapper',
+          'TCOD_console_set_char',
+          'TCOD_console_set_char_foreground',
+          'TCOD_console_set_char_background',
+          'TCOD_console_put_char_ex',
         ];
         final bindingsLibrary = bindings.TcodBindings.fromLookup(
           <T extends ffi.NativeType>(String symbolName) {
@@ -90,21 +73,9 @@ void main() {
                 ffi.Pointer.fromFunction<_ConsoleClearNative>(
                   _fakeConsoleClear,
                 ).cast<T>(),
-              'TCOD_console_set_char' =>
-                ffi.Pointer.fromFunction<_ConsoleSetCharNative>(
-                  _fakeConsoleSetChar,
-                ).cast<T>(),
-              'TCOD_console_set_char_foreground' =>
-                ffi.Pointer.fromFunction<_ConsoleSetCharForegroundNative>(
-                  _fakeConsoleSetCharForeground,
-                ).cast<T>(),
-              'TCOD_console_set_char_background' =>
-                ffi.Pointer.fromFunction<_ConsoleSetCharBackgroundNative>(
-                  _fakeConsoleSetCharBackground,
-                ).cast<T>(),
-              'TCOD_console_put_char_ex' =>
-                ffi.Pointer.fromFunction<_ConsolePutCharExNative>(
-                  _fakeConsolePutCharEx,
+              'TCOD_console_put_rgb' =>
+                ffi.Pointer.fromFunction<_ConsolePutRgbNative>(
+                  _fakeConsolePutRgb,
                 ).cast<T>(),
               _ => throw UnsupportedError(
                 'Unexpected symbol lookup: $symbolName',
@@ -117,28 +88,47 @@ void main() {
         final foreground = _color(255, 240, 200);
         final background = _color(10, 20, 30);
 
+        addTearDown(() {
+          pkg_ffi.calloc.free(background.cast<ffi.Void>());
+          pkg_ffi.calloc.free(foreground.cast<ffi.Void>());
+        });
+
         bindingsLibrary.TCOD_console_clear(console);
-        bindingsLibrary.TCOD_console_set_char(console, 1, 2, 64);
-        bindingsLibrary.TCOD_console_set_char_foreground(
+        bindingsLibrary.TCOD_console_put_rgb(
           console,
           1,
           2,
-          foreground,
+          64,
+          ffi.nullptr,
+          ffi.nullptr,
+          bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET,
         );
-        bindingsLibrary.TCOD_console_set_char_background(
+        bindingsLibrary.TCOD_console_put_rgb(
           console,
           1,
           2,
+          0,
+          foreground,
+          ffi.nullptr,
+          bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET,
+        );
+        bindingsLibrary.TCOD_console_put_rgb(
+          console,
+          1,
+          2,
+          0,
+          ffi.nullptr,
           background,
           bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET,
         );
-        bindingsLibrary.TCOD_console_put_char_ex(
+        bindingsLibrary.TCOD_console_put_rgb(
           console,
           3,
           4,
           35,
           foreground,
           background,
+          bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET,
         );
         bindingsLibrary.TCOD_console_delete(console);
 
@@ -148,10 +138,7 @@ void main() {
           equals(<String>[
             'TCOD_console_new',
             'TCOD_console_clear',
-            'TCOD_console_set_char',
-            'TCOD_console_set_char_foreground',
-            'TCOD_console_set_char_background',
-            'TCOD_console_put_char_ex',
+            'TCOD_console_put_rgb',
             'TCOD_console_delete',
           ]),
         );
@@ -169,46 +156,21 @@ void _fakeConsoleDelete(ffi.Pointer<bindings.TCOD_Console> console) {}
 
 void _fakeConsoleClear(ffi.Pointer<bindings.TCOD_Console> console) {}
 
-void _fakeConsoleSetChar(
+void _fakeConsolePutRgb(
   ffi.Pointer<bindings.TCOD_Console> console,
   int x,
   int y,
   int codePoint,
-) {}
-
-void _fakeConsoleSetCharForeground(
-  ffi.Pointer<bindings.TCOD_Console> console,
-  int x,
-  int y,
-  bindings.TCOD_color_t color,
-) {}
-
-void _fakeConsoleSetCharBackground(
-  ffi.Pointer<bindings.TCOD_Console> console,
-  int x,
-  int y,
-  bindings.TCOD_color_t color,
+  ffi.Pointer<bindings.TCOD_color_t> foreground,
+  ffi.Pointer<bindings.TCOD_color_t> background,
   int flag,
 ) {}
 
-void _fakeConsolePutCharEx(
-  ffi.Pointer<bindings.TCOD_Console> console,
-  int x,
-  int y,
-  int codePoint,
-  bindings.TCOD_color_t foreground,
-  bindings.TCOD_color_t background,
-) {}
-
-bindings.TCOD_color_t _color(int r, int g, int b) {
+ffi.Pointer<bindings.TCOD_color_t> _color(int r, int g, int b) {
   final color = pkg_ffi.calloc<bindings.TCOD_ColorRGB>();
-  try {
-    color.ref
-      ..r = r
-      ..g = g
-      ..b = b;
-    return color.ref;
-  } finally {
-    pkg_ffi.calloc.free(color);
-  }
+  color.ref
+    ..r = r
+    ..g = g
+    ..b = b;
+  return color.cast<bindings.TCOD_color_t>();
 }

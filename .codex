@@ -43,6 +43,9 @@ The repository-root `libtcod/` directory is a pinned git submodule. Treat its ch
 
 - The public API should expose safe Dart wrappers, not raw pointers.
 - Do not export generated binding files from `lib/dart_tcod.dart`.
+- Do not implement or expose any `libtcod` API that upstream marks as deprecated.
+- Treat deprecated upstream symbols as out of scope for Dart wrappers and internal helper layers, even if they are present in generated bindings.
+- If a roadmap item or user request appears to require a deprecated upstream API, stop and ask before proceeding.
 - Prefer a small object model:
   - `TcodLibrary`
   - `TcodContext`

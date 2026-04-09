@@ -5,7 +5,7 @@ import 'package:dart_tcod/src/runtime/src/bundled_asset_layout.dart';
 import 'package:hooks/hooks.dart';
 import 'package:test/test.dart';
 
-import '../hook/build.dart' as hook;
+import '../../hook/build.dart' as hook;
 
 void main() {
   group('build hook', () {

@@ -30,9 +30,8 @@ typedef DeleteNativeContextCallback =
     void Function(ffi.Pointer<bindings.TCOD_Context> nativeContext);
 typedef PresentNativeConsoleCallback = void Function(TcodConsole console);
 typedef PollNativeContextEventCallback = TcodContextEvent? Function();
-typedef WaitForNativeContextEventCallback = TcodContextEvent Function();
-typedef WaitForNativeContextEventWithTimeoutCallback =
-    TcodContextEvent? Function(Duration timeout);
+typedef WaitForNativeContextEventCallback =
+    TcodContextEvent? Function({Duration? timeout});
 
 /// Safe owner for a native libtcod rendering context.
 final class TcodContext extends OwnedNativeResource {
@@ -43,7 +42,6 @@ final class TcodContext extends OwnedNativeResource {
     this._presentNativeConsole,
     this._pollNativeEvent,
     this._waitForNativeEvent,
-    this._waitForNativeEventWithTimeout,
   );
 
   factory TcodContext.create({
@@ -101,8 +99,6 @@ final class TcodContext extends OwnedNativeResource {
   final PresentNativeConsoleCallback _presentNativeConsole;
   final PollNativeContextEventCallback _pollNativeEvent;
   final WaitForNativeContextEventCallback _waitForNativeEvent;
-  final WaitForNativeContextEventWithTimeoutCallback
-  _waitForNativeEventWithTimeout;
 
   void present(TcodConsole console) {
     ensureNotDisposed('present');
@@ -114,14 +110,9 @@ final class TcodContext extends OwnedNativeResource {
     return _pollNativeEvent();
   }
 
-  TcodContextEvent waitForEvent() {
+  TcodContextEvent? waitForEvent({Duration? timeout}) {
     ensureNotDisposed('waitForEvent');
-    return _waitForNativeEvent();
-  }
-
-  TcodContextEvent? waitForEventWithTimeout(Duration timeout) {
-    ensureNotDisposed('waitForEventWithTimeout');
-    return _waitForNativeEventWithTimeout(timeout);
+    return _waitForNativeEvent(timeout: timeout);
   }
 
   @override
@@ -140,8 +131,6 @@ TcodContext createTcodContextForTest({
   PollNativeContextEventCallback pollNativeEvent = _noopPollNativeEvent,
   WaitForNativeContextEventCallback waitForNativeEvent =
       _unsupportedWaitForNativeEvent,
-  WaitForNativeContextEventWithTimeoutCallback waitForNativeEventWithTimeout =
-      _noopWaitForNativeEventWithTimeout,
   TcodTileset? tileset,
 }) {
   return _createTcodContext(
@@ -152,7 +141,6 @@ TcodContext createTcodContextForTest({
     presentNativeConsole: presentNativeConsole,
     pollNativeEvent: pollNativeEvent,
     waitForNativeEvent: waitForNativeEvent,
-    waitForNativeEventWithTimeout: waitForNativeEventWithTimeout,
   );
 }
 
@@ -166,7 +154,6 @@ TcodContext _createTcodContext({
   PresentNativeConsoleCallback? presentNativeConsole,
   PollNativeContextEventCallback? pollNativeEvent,
   WaitForNativeContextEventCallback? waitForNativeEvent,
-  WaitForNativeContextEventWithTimeoutCallback? waitForNativeEventWithTimeout,
 }) {
   final windowPosition = options.windowPosition;
   final pixelSize = options.pixelSize;
@@ -202,13 +189,7 @@ TcodContext _createTcodContext({
       );
   final waitForEventCallback =
       waitForNativeEvent ??
-      () => waitForContextEventFromNative(
-        nativeCalls: eventNativeCalls!,
-        context: nativeContext,
-      );
-  final waitForEventWithTimeoutCallback =
-      waitForNativeEventWithTimeout ??
-      (timeout) => waitForContextEventWithTimeoutFromNative(
+      ({Duration? timeout}) => waitForContextEventFromNative(
         nativeCalls: eventNativeCalls!,
         context: nativeContext,
         timeout: timeout,
@@ -220,7 +201,6 @@ TcodContext _createTcodContext({
     presentCallback,
     pollEventCallback,
     waitForEventCallback,
-    waitForEventWithTimeoutCallback,
   );
 }
 
@@ -236,11 +216,9 @@ void _noopPresentNativeConsole(TcodConsole console) {}
 
 TcodContextEvent? _noopPollNativeEvent() => null;
 
-TcodContextEvent _unsupportedWaitForNativeEvent() {
+TcodContextEvent? _unsupportedWaitForNativeEvent({Duration? timeout}) {
   throw StateError('waitForEvent is not configured for this test context.');
 }
-
-TcodContextEvent? _noopWaitForNativeEventWithTimeout(Duration timeout) => null;
 
 bindings.TCOD_renderer_t _mapRendererType(TcodRendererType renderer) {
   return switch (renderer) {

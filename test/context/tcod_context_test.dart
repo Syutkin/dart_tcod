@@ -517,14 +517,14 @@ void main() {
                 required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
               }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x80B),
           deleteNativeContext: (_) {},
-          waitForNativeEvent: () => event,
+          waitForNativeEvent: ({Duration? timeout}) => event,
         );
 
         expect(context.waitForEvent(), event);
       },
     );
 
-    test('waitForEventWithTimeout returns null on timeout', () {
+    test('waitForEvent returns null on timeout when timeout is provided', () {
       Duration? capturedTimeout;
       final context = internal.createTcodContextForTest(
         options: TcodContextOptions(columns: 80, rows: 25),
@@ -546,14 +546,14 @@ void main() {
               required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
             }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x80C),
         deleteNativeContext: (_) {},
-        waitForNativeEventWithTimeout: (timeout) {
+        waitForNativeEvent: ({Duration? timeout}) {
           capturedTimeout = timeout;
           return null;
         },
       );
 
-      final result = context.waitForEventWithTimeout(
-        const Duration(milliseconds: 250),
+      final result = context.waitForEvent(
+        timeout: const Duration(milliseconds: 250),
       );
 
       expect(result, isNull);
@@ -581,7 +581,7 @@ void main() {
               required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
             }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x80D),
         deleteNativeContext: (_) {},
-        waitForNativeEvent: () {
+        waitForNativeEvent: ({Duration? timeout}) {
           throw TcodNativeException(
             operation: 'wait for SDL event',
             nativeSymbol: 'SDL_WaitEvent',
@@ -635,9 +635,8 @@ void main() {
             }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x80E),
         deleteNativeContext: (_) {},
         pollNativeEvent: () => null,
-        waitForNativeEvent: () =>
+        waitForNativeEvent: ({Duration? timeout}) =>
             const TcodQuitEvent(timestamp: Duration(microseconds: 1)),
-        waitForNativeEventWithTimeout: (_) => null,
       );
 
       context.dispose();
@@ -648,7 +647,7 @@ void main() {
         throwsA(isA<TcodDisposedException>()),
       );
       expect(
-        () => context.waitForEventWithTimeout(Duration.zero),
+        () => context.waitForEvent(timeout: Duration.zero),
         throwsA(isA<TcodDisposedException>()),
       );
     });

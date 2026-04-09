@@ -168,7 +168,7 @@ void main() {
         final nativeCalls = TcodContextEventNativeCalls(_fakeBindings);
         final context = ffi.Pointer<bindings.TCOD_Context>.fromAddress(0xC05);
 
-        final event = internal.waitForContextEventWithTimeoutFromNative(
+        final event = internal.waitForContextEventFromNative(
           nativeCalls: nativeCalls,
           context: context,
           timeout: const Duration(milliseconds: 60),
@@ -197,7 +197,7 @@ void main() {
         final nativeCalls = TcodContextEventNativeCalls(_fakeBindings);
         final context = ffi.Pointer<bindings.TCOD_Context>.fromAddress(0xC06);
 
-        final event = internal.waitForContextEventWithTimeoutFromNative(
+        final event = internal.waitForContextEventFromNative(
           nativeCalls: nativeCalls,
           context: context,
           timeout: Duration.zero,
@@ -215,7 +215,7 @@ void main() {
       final nativeCalls = TcodContextEventNativeCalls(_fakeBindings);
       final context = ffi.Pointer<bindings.TCOD_Context>.fromAddress(0xC07);
 
-      final event = internal.waitForContextEventWithTimeoutFromNative(
+      final event = internal.waitForContextEventFromNative(
         nativeCalls: nativeCalls,
         context: context,
         timeout: const Duration(milliseconds: 10),

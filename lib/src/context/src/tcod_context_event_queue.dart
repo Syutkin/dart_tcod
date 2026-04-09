@@ -31,39 +31,20 @@ TcodContextEvent? pollContextEventFromNative({
   });
 }
 
-TcodContextEvent waitForContextEventFromNative({
+TcodContextEvent? waitForContextEventFromNative({
   required TcodContextEventNativeCalls nativeCalls,
   required ffi.Pointer<bindings.TCOD_Context> context,
+  Duration? timeout,
 }) {
   return withNativeAllocationScope((scope) {
     final event = nativeCalls.allocateEvent(scope);
-
-    while (true) {
-      nativeCalls.waitEvent(event);
-      final mapped = _prepareContextEvent(
-        nativeCalls: nativeCalls,
-        context: context,
-        event: event,
-      );
-      if (mapped != null) {
-        return mapped;
-      }
-    }
-  });
-}
-
-TcodContextEvent? waitForContextEventWithTimeoutFromNative({
-  required TcodContextEventNativeCalls nativeCalls,
-  required ffi.Pointer<bindings.TCOD_Context> context,
-  required Duration timeout,
-}) {
-  return withNativeAllocationScope((scope) {
-    final event = nativeCalls.allocateEvent(scope);
-    final stopwatch = Stopwatch()..start();
+    final stopwatch = timeout == null ? null : (Stopwatch()..start());
     var remaining = timeout;
 
     while (true) {
-      final hasEvent = nativeCalls.waitEventTimeout(event, timeout: remaining);
+      final hasEvent = remaining == null
+          ? nativeCalls.waitEvent(event)
+          : nativeCalls.waitEventTimeout(event, timeout: remaining);
       if (!hasEvent) {
         return null;
       }
@@ -77,9 +58,11 @@ TcodContextEvent? waitForContextEventWithTimeoutFromNative({
         return mapped;
       }
 
-      remaining = timeout - stopwatch.elapsed;
-      if (remaining.isNegative) {
-        remaining = Duration.zero;
+      if (timeout != null) {
+        remaining = timeout - stopwatch!.elapsed;
+        if (remaining.isNegative) {
+          remaining = Duration.zero;
+        }
       }
     }
   });

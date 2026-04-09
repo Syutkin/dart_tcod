@@ -299,40 +299,60 @@ Deferred within this phase:
 
 ### Goal
 
-Expose `libtcod` input polling/waiting in a Dart-friendly form.
+Expose SDL3 event polling/waiting for libtcod contexts in a Dart-friendly
+form.
 
 ### User-visible outcome
 
-- Consumers can run a render loop and react to keyboard and mouse events.
+- Consumers can run a render loop, receive quit/keyboard/mouse events, and
+  work in tile coordinates when a context is involved.
 
 ### Raw/native work
 
-- Bind event polling/wait APIs and supporting structs/enums.
+- Extend the generated raw layer to include the minimal SDL3 event queue
+  surface.
+- Include `SDL_Event` and the SDL3 event payload types/constants needed for
+  quit, keyboard, mouse motion, mouse button, and mouse wheel handling.
+- Bind `SDL_PollEvent`, `SDL_WaitEvent`, `SDL_WaitEventTimeout`, and
+  `SDL_PumpEvents`.
+- Use `TCOD_context_convert_event_coordinates` to adapt SDL mouse events to
+  libtcod tile coordinates before Dart-side mapping.
 
 ### Safe Dart API
 
-- Add event model types:
-  - keyboard event wrapper
-  - mouse event wrapper
-  - event kind enum/value objects
-- Prefer conversion to immutable Dart objects rather than exposing native structs.
+- Add a minimal event model with immutable Dart value types for quit,
+  keyboard, and mouse events.
+- Add queue-style APIs on `TcodContext`, not a stream-first abstraction.
+- Keep generated SDL3 bindings internal-only.
 
 Deferred:
 
-- stream-based event abstraction unless simple polling proves insufficient
+- text input
+- controller/gamepad events
+- broad window-event coverage
+- stream/listener abstractions unless queue polling proves insufficient
 
 ### Test strategy
 
-- Unit tests for event conversion and enum mapping.
-- Integration coverage only where deterministic input simulation is practical.
+- Unit tests for SDL3 event type mapping to Dart event objects.
+- Unit tests for keyboard and mouse field extraction from SDL3 payload
+  structs.
+- Unit tests that context coordinate conversion is invoked before mouse
+  events are surfaced in tile space.
+- Guarded integration coverage for a render loop that handles quit and
+  representative mouse/keyboard input.
+- No requirement for stream-based API tests in the first slice.
 
 ### Risks
 
-- Event APIs may be harder to test headlessly than console APIs.
+- `ffigen` may currently treat `SDL_Event` as opaque because SDL unions are
+  not included.
+- SDL event testing can be flaky in headless environments.
 
 ### Done criteria
 
-- A basic app loop can present frames and handle exit/input conditions.
+- A basic app loop can `present`, wait or poll SDL3 events, convert mouse
+  coordinates through the context, and exit on quit/input conditions.
 
 ## Phase 7: Colors, Chars, and Text Utilities
 

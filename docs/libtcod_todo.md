@@ -214,21 +214,21 @@ No completed tasks yet.
 
 ### Next
 
-- [ ] P6-02 Identify the exact polling and waiting symbols needed for a minimal event loop.
-- [ ] P6-03 Add raw/native coverage for the first event structs and enums.
-- [ ] P6-04 Add immutable Dart event value types for keyboard input.
-- [ ] P6-05 Add immutable Dart event value types for mouse input.
-- [ ] P6-06 Add basic polling or wait API on the appropriate wrapper type.
-- [ ] P6-07 Add unit tests for event conversion and enum mapping.
+- [ ] P6-02 Identify the minimal SDL3 event queue symbols and payload structs required from vendored headers.
+- [ ] P6-03 Extend the raw generation setup so `ffigen` emits usable SDL3 event unions/functions/constants instead of an opaque `SDL_Event`.
+- [ ] P6-04 Add internal native helpers for SDL3 polling/waiting and context-based coordinate conversion.
+- [ ] P6-05 Add immutable Dart event value types for quit, keyboard, and mouse events derived from SDL3 payloads.
+- [ ] P6-06 Add minimal queue-style event APIs on `TcodContext`, such as `pollEvent` and `waitForEvent` with timeout support.
+- [ ] P6-07 Add unit tests for SDL3-to-Dart event mapping and coordinate conversion routing.
 
 ### Later
 
-- [ ] P6-08 Add guarded integration coverage for a minimal event loop where deterministic testing is practical.
-- [ ] P6-09 Reassess whether a stream-based API is justified after basic polling exists.
+- [ ] P6-08 Add guarded integration coverage for a minimal SDL3 event loop where deterministic injection is practical.
+- [ ] P6-09 Reassess stream-based APIs only after the queue-based API is exercised.
 
 ### Exit Criteria
 
-- A basic app loop can present frames and handle exit/input conditions.
+- A basic app loop can `present`, wait or poll SDL3 events, convert mouse coordinates through the context, and exit on quit/input conditions.
 
 ## Phase 7: Colors, Chars, and Text Utilities
 

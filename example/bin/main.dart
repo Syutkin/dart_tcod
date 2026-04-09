@@ -2,12 +2,12 @@ import 'dart:io';
 
 import 'package:dart_tcod/dart_tcod.dart';
 
-const int exampleTilesetColumns = 16;
-const int exampleTilesetRows = 16;
-const int exampleConsoleColumns = 80;
-const int exampleConsoleRows = 50;
-const Duration exampleFramePause = Duration(seconds: 2);
-const String exampleTilesetRelativePath =
+const int tilesetColumns = 16;
+const int tilesetRows = 16;
+const int consoleColumns = 80;
+const int consoleRows = 50;
+const Duration framePause = Duration(seconds: 2);
+const String tilesetRelativePath =
     '../../libtcod/data/fonts/terminal8x8_gs_ro.png';
 
 void main() {
@@ -17,10 +17,10 @@ void main() {
 
   try {
     final tilesetPath = Platform.script
-        .resolve(exampleTilesetRelativePath)
+        .resolve(tilesetRelativePath)
         .toFilePath(windows: Platform.isWindows);
     if (!File(tilesetPath).existsSync()) {
-      stderr.writeln('Could not find the example tileset PNG.');
+      stderr.writeln('Could not find the tileset PNG.');
       stderr.writeln('Expected repo-local file: $tilesetPath');
       exitCode = 1;
       return;
@@ -28,26 +28,26 @@ void main() {
 
     tileset = TcodTileset.loadTilesheet(
       path: tilesetPath,
-      columns: exampleTilesetColumns,
-      rows: exampleTilesetRows,
+      columns: tilesetColumns,
+      rows: tilesetRows,
       charmap: TcodTilesetCharmap.cp437,
     );
     context = TcodContext.create(
       options: TcodContextOptions(
-        columns: exampleConsoleColumns,
-        rows: exampleConsoleRows,
-        windowTitle: 'dart_tcod example',
+        columns: consoleColumns,
+        rows: consoleRows,
+        windowTitle: 'dart_tcod',
       ),
       tileset: tileset,
     );
     console = TcodConsole.create(
-      width: exampleConsoleColumns,
-      height: exampleConsoleRows,
+      width: consoleColumns,
+      height: consoleRows,
     );
 
-    _drawExampleFrame(console);
+    _drawFrame(console);
     context.present(console);
-    sleep(exampleFramePause);
+    sleep(framePause);
   } on TcodLoadException catch (error) {
     stderr.writeln('Failed to load libtcod.');
     stderr.writeln(error);
@@ -56,7 +56,7 @@ void main() {
     );
     exitCode = 1;
   } on TcodException catch (error) {
-    stderr.writeln('Failed to render the example frame.');
+    stderr.writeln('Failed to render the frame.');
     stderr.writeln(error);
     exitCode = 1;
   } finally {
@@ -66,7 +66,7 @@ void main() {
   }
 }
 
-void _drawExampleFrame(TcodConsole console) {
+void _drawFrame(TcodConsole console) {
   const background = TcodColor(r: 0, g: 0, b: 0);
   const titleForeground = TcodColor(r: 200, g: 220, b: 255);
   const accentForeground = TcodColor(r: 255, g: 210, b: 64);
@@ -76,7 +76,7 @@ void _drawExampleFrame(TcodConsole console) {
 
   console.clear();
 
-  const title = 'Rogue demo';
+  const title = 'Rogue';
   for (var index = 0; index < title.length; index++) {
     console.putCharEx(
       1 + index,

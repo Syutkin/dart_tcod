@@ -1,6 +1,6 @@
 name: dart_tcod_example
 publish_to: none
-description: Standalone example app for the dart_tcod package.
+description: Standalone desktop app built with the dart_tcod package.
 
 environment:
   sdk: ^3.11.0

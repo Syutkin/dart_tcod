@@ -160,6 +160,14 @@ TcodContext _createTcodContext({
   );
 }
 
+ffi.Pointer<bindings.TCOD_Context> nativeContextHandleForContext(
+  TcodContext context, {
+  required String operation,
+}) {
+  context.ensureNotDisposed(operation);
+  return context._nativeContext;
+}
+
 void _noopPresentNativeConsole(TcodConsole console) {}
 
 bindings.TCOD_renderer_t _mapRendererType(TcodRendererType renderer) {

@@ -112,6 +112,9 @@ final class NativeAllocationScope {
     if (T == bindings.TCOD_ContextParams) {
       return ffi.sizeOf<bindings.TCOD_ContextParams>();
     }
+    if (T == bindings.SDL_Event) {
+      return ffi.sizeOf<bindings.SDL_Event>();
+    }
 
     throw UnsupportedError(
       'NativeAllocationScope.allocate<$T>() is not registered.',

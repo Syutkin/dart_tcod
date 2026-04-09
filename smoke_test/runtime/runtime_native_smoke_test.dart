@@ -2,7 +2,7 @@ import 'package:dart_tcod/src/runtime/src/tcod_library.dart'
     as internal_runtime;
 import 'package:test/test.dart';
 
-import 'src/native_smoke_support.dart';
+import '../support/native_smoke_support.dart';
 
 /// Enables the opt-in smoke suite for opening vendored `libtcod`.
 ///
@@ -12,7 +12,7 @@ import 'src/native_smoke_support.dart';
 /// dynamic-library loading.
 ///
 /// Run them explicitly with:
-/// `DART_TCOD_NATIVE_SMOKE=1 dart test smoke_test/runtime_native_smoke_test.dart`
+/// `DART_TCOD_NATIVE_SMOKE=1 dart test smoke_test/runtime/runtime_native_smoke_test.dart`
 ///
 /// Or include the whole smoke suite with:
 /// `DART_TCOD_NATIVE_SMOKE=1 dart test smoke_test`

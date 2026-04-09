@@ -3,7 +3,7 @@ import 'package:dart_tcod/src/runtime/src/tcod_library.dart'
     as internal_runtime;
 import 'package:test/test.dart';
 
-import 'src/native_smoke_support.dart';
+import '../support/native_smoke_support.dart';
 
 const _tilesetColumns = 16;
 const _tilesetRows = 16;

@@ -214,17 +214,16 @@ pending.
 
 - [x] P6-02 Identify the minimal SDL3 event queue symbols and payload structs required from vendored headers.
 - [x] P6-03 Extend the raw generation setup so `ffigen` emits usable SDL3 event unions/functions/constants instead of an opaque `SDL_Event`.
-
-### Next
-
 - [x] P6-04 Add internal native helpers for SDL3 polling/waiting and context-based coordinate conversion.
 - [x] P6-05 Add immutable Dart event value types for quit, keyboard, and mouse events derived from SDL3 payloads.
 - [x] P6-06 Add minimal queue-style event APIs on `TcodContext`, such as `pollEvent` and `waitForEvent` with timeout support.
-- [ ] P6-07 Add unit tests for SDL3-to-Dart event mapping and coordinate conversion routing.
+- [x] P6-07 Add unit tests for SDL3-to-Dart event mapping and coordinate conversion routing.
+
+### Next
 
 ### Later
 
-- [ ] P6-08 Add guarded integration coverage for a minimal SDL3 event loop where deterministic injection is practical.
+- [x] P6-08 Add guarded integration coverage for a minimal SDL3 event loop where deterministic injection is practical.
 - [ ] P6-09 Reassess stream-based APIs only after the queue-based API is exercised.
 - [x] P6-10 Review and add the smallest useful public input enum/constant set, prioritizing key modifiers, mouse buttons, and only then scancodes if they materially improve the event API.
 

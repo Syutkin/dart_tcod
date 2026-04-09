@@ -12,12 +12,15 @@ export 'src/context/context.dart'
     show
         TcodContext,
         TcodContextEvent,
+        TcodKeyModifier,
         TcodKeyboardEvent,
         TcodContextOptions,
+        TcodMouseButton,
         TcodMouseButtonEvent,
         TcodMouseMotionEvent,
         TcodMouseWheelEvent,
         TcodQuitEvent,
+        TcodScancode,
         TcodRendererType;
 export 'src/console/console.dart' show TcodColor, TcodConsole;
 export 'src/tileset/tileset.dart' show TcodTileset, TcodTilesetCharmap;

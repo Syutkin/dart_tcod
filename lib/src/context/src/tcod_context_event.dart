@@ -1,3 +1,5 @@
+import 'tcod_context_input.dart';
+
 /// Base type for context-driven SDL events exposed by the safe Dart API.
 sealed class TcodContextEvent {
   const TcodContextEvent({required this.timestamp});
@@ -39,6 +41,18 @@ final class TcodKeyboardEvent extends TcodContextEvent {
   final int scancode;
   final int modifiers;
   final int raw;
+
+  bool hasModifier(int modifierMask) => (modifiers & modifierMask) != 0;
+
+  bool get hasShift => hasModifier(TcodKeyModifier.shift);
+
+  bool get hasCtrl => hasModifier(TcodKeyModifier.ctrl);
+
+  bool get hasAlt => hasModifier(TcodKeyModifier.alt);
+
+  bool get hasGui => hasModifier(TcodKeyModifier.gui);
+
+  TcodScancode? get scancodeValue => TcodScancode.fromValue(scancode);
 
   @override
   bool operator ==(Object other) {
@@ -94,6 +108,14 @@ final class TcodMouseMotionEvent extends TcodContextEvent {
   final double deltaY;
   final int buttonMask;
 
+  bool hasButton(TcodMouseButton button) => (buttonMask & button.mask) != 0;
+
+  bool get isLeftButtonDown => hasButton(TcodMouseButton.left);
+
+  bool get isMiddleButtonDown => hasButton(TcodMouseButton.middle);
+
+  bool get isRightButtonDown => hasButton(TcodMouseButton.right);
+
   @override
   bool operator ==(Object other) {
     return other is TcodMouseMotionEvent &&
@@ -137,6 +159,8 @@ final class TcodMouseButtonEvent extends TcodContextEvent {
   final int clicks;
   final double x;
   final double y;
+
+  TcodMouseButton? get buttonValue => TcodMouseButton.fromValue(button);
 
   @override
   bool operator ==(Object other) {

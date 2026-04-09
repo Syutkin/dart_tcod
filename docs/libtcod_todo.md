@@ -226,6 +226,7 @@ pending.
 
 - [ ] P6-08 Add guarded integration coverage for a minimal SDL3 event loop where deterministic injection is practical.
 - [ ] P6-09 Reassess stream-based APIs only after the queue-based API is exercised.
+- [x] P6-10 Review and add the smallest useful public input enum/constant set, prioritizing key modifiers, mouse buttons, and only then scancodes if they materially improve the event API.
 
 ### Exit Criteria
 

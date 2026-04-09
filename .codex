@@ -129,6 +129,9 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 - Add native-enabled integration tests only for features already implemented.
 - Guard integration tests when the native library or runtime environment is unavailable.
 - Do not skip tests silently; document why a test is guarded or deferred.
+- Organize tests to mirror the main package structure under `lib/src/`.
+- Place subsystem tests in matching directories under `test/` rather than keeping unrelated test files flat at the root.
+- Rename test files to match the primary source type or module they cover when practical.
 
 ## Documentation Rules
 

@@ -11,32 +11,58 @@ use-supported-typedefs: true
 silence-enum-warning: true
 headers:
   entry-points:
-    - headers/tcod_ffi_shim.h
+    - headers/tcod_event_ffi_shim.h
 compiler-opts:
   - -I../libtcod/src
   - -I../libtcod/src/libtcod
+  - -I../SDL/include
 ignore-source-errors: true
 functions:
   include:
     - dart_tcod_.*
     - TCOD_.*
+    - SDL_PollEvent
+    - SDL_PumpEvents
+    - SDL_WaitEvent
+    - SDL_WaitEventTimeout
 structs:
   include:
     - TCOD_.*
-    - SDL_.*
+    - SDL_CommonEvent
+    - SDL_KeyboardEvent
+    - SDL_MouseButtonEvent
+    - SDL_MouseMotionEvent
+    - SDL_MouseWheelEvent
+    - SDL_QuitEvent
   exclude:
     - .*Internal.*
 unions:
   include:
     - TCOD_.*
+    - SDL_Event
 enums:
   include:
     - TCOD_.*
+    - SDL_EventType
+    - SDL_MouseWheelDirection
 macros:
   include:
     - TCOD_.*
+    - SDL_EVENT_QUIT
+    - SDL_EVENT_KEY_DOWN
+    - SDL_EVENT_KEY_UP
+    - SDL_EVENT_MOUSE_MOTION
+    - SDL_EVENT_MOUSE_BUTTON_DOWN
+    - SDL_EVENT_MOUSE_BUTTON_UP
+    - SDL_EVENT_MOUSE_WHEEL
 typedefs:
   include:
     - TCOD_.*
-    - SDL_.*
+    - SDL_KeyboardID
+    - SDL_Keycode
+    - SDL_Keymod
+    - SDL_MouseButtonFlags
+    - SDL_MouseID
+    - SDL_Scancode
+    - SDL_WindowID
     - colornum_t

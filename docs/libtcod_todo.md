@@ -206,16 +206,17 @@ place, and the first public context configuration type now exists.
 
 ## Phase 6: Input and Event APIs
 
-Status: not started.
+Status: in progress. The SDL3 header pin and raw event generation surface are
+now defined, but the native helper and safe event API layers are still
+pending.
 
 ### Completed
 
-No completed tasks yet.
+- [x] P6-02 Identify the minimal SDL3 event queue symbols and payload structs required from vendored headers.
+- [x] P6-03 Extend the raw generation setup so `ffigen` emits usable SDL3 event unions/functions/constants instead of an opaque `SDL_Event`.
 
 ### Next
 
-- [ ] P6-02 Identify the minimal SDL3 event queue symbols and payload structs required from vendored headers.
-- [ ] P6-03 Extend the raw generation setup so `ffigen` emits usable SDL3 event unions/functions/constants instead of an opaque `SDL_Event`.
 - [ ] P6-04 Add internal native helpers for SDL3 polling/waiting and context-based coordinate conversion.
 - [ ] P6-05 Add immutable Dart event value types for quit, keyboard, and mouse events derived from SDL3 payloads.
 - [ ] P6-06 Add minimal queue-style event APIs on `TcodContext`, such as `pollEvent` and `waitForEvent` with timeout support.

@@ -143,6 +143,19 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 - TODO updates are required when implementation status changes.
 - Examples must compile against the public API and demonstrate real supported behavior.
 - Avoid stale “planned” language inside API docs for already shipped features.
+- Newly implemented public wrapper API members that map to an upstream `libtcod`
+  method, type, enum, list, or other documented concept must include a Dart
+  doc comment using `///`.
+- These `///` comments should be derived from the upstream `libtcod`
+  documentation for the mapped concept, and `lib/src/bindings/tcod.g.dart` is
+  an acceptable local source when the generated binding already includes the
+  relevant upstream comment text.
+- Adapt upstream documentation to the safe Dart wrapper surface instead of
+  copying raw C wording blindly:
+  keep the original meaning, rename raw/native concepts to the public Dart API,
+  and omit pointer or ABI details that do not belong in public wrapper docs.
+- This rule applies to public APIs being implemented going forward; it does not
+  require a repo-wide backfill unless a later task explicitly asks for one.
 
 ## Boundaries And Deferrals
 

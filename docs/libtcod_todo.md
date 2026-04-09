@@ -257,21 +257,20 @@ coverage in place.
 
 ## Phase 8: RNG
 
-Status: not started.
+Status: in progress.
 
 ### Completed
 
 - [x] P8-02 Identify the minimal RNG symbol subset.
 - [x] P8-03 Add a managed RNG wrapper with explicit disposal.
 - [x] P8-04 Add typed sampling methods.
+- [x] P8-05 Add unit tests for disposal and parameter validation.
+- [x] P8-06 Add determinism tests for fixed seeds where upstream behavior guarantees it.
 
 ### Next
 
-- [ ] P8-05 Add unit tests for disposal and parameter validation.
-
 ### Later
 
-- [ ] P8-06 Add determinism tests for fixed seeds where upstream behavior guarantees it.
 - [ ] P8-07 Document supported RNG configuration options.
 
 ### Exit Criteria

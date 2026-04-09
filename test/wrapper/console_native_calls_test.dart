@@ -2,6 +2,7 @@ import 'dart:ffi' as ffi;
 
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
+import 'package:dart_tcod/src/color/src/tcod_color.dart' as color_internal;
 import 'package:dart_tcod/src/wrapper/wrapper.dart';
 import 'package:ffi/ffi.dart' as pkg_ffi;
 import 'package:test/test.dart';
@@ -269,6 +270,26 @@ void main() {
       ));
     });
 
+    test('setForeground rejects invalid color channels before FFI', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x805,
+      );
+      final color = color_internal.createUncheckedTcodColorForTest(
+        r: 10,
+        g: -1,
+        b: 30,
+      );
+
+      expect(
+        () => calls.setForeground(consolePointer, 3, 4, color),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'color.g'),
+        ),
+      );
+      expect(_capturedPutRgbArgs, isNull);
+    });
+
     test('setBackground routes RGB color to TCOD_console_put_rgb', () {
       final calls = TcodConsoleNativeCalls(_fakeBindings);
       final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
@@ -343,6 +364,31 @@ void main() {
         ]);
       },
     );
+
+    test('print rejects invalid optional colors before FFI', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x808,
+      );
+      final background = color_internal.createUncheckedTcodColorForTest(
+        r: 44,
+        g: 300,
+        b: 66,
+      );
+
+      expect(
+        () =>
+            calls.print(consolePointer, 9, 10, 'text', background: background),
+        throwsA(
+          isA<RangeError>().having(
+            (error) => error.name,
+            'name',
+            'background.g',
+          ),
+        ),
+      );
+      expect(_capturedPrintnCalls, isEmpty);
+    });
 
     test('print converts native failures into TcodNativeException', () {
       _nextConsoleErrorMessage = 'Malformed UTF-8.';
@@ -504,6 +550,31 @@ void main() {
         background: null,
         flag: TcodBackgroundFlag.screen.value,
       ));
+    });
+
+    test('drawRect rejects invalid optional colors before FFI', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x80E,
+      );
+      final foreground = color_internal.createUncheckedTcodColorForTest(
+        r: 7,
+        g: 8,
+        b: -1,
+      );
+
+      expect(
+        () =>
+            calls.drawRect(consolePointer, 4, 5, 6, 7, foreground: foreground),
+        throwsA(
+          isA<RangeError>().having(
+            (error) => error.name,
+            'name',
+            'foreground.b',
+          ),
+        ),
+      );
+      expect(_capturedDrawRectArgs, isNull);
     });
 
     test('drawRect converts native failures into TcodNativeException', () {

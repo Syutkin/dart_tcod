@@ -239,14 +239,12 @@ coverage in place.
 
 ### Completed
 
-No completed tasks yet.
-
-### Next
-
 - [x] P7-02 Decide the smallest text-print API that maps cleanly to `libtcod`.
 - [x] P7-03 Add selected raw/native helpers for text and rect operations.
-- [ ] P7-04 Expand `TcodColor` only where required by the native usage already exposed.
+- [x] P7-04 Expand `TcodColor` only where required by the native usage already exposed.
 - [x] P7-05 Add representative unit tests for argument validation and wrapper routing.
+
+### Next
 
 ### Later
 

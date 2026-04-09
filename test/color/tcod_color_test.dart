@@ -21,6 +21,45 @@ void main() {
       expect(left, isNot(different));
     });
 
+    test('supports packed RGB hex round-tripping', () {
+      final color = TcodColor.fromHex(0x123456);
+
+      expect(color.r, 0x12);
+      expect(color.g, 0x34);
+      expect(color.b, 0x56);
+      expect(color.hexValue, 0x123456);
+    });
+
+    test('fromHex rejects values outside 0x000000..0xFFFFFF', () {
+      expect(
+        () => TcodColor.fromHex(-1),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'value'),
+        ),
+      );
+      expect(
+        () => TcodColor.fromHex(0x1000000),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'value'),
+        ),
+      );
+    });
+
+    test('constructor asserts when RGB channels are outside byte range', () {
+      expect(
+        () => TcodColor(r: -1, g: 2, b: 3),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        () => TcodColor(r: 1, g: 256, b: 3),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        () => TcodColor(r: 1, g: 2, b: -1),
+        throwsA(isA<AssertionError>()),
+      );
+    });
+
     test('toString includes RGB channels', () {
       const color = TcodColor(r: 7, g: 8, b: 9);
 

@@ -135,12 +135,14 @@ final class TcodConsole extends OwnedNativeResource {
   void setForeground(int x, int y, TcodColor color) {
     ensureNotDisposed('setForeground');
     _requireCoordinates(width: width, height: height, x: x, y: y);
+    requireValidTcodColor(color, 'color');
     _setNativeForeground(x, y, color);
   }
 
   void setBackground(int x, int y, TcodColor color) {
     ensureNotDisposed('setBackground');
     _requireCoordinates(width: width, height: height, x: x, y: y);
+    requireValidTcodColor(color, 'color');
     _setNativeBackground(x, y, color);
   }
 
@@ -154,6 +156,8 @@ final class TcodConsole extends OwnedNativeResource {
     ensureNotDisposed('putCharEx');
     _requireCoordinates(width: width, height: height, x: x, y: y);
     _requireNonNegativeCodePoint(codePoint);
+    requireValidTcodColor(foreground, 'foreground');
+    requireValidTcodColor(background, 'background');
     _putNativeCharEx(x, y, codePoint, foreground, background);
   }
 
@@ -168,6 +172,8 @@ final class TcodConsole extends OwnedNativeResource {
   }) {
     ensureNotDisposed('print');
     _requireCoordinates(width: width, height: height, x: x, y: y);
+    requireValidOptionalTcodColor(foreground, 'foreground');
+    requireValidOptionalTcodColor(background, 'background');
     _printNativeText(
       x,
       y,
@@ -194,6 +200,8 @@ final class TcodConsole extends OwnedNativeResource {
     _requireCoordinates(width: this.width, height: this.height, x: x, y: y);
     _requireNonNegativeDimension(width, 'width');
     _requireNonNegativeDimension(height, 'height');
+    requireValidOptionalTcodColor(foreground, 'foreground');
+    requireValidOptionalTcodColor(background, 'background');
     return _printRectNativeText(
       x,
       y,
@@ -230,6 +238,8 @@ final class TcodConsole extends OwnedNativeResource {
     _requirePositiveDimension(width, 'width');
     _requirePositiveDimension(height, 'height');
     _requireNonNegativeCodePoint(codePoint);
+    requireValidOptionalTcodColor(foreground, 'foreground');
+    requireValidOptionalTcodColor(background, 'background');
     _drawNativeRect(
       x,
       y,
@@ -257,6 +267,8 @@ final class TcodConsole extends OwnedNativeResource {
     _requireCoordinates(width: this.width, height: this.height, x: x, y: y);
     _requirePositiveDimension(width, 'width');
     _requirePositiveDimension(height, 'height');
+    requireValidOptionalTcodColor(foreground, 'foreground');
+    requireValidOptionalTcodColor(background, 'background');
     _drawNativeFrame(
       x,
       y,

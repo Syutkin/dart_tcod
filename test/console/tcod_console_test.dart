@@ -2,6 +2,7 @@ import 'dart:ffi' as ffi;
 
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
+import 'package:dart_tcod/src/color/src/tcod_color.dart' as color_internal;
 import 'package:dart_tcod/src/console/src/tcod_console.dart' as internal;
 import 'package:test/test.dart';
 
@@ -528,6 +529,25 @@ void main() {
       expect(calls, isEmpty);
     });
 
+    test('setForeground rejects invalid color channels before callback', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+      final color = color_internal.createUncheckedTcodColorForTest(
+        r: -1,
+        g: 20,
+        b: 30,
+      );
+
+      expect(
+        () => console.setForeground(0, 0, color),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'color.r'),
+        ),
+      );
+
+      expect(calls, isEmpty);
+    });
+
     test('setBackground rejects out-of-bounds coordinates', () {
       final calls = <Object>[];
       final console = _createConsoleWithCapturedCalls(calls);
@@ -592,6 +612,53 @@ void main() {
       },
     );
 
+    test('putCharEx rejects invalid color channels before callback', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+      final foreground = color_internal.createUncheckedTcodColorForTest(
+        r: 10,
+        g: 20,
+        b: 300,
+      );
+      const background = TcodColor(r: 40, g: 50, b: 60);
+
+      expect(
+        () => console.putCharEx(0, 0, 65, foreground, background),
+        throwsA(
+          isA<RangeError>().having(
+            (error) => error.name,
+            'name',
+            'foreground.b',
+          ),
+        ),
+      );
+
+      expect(calls, isEmpty);
+    });
+
+    test('print rejects invalid optional colors before callback', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+      final background = color_internal.createUncheckedTcodColorForTest(
+        r: 40,
+        g: -1,
+        b: 60,
+      );
+
+      expect(
+        () => console.print(0, 0, 'text', background: background),
+        throwsA(
+          isA<RangeError>().having(
+            (error) => error.name,
+            'name',
+            'background.g',
+          ),
+        ),
+      );
+
+      expect(calls, isEmpty);
+    });
+
     test('drawRect rejects invalid coordinates, sizes, and code points', () {
       final calls = <Object>[];
       final console = _createConsoleWithCapturedCalls(calls);
@@ -620,6 +687,29 @@ void main() {
         () => console.drawRect(0, 0, 1, 1, codePoint: -1),
         throwsA(
           isA<RangeError>().having((error) => error.name, 'name', 'codePoint'),
+        ),
+      );
+
+      expect(calls, isEmpty);
+    });
+
+    test('drawRect rejects invalid optional colors before callback', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+      final foreground = color_internal.createUncheckedTcodColorForTest(
+        r: 7,
+        g: 8,
+        b: 999,
+      );
+
+      expect(
+        () => console.drawRect(0, 0, 1, 1, foreground: foreground),
+        throwsA(
+          isA<RangeError>().having(
+            (error) => error.name,
+            'name',
+            'foreground.b',
+          ),
         ),
       );
 

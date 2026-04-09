@@ -79,7 +79,13 @@ final class TcodConsoleNativeCalls {
       operation: 'set console foreground',
       nativeSymbol: 'TCOD_console_put_rgb',
     );
-    _putRgb(console: console, x: x, y: y, foreground: color);
+    _putRgb(
+      console: console,
+      x: x,
+      y: y,
+      foreground: color,
+      foregroundName: 'color',
+    );
   }
 
   void setBackground(
@@ -93,7 +99,13 @@ final class TcodConsoleNativeCalls {
       operation: 'set console background',
       nativeSymbol: 'TCOD_console_put_rgb',
     );
-    _putRgb(console: console, x: x, y: y, background: color);
+    _putRgb(
+      console: console,
+      x: x,
+      y: y,
+      background: color,
+      backgroundName: 'color',
+    );
   }
 
   void putCharEx(
@@ -144,8 +156,8 @@ final class TcodConsoleNativeCalls {
           y,
           _utf8ByteLength(text),
           textPointer,
-          _toNativeColorPointer(scope, foreground),
-          _toNativeColorPointer(scope, background),
+          _toNativeColorPointer(scope, foreground, argumentName: 'foreground'),
+          _toNativeColorPointer(scope, background, argumentName: 'background'),
           backgroundFlag.nativeValue,
           alignment.nativeValue,
         ),
@@ -184,8 +196,8 @@ final class TcodConsoleNativeCalls {
           height,
           _utf8ByteLength(text),
           textPointer,
-          _toNativeColorPointer(scope, foreground),
-          _toNativeColorPointer(scope, background),
+          _toNativeColorPointer(scope, foreground, argumentName: 'foreground'),
+          _toNativeColorPointer(scope, background, argumentName: 'background'),
           backgroundFlag.nativeValue,
           alignment.nativeValue,
         ),
@@ -253,8 +265,8 @@ final class TcodConsoleNativeCalls {
           width,
           height,
           codePoint,
-          _toNativeColorPointer(scope, foreground),
-          _toNativeColorPointer(scope, background),
+          _toNativeColorPointer(scope, foreground, argumentName: 'foreground'),
+          _toNativeColorPointer(scope, background, argumentName: 'background'),
           backgroundFlag.nativeValue,
         ),
         operation: 'draw console rect',
@@ -290,8 +302,8 @@ final class TcodConsoleNativeCalls {
           width,
           height,
           ffi.nullptr,
-          _toNativeColorPointer(scope, foreground),
-          _toNativeColorPointer(scope, background),
+          _toNativeColorPointer(scope, foreground, argumentName: 'foreground'),
+          _toNativeColorPointer(scope, background, argumentName: 'background'),
           backgroundFlag.nativeValue,
           clear ? 1 : 0,
         ),
@@ -313,8 +325,8 @@ final class TcodConsoleNativeCalls {
           y,
           _utf8ByteLength(titleBanner),
           titlePointer,
-          _toNativeColorPointer(scope, foreground),
-          _toNativeColorPointer(scope, background),
+          _toNativeColorPointer(scope, foreground, argumentName: 'foreground'),
+          _toNativeColorPointer(scope, background, argumentName: 'background'),
           backgroundFlag.nativeValue,
           TcodTextAlignment.center.nativeValue,
         ),
@@ -331,6 +343,8 @@ final class TcodConsoleNativeCalls {
     int codePoint = 0,
     TcodColor? foreground,
     TcodColor? background,
+    String foregroundName = 'foreground',
+    String backgroundName = 'background',
   }) {
     withNativeAllocationScope((scope) {
       _bindingsLibrary.TCOD_console_put_rgb(
@@ -338,8 +352,8 @@ final class TcodConsoleNativeCalls {
         x,
         y,
         codePoint,
-        _toNativeColorPointer(scope, foreground),
-        _toNativeColorPointer(scope, background),
+        _toNativeColorPointer(scope, foreground, argumentName: foregroundName),
+        _toNativeColorPointer(scope, background, argumentName: backgroundName),
         bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET,
       );
     });
@@ -382,12 +396,14 @@ final class TcodConsoleNativeCalls {
 
   static ffi.Pointer<bindings.TCOD_ColorRGB> _toNativeColorPointer(
     NativeAllocationScope scope,
-    TcodColor? color,
-  ) {
+    TcodColor? color, {
+    required String argumentName,
+  }) {
     if (color == null) {
       return ffi.nullptr;
     }
 
+    requireValidTcodColor(color, argumentName);
     final nativeColor = scope.allocate<bindings.TCOD_ColorRGB>();
     nativeColor.ref
       ..r = color.r

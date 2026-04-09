@@ -1,0 +1,217 @@
+# TODO для tutorial-примера roguelike на Dart
+
+Этот документ определяет отдельный tutorial-oriented TODO для примера, который
+должен позволить написать на Dart полный аналог Python tutorial `tcod/v2`.
+
+Исходный tutorial:
+
+- https://rogueliketutorials.com/tutorials/tcod/v2/
+
+Расположение примера в репозитории:
+
+- `example/`
+
+Правила этого TODO:
+
+- Он не зависит от текущего состояния `dart_tcod`.
+- Он перечисляет требуемые публичные возможности и методы, а не текущие
+  реализации, внутренние классы или ограничения репозитория.
+- Gameplay-логика, ECS/компоненты, inventory, save/load и menu system
+  предполагаются частью самого примера, а не `tcod`-обертки.
+- Если для очередной главы нужна новая возможность, она добавляется сюда как
+  требуемый публичный метод или тип.
+
+## Required API Surface
+
+- [x] `TcodTileset.loadTilesheet(path, columns, rows, charmap)`
+- [x] `TcodContext.create(options, {tileset})`
+- [x] `TcodContext.present(console)`
+- [x] `TcodContext.pollEvent()`
+- [x] `TcodContext.waitForEvent({timeout})`
+- [x] `TcodConsole.create(width, height)`
+- [x] `TcodConsole.clear()`
+- [x] `TcodConsole.setChar(x, y, codePoint)`
+- [x] `TcodConsole.setForeground(x, y, color)`
+- [x] `TcodConsole.setBackground(x, y, color)`
+- [x] `TcodConsole.putCharEx(x, y, codePoint, foreground, background)`
+- [ ] `TcodConsole.print(x, y, string, {foreground, background})`
+- [ ] `TcodConsole.printRect(x, y, width, height, string, {foreground, background})`
+- [ ] `TcodConsole.drawRect(x, y, width, height, {codePoint, foreground, background, clear})`
+- [ ] `TcodConsole.drawFrame(x, y, width, height, {title, foreground, background, clear})`
+- [ ] `TcodMap.create(width, height)`
+- [ ] `TcodMap.setProperties(x, y, {isTransparent, isWalkable})`
+- [ ] `TcodMap.computeFov(originX, originY, {radius, lightWalls, algorithm})`
+- [ ] `TcodMap.isInFov(x, y)`
+- [ ] `TcodPath.createFromMap(map, {diagonalCost})`
+- [ ] `TcodPath.compute(originX, originY, destinationX, destinationY)`
+- [ ] `TcodPath.walk()`
+- [ ] `TcodPath.isEmpty`
+- [ ] `TcodRandom.create({seed, algorithm})`
+- [ ] `TcodRandom.nextInt(min, max)`
+- [ ] `TcodRandom.nextDouble(min, max)`
+
+## Chapter TODO
+
+### Part 0-1: окно, тайлсет, игрок, движение
+
+- Нужные методы:
+  - [x] `TcodTileset.loadTilesheet`
+  - [x] `TcodContext.create`
+  - [x] `TcodConsole.create`
+  - [x] `TcodContext.present`
+  - [x] `TcodContext.waitForEvent`
+  - [x] `TcodConsole.clear`
+  - [x] `TcodConsole.putCharEx`
+- Результат:
+  - [x] открыть окно;
+  - [x] отрисовать `@`;
+  - [x] двигать игрока по стрелкам/WASD;
+  - [x] закрывать приложение по `Escape` и quit event.
+
+### Part 2: сущности, карта, рендер
+
+- Нужные методы:
+  - [x] `TcodConsole.putCharEx`
+  - [ ] `TcodConsole.print`
+- Результат:
+  - [ ] отделить сущности от рендера;
+  - [ ] хранить карту тайлов;
+  - [ ] рисовать стены, пол и сущности;
+  - [ ] запрещать проход через блокирующие клетки.
+
+### Part 3: генерация подземелья
+
+- Нужные методы:
+  - [x] базовые консольные draw-операции из предыдущих частей;
+  - [ ] `TcodRandom.nextInt`
+- Результат:
+  - [ ] генерировать комнаты и коридоры;
+  - [ ] размещать игрока и сущности;
+  - [ ] получить новый dungeon на старте игры.
+
+### Part 4: field of view
+
+- Нужные методы:
+  - [ ] `TcodMap.create`
+  - [ ] `TcodMap.setProperties`
+  - [ ] `TcodMap.computeFov`
+  - [ ] `TcodMap.isInFov`
+- Результат:
+  - [ ] пересчитывать видимость от игрока;
+  - [ ] скрывать невидимые сущности;
+  - [ ] различать `visible` и `explored` tiles.
+
+### Part 5: враги, bump, очередность ходов
+
+- Нужные методы:
+  - API предыдущих частей.
+- Результат:
+  - [ ] враги размещаются на карте;
+  - [ ] bump в занятую клетку запускает атаку, а не движение;
+  - [ ] после хода игрока выполняются ходы врагов.
+
+### Part 6: бой, смерть, AI, pathfinding
+
+- Нужные методы:
+  - [ ] `TcodPath.createFromMap`
+  - [ ] `TcodPath.compute`
+  - [ ] `TcodPath.walk`
+  - [ ] `TcodPath.isEmpty`
+- Результат:
+  - [ ] враги умеют идти к игроку;
+  - [ ] melee наносит урон;
+  - [ ] сущности умирают и меняют состояние;
+  - [ ] появляется базовый `message log`.
+
+### Part 7: интерфейс
+
+- Нужные методы:
+  - [ ] `TcodConsole.print`
+  - [ ] `TcodConsole.printRect`
+  - [ ] `TcodConsole.drawRect`
+  - [ ] `TcodConsole.drawFrame`
+- Результат:
+  - [ ] полоска HP;
+  - [ ] область сообщений;
+  - [ ] подписи под курсором мыши;
+  - [ ] простые UI-панели без ручной посимвольной отрисовки.
+
+### Part 8: предметы и инвентарь
+
+- Нужные методы:
+  - [ ] `TcodConsole.print`
+  - [ ] `TcodConsole.drawFrame`
+  - [x] события клавиатуры.
+- Результат:
+  - [ ] подбирать предметы;
+  - [ ] открывать inventory screen;
+  - [ ] использовать и выбрасывать предметы.
+
+### Part 9: target selection и ranged items
+
+- Нужные методы:
+  - [x] mouse events;
+  - [ ] `TcodConsole.drawFrame`;
+  - [ ] `TcodMap.isInFov`.
+- Результат:
+  - [ ] выбрать цель мышью;
+  - [ ] поддержать `single-target` и `area targeting`;
+  - [ ] запретить применение в невидимую область.
+
+### Part 10: save/load
+
+- Нужные методы:
+  - прямых `tcod`-методов не требуется сверх уже имеющихся.
+- Результат:
+  - [ ] сохранить сериализуемое состояние игры;
+  - [ ] загрузить его обратно;
+  - [ ] иметь main menu с `new game` / `continue`.
+
+### Part 11: этажи и progression
+
+- Нужные методы:
+  - [ ] `TcodRandom.nextInt`;
+  - [ ] text/frame helpers.
+- Результат:
+  - [ ] лестница на следующий этаж;
+  - [ ] реген/награда за спуск;
+  - [ ] XP и level up;
+  - [ ] `character screen`.
+
+### Part 12: scaling difficulty
+
+- Нужные методы:
+  - [ ] `TcodRandom.nextInt`
+- Результат:
+  - [ ] рост числа и силы монстров по этажам;
+  - [ ] рост качества/числа предметов;
+  - [ ] `floor-based tables` для генерации.
+
+### Part 13: equipment
+
+- Нужные методы:
+  - [ ] `TcodConsole.print`
+  - [ ] `TcodConsole.drawFrame`
+- Результат:
+  - [ ] слоты оружия и брони;
+  - [ ] `equip`/`unequip`;
+  - [ ] бонусы к силе и защите;
+  - [ ] отображение экипировки в UI.
+
+## Acceptance
+
+- [ ] На основе этого API можно реализовать полный аналог tutorial `tcod/v2`
+      на Dart.
+- [ ] В TODO не фиксируются детали текущей реализации пакета, внутренние
+      классы, roadmap или существующие ограничения.
+- [ ] Если какой-то chapter требует новую возможность, она добавляется сюда
+      как требуемый публичный метод или тип.
+
+## Assumptions
+
+- [ ] `tcod`-слой должен давать только низко- и среднеуровневые примитивы:
+      окно, консоль, ввод, FOV, pathfinding, RNG, цвета и текстовые draw
+      helpers.
+- [ ] Более высокоуровневые gameplay-системы остаются на стороне примера.
+- [ ] Новые convenience-методы добавляются только если они реально сокращают
+      код tutorial-примера, а не расширяют API без необходимости.

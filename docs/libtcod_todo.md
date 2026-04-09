@@ -266,7 +266,7 @@ No completed tasks yet.
 ### Next
 
 - [x] P8-02 Identify the minimal RNG symbol subset.
-- [ ] P8-03 Add a managed RNG wrapper with explicit disposal.
+- [x] P8-03 Add a managed RNG wrapper with explicit disposal.
 - [ ] P8-04 Add typed sampling methods.
 - [ ] P8-05 Add unit tests for disposal and parameter validation.
 

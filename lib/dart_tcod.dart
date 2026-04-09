@@ -24,4 +24,6 @@ export 'src/context/context.dart'
         TcodRendererType;
 export 'src/console/console.dart'
     show TcodBackgroundFlag, TcodColor, TcodConsole, TcodTextAlignment;
+export 'src/random/random.dart'
+    show TcodRandom, TcodRandomAlgorithm, TcodRandomDistribution;
 export 'src/tileset/tileset.dart' show TcodTileset, TcodTilesetCharmap;

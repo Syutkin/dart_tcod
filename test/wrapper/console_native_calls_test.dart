@@ -22,6 +22,67 @@ typedef _ConsolePutRgbNative =
       ffi.Pointer<bindings.TCOD_color_t>,
       ffi.UnsignedInt,
     );
+typedef _ConsolePrintnNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Pointer<ffi.Char>,
+      ffi.Pointer<bindings.TCOD_ColorRGB>,
+      ffi.Pointer<bindings.TCOD_ColorRGB>,
+      ffi.UnsignedInt,
+      ffi.UnsignedInt,
+    );
+typedef _ConsolePrintnRectNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Pointer<ffi.Char>,
+      ffi.Pointer<bindings.TCOD_ColorRGB>,
+      ffi.Pointer<bindings.TCOD_ColorRGB>,
+      ffi.UnsignedInt,
+      ffi.UnsignedInt,
+    );
+typedef _ConsoleGetHeightRectNNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Pointer<ffi.Char>,
+    );
+typedef _ConsoleDrawRectRgbNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Pointer<bindings.TCOD_color_t>,
+      ffi.Pointer<bindings.TCOD_color_t>,
+      ffi.UnsignedInt,
+    );
+typedef _ConsoleDrawFrameRgbNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Pointer<ffi.Int>,
+      ffi.Pointer<bindings.TCOD_ColorRGB>,
+      ffi.Pointer<bindings.TCOD_ColorRGB>,
+      ffi.UnsignedInt,
+      ffi.Int,
+    );
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
 typedef _ClearErrorNative = ffi.Void Function();
 
@@ -39,7 +100,63 @@ ffi.Pointer<bindings.TCOD_Console>? _clearedConsole;
   int flag,
 })?
 _capturedPutRgbArgs;
+final List<
+  ({
+    int x,
+    int y,
+    int n,
+    String text,
+    TcodColor? foreground,
+    TcodColor? background,
+    int flag,
+    int alignment,
+  })
+>
+_capturedPrintnCalls = [];
+({
+  int x,
+  int y,
+  int width,
+  int height,
+  int n,
+  String text,
+  TcodColor? foreground,
+  TcodColor? background,
+  int flag,
+  int alignment,
+})?
+_capturedPrintnRectArgs;
+({int x, int y, int width, int height, int n, String text})?
+_capturedGetHeightRectArgs;
+({
+  int x,
+  int y,
+  int width,
+  int height,
+  int codePoint,
+  TcodColor? foreground,
+  TcodColor? background,
+  int flag,
+})?
+_capturedDrawRectArgs;
+({
+  int x,
+  int y,
+  int width,
+  int height,
+  bool decorationWasNull,
+  TcodColor? foreground,
+  TcodColor? background,
+  int flag,
+  bool clear,
+})?
+_capturedDrawFrameArgs;
 String? _nextConsoleErrorMessage;
+int _nextPrintnResult = bindings.TCOD_Error.TCOD_E_OK.value;
+int _nextPrintnRectResult = 0;
+int _nextGetHeightRectResult = 0;
+int _nextDrawRectResult = bindings.TCOD_Error.TCOD_E_OK.value;
+int _nextDrawFrameResult = bindings.TCOD_Error.TCOD_E_OK.value;
 
 void main() {
   setUp(_resetFakeState);
@@ -190,6 +307,284 @@ void main() {
         flag: bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET.value,
       ));
     });
+
+    test(
+      'print routes UTF-8 text, colors, and options to TCOD_console_printn',
+      () {
+        final calls = TcodConsoleNativeCalls(_fakeBindings);
+        final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+          0x808,
+        );
+        const foreground = TcodColor(r: 11, g: 22, b: 33);
+        const background = TcodColor(r: 44, g: 55, b: 66);
+
+        calls.print(
+          consolePointer,
+          9,
+          10,
+          '€a',
+          foreground: foreground,
+          background: background,
+          alignment: TcodTextAlignment.right,
+          backgroundFlag: TcodBackgroundFlag.overlay,
+        );
+
+        expect(_capturedPrintnCalls, [
+          (
+            x: 9,
+            y: 10,
+            n: 4,
+            text: '€a',
+            foreground: foreground,
+            background: background,
+            flag: TcodBackgroundFlag.overlay.value,
+            alignment: TcodTextAlignment.right.value,
+          ),
+        ]);
+      },
+    );
+
+    test('print converts native failures into TcodNativeException', () {
+      _nextConsoleErrorMessage = 'Malformed UTF-8.';
+      _nextPrintnResult = bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT.value;
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x809,
+      );
+
+      expect(
+        () => calls.print(consolePointer, 1, 2, 'bad'),
+        throwsA(
+          isA<TcodNativeException>()
+              .having(
+                (error) => error.nativeSymbol,
+                'nativeSymbol',
+                'TCOD_console_printn',
+              )
+              .having((error) => error.errorCode, 'errorCode', -2)
+              .having(
+                (error) => error.nativeMessage,
+                'nativeMessage',
+                'Malformed UTF-8.',
+              ),
+        ),
+      );
+    });
+
+    test(
+      'printRect routes UTF-8 text, colors, and options to TCOD_console_printn_rect',
+      () {
+        _nextPrintnRectResult = 6;
+        final calls = TcodConsoleNativeCalls(_fakeBindings);
+        final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+          0x80A,
+        );
+
+        final result = calls.printRect(
+          consolePointer,
+          1,
+          2,
+          30,
+          10,
+          '€a',
+          alignment: TcodTextAlignment.center,
+          backgroundFlag: TcodBackgroundFlag.add,
+        );
+
+        expect(result, 6);
+        expect(_capturedPrintnRectArgs, isNotNull);
+        expect(_capturedPrintnRectArgs!.n, 4);
+        expect(_capturedPrintnRectArgs!.text, '€a');
+        expect(
+          _capturedPrintnRectArgs!.alignment,
+          TcodTextAlignment.center.value,
+        );
+        expect(_capturedPrintnRectArgs!.flag, TcodBackgroundFlag.add.value);
+      },
+    );
+
+    test(
+      'printRect converts negative native returns into TcodNativeException',
+      () {
+        _nextConsoleErrorMessage = 'Rect print failed.';
+        _nextPrintnRectResult = -3;
+        final calls = TcodConsoleNativeCalls(_fakeBindings);
+        final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+          0x80B,
+        );
+
+        expect(
+          () => calls.printRect(consolePointer, 0, 0, 10, 5, 'text'),
+          throwsA(
+            isA<TcodNativeException>()
+                .having(
+                  (error) => error.nativeSymbol,
+                  'nativeSymbol',
+                  'TCOD_console_printn_rect',
+                )
+                .having((error) => error.errorCode, 'errorCode', -3),
+          ),
+        );
+      },
+    );
+
+    test(
+      'getHeightRect routes UTF-8 text to TCOD_console_get_height_rect_n',
+      () {
+        _nextGetHeightRectResult = 9;
+        final calls = TcodConsoleNativeCalls(_fakeBindings);
+        final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+          0x80C,
+        );
+
+        final result = calls.getHeightRect(consolePointer, 2, 3, 40, 0, '€a');
+
+        expect(result, 9);
+        expect(_capturedGetHeightRectArgs, (
+          x: 2,
+          y: 3,
+          width: 40,
+          height: 0,
+          n: 4,
+          text: '€a',
+        ));
+      },
+    );
+
+    test(
+      'getHeightRect converts negative native returns into TcodNativeException',
+      () {
+        _nextConsoleErrorMessage = 'Height check failed.';
+        _nextGetHeightRectResult = -1;
+        final calls = TcodConsoleNativeCalls(_fakeBindings);
+        final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+          0x80D,
+        );
+
+        expect(
+          () => calls.getHeightRect(consolePointer, 0, 0, 10, 5, 'text'),
+          throwsA(
+            isA<TcodNativeException>()
+                .having(
+                  (error) => error.nativeSymbol,
+                  'nativeSymbol',
+                  'TCOD_console_get_height_rect_n',
+                )
+                .having((error) => error.errorCode, 'errorCode', -1),
+          ),
+        );
+      },
+    );
+
+    test('drawRect routes options to TCOD_console_draw_rect_rgb', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x80E,
+      );
+      const foreground = TcodColor(r: 7, g: 8, b: 9);
+
+      calls.drawRect(
+        consolePointer,
+        4,
+        5,
+        6,
+        7,
+        codePoint: 35,
+        foreground: foreground,
+        backgroundFlag: TcodBackgroundFlag.screen,
+      );
+
+      expect(_capturedDrawRectArgs, (
+        x: 4,
+        y: 5,
+        width: 6,
+        height: 7,
+        codePoint: 35,
+        foreground: foreground,
+        background: null,
+        flag: TcodBackgroundFlag.screen.value,
+      ));
+    });
+
+    test('drawRect converts native failures into TcodNativeException', () {
+      _nextConsoleErrorMessage = 'Draw rect failed.';
+      _nextDrawRectResult = bindings.TCOD_Error.TCOD_E_ERROR.value;
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x80F,
+      );
+
+      expect(
+        () => calls.drawRect(consolePointer, 1, 2, 3, 4),
+        throwsA(
+          isA<TcodNativeException>().having(
+            (error) => error.nativeSymbol,
+            'nativeSymbol',
+            'TCOD_console_draw_rect_rgb',
+          ),
+        ),
+      );
+    });
+
+    test(
+      'drawFrame routes to draw_frame_rgb then printn for the centered title',
+      () {
+        final calls = TcodConsoleNativeCalls(_fakeBindings);
+        final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+          0x810,
+        );
+        const foreground = TcodColor(r: 90, g: 91, b: 92);
+        const background = TcodColor(r: 10, g: 11, b: 12);
+
+        calls.drawFrame(
+          consolePointer,
+          2,
+          3,
+          12,
+          8,
+          title: 'Title',
+          foreground: foreground,
+          background: background,
+          backgroundFlag: TcodBackgroundFlag.lighten,
+          clear: false,
+        );
+
+        expect(_capturedDrawFrameArgs, (
+          x: 2,
+          y: 3,
+          width: 12,
+          height: 8,
+          decorationWasNull: true,
+          foreground: foreground,
+          background: background,
+          flag: TcodBackgroundFlag.lighten.value,
+          clear: false,
+        ));
+        expect(_capturedPrintnCalls, hasLength(1));
+        expect(_capturedPrintnCalls.single, (
+          x: 8,
+          y: 3,
+          n: 7,
+          text: ' Title ',
+          foreground: foreground,
+          background: background,
+          flag: TcodBackgroundFlag.lighten.value,
+          alignment: TcodTextAlignment.center.value,
+        ));
+      },
+    );
+
+    test('drawFrame skips title printing when title is blank', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x811,
+      );
+
+      calls.drawFrame(consolePointer, 1, 1, 10, 6, title: '   ');
+
+      expect(_capturedDrawFrameArgs, isNotNull);
+      expect(_capturedPrintnCalls, isEmpty);
+    });
   });
 }
 
@@ -207,6 +602,30 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     'TCOD_console_put_rgb' => ffi.Pointer.fromFunction<_ConsolePutRgbNative>(
       _fakeConsolePutRgb,
     ).cast<T>(),
+    'TCOD_console_printn' => ffi.Pointer.fromFunction<_ConsolePrintnNative>(
+      _fakeConsolePrintn,
+      -1,
+    ).cast<T>(),
+    'TCOD_console_printn_rect' =>
+      ffi.Pointer.fromFunction<_ConsolePrintnRectNative>(
+        _fakeConsolePrintnRect,
+        -1,
+      ).cast<T>(),
+    'TCOD_console_get_height_rect_n' =>
+      ffi.Pointer.fromFunction<_ConsoleGetHeightRectNNative>(
+        _fakeConsoleGetHeightRectN,
+        -1,
+      ).cast<T>(),
+    'TCOD_console_draw_rect_rgb' =>
+      ffi.Pointer.fromFunction<_ConsoleDrawRectRgbNative>(
+        _fakeConsoleDrawRectRgb,
+        -1,
+      ).cast<T>(),
+    'TCOD_console_draw_frame_rgb' =>
+      ffi.Pointer.fromFunction<_ConsoleDrawFrameRgbNative>(
+        _fakeConsoleDrawFrameRgb,
+        -1,
+      ).cast<T>(),
     'TCOD_get_error' => ffi.Pointer.fromFunction<_GetErrorNative>(
       _fakeGetError,
     ).cast<T>(),
@@ -252,12 +671,149 @@ void _fakeConsolePutRgb(
   );
 }
 
-TcodColor? _readColor(ffi.Pointer<bindings.TCOD_color_t> colorPointer) {
+int _fakeConsolePrintn(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+  int n,
+  ffi.Pointer<ffi.Char> text,
+  ffi.Pointer<bindings.TCOD_ColorRGB> foreground,
+  ffi.Pointer<bindings.TCOD_ColorRGB> background,
+  int flag,
+  int alignment,
+) {
+  _capturedPrintnCalls.add((
+    x: x,
+    y: y,
+    n: n,
+    text: text.cast<pkg_ffi.Utf8>().toDartString(),
+    foreground: _readColor(foreground),
+    background: _readColor(background),
+    flag: flag,
+    alignment: alignment,
+  ));
+  if (_nextConsoleErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  return _nextPrintnResult;
+}
+
+int _fakeConsolePrintnRect(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+  int width,
+  int height,
+  int n,
+  ffi.Pointer<ffi.Char> text,
+  ffi.Pointer<bindings.TCOD_ColorRGB> foreground,
+  ffi.Pointer<bindings.TCOD_ColorRGB> background,
+  int flag,
+  int alignment,
+) {
+  _capturedPrintnRectArgs = (
+    x: x,
+    y: y,
+    width: width,
+    height: height,
+    n: n,
+    text: text.cast<pkg_ffi.Utf8>().toDartString(),
+    foreground: _readColor(foreground),
+    background: _readColor(background),
+    flag: flag,
+    alignment: alignment,
+  );
+  if (_nextConsoleErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  return _nextPrintnRectResult;
+}
+
+int _fakeConsoleGetHeightRectN(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+  int width,
+  int height,
+  int n,
+  ffi.Pointer<ffi.Char> text,
+) {
+  _capturedGetHeightRectArgs = (
+    x: x,
+    y: y,
+    width: width,
+    height: height,
+    n: n,
+    text: text.cast<pkg_ffi.Utf8>().toDartString(),
+  );
+  if (_nextConsoleErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  return _nextGetHeightRectResult;
+}
+
+int _fakeConsoleDrawRectRgb(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+  int width,
+  int height,
+  int codePoint,
+  ffi.Pointer<bindings.TCOD_color_t> foreground,
+  ffi.Pointer<bindings.TCOD_color_t> background,
+  int flag,
+) {
+  _capturedDrawRectArgs = (
+    x: x,
+    y: y,
+    width: width,
+    height: height,
+    codePoint: codePoint,
+    foreground: _readColor(foreground),
+    background: _readColor(background),
+    flag: flag,
+  );
+  if (_nextConsoleErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  return _nextDrawRectResult;
+}
+
+int _fakeConsoleDrawFrameRgb(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+  int width,
+  int height,
+  ffi.Pointer<ffi.Int> decoration,
+  ffi.Pointer<bindings.TCOD_ColorRGB> foreground,
+  ffi.Pointer<bindings.TCOD_ColorRGB> background,
+  int flag,
+  int clear,
+) {
+  _capturedDrawFrameArgs = (
+    x: x,
+    y: y,
+    width: width,
+    height: height,
+    decorationWasNull: decoration == ffi.nullptr,
+    foreground: _readColor(foreground),
+    background: _readColor(background),
+    flag: flag,
+    clear: clear != 0,
+  );
+  if (_nextConsoleErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  return _nextDrawFrameResult;
+}
+
+TcodColor? _readColor<T extends ffi.NativeType>(ffi.Pointer<T> colorPointer) {
   if (colorPointer == ffi.nullptr) {
     return null;
   }
 
-  final color = colorPointer.ref;
+  final color = colorPointer.cast<bindings.TCOD_ColorRGB>().ref;
   return TcodColor(r: color.r, g: color.g, b: color.b);
 }
 
@@ -288,5 +844,15 @@ void _resetFakeState() {
   _deletedConsole = null;
   _clearedConsole = null;
   _capturedPutRgbArgs = null;
+  _capturedPrintnCalls.clear();
+  _capturedPrintnRectArgs = null;
+  _capturedGetHeightRectArgs = null;
+  _capturedDrawRectArgs = null;
+  _capturedDrawFrameArgs = null;
   _nextConsoleErrorMessage = null;
+  _nextPrintnResult = bindings.TCOD_Error.TCOD_E_OK.value;
+  _nextPrintnRectResult = 0;
+  _nextGetHeightRectResult = 0;
+  _nextDrawRectResult = bindings.TCOD_Error.TCOD_E_OK.value;
+  _nextDrawFrameResult = bindings.TCOD_Error.TCOD_E_OK.value;
 }

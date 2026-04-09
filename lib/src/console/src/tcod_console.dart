@@ -3,6 +3,7 @@ import 'dart:ffi' as ffi;
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../color/src/tcod_color.dart';
 import '../../wrapper/wrapper.dart';
+import 'tcod_console_options.dart';
 
 typedef CreateNativeConsoleCallback =
     ffi.Pointer<bindings.TCOD_Console> Function({
@@ -24,6 +25,53 @@ typedef PutNativeConsoleCharExCallback =
       TcodColor foreground,
       TcodColor background,
     );
+typedef PrintNativeConsoleTextCallback =
+    void Function(
+      int x,
+      int y,
+      String text, {
+      TcodColor? foreground,
+      TcodColor? background,
+      TcodTextAlignment alignment,
+      TcodBackgroundFlag backgroundFlag,
+    });
+typedef PrintRectNativeConsoleTextCallback =
+    int Function(
+      int x,
+      int y,
+      int width,
+      int height,
+      String text, {
+      TcodColor? foreground,
+      TcodColor? background,
+      TcodTextAlignment alignment,
+      TcodBackgroundFlag backgroundFlag,
+    });
+typedef GetHeightRectNativeConsoleTextCallback =
+    int Function(int x, int y, int width, int height, String text);
+typedef DrawRectNativeConsoleCallback =
+    void Function(
+      int x,
+      int y,
+      int width,
+      int height, {
+      int codePoint,
+      TcodColor? foreground,
+      TcodColor? background,
+      TcodBackgroundFlag backgroundFlag,
+    });
+typedef DrawFrameNativeConsoleCallback =
+    void Function(
+      int x,
+      int y,
+      int width,
+      int height, {
+      String? title,
+      TcodColor? foreground,
+      TcodColor? background,
+      TcodBackgroundFlag backgroundFlag,
+      bool clear,
+    });
 
 /// Safe owner for a native libtcod console.
 final class TcodConsole extends OwnedNativeResource {
@@ -37,6 +85,11 @@ final class TcodConsole extends OwnedNativeResource {
     this._setNativeForeground,
     this._setNativeBackground,
     this._putNativeCharEx,
+    this._printNativeText,
+    this._printRectNativeText,
+    this._getHeightRectNativeText,
+    this._drawNativeRect,
+    this._drawNativeFrame,
   );
 
   factory TcodConsole.create({required int width, required int height}) {
@@ -61,6 +114,11 @@ final class TcodConsole extends OwnedNativeResource {
   final SetNativeConsoleColorCallback _setNativeForeground;
   final SetNativeConsoleColorCallback _setNativeBackground;
   final PutNativeConsoleCharExCallback _putNativeCharEx;
+  final PrintNativeConsoleTextCallback _printNativeText;
+  final PrintRectNativeConsoleTextCallback _printRectNativeText;
+  final GetHeightRectNativeConsoleTextCallback _getHeightRectNativeText;
+  final DrawRectNativeConsoleCallback _drawNativeRect;
+  final DrawFrameNativeConsoleCallback _drawNativeFrame;
 
   void clear() {
     ensureNotDisposed('clear');
@@ -99,6 +157,119 @@ final class TcodConsole extends OwnedNativeResource {
     _putNativeCharEx(x, y, codePoint, foreground, background);
   }
 
+  void print(
+    int x,
+    int y,
+    String text, {
+    TcodColor? foreground,
+    TcodColor? background,
+    TcodTextAlignment alignment = TcodTextAlignment.left,
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    ensureNotDisposed('print');
+    _requireCoordinates(width: width, height: height, x: x, y: y);
+    _printNativeText(
+      x,
+      y,
+      text,
+      foreground: foreground,
+      background: background,
+      alignment: alignment,
+      backgroundFlag: backgroundFlag,
+    );
+  }
+
+  int printRect(
+    int x,
+    int y,
+    int width,
+    int height,
+    String text, {
+    TcodColor? foreground,
+    TcodColor? background,
+    TcodTextAlignment alignment = TcodTextAlignment.left,
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    ensureNotDisposed('printRect');
+    _requireCoordinates(width: this.width, height: this.height, x: x, y: y);
+    _requireNonNegativeDimension(width, 'width');
+    _requireNonNegativeDimension(height, 'height');
+    return _printRectNativeText(
+      x,
+      y,
+      width,
+      height,
+      text,
+      foreground: foreground,
+      background: background,
+      alignment: alignment,
+      backgroundFlag: backgroundFlag,
+    );
+  }
+
+  int getHeightRect(int x, int y, int width, int height, String text) {
+    ensureNotDisposed('getHeightRect');
+    _requireCoordinates(width: this.width, height: this.height, x: x, y: y);
+    _requireNonNegativeDimension(width, 'width');
+    _requireNonNegativeDimension(height, 'height');
+    return _getHeightRectNativeText(x, y, width, height, text);
+  }
+
+  void drawRect(
+    int x,
+    int y,
+    int width,
+    int height, {
+    int codePoint = 0,
+    TcodColor? foreground,
+    TcodColor? background,
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    ensureNotDisposed('drawRect');
+    _requireCoordinates(width: this.width, height: this.height, x: x, y: y);
+    _requirePositiveDimension(width, 'width');
+    _requirePositiveDimension(height, 'height');
+    _requireNonNegativeCodePoint(codePoint);
+    _drawNativeRect(
+      x,
+      y,
+      width,
+      height,
+      codePoint: codePoint,
+      foreground: foreground,
+      background: background,
+      backgroundFlag: backgroundFlag,
+    );
+  }
+
+  void drawFrame(
+    int x,
+    int y,
+    int width,
+    int height, {
+    String? title,
+    TcodColor? foreground,
+    TcodColor? background,
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+    bool clear = true,
+  }) {
+    ensureNotDisposed('drawFrame');
+    _requireCoordinates(width: this.width, height: this.height, x: x, y: y);
+    _requirePositiveDimension(width, 'width');
+    _requirePositiveDimension(height, 'height');
+    _drawNativeFrame(
+      x,
+      y,
+      width,
+      height,
+      title: title,
+      foreground: foreground,
+      background: background,
+      backgroundFlag: backgroundFlag,
+      clear: clear,
+    );
+  }
+
   @override
   void disposeResource() {
     final nativeConsole = _nativeConsole;
@@ -117,6 +288,13 @@ TcodConsole createTcodConsoleForTest({
   SetNativeConsoleColorCallback setNativeForeground = _noopSetNativeForeground,
   SetNativeConsoleColorCallback setNativeBackground = _noopSetNativeBackground,
   PutNativeConsoleCharExCallback putNativeCharEx = _noopPutNativeCharEx,
+  PrintNativeConsoleTextCallback printNativeText = _noopPrintNativeText,
+  PrintRectNativeConsoleTextCallback printRectNativeText =
+      _noopPrintRectNativeText,
+  GetHeightRectNativeConsoleTextCallback getHeightRectNativeText =
+      _noopGetHeightRectNativeText,
+  DrawRectNativeConsoleCallback drawNativeRect = _noopDrawNativeRect,
+  DrawFrameNativeConsoleCallback drawNativeFrame = _noopDrawNativeFrame,
 }) {
   return _createTcodConsole(
     width: width,
@@ -128,6 +306,11 @@ TcodConsole createTcodConsoleForTest({
     setNativeForeground: setNativeForeground,
     setNativeBackground: setNativeBackground,
     putNativeCharEx: putNativeCharEx,
+    printNativeText: printNativeText,
+    printRectNativeText: printRectNativeText,
+    getHeightRectNativeText: getHeightRectNativeText,
+    drawNativeRect: drawNativeRect,
+    drawNativeFrame: drawNativeFrame,
   );
 }
 
@@ -142,6 +325,11 @@ TcodConsole _createTcodConsole({
   SetNativeConsoleColorCallback? setNativeForeground,
   SetNativeConsoleColorCallback? setNativeBackground,
   PutNativeConsoleCharExCallback? putNativeCharEx,
+  PrintNativeConsoleTextCallback? printNativeText,
+  PrintRectNativeConsoleTextCallback? printRectNativeText,
+  GetHeightRectNativeConsoleTextCallback? getHeightRectNativeText,
+  DrawRectNativeConsoleCallback? drawNativeRect,
+  DrawFrameNativeConsoleCallback? drawNativeFrame,
 }) {
   _requirePositiveDimension(width, 'width');
   _requirePositiveDimension(height, 'height');
@@ -171,6 +359,101 @@ TcodConsole _createTcodConsole({
           foreground,
           background,
         )),
+    printNativeText ??
+        ((
+          x,
+          y,
+          text, {
+          foreground,
+          background,
+          alignment = TcodTextAlignment.left,
+          backgroundFlag = TcodBackgroundFlag.set,
+        }) => nativeCalls!.print(
+          nativeConsole,
+          x,
+          y,
+          text,
+          foreground: foreground,
+          background: background,
+          alignment: alignment,
+          backgroundFlag: backgroundFlag,
+        )),
+    printRectNativeText ??
+        ((
+          x,
+          y,
+          width,
+          height,
+          text, {
+          foreground,
+          background,
+          alignment = TcodTextAlignment.left,
+          backgroundFlag = TcodBackgroundFlag.set,
+        }) => nativeCalls!.printRect(
+          nativeConsole,
+          x,
+          y,
+          width,
+          height,
+          text,
+          foreground: foreground,
+          background: background,
+          alignment: alignment,
+          backgroundFlag: backgroundFlag,
+        )),
+    getHeightRectNativeText ??
+        ((x, y, width, height, text) => nativeCalls!.getHeightRect(
+          nativeConsole,
+          x,
+          y,
+          width,
+          height,
+          text,
+        )),
+    drawNativeRect ??
+        ((
+          x,
+          y,
+          width,
+          height, {
+          codePoint = 0,
+          foreground,
+          background,
+          backgroundFlag = TcodBackgroundFlag.set,
+        }) => nativeCalls!.drawRect(
+          nativeConsole,
+          x,
+          y,
+          width,
+          height,
+          codePoint: codePoint,
+          foreground: foreground,
+          background: background,
+          backgroundFlag: backgroundFlag,
+        )),
+    drawNativeFrame ??
+        ((
+          x,
+          y,
+          width,
+          height, {
+          title,
+          foreground,
+          background,
+          backgroundFlag = TcodBackgroundFlag.set,
+          clear = true,
+        }) => nativeCalls!.drawFrame(
+          nativeConsole,
+          x,
+          y,
+          width,
+          height,
+          title: title,
+          foreground: foreground,
+          background: background,
+          backgroundFlag: backgroundFlag,
+          clear: clear,
+        )),
   );
 }
 
@@ -198,9 +481,68 @@ void _noopPutNativeCharEx(
   TcodColor background,
 ) {}
 
+void _noopPrintNativeText(
+  int x,
+  int y,
+  String text, {
+  TcodColor? foreground,
+  TcodColor? background,
+  TcodTextAlignment alignment = TcodTextAlignment.left,
+  TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+}) {}
+
+int _noopPrintRectNativeText(
+  int x,
+  int y,
+  int width,
+  int height,
+  String text, {
+  TcodColor? foreground,
+  TcodColor? background,
+  TcodTextAlignment alignment = TcodTextAlignment.left,
+  TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+}) => 0;
+
+int _noopGetHeightRectNativeText(
+  int x,
+  int y,
+  int width,
+  int height,
+  String text,
+) => 0;
+
+void _noopDrawNativeRect(
+  int x,
+  int y,
+  int width,
+  int height, {
+  int codePoint = 0,
+  TcodColor? foreground,
+  TcodColor? background,
+  TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+}) {}
+
+void _noopDrawNativeFrame(
+  int x,
+  int y,
+  int width,
+  int height, {
+  String? title,
+  TcodColor? foreground,
+  TcodColor? background,
+  TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  bool clear = true,
+}) {}
+
 void _requirePositiveDimension(int value, String name) {
   if (value <= 0) {
     throw RangeError.range(value, 1, null, name);
+  }
+}
+
+void _requireNonNegativeDimension(int value, String name) {
+  if (value < 0) {
+    throw RangeError.range(value, 0, null, name);
   }
 }
 

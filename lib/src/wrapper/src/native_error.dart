@@ -81,6 +81,45 @@ bindings.TCOD_Error callAndRequireSuccess(
   );
 }
 
+int requireNonNegativeResult(
+  bindings.TcodBindings bindingsLibrary,
+  int result, {
+  required String operation,
+  required String nativeSymbol,
+  String? fallbackMessage,
+}) {
+  if (result >= 0) {
+    return result;
+  }
+
+  throw TcodNativeException(
+    operation: operation,
+    nativeSymbol: nativeSymbol,
+    errorCode: result,
+    nativeMessage: readNativeErrorMessage(bindingsLibrary),
+    fallbackMessage:
+        fallbackMessage ??
+        'Native libtcod call returned a negative error code.',
+  );
+}
+
+int callAndRequireNonNegativeResult(
+  bindings.TcodBindings bindingsLibrary,
+  int Function() nativeCall, {
+  required String operation,
+  required String nativeSymbol,
+  String? fallbackMessage,
+}) {
+  clearNativeError(bindingsLibrary);
+  return requireNonNegativeResult(
+    bindingsLibrary,
+    nativeCall(),
+    operation: operation,
+    nativeSymbol: nativeSymbol,
+    fallbackMessage: fallbackMessage,
+  );
+}
+
 ffi.Pointer<T> callAndRequirePointer<T extends ffi.NativeType>(
   bindings.TcodBindings bindingsLibrary,
   ffi.Pointer<T> Function() nativeCall, {

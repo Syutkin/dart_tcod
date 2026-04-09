@@ -19,6 +19,8 @@ void main() {
       expect(console, isA<TcodConsole>());
       expect(console.width, 80);
       expect(console.height, 25);
+      expect(TcodTextAlignment.center, isA<TcodTextAlignment>());
+      expect(TcodBackgroundFlag.overlay, isA<TcodBackgroundFlag>());
     });
 
     test('test seam preserves dimensions and dispose calls cleanup once', () {
@@ -140,10 +142,10 @@ void main() {
       );
     });
 
-    test('draw methods route through injected callbacks', () {
+    test('draw and text methods route through injected callbacks', () {
       final calls = <Object>[];
-      final foreground = TcodColor(r: 10, g: 20, b: 30);
-      final background = TcodColor(r: 40, g: 50, b: 60);
+      const foreground = TcodColor(r: 10, g: 20, b: 30);
+      const background = TcodColor(r: 40, g: 50, b: 60);
 
       final console = internal.createTcodConsoleForTest(
         width: 80,
@@ -152,11 +154,107 @@ void main() {
             ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x904),
         deleteNativeConsole: (_) {},
         clearNativeConsole: () => calls.add('clear'),
-        setNativeChar: (x, y, codePoint) => calls.add((x, y, codePoint)),
-        setNativeForeground: (x, y, color) => calls.add((x, y, color)),
-        setNativeBackground: (x, y, color) => calls.add((x, y, color)),
+        setNativeChar: (x, y, codePoint) =>
+            calls.add(('setChar', x, y, codePoint)),
+        setNativeForeground: (x, y, color) =>
+            calls.add(('setForeground', x, y, color)),
+        setNativeBackground: (x, y, color) =>
+            calls.add(('setBackground', x, y, color)),
         putNativeCharEx: (x, y, codePoint, foreground, background) =>
-            calls.add((x, y, codePoint, foreground, background)),
+            calls.add(('putCharEx', x, y, codePoint, foreground, background)),
+        printNativeText:
+            (
+              x,
+              y,
+              text, {
+              foreground,
+              background,
+              alignment = TcodTextAlignment.left,
+              backgroundFlag = TcodBackgroundFlag.set,
+            }) => calls.add((
+              'print',
+              x,
+              y,
+              text,
+              foreground,
+              background,
+              alignment,
+              backgroundFlag,
+            )),
+        printRectNativeText:
+            (
+              x,
+              y,
+              width,
+              height,
+              text, {
+              foreground,
+              background,
+              alignment = TcodTextAlignment.left,
+              backgroundFlag = TcodBackgroundFlag.set,
+            }) {
+              calls.add((
+                'printRect',
+                x,
+                y,
+                width,
+                height,
+                text,
+                foreground,
+                background,
+                alignment,
+                backgroundFlag,
+              ));
+              return 7;
+            },
+        getHeightRectNativeText: (x, y, width, height, text) {
+          calls.add(('getHeightRect', x, y, width, height, text));
+          return 5;
+        },
+        drawNativeRect:
+            (
+              x,
+              y,
+              width,
+              height, {
+              codePoint = 0,
+              foreground,
+              background,
+              backgroundFlag = TcodBackgroundFlag.set,
+            }) => calls.add((
+              'drawRect',
+              x,
+              y,
+              width,
+              height,
+              codePoint,
+              foreground,
+              background,
+              backgroundFlag,
+            )),
+        drawNativeFrame:
+            (
+              x,
+              y,
+              width,
+              height, {
+              title,
+              foreground,
+              background,
+              backgroundFlag = TcodBackgroundFlag.set,
+              clear = true,
+            }) => calls.add((
+              'drawFrame',
+              x,
+              y,
+              width,
+              height,
+              title,
+              foreground,
+              background,
+              backgroundFlag,
+              clear,
+            )),
       );
 
       console.clear();
@@ -164,18 +262,195 @@ void main() {
       console.setForeground(3, 4, foreground);
       console.setBackground(5, 6, background);
       console.putCharEx(7, 8, 66, foreground, background);
+      console.print(
+        9,
+        10,
+        '',
+        foreground: foreground,
+        background: background,
+        alignment: TcodTextAlignment.center,
+        backgroundFlag: TcodBackgroundFlag.overlay,
+      );
+      expect(
+        console.printRect(
+          11,
+          12,
+          0,
+          0,
+          'text',
+          foreground: foreground,
+          background: background,
+          alignment: TcodTextAlignment.right,
+          backgroundFlag: TcodBackgroundFlag.add,
+        ),
+        7,
+      );
+      expect(console.getHeightRect(13, 14, 0, 3, 'height'), 5);
+      console.drawRect(
+        15,
+        16,
+        3,
+        4,
+        codePoint: 35,
+        foreground: foreground,
+        backgroundFlag: TcodBackgroundFlag.screen,
+      );
+      console.drawFrame(
+        17,
+        18,
+        5,
+        6,
+        title: 'UI',
+        foreground: foreground,
+        background: background,
+        backgroundFlag: TcodBackgroundFlag.lighten,
+        clear: false,
+      );
 
       expect(
         calls,
         equals(<Object>[
           'clear',
-          (1, 2, 65),
-          (3, 4, foreground),
-          (5, 6, background),
-          (7, 8, 66, foreground, background),
+          ('setChar', 1, 2, 65),
+          ('setForeground', 3, 4, foreground),
+          ('setBackground', 5, 6, background),
+          ('putCharEx', 7, 8, 66, foreground, background),
+          (
+            'print',
+            9,
+            10,
+            '',
+            foreground,
+            background,
+            TcodTextAlignment.center,
+            TcodBackgroundFlag.overlay,
+          ),
+          (
+            'printRect',
+            11,
+            12,
+            0,
+            0,
+            'text',
+            foreground,
+            background,
+            TcodTextAlignment.right,
+            TcodBackgroundFlag.add,
+          ),
+          ('getHeightRect', 13, 14, 0, 3, 'height'),
+          (
+            'drawRect',
+            15,
+            16,
+            3,
+            4,
+            35,
+            foreground,
+            null,
+            TcodBackgroundFlag.screen,
+          ),
+          (
+            'drawFrame',
+            17,
+            18,
+            5,
+            6,
+            'UI',
+            foreground,
+            background,
+            TcodBackgroundFlag.lighten,
+            false,
+          ),
         ]),
       );
     });
+
+    test('print rejects out-of-bounds coordinates', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+
+      expect(
+        () => console.print(-1, 0, 'text'),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => console.print(80, 0, 'text'),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => console.print(0, -1, 'text'),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+      expect(
+        () => console.print(0, 25, 'text'),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+
+      expect(calls, isEmpty);
+    });
+
+    test('printRect rejects out-of-bounds coordinates and negative sizes', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+
+      expect(
+        () => console.printRect(-1, 0, 1, 1, 'text'),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => console.printRect(0, -1, 1, 1, 'text'),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+      expect(
+        () => console.printRect(0, 0, -1, 1, 'text'),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'width')
+              .having((error) => error.invalidValue, 'value', -1),
+        ),
+      );
+      expect(
+        () => console.printRect(0, 0, 1, -1, 'text'),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'height')
+              .having((error) => error.invalidValue, 'value', -1),
+        ),
+      );
+
+      expect(calls, isEmpty);
+    });
+
+    test(
+      'getHeightRect rejects out-of-bounds coordinates and negative sizes',
+      () {
+        final calls = <Object>[];
+        final console = _createConsoleWithCapturedCalls(calls);
+
+        expect(
+          () => console.getHeightRect(-1, 0, 1, 1, 'text'),
+          throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+        );
+        expect(
+          () => console.getHeightRect(0, -1, 1, 1, 'text'),
+          throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+        );
+        expect(
+          () => console.getHeightRect(0, 0, -1, 1, 'text'),
+          throwsA(
+            isA<RangeError>().having((error) => error.name, 'name', 'width'),
+          ),
+        );
+        expect(
+          () => console.getHeightRect(0, 0, 1, -1, 'text'),
+          throwsA(
+            isA<RangeError>().having((error) => error.name, 'name', 'height'),
+          ),
+        );
+
+        expect(calls, isEmpty);
+      },
+    );
 
     test(
       'setChar rejects out-of-bounds coordinates and negative code points',
@@ -316,6 +591,68 @@ void main() {
         expect(calls, isEmpty);
       },
     );
+
+    test('drawRect rejects invalid coordinates, sizes, and code points', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+
+      expect(
+        () => console.drawRect(-1, 0, 1, 1),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => console.drawRect(0, -1, 1, 1),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+      expect(
+        () => console.drawRect(0, 0, 0, 1),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'width'),
+        ),
+      );
+      expect(
+        () => console.drawRect(0, 0, 1, 0),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'height'),
+        ),
+      );
+      expect(
+        () => console.drawRect(0, 0, 1, 1, codePoint: -1),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'codePoint'),
+        ),
+      );
+
+      expect(calls, isEmpty);
+    });
+
+    test('drawFrame rejects invalid coordinates and sizes', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+
+      expect(
+        () => console.drawFrame(-1, 0, 1, 1),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => console.drawFrame(0, -1, 1, 1),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+      expect(
+        () => console.drawFrame(0, 0, 0, 1),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'width'),
+        ),
+      );
+      expect(
+        () => console.drawFrame(0, 0, 1, 0),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'height'),
+        ),
+      );
+
+      expect(calls, isEmpty);
+    });
   });
 }
 
@@ -327,11 +664,106 @@ TcodConsole _createConsoleWithCapturedCalls(List<Object> calls) {
         ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x904),
     deleteNativeConsole: (_) {},
     clearNativeConsole: () => calls.add('clear'),
-    setNativeChar: (x, y, codePoint) => calls.add((x, y, codePoint)),
-    setNativeForeground: (x, y, color) => calls.add((x, y, color)),
-    setNativeBackground: (x, y, color) => calls.add((x, y, color)),
+    setNativeChar: (x, y, codePoint) => calls.add(('setChar', x, y, codePoint)),
+    setNativeForeground: (x, y, color) =>
+        calls.add(('setForeground', x, y, color)),
+    setNativeBackground: (x, y, color) =>
+        calls.add(('setBackground', x, y, color)),
     putNativeCharEx: (x, y, codePoint, foreground, background) =>
-        calls.add((x, y, codePoint, foreground, background)),
+        calls.add(('putCharEx', x, y, codePoint, foreground, background)),
+    printNativeText:
+        (
+          x,
+          y,
+          text, {
+          foreground,
+          background,
+          alignment = TcodTextAlignment.left,
+          backgroundFlag = TcodBackgroundFlag.set,
+        }) => calls.add((
+          'print',
+          x,
+          y,
+          text,
+          foreground,
+          background,
+          alignment,
+          backgroundFlag,
+        )),
+    printRectNativeText:
+        (
+          x,
+          y,
+          width,
+          height,
+          text, {
+          foreground,
+          background,
+          alignment = TcodTextAlignment.left,
+          backgroundFlag = TcodBackgroundFlag.set,
+        }) {
+          calls.add((
+            'printRect',
+            x,
+            y,
+            width,
+            height,
+            text,
+            foreground,
+            background,
+            alignment,
+            backgroundFlag,
+          ));
+          return 7;
+        },
+    getHeightRectNativeText: (x, y, width, height, text) {
+      calls.add(('getHeightRect', x, y, width, height, text));
+      return 5;
+    },
+    drawNativeRect:
+        (
+          x,
+          y,
+          width,
+          height, {
+          codePoint = 0,
+          foreground,
+          background,
+          backgroundFlag = TcodBackgroundFlag.set,
+        }) => calls.add((
+          'drawRect',
+          x,
+          y,
+          width,
+          height,
+          codePoint,
+          foreground,
+          background,
+          backgroundFlag,
+        )),
+    drawNativeFrame:
+        (
+          x,
+          y,
+          width,
+          height, {
+          title,
+          foreground,
+          background,
+          backgroundFlag = TcodBackgroundFlag.set,
+          clear = true,
+        }) => calls.add((
+          'drawFrame',
+          x,
+          y,
+          width,
+          height,
+          title,
+          foreground,
+          background,
+          backgroundFlag,
+          clear,
+        )),
   );
 }
 

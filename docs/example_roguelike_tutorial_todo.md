@@ -34,10 +34,11 @@
 - [x] `TcodConsole.setForeground(x, y, color)`
 - [x] `TcodConsole.setBackground(x, y, color)`
 - [x] `TcodConsole.putCharEx(x, y, codePoint, foreground, background)`
-- [ ] `TcodConsole.print(x, y, string, {foreground, background})`
-- [ ] `TcodConsole.printRect(x, y, width, height, string, {foreground, background})`
-- [ ] `TcodConsole.drawRect(x, y, width, height, {codePoint, foreground, background, clear})`
-- [ ] `TcodConsole.drawFrame(x, y, width, height, {title, foreground, background, clear})`
+- [x] `TcodConsole.print(x, y, string, {foreground, background, alignment, backgroundFlag})`
+- [x] `TcodConsole.printRect(x, y, width, height, string, {foreground, background, alignment, backgroundFlag}) -> int`
+- [x] `TcodConsole.getHeightRect(x, y, width, height, string) -> int`
+- [x] `TcodConsole.drawRect(x, y, width, height, {codePoint, foreground, background, backgroundFlag})`
+- [x] `TcodConsole.drawFrame(x, y, width, height, {title, foreground, background, backgroundFlag, clear})`
 - [ ] `TcodMap.create(width, height)`
 - [ ] `TcodMap.setProperties(x, y, {isTransparent, isWalkable})`
 - [ ] `TcodMap.computeFov(originX, originY, {radius, lightWalls, algorithm})`
@@ -72,7 +73,7 @@
 
 - Нужные методы:
   - [x] `TcodConsole.putCharEx`
-  - [ ] `TcodConsole.print`
+  - [x] `TcodConsole.print`
 - Результат:
   - [ ] отделить сущности от рендера;
   - [ ] хранить карту тайлов;
@@ -126,10 +127,11 @@
 ### Part 7: интерфейс
 
 - Нужные методы:
-  - [ ] `TcodConsole.print`
-  - [ ] `TcodConsole.printRect`
-  - [ ] `TcodConsole.drawRect`
-  - [ ] `TcodConsole.drawFrame`
+  - [x] `TcodConsole.print`
+  - [x] `TcodConsole.printRect`
+  - [x] `TcodConsole.getHeightRect`
+  - [x] `TcodConsole.drawRect`
+  - [x] `TcodConsole.drawFrame`
 - Результат:
   - [ ] полоска HP;
   - [ ] область сообщений;
@@ -139,8 +141,8 @@
 ### Part 8: предметы и инвентарь
 
 - Нужные методы:
-  - [ ] `TcodConsole.print`
-  - [ ] `TcodConsole.drawFrame`
+  - [x] `TcodConsole.print`
+  - [x] `TcodConsole.drawFrame`
   - [x] события клавиатуры.
 - Результат:
   - [ ] подбирать предметы;
@@ -151,7 +153,7 @@
 
 - Нужные методы:
   - [x] mouse events;
-  - [ ] `TcodConsole.drawFrame`;
+  - [x] `TcodConsole.drawFrame`;
   - [ ] `TcodMap.isInFov`.
 - Результат:
   - [ ] выбрать цель мышью;
@@ -171,7 +173,7 @@
 
 - Нужные методы:
   - [ ] `TcodRandom.nextInt`;
-  - [ ] text/frame helpers.
+  - [x] text/frame helpers.
 - Результат:
   - [ ] лестница на следующий этаж;
   - [ ] реген/награда за спуск;
@@ -190,8 +192,8 @@
 ### Part 13: equipment
 
 - Нужные методы:
-  - [ ] `TcodConsole.print`
-  - [ ] `TcodConsole.drawFrame`
+  - [x] `TcodConsole.print`
+  - [x] `TcodConsole.drawFrame`
 - Результат:
   - [ ] слоты оружия и брони;
   - [ ] `equip`/`unequip`;

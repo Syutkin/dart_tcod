@@ -1,7 +1,9 @@
+import 'dart:convert';
 import 'dart:ffi' as ffi;
 
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../color/src/tcod_color.dart';
+import '../../console/src/tcod_console_options.dart';
 import '../../runtime/src/tcod_library.dart';
 import 'native_allocation_scope.dart';
 import 'native_error.dart';
@@ -117,6 +119,211 @@ final class TcodConsoleNativeCalls {
     );
   }
 
+  void print(
+    ffi.Pointer<bindings.TCOD_Console> console,
+    int x,
+    int y,
+    String text, {
+    TcodColor? foreground,
+    TcodColor? background,
+    TcodTextAlignment alignment = TcodTextAlignment.left,
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    requireNonNullPointer(
+      console,
+      operation: 'print console text',
+      nativeSymbol: 'TCOD_console_printn',
+    );
+    withNativeAllocationScope((scope) {
+      final textPointer = scope.allocateUtf8(text);
+      callAndRequireSuccess(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_console_printn(
+          console,
+          x,
+          y,
+          _utf8ByteLength(text),
+          textPointer,
+          _toNativeColorPointer(scope, foreground),
+          _toNativeColorPointer(scope, background),
+          backgroundFlag.nativeValue,
+          alignment.nativeValue,
+        ),
+        operation: 'print console text',
+        nativeSymbol: 'TCOD_console_printn',
+      );
+    });
+  }
+
+  int printRect(
+    ffi.Pointer<bindings.TCOD_Console> console,
+    int x,
+    int y,
+    int width,
+    int height,
+    String text, {
+    TcodColor? foreground,
+    TcodColor? background,
+    TcodTextAlignment alignment = TcodTextAlignment.left,
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    requireNonNullPointer(
+      console,
+      operation: 'print console text in rect',
+      nativeSymbol: 'TCOD_console_printn_rect',
+    );
+    return withNativeAllocationScope((scope) {
+      final textPointer = scope.allocateUtf8(text);
+      return callAndRequireNonNegativeResult(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_console_printn_rect(
+          console,
+          x,
+          y,
+          width,
+          height,
+          _utf8ByteLength(text),
+          textPointer,
+          _toNativeColorPointer(scope, foreground),
+          _toNativeColorPointer(scope, background),
+          backgroundFlag.nativeValue,
+          alignment.nativeValue,
+        ),
+        operation: 'print console text in rect',
+        nativeSymbol: 'TCOD_console_printn_rect',
+      );
+    });
+  }
+
+  int getHeightRect(
+    ffi.Pointer<bindings.TCOD_Console> console,
+    int x,
+    int y,
+    int width,
+    int height,
+    String text,
+  ) {
+    requireNonNullPointer(
+      console,
+      operation: 'measure console text height',
+      nativeSymbol: 'TCOD_console_get_height_rect_n',
+    );
+    return withNativeAllocationScope((scope) {
+      final textPointer = scope.allocateUtf8(text);
+      return callAndRequireNonNegativeResult(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_console_get_height_rect_n(
+          console,
+          x,
+          y,
+          width,
+          height,
+          _utf8ByteLength(text),
+          textPointer,
+        ),
+        operation: 'measure console text height',
+        nativeSymbol: 'TCOD_console_get_height_rect_n',
+      );
+    });
+  }
+
+  void drawRect(
+    ffi.Pointer<bindings.TCOD_Console> console,
+    int x,
+    int y,
+    int width,
+    int height, {
+    int codePoint = 0,
+    TcodColor? foreground,
+    TcodColor? background,
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    requireNonNullPointer(
+      console,
+      operation: 'draw console rect',
+      nativeSymbol: 'TCOD_console_draw_rect_rgb',
+    );
+    withNativeAllocationScope((scope) {
+      callAndRequireSuccess(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_console_draw_rect_rgb(
+          console,
+          x,
+          y,
+          width,
+          height,
+          codePoint,
+          _toNativeColorPointer(scope, foreground),
+          _toNativeColorPointer(scope, background),
+          backgroundFlag.nativeValue,
+        ),
+        operation: 'draw console rect',
+        nativeSymbol: 'TCOD_console_draw_rect_rgb',
+      );
+    });
+  }
+
+  void drawFrame(
+    ffi.Pointer<bindings.TCOD_Console> console,
+    int x,
+    int y,
+    int width,
+    int height, {
+    String? title,
+    TcodColor? foreground,
+    TcodColor? background,
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+    bool clear = true,
+  }) {
+    requireNonNullPointer(
+      console,
+      operation: 'draw console frame',
+      nativeSymbol: 'TCOD_console_draw_frame_rgb',
+    );
+    withNativeAllocationScope((scope) {
+      callAndRequireSuccess(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_console_draw_frame_rgb(
+          console,
+          x,
+          y,
+          width,
+          height,
+          ffi.nullptr,
+          _toNativeColorPointer(scope, foreground),
+          _toNativeColorPointer(scope, background),
+          backgroundFlag.nativeValue,
+          clear ? 1 : 0,
+        ),
+        operation: 'draw console frame',
+        nativeSymbol: 'TCOD_console_draw_frame_rgb',
+      );
+
+      final titleBanner = _frameTitleBanner(title, width);
+      if (titleBanner == null) {
+        return;
+      }
+
+      final titlePointer = scope.allocateUtf8(titleBanner);
+      callAndRequireSuccess(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_console_printn(
+          console,
+          x + (width ~/ 2),
+          y,
+          _utf8ByteLength(titleBanner),
+          titlePointer,
+          _toNativeColorPointer(scope, foreground),
+          _toNativeColorPointer(scope, background),
+          backgroundFlag.nativeValue,
+          TcodTextAlignment.center.nativeValue,
+        ),
+        operation: 'print console frame title',
+        nativeSymbol: 'TCOD_console_printn',
+      );
+    });
+  }
+
   void _putRgb({
     required ffi.Pointer<bindings.TCOD_Console> console,
     required int x,
@@ -138,7 +345,42 @@ final class TcodConsoleNativeCalls {
     });
   }
 
-  static ffi.Pointer<bindings.TCOD_color_t> _toNativeColorPointer(
+  static int _utf8ByteLength(String value) => utf8.encode(value).length;
+
+  static String? _frameTitleBanner(String? title, int width) {
+    final normalizedTitle = title?.trim();
+    if (normalizedTitle == null || normalizedTitle.isEmpty || width <= 2) {
+      return null;
+    }
+
+    final banner = ' $normalizedTitle ';
+    final truncatedBanner = _truncateUtf8ToMaxBytes(banner, width - 2);
+    if (truncatedBanner.trim().isEmpty) {
+      return null;
+    }
+    return truncatedBanner;
+  }
+
+  static String _truncateUtf8ToMaxBytes(String value, int maxBytes) {
+    if (maxBytes <= 0 || _utf8ByteLength(value) <= maxBytes) {
+      return maxBytes <= 0 ? '' : value;
+    }
+
+    final buffer = StringBuffer();
+    var usedBytes = 0;
+    for (final rune in value.runes) {
+      final char = String.fromCharCode(rune);
+      final charBytes = _utf8ByteLength(char);
+      if (usedBytes + charBytes > maxBytes) {
+        break;
+      }
+      buffer.write(char);
+      usedBytes += charBytes;
+    }
+    return buffer.toString();
+  }
+
+  static ffi.Pointer<bindings.TCOD_ColorRGB> _toNativeColorPointer(
     NativeAllocationScope scope,
     TcodColor? color,
   ) {
@@ -151,6 +393,6 @@ final class TcodConsoleNativeCalls {
       ..r = color.r
       ..g = color.g
       ..b = color.b;
-    return nativeColor.cast<bindings.TCOD_color_t>();
+    return nativeColor;
   }
 }

@@ -22,5 +22,6 @@ export 'src/context/context.dart'
         TcodQuitEvent,
         TcodScancode,
         TcodRendererType;
-export 'src/console/console.dart' show TcodColor, TcodConsole;
+export 'src/console/console.dart'
+    show TcodBackgroundFlag, TcodColor, TcodConsole, TcodTextAlignment;
 export 'src/tileset/tileset.dart' show TcodTileset, TcodTilesetCharmap;

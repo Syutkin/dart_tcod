@@ -233,7 +233,9 @@ pending.
 
 ## Phase 7: Colors, Chars, and Text Utilities
 
-Status: not started.
+Status: in progress. The first text-print, wrapped-height, and simple rect/frame
+helpers are now exposed, with public alignment/background options and unit
+coverage in place.
 
 ### Completed
 
@@ -241,10 +243,10 @@ No completed tasks yet.
 
 ### Next
 
-- [ ] P7-02 Decide the smallest text-print API that maps cleanly to `libtcod`.
-- [ ] P7-03 Add selected raw/native helpers for text and rect operations.
+- [x] P7-02 Decide the smallest text-print API that maps cleanly to `libtcod`.
+- [x] P7-03 Add selected raw/native helpers for text and rect operations.
 - [ ] P7-04 Expand `TcodColor` only where required by the native usage already exposed.
-- [ ] P7-05 Add representative unit tests for argument validation and wrapper routing.
+- [x] P7-05 Add representative unit tests for argument validation and wrapper routing.
 
 ### Later
 

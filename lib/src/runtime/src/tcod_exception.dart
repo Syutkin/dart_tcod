@@ -1,5 +1,6 @@
 /// Base exception type for `dart_tcod`.
 class TcodException implements Exception {
+  /// Create a base package exception with a human-readable [message].
   const TcodException(
     this.message, {
     this.cause,
@@ -27,6 +28,7 @@ class TcodException implements Exception {
 
 /// Exception thrown when the native `libtcod` library could not be loaded.
 final class TcodLoadException extends TcodException {
+  /// Create an exception describing a native library load failure.
   const TcodLoadException(super.message, {super.cause, super.attemptedSources});
 
   @override
@@ -46,6 +48,7 @@ final class TcodLoadException extends TcodException {
 
 /// Exception thrown when a wrapper is used after it has been disposed.
 final class TcodDisposedException extends TcodException {
+  /// Create an exception for a disposed [resourceType].
   TcodDisposedException(this.resourceType, {this.operation})
     : super(_buildMessage(resourceType, operation: operation));
 
@@ -68,6 +71,7 @@ final class TcodDisposedException extends TcodException {
 
 /// Exception thrown when a native libtcod call reports a runtime failure.
 final class TcodNativeException extends TcodException {
+  /// Create an exception describing a failed native libtcod call.
   TcodNativeException({
     required this.operation,
     required this.nativeSymbol,

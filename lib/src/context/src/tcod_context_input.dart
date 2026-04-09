@@ -37,6 +37,7 @@ enum TcodMouseButton {
     for (final button in values) button.value: button,
   };
 
+  /// Return the mouse button matching [value], or `null` if it is unknown.
   static TcodMouseButton? fromValue(int value) => _byValue[value];
 }
 
@@ -300,5 +301,6 @@ enum TcodScancode {
     for (final scancode in values) scancode.value: scancode,
   };
 
+  /// Return the scancode matching [value], or `null` if it is unknown.
   static TcodScancode? fromValue(int value) => _byValue[value];
 }

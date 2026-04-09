@@ -2,6 +2,7 @@ import 'tcod_renderer_type.dart';
 
 /// Immutable public configuration for creating a libtcod rendering context.
 final class TcodContextOptions {
+  /// Create rendering options for a console grid of [columns] by [rows].
   TcodContextOptions({
     required this.columns,
     required this.rows,
@@ -25,6 +26,7 @@ final class TcodContextOptions {
   final ({int x, int y})? windowPosition;
   final ({int width, int height})? pixelSize;
 
+  /// Return a copy of these options with selected values replaced.
   TcodContextOptions copyWith({
     int? columns,
     int? rows,

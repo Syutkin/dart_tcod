@@ -44,6 +44,7 @@ final class TcodContext extends OwnedNativeResource {
     this._waitForNativeEvent,
   );
 
+  /// Create a new rendering context with the given [options].
   factory TcodContext.create({
     required TcodContextOptions options,
     TcodTileset? tileset,
@@ -100,16 +101,19 @@ final class TcodContext extends OwnedNativeResource {
   final PollNativeContextEventCallback _pollNativeEvent;
   final WaitForNativeContextEventCallback _waitForNativeEvent;
 
+  /// Present [console] to the screen using this rendering context.
   void present(TcodConsole console) {
     ensureNotDisposed('present');
     _presentNativeConsole(console);
   }
 
+  /// Poll the event queue and return the next context event, if any.
   TcodContextEvent? pollEvent() {
     ensureNotDisposed('pollEvent');
     return _pollNativeEvent();
   }
 
+  /// Wait for the next context event, returning `null` if [timeout] expires.
   TcodContextEvent? waitForEvent({Duration? timeout}) {
     ensureNotDisposed('waitForEvent');
     return _waitForNativeEvent(timeout: timeout);

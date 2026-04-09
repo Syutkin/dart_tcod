@@ -44,6 +44,7 @@ final class TcodRandom extends OwnedNativeResource {
     this._nextNativeRandomDouble,
   );
 
+  /// Create a random number generator with optional [seed] and distribution.
   factory TcodRandom.create({
     int? seed,
     TcodRandomAlgorithm algorithm = TcodRandomAlgorithm.mersenneTwister,
@@ -80,11 +81,13 @@ final class TcodRandom extends OwnedNativeResource {
   final NextNativeRandomIntCallback _nextNativeRandomInt;
   final NextNativeRandomDoubleCallback _nextNativeRandomDouble;
 
+  /// Return a random integer in the inclusive range `[min, max]`.
   int nextInt(int min, int max) {
     requireValidTcodRandomRange(min, max);
     return _nextNativeRandomInt(min, max);
   }
 
+  /// Return a random double in the inclusive range `[min, max]`.
   double nextDouble(double min, double max) {
     requireValidTcodRandomRange(min, max);
     return _nextNativeRandomDouble(min, max);

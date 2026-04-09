@@ -1,5 +1,6 @@
 /// Immutable RGB color value used by the first public draw API.
 final class TcodColor {
+  /// Create an RGB color value from 8-bit [r], [g], and [b] channels.
   const TcodColor({required this.r, required this.g, required this.b})
     : assert(r >= _minChannel && r <= _maxChannel),
       assert(g >= _minChannel && g <= _maxChannel),
@@ -11,12 +12,14 @@ final class TcodColor {
     required this.b,
   });
 
+  /// Create an RGB color from a packed `0xRRGGBB` integer.
   factory TcodColor.fromHex(int value) => _tcodColorFromHex(value);
 
   final int r;
   final int g;
   final int b;
 
+  /// Return this color as a packed `0xRRGGBB` integer.
   int get hexValue => tcodColorToHex(this);
 
   @override

@@ -25,6 +25,7 @@ final class TcodTileset extends OwnedNativeResource {
     this._deleteNativeTileset,
   ) : _charmap = List<int>.unmodifiable(charmap);
 
+  /// Load a PNG font as a tilesheet and return a [TcodTileset].
   factory TcodTileset.loadTilesheet({
     required String path,
     required int columns,
@@ -62,6 +63,7 @@ final class TcodTileset extends OwnedNativeResource {
   ffi.Pointer<bindings.TCOD_Tileset> _nativeTileset;
   final DeleteNativeTilesetCallback _deleteNativeTileset;
 
+  /// Return the immutable character map used for this tileset.
   List<int> get charmap => UnmodifiableListView<int>(_charmap);
 
   @override

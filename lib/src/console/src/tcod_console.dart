@@ -92,6 +92,7 @@ final class TcodConsole extends OwnedNativeResource {
     this._drawNativeFrame,
   );
 
+  /// Create a new console with the given tile [width] and [height].
   factory TcodConsole.create({required int width, required int height}) {
     final nativeCalls = TcodConsoleNativeCalls.forDefaultRuntime();
     return _createTcodConsole(
@@ -120,11 +121,13 @@ final class TcodConsole extends OwnedNativeResource {
   final DrawRectNativeConsoleCallback _drawNativeRect;
   final DrawFrameNativeConsoleCallback _drawNativeFrame;
 
+  /// Clear this console to its default colors and the space character.
   void clear() {
     ensureNotDisposed('clear');
     _clearNativeConsole();
   }
 
+  /// Change the character on the tile at [x], [y] without changing its colors.
   void setChar(int x, int y, int codePoint) {
     ensureNotDisposed('setChar');
     _requireCoordinates(width: width, height: height, x: x, y: y);
@@ -132,6 +135,7 @@ final class TcodConsole extends OwnedNativeResource {
     _setNativeChar(x, y, codePoint);
   }
 
+  /// Change the foreground color of the tile at [x], [y].
   void setForeground(int x, int y, TcodColor color) {
     ensureNotDisposed('setForeground');
     _requireCoordinates(width: width, height: height, x: x, y: y);
@@ -139,6 +143,7 @@ final class TcodConsole extends OwnedNativeResource {
     _setNativeForeground(x, y, color);
   }
 
+  /// Blend the background color of the tile at [x], [y].
   void setBackground(int x, int y, TcodColor color) {
     ensureNotDisposed('setBackground');
     _requireCoordinates(width: width, height: height, x: x, y: y);
@@ -146,6 +151,7 @@ final class TcodConsole extends OwnedNativeResource {
     _setNativeBackground(x, y, color);
   }
 
+  /// Draw [codePoint] at [x], [y] with explicit [foreground] and [background].
   void putCharEx(
     int x,
     int y,
@@ -161,6 +167,7 @@ final class TcodConsole extends OwnedNativeResource {
     _putNativeCharEx(x, y, codePoint, foreground, background);
   }
 
+  /// Print [text] at [x], [y] using the provided colors and alignment.
   void print(
     int x,
     int y,
@@ -185,6 +192,7 @@ final class TcodConsole extends OwnedNativeResource {
     );
   }
 
+  /// Print [text] inside the given bounding box and return the wrapped height.
   int printRect(
     int x,
     int y,
@@ -215,6 +223,7 @@ final class TcodConsole extends OwnedNativeResource {
     );
   }
 
+  /// Return the wrapped height of [text] for the given bounding box.
   int getHeightRect(int x, int y, int width, int height, String text) {
     ensureNotDisposed('getHeightRect');
     _requireCoordinates(width: this.width, height: this.height, x: x, y: y);
@@ -223,6 +232,7 @@ final class TcodConsole extends OwnedNativeResource {
     return _getHeightRectNativeText(x, y, width, height, text);
   }
 
+  /// Draw a rectangle on this console using the given shape and colors.
   void drawRect(
     int x,
     int y,
@@ -252,6 +262,7 @@ final class TcodConsole extends OwnedNativeResource {
     );
   }
 
+  /// Draw a decorated frame on this console.
   void drawFrame(
     int x,
     int y,

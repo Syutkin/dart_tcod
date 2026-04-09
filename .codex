@@ -39,6 +39,13 @@ The repository-root `libtcod/` directory is a pinned git submodule. Treat its ch
 - Prefer stability of lifecycle and ownership rules over feature count.
 - Treat Linux, macOS, and Windows as equal desktop targets for runtime and core milestones.
 
+## Commit Message Rules
+
+- Always use a lowercase type prefix in commit messages.
+- Preferred prefixes include: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
+- Do not suggest or create commit messages without one of these prefixes.
+- Choose the prefix by the primary purpose of the staged change set, not by incidental edits.
+
 ## Public API Rules
 
 - The public API should expose safe Dart wrappers, not raw pointers.

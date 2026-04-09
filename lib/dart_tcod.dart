@@ -9,6 +9,15 @@ export 'src/runtime/runtime.dart'
         TcodLoadException,
         TcodNativeException;
 export 'src/context/context.dart'
-    show TcodContext, TcodContextOptions, TcodRendererType;
+    show
+        TcodContext,
+        TcodContextEvent,
+        TcodKeyboardEvent,
+        TcodContextOptions,
+        TcodMouseButtonEvent,
+        TcodMouseMotionEvent,
+        TcodMouseWheelEvent,
+        TcodQuitEvent,
+        TcodRendererType;
 export 'src/console/console.dart' show TcodColor, TcodConsole;
 export 'src/tileset/tileset.dart' show TcodTileset, TcodTilesetCharmap;

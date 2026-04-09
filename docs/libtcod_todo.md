@@ -218,8 +218,8 @@ pending.
 ### Next
 
 - [x] P6-04 Add internal native helpers for SDL3 polling/waiting and context-based coordinate conversion.
-- [ ] P6-05 Add immutable Dart event value types for quit, keyboard, and mouse events derived from SDL3 payloads.
-- [ ] P6-06 Add minimal queue-style event APIs on `TcodContext`, such as `pollEvent` and `waitForEvent` with timeout support.
+- [x] P6-05 Add immutable Dart event value types for quit, keyboard, and mouse events derived from SDL3 payloads.
+- [x] P6-06 Add minimal queue-style event APIs on `TcodContext`, such as `pollEvent` and `waitForEvent` with timeout support.
 - [ ] P6-07 Add unit tests for SDL3-to-Dart event mapping and coordinate conversion routing.
 
 ### Later

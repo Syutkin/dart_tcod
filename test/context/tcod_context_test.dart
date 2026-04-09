@@ -429,6 +429,229 @@ void main() {
         ),
       );
     });
+
+    test('pollEvent returns null when the queue is empty', () {
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x809),
+        deleteNativeContext: (_) {},
+        pollNativeEvent: () => null,
+      );
+
+      expect(context.pollEvent(), isNull);
+    });
+
+    test('pollEvent returns a supported event from the injected callback', () {
+      final event = const TcodQuitEvent(timestamp: Duration(microseconds: 901));
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x80A),
+        deleteNativeContext: (_) {},
+        pollNativeEvent: () => event,
+      );
+
+      expect(context.pollEvent(), event);
+    });
+
+    test(
+      'waitForEvent returns a supported event from the injected callback',
+      () {
+        final event = const TcodKeyboardEvent(
+          timestamp: Duration(microseconds: 902),
+          isDown: true,
+          isRepeat: false,
+          keycode: 97,
+          scancode: 4,
+          modifiers: 0,
+          raw: 0,
+        );
+        final context = internal.createTcodContextForTest(
+          options: TcodContextOptions(columns: 80, rows: 25),
+          createNativeContext:
+              ({
+                required int columns,
+                required int rows,
+                required bindings.TCOD_renderer_t rendererType,
+                required bool vsync,
+                required int sdlWindowFlags,
+                required String windowTitle,
+                required List<String> argv,
+                required int windowX,
+                required int windowY,
+                required bool windowXyDefined,
+                required int pixelWidth,
+                required int pixelHeight,
+                required ffi.Pointer<bindings.TCOD_Console>? console,
+                required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+              }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x80B),
+          deleteNativeContext: (_) {},
+          waitForNativeEvent: () => event,
+        );
+
+        expect(context.waitForEvent(), event);
+      },
+    );
+
+    test('waitForEventWithTimeout returns null on timeout', () {
+      Duration? capturedTimeout;
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x80C),
+        deleteNativeContext: (_) {},
+        waitForNativeEventWithTimeout: (timeout) {
+          capturedTimeout = timeout;
+          return null;
+        },
+      );
+
+      final result = context.waitForEventWithTimeout(
+        const Duration(milliseconds: 250),
+      );
+
+      expect(result, isNull);
+      expect(capturedTimeout, const Duration(milliseconds: 250));
+    });
+
+    test('waitForEvent propagates native failures unchanged', () {
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x80D),
+        deleteNativeContext: (_) {},
+        waitForNativeEvent: () {
+          throw TcodNativeException(
+            operation: 'wait for SDL event',
+            nativeSymbol: 'SDL_WaitEvent',
+            nativeMessage: 'Wait failed.',
+          );
+        },
+      );
+
+      expect(
+        () => context.waitForEvent(),
+        throwsA(
+          isA<TcodNativeException>()
+              .having(
+                (error) => error.operation,
+                'operation',
+                'wait for SDL event',
+              )
+              .having(
+                (error) => error.nativeSymbol,
+                'nativeSymbol',
+                'SDL_WaitEvent',
+              )
+              .having(
+                (error) => error.nativeMessage,
+                'nativeMessage',
+                'Wait failed.',
+              ),
+        ),
+      );
+    });
+
+    test('queue methods reject disposed contexts', () {
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x80E),
+        deleteNativeContext: (_) {},
+        pollNativeEvent: () => null,
+        waitForNativeEvent: () =>
+            const TcodQuitEvent(timestamp: Duration(microseconds: 1)),
+        waitForNativeEventWithTimeout: (_) => null,
+      );
+
+      context.dispose();
+
+      expect(() => context.pollEvent(), throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => context.waitForEvent(),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => context.waitForEventWithTimeout(Duration.zero),
+        throwsA(isA<TcodDisposedException>()),
+      );
+    });
   });
 }
 

@@ -4,6 +4,8 @@ import '../../bindings/tcod.g.dart' as bindings;
 import '../../console/src/tcod_console.dart';
 import '../../tileset/src/tcod_tileset.dart';
 import '../../wrapper/wrapper.dart';
+import 'tcod_context_event.dart';
+import 'tcod_context_event_queue.dart';
 import 'tcod_context_options.dart';
 import 'tcod_renderer_type.dart';
 
@@ -27,6 +29,10 @@ typedef CreateNativeContextCallback =
 typedef DeleteNativeContextCallback =
     void Function(ffi.Pointer<bindings.TCOD_Context> nativeContext);
 typedef PresentNativeConsoleCallback = void Function(TcodConsole console);
+typedef PollNativeContextEventCallback = TcodContextEvent? Function();
+typedef WaitForNativeContextEventCallback = TcodContextEvent Function();
+typedef WaitForNativeContextEventWithTimeoutCallback =
+    TcodContextEvent? Function(Duration timeout);
 
 /// Safe owner for a native libtcod rendering context.
 final class TcodContext extends OwnedNativeResource {
@@ -35,6 +41,9 @@ final class TcodContext extends OwnedNativeResource {
     this._nativeContext,
     this._deleteNativeContext,
     this._presentNativeConsole,
+    this._pollNativeEvent,
+    this._waitForNativeEvent,
+    this._waitForNativeEventWithTimeout,
   );
 
   factory TcodContext.create({
@@ -42,8 +51,10 @@ final class TcodContext extends OwnedNativeResource {
     TcodTileset? tileset,
   }) {
     final nativeCalls = TcodContextNativeCalls.forDefaultRuntime();
+    final eventNativeCalls = TcodContextEventNativeCalls.forDefaultRuntime();
     return _createTcodContext(
       nativeCalls: nativeCalls,
+      eventNativeCalls: eventNativeCalls,
       options: options,
       tileset: tileset,
       createNativeContext:
@@ -88,10 +99,29 @@ final class TcodContext extends OwnedNativeResource {
   ffi.Pointer<bindings.TCOD_Context> _nativeContext;
   final DeleteNativeContextCallback _deleteNativeContext;
   final PresentNativeConsoleCallback _presentNativeConsole;
+  final PollNativeContextEventCallback _pollNativeEvent;
+  final WaitForNativeContextEventCallback _waitForNativeEvent;
+  final WaitForNativeContextEventWithTimeoutCallback
+  _waitForNativeEventWithTimeout;
 
   void present(TcodConsole console) {
     ensureNotDisposed('present');
     _presentNativeConsole(console);
+  }
+
+  TcodContextEvent? pollEvent() {
+    ensureNotDisposed('pollEvent');
+    return _pollNativeEvent();
+  }
+
+  TcodContextEvent waitForEvent() {
+    ensureNotDisposed('waitForEvent');
+    return _waitForNativeEvent();
+  }
+
+  TcodContextEvent? waitForEventWithTimeout(Duration timeout) {
+    ensureNotDisposed('waitForEventWithTimeout');
+    return _waitForNativeEventWithTimeout(timeout);
   }
 
   @override
@@ -107,6 +137,11 @@ TcodContext createTcodContextForTest({
   required CreateNativeContextCallback createNativeContext,
   required DeleteNativeContextCallback deleteNativeContext,
   PresentNativeConsoleCallback presentNativeConsole = _noopPresentNativeConsole,
+  PollNativeContextEventCallback pollNativeEvent = _noopPollNativeEvent,
+  WaitForNativeContextEventCallback waitForNativeEvent =
+      _unsupportedWaitForNativeEvent,
+  WaitForNativeContextEventWithTimeoutCallback waitForNativeEventWithTimeout =
+      _noopWaitForNativeEventWithTimeout,
   TcodTileset? tileset,
 }) {
   return _createTcodContext(
@@ -115,16 +150,23 @@ TcodContext createTcodContextForTest({
     createNativeContext: createNativeContext,
     deleteNativeContext: deleteNativeContext,
     presentNativeConsole: presentNativeConsole,
+    pollNativeEvent: pollNativeEvent,
+    waitForNativeEvent: waitForNativeEvent,
+    waitForNativeEventWithTimeout: waitForNativeEventWithTimeout,
   );
 }
 
 TcodContext _createTcodContext({
   TcodContextNativeCalls? nativeCalls,
+  TcodContextEventNativeCalls? eventNativeCalls,
   required TcodContextOptions options,
   TcodTileset? tileset,
   required CreateNativeContextCallback createNativeContext,
   required DeleteNativeContextCallback deleteNativeContext,
   PresentNativeConsoleCallback? presentNativeConsole,
+  PollNativeContextEventCallback? pollNativeEvent,
+  WaitForNativeContextEventCallback? waitForNativeEvent,
+  WaitForNativeContextEventWithTimeoutCallback? waitForNativeEventWithTimeout,
 }) {
   final windowPosition = options.windowPosition;
   final pixelSize = options.pixelSize;
@@ -152,11 +194,33 @@ TcodContext _createTcodContext({
         context: nativeContext,
         console: nativeConsoleHandleForContext(console, operation: 'present'),
       );
+  final pollEventCallback =
+      pollNativeEvent ??
+      () => pollContextEventFromNative(
+        nativeCalls: eventNativeCalls!,
+        context: nativeContext,
+      );
+  final waitForEventCallback =
+      waitForNativeEvent ??
+      () => waitForContextEventFromNative(
+        nativeCalls: eventNativeCalls!,
+        context: nativeContext,
+      );
+  final waitForEventWithTimeoutCallback =
+      waitForNativeEventWithTimeout ??
+      (timeout) => waitForContextEventWithTimeoutFromNative(
+        nativeCalls: eventNativeCalls!,
+        context: nativeContext,
+        timeout: timeout,
+      );
   return TcodContext._(
     options,
     nativeContext,
     deleteNativeContext,
     presentCallback,
+    pollEventCallback,
+    waitForEventCallback,
+    waitForEventWithTimeoutCallback,
   );
 }
 
@@ -169,6 +233,14 @@ ffi.Pointer<bindings.TCOD_Context> nativeContextHandleForContext(
 }
 
 void _noopPresentNativeConsole(TcodConsole console) {}
+
+TcodContextEvent? _noopPollNativeEvent() => null;
+
+TcodContextEvent _unsupportedWaitForNativeEvent() {
+  throw StateError('waitForEvent is not configured for this test context.');
+}
+
+TcodContextEvent? _noopWaitForNativeEventWithTimeout(Duration timeout) => null;
 
 bindings.TCOD_renderer_t _mapRendererType(TcodRendererType renderer) {
   return switch (renderer) {

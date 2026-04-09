@@ -40,3 +40,13 @@ void requireValidTcodRandomSeed(int seed) {
     throw RangeError.range(seed, 0, maxTcodRandomSeed, 'seed');
   }
 }
+
+void requireValidTcodRandomRange(num min, num max) {
+  if (max < min) {
+    throw ArgumentError.value(
+      max,
+      'max',
+      'must be greater than or equal to min',
+    );
+  }
+}

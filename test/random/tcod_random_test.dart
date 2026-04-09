@@ -98,7 +98,7 @@ void main() {
             ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
                 ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC04),
         deleteNativeRandom: (_) {},
-        setNativeRandomDistribution: (_, __) {
+        setNativeRandomDistribution: (_, _) {
           distributionCalls++;
         },
       );
@@ -107,6 +107,80 @@ void main() {
       expect(random.seed, isNull);
       expect(random.distribution, isNull);
       expect(distributionCalls, 0);
+    });
+
+    test(
+      'nextInt routes through the injected callback and returns a sample',
+      () {
+        ({int min, int max})? capturedRange;
+        final random = internal.createTcodRandomForTest(
+          createNativeRandom:
+              ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                  ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC041),
+          deleteNativeRandom: (_) {},
+          nextNativeRandomInt: (min, max) {
+            capturedRange = (min: min, max: max);
+            return 17;
+          },
+        );
+
+        expect(random.nextInt(-2, 9), 17);
+        expect(capturedRange, (min: -2, max: 9));
+      },
+    );
+
+    test(
+      'nextDouble routes through the injected callback and returns a sample',
+      () {
+        ({double min, double max})? capturedRange;
+        final random = internal.createTcodRandomForTest(
+          createNativeRandom:
+              ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                  ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC042),
+          deleteNativeRandom: (_) {},
+          nextNativeRandomDouble: (min, max) {
+            capturedRange = (min: min, max: max);
+            return 3.5;
+          },
+        );
+
+        expect(random.nextDouble(-1.25, 8.75), 3.5);
+        expect(capturedRange, (min: -1.25, max: 8.75));
+      },
+    );
+
+    test('nextInt allows equal bounds and forwards them unchanged', () {
+      ({int min, int max})? capturedRange;
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC043),
+        deleteNativeRandom: (_) {},
+        nextNativeRandomInt: (min, max) {
+          capturedRange = (min: min, max: max);
+          return min;
+        },
+      );
+
+      expect(random.nextInt(4, 4), 4);
+      expect(capturedRange, (min: 4, max: 4));
+    });
+
+    test('nextDouble allows equal bounds and forwards them unchanged', () {
+      ({double min, double max})? capturedRange;
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC044),
+        deleteNativeRandom: (_) {},
+        nextNativeRandomDouble: (min, max) {
+          capturedRange = (min: min, max: max);
+          return min;
+        },
+      );
+
+      expect(random.nextDouble(2.5, 2.5), 2.5);
+      expect(capturedRange, (min: 2.5, max: 2.5));
     });
 
     test('rejects invalid seed values before native callbacks', () {
@@ -122,7 +196,7 @@ void main() {
                 return ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC05);
               },
           deleteNativeRandom: (_) {},
-          setNativeRandomDistribution: (_, __) {
+          setNativeRandomDistribution: (_, _) {
             distributionCalls++;
           },
         ),
@@ -140,7 +214,7 @@ void main() {
                 return ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC06);
               },
           deleteNativeRandom: (_) {},
-          setNativeRandomDistribution: (_, __) {
+          setNativeRandomDistribution: (_, _) {
             distributionCalls++;
           },
         ),
@@ -151,6 +225,62 @@ void main() {
 
       expect(createCalls, 0);
       expect(distributionCalls, 0);
+    });
+
+    test('nextInt rejects min greater than max before callback routing', () {
+      var callbackCalls = 0;
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC045),
+        deleteNativeRandom: (_) {},
+        nextNativeRandomInt: (min, max) {
+          callbackCalls++;
+          return 0;
+        },
+      );
+
+      expect(
+        () => random.nextInt(10, 9),
+        throwsA(
+          isA<ArgumentError>()
+              .having((error) => error.name, 'name', 'max')
+              .having(
+                (error) => error.message,
+                'message',
+                'must be greater than or equal to min',
+              ),
+        ),
+      );
+      expect(callbackCalls, 0);
+    });
+
+    test('nextDouble rejects min greater than max before callback routing', () {
+      var callbackCalls = 0;
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC046),
+        deleteNativeRandom: (_) {},
+        nextNativeRandomDouble: (min, max) {
+          callbackCalls++;
+          return 0;
+        },
+      );
+
+      expect(
+        () => random.nextDouble(10, 9),
+        throwsA(
+          isA<ArgumentError>()
+              .having((error) => error.name, 'name', 'max')
+              .having(
+                (error) => error.message,
+                'message',
+                'must be greater than or equal to min',
+              ),
+        ),
+      );
+      expect(callbackCalls, 0);
     });
 
     test(
@@ -195,6 +325,56 @@ void main() {
                 'TcodRandom',
               )
               .having((error) => error.operation, 'operation', 'sample'),
+        ),
+      );
+    });
+
+    test('nextInt throws after dispose', () {
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC09),
+        deleteNativeRandom: (_) {},
+        nextNativeRandomInt: (min, max) => min,
+      );
+
+      random.dispose();
+
+      expect(
+        () => random.nextInt(1, 2),
+        throwsA(
+          isA<TcodDisposedException>()
+              .having(
+                (error) => error.resourceType,
+                'resourceType',
+                'TcodRandom',
+              )
+              .having((error) => error.operation, 'operation', 'nextInt'),
+        ),
+      );
+    });
+
+    test('nextDouble throws after dispose', () {
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC0A),
+        deleteNativeRandom: (_) {},
+        nextNativeRandomDouble: (min, max) => min,
+      );
+
+      random.dispose();
+
+      expect(
+        () => random.nextDouble(1, 2),
+        throwsA(
+          isA<TcodDisposedException>()
+              .having(
+                (error) => error.resourceType,
+                'resourceType',
+                'TcodRandom',
+              )
+              .having((error) => error.operation, 'operation', 'nextDouble'),
         ),
       );
     });

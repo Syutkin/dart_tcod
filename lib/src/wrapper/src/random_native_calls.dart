@@ -65,4 +65,28 @@ final class TcodRandomNativeCalls {
     );
     _bindingsLibrary.TCOD_random_delete(random);
   }
+
+  int getInt(ffi.Pointer<bindings.TCOD_Random> random, int min, int max) {
+    requireNonNullPointer(
+      random,
+      operation: 'sample random int',
+      nativeSymbol: 'TCOD_random_get_int',
+    );
+    requireValidTcodRandomRange(min, max);
+    return _bindingsLibrary.TCOD_random_get_int(random, min, max);
+  }
+
+  double getDouble(
+    ffi.Pointer<bindings.TCOD_Random> random,
+    double min,
+    double max,
+  ) {
+    requireNonNullPointer(
+      random,
+      operation: 'sample random double',
+      nativeSymbol: 'TCOD_random_get_double',
+    );
+    requireValidTcodRandomRange(min, max);
+    return _bindingsLibrary.TCOD_random_get_double(random, min, max);
+  }
 }

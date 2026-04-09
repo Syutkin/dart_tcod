@@ -16,6 +16,21 @@ typedef SetNativeRandomDistributionCallback =
       ffi.Pointer<bindings.TCOD_Random> nativeRandom,
       TcodRandomDistribution distribution,
     );
+typedef NextNativeRandomIntCallback = int Function(int min, int max);
+typedef NextNativeRandomDoubleCallback =
+    double Function(double min, double max);
+typedef _CallNativeRandomIntCallback =
+    int Function(
+      ffi.Pointer<bindings.TCOD_Random> nativeRandom,
+      int min,
+      int max,
+    );
+typedef _CallNativeRandomDoubleCallback =
+    double Function(
+      ffi.Pointer<bindings.TCOD_Random> nativeRandom,
+      double min,
+      double max,
+    );
 
 /// Safe owner for a native libtcod random generator.
 final class TcodRandom extends OwnedNativeResource {
@@ -25,6 +40,8 @@ final class TcodRandom extends OwnedNativeResource {
     this.distribution,
     this._nativeRandom,
     this._deleteNativeRandom,
+    this._nextNativeRandomInt,
+    this._nextNativeRandomDouble,
   );
 
   factory TcodRandom.create({
@@ -50,6 +67,8 @@ final class TcodRandom extends OwnedNativeResource {
             nativeRandom,
             distribution.nativeValue,
           ),
+      callNativeRandomInt: nativeCalls.getInt,
+      callNativeRandomDouble: nativeCalls.getDouble,
     );
   }
 
@@ -58,6 +77,18 @@ final class TcodRandom extends OwnedNativeResource {
   final TcodRandomDistribution? distribution;
   ffi.Pointer<bindings.TCOD_Random> _nativeRandom;
   final DeleteNativeRandomCallback _deleteNativeRandom;
+  final NextNativeRandomIntCallback _nextNativeRandomInt;
+  final NextNativeRandomDoubleCallback _nextNativeRandomDouble;
+
+  int nextInt(int min, int max) {
+    requireValidTcodRandomRange(min, max);
+    return _nextNativeRandomInt(min, max);
+  }
+
+  double nextDouble(double min, double max) {
+    requireValidTcodRandomRange(min, max);
+    return _nextNativeRandomDouble(min, max);
+  }
 
   @override
   void disposeResource() {
@@ -75,6 +106,9 @@ TcodRandom createTcodRandomForTest({
   required DeleteNativeRandomCallback deleteNativeRandom,
   SetNativeRandomDistributionCallback setNativeRandomDistribution =
       _noopSetNativeRandomDistribution,
+  NextNativeRandomIntCallback nextNativeRandomInt = _noopNextNativeRandomInt,
+  NextNativeRandomDoubleCallback nextNativeRandomDouble =
+      _noopNextNativeRandomDouble,
 }) {
   return _createTcodRandom(
     seed: seed,
@@ -83,6 +117,12 @@ TcodRandom createTcodRandomForTest({
     createNativeRandom: createNativeRandom,
     deleteNativeRandom: deleteNativeRandom,
     setNativeRandomDistribution: setNativeRandomDistribution,
+    callNativeRandomInt: (nativeRandom, min, max) {
+      return nextNativeRandomInt(min, max);
+    },
+    callNativeRandomDouble: (nativeRandom, min, max) {
+      return nextNativeRandomDouble(min, max);
+    },
   );
 }
 
@@ -93,6 +133,8 @@ TcodRandom _createTcodRandom({
   required CreateNativeRandomCallback createNativeRandom,
   required DeleteNativeRandomCallback deleteNativeRandom,
   required SetNativeRandomDistributionCallback setNativeRandomDistribution,
+  required _CallNativeRandomIntCallback callNativeRandomInt,
+  required _CallNativeRandomDoubleCallback callNativeRandomDouble,
 }) {
   if (seed != null) {
     requireValidTcodRandomSeed(seed);
@@ -106,13 +148,29 @@ TcodRandom _createTcodRandom({
     setNativeRandomDistribution(nativeRandom, distribution);
   }
 
-  return TcodRandom._(
+  late final TcodRandom random;
+  random = TcodRandom._(
     algorithm,
     seed,
     distribution,
     nativeRandom,
     deleteNativeRandom,
+    (min, max) {
+      final nativeRandom = nativeRandomHandleForOperation(
+        random,
+        operation: 'nextInt',
+      );
+      return callNativeRandomInt(nativeRandom, min, max);
+    },
+    (min, max) {
+      final nativeRandom = nativeRandomHandleForOperation(
+        random,
+        operation: 'nextDouble',
+      );
+      return callNativeRandomDouble(nativeRandom, min, max);
+    },
   );
+  return random;
 }
 
 ffi.Pointer<bindings.TCOD_Random> nativeRandomHandleForOperation(
@@ -127,3 +185,7 @@ void _noopSetNativeRandomDistribution(
   ffi.Pointer<bindings.TCOD_Random> nativeRandom,
   TcodRandomDistribution distribution,
 ) {}
+
+int _noopNextNativeRandomInt(int min, int max) => 0;
+
+double _noopNextNativeRandomDouble(double min, double max) => 0;

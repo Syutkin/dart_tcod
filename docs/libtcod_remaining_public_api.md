@@ -1,0 +1,555 @@
+# Remaining `libtcod` Public API
+
+This document tracks remaining non-deprecated callable `libtcod` public API
+surface which is not yet implemented in `dart_tcod`.
+
+Inventory rules:
+
+- Entries use future Dart wrapper names with inline raw mapping.
+- Already implemented public wrapper surface is intentionally omitted.
+- Deprecated callables and generated bridge helpers such as `*_wrapper` are
+  intentionally omitted.
+- Destructor-only functions are usually omitted because wrapper disposal is
+  handled by owned resource types rather than one-to-one public API methods.
+
+## Error / Strings / Library / Logging
+
+- [ ] `TcodString.duplicate(...)` -> `TCOD_strdup`
+- [ ] `TcodString.compareIgnoreCase(...)` -> `TCOD_strcasecmp`
+- [ ] `TcodString.compareIgnoreCaseN(...)` -> `TCOD_strncasecmp`
+- [ ] `TcodError.message` -> `TCOD_get_error`
+- [ ] `TcodError.set(...)` -> `TCOD_set_error`
+- [ ] `TcodError.setFormat(...)` -> `TCOD_set_errorf`
+- [ ] `TcodError.clear()` -> `TCOD_clear_error`
+- [ ] `TcodDynamicLibrary.load(...)` -> `TCOD_load_library`
+- [ ] `TcodDynamicLibrary.close()` -> `TCOD_close_library`
+- [ ] `TcodDynamicLibrary.getFunctionAddress(...)` -> `TCOD_get_function_address`
+- [ ] `TcodLog.setCallback(...)` -> `TCOD_set_log_callback`
+- [ ] `TcodLog.setLevel(...)` -> `TCOD_set_log_level`
+- [ ] `TcodLog.verbose(...)` -> `TCOD_log_verbose_`
+- [ ] `TcodLog.verboseFormat(...)` -> `TCOD_log_verbose_fmt_`
+
+## Renderer / Viewport / SDL
+
+### Renderer / Viewport
+
+- [ ] `TcodViewport.create(...)` -> `TCOD_viewport_new`
+- [ ] `TcodRenderer.initSdl2(...)` -> `TCOD_renderer_init_sdl2`
+- [ ] `TcodRenderer.initSdl3(...)` -> `TCOD_renderer_init_sdl3`
+- [ ] `TcodSdl2Atlas.create(...)` -> `TCOD_sdl2_atlas_new`
+- [ ] `TcodSdl2Renderer.setupTexture(...)` -> `TCOD_sdl2_render_texture_setup`
+- [ ] `TcodSdl2Renderer.renderTexture(...)` -> `TCOD_sdl2_render_texture`
+
+## Context
+
+### Safe Core
+
+- [ ] `TcodContext.screenPixelToTileDouble(...)` -> `TCOD_context_screen_pixel_to_tile_d`
+- [ ] `TcodContext.screenPixelToTileInt(...)` -> `TCOD_context_screen_pixel_to_tile_i`
+- [ ] `TcodContext.convertEventCoordinates(...)` -> `TCOD_context_convert_event_coordinates`
+- [ ] `TcodContext.saveScreenshot(...)` -> `TCOD_context_save_screenshot`
+- [ ] `TcodContext.changeTileset(...)` -> `TCOD_context_change_tileset`
+- [ ] `TcodContext.rendererType` -> `TCOD_context_get_renderer_type`
+- [ ] `TcodContext.recommendedConsoleSize(...)` -> `TCOD_context_recommended_console_size`
+- [ ] `TcodContext.screenCapture(...)` -> `TCOD_context_screen_capture`
+- [ ] `TcodContext.screenCaptureAlloc(...)` -> `TCOD_context_screen_capture_alloc`
+- [ ] `TcodContext.setMouseTransform(...)` -> `TCOD_context_set_mouse_transform`
+
+### Platform / Raw
+
+- [ ] `TcodContext.sdlWindow` -> `TCOD_context_get_sdl_window`
+- [ ] `TcodContext.sdlRenderer` -> `TCOD_context_get_sdl_renderer`
+
+## Console
+
+### Instance-Style
+
+- [ ] `TcodConsole.setKeyColor(...)` -> `TCOD_console_set_key_color`
+- [ ] `TcodConsole.blit(...)` -> `TCOD_console_blit`
+- [ ] `TcodConsole.blitWithKeyColor(...)` -> `TCOD_console_blit_key_color`
+- [ ] `TcodConsole.defaultBackground` -> `TCOD_console_get_default_background`
+- [ ] `TcodConsole.setDefaultBackground(...)` -> `TCOD_console_set_default_background`
+- [ ] `TcodConsole.defaultForeground` -> `TCOD_console_get_default_foreground`
+- [ ] `TcodConsole.setDefaultForeground(...)` -> `TCOD_console_set_default_foreground`
+- [ ] `TcodConsole.backgroundFlag` -> `TCOD_console_get_background_flag`
+- [ ] `TcodConsole.setBackgroundFlag(...)` -> `TCOD_console_set_background_flag`
+- [ ] `TcodConsole.alignment` -> `TCOD_console_get_alignment`
+- [ ] `TcodConsole.setAlignment(...)` -> `TCOD_console_set_alignment`
+- [ ] `TcodConsole.getChar(...)` -> `TCOD_console_get_char`
+- [ ] `TcodConsole.getForeground(...)` -> `TCOD_console_get_char_foreground`
+- [ ] `TcodConsole.getBackground(...)` -> `TCOD_console_get_char_background`
+- [ ] `TcodConsole.resize(...)` -> `TCOD_console_resize_`
+- [ ] `TcodConsole.rect(...)` -> `TCOD_console_rect`
+- [ ] `TcodConsole.hLine(...)` -> `TCOD_console_hline`
+- [ ] `TcodConsole.vLine(...)` -> `TCOD_console_vline`
+- [ ] `TcodConsole.putChar(...)` -> `TCOD_console_put_char`
+- [ ] `TcodConsole.put(...)` -> `TCOD_console_put_rgb`
+- [ ] `TcodConsole.printFrame(...)` -> `TCOD_console_print_frame`
+- [ ] `TcodConsole.printfFrame(...)` -> `TCOD_console_printf_frame`
+- [ ] `TcodConsole.printNFrame(...)` -> `TCOD_console_printn_frame`
+- [ ] `TcodConsole.getHeightRectForWidth(...)` -> `TCOD_console_get_height_rect_wn`
+- [ ] `TcodConsole.fillBackground(...)` -> `TCOD_console_fill_background`
+- [ ] `TcodConsole.fillForeground(...)` -> `TCOD_console_fill_foreground`
+- [ ] `TcodConsole.fillChar(...)` -> `TCOD_console_fill_char`
+- [ ] `TcodConsole.doubleHLine(...)` -> `TCOD_console_double_hline`
+- [ ] `TcodConsole.doubleVLine(...)` -> `TCOD_console_double_vline`
+- [ ] `TcodConsole.printDoubleFrame(...)` -> `TCOD_console_print_double_frame`
+- [ ] `TcodConsole.printToString(...)` -> `TCOD_console_print_return_string`
+
+### Legacy / Global
+
+- [ ] `TcodConsole.checkForKeypress(...)` -> `TCOD_console_check_for_keypress`
+- [ ] `TcodConsole.waitForKeypress(...)` -> `TCOD_console_wait_for_keypress`
+- [ ] `TcodConsole.showCredits()` -> `TCOD_console_credits`
+- [ ] `TcodConsole.creditsRender(...)` -> `TCOD_console_credits_render`
+- [ ] `TcodConsole.creditsRenderEx(...)` -> `TCOD_console_credits_render_ex`
+- [ ] `TcodConsole.resetCredits()` -> `TCOD_console_credits_reset`
+- [ ] `TcodConsole.disableKeyboardRepeat()` -> `TCOD_console_disable_keyboard_repeat`
+- [ ] `TcodConsole.setKeyboardRepeat(...)` -> `TCOD_console_set_keyboard_repeat`
+- [ ] `TcodConsole.flush()` -> `TCOD_console_flush`
+- [ ] `TcodConsole.flushEx(...)` -> `TCOD_console_flush_ex`
+- [ ] `TcodConsole.isKeyPressed(...)` -> `TCOD_console_is_key_pressed`
+- [ ] `TcodConsole.loadBdf(...)` -> `TCOD_load_bdf`
+- [ ] `TcodConsole.loadBdfFromMemory(...)` -> `TCOD_load_bdf_memory`
+- [ ] `TcodConsole.loadTruetypeFont(...)` -> `TCOD_load_truetype_font_`
+- [ ] `TcodConsole.setCustomFont(...)` -> `TCOD_console_set_custom_font`
+- [ ] `TcodConsole.mapAsciiCodeToFont(...)` -> `TCOD_console_map_ascii_code_to_font`
+- [ ] `TcodConsole.mapAsciiCodesToFont(...)` -> `TCOD_console_map_ascii_codes_to_font`
+- [ ] `TcodConsole.mapStringToFont(...)` -> `TCOD_console_map_string_to_font`
+- [ ] `TcodConsole.mapStringToFontUtf(...)` -> `TCOD_console_map_string_to_font_utf`
+- [ ] `TcodConsole.setDirty(...)` -> `TCOD_console_set_dirty`
+- [ ] `TcodConsole.printfRgb(...)` -> `TCOD_printf_rgb`
+- [ ] `TcodConsole.printNRgb(...)` -> `TCOD_printn_rgb`
+- [ ] `TcodConsole.vprintfRgb(...)` -> `TCOD_vprintf_rgb`
+- [ ] `TcodConsole.fromFile(...)` -> `TCOD_console_from_file`
+- [ ] `TcodConsole.loadAsc(...)` -> `TCOD_console_load_asc`
+- [ ] `TcodConsole.loadApf(...)` -> `TCOD_console_load_apf`
+- [ ] `TcodConsole.saveAsc(...)` -> `TCOD_console_save_asc`
+- [ ] `TcodConsole.saveApf(...)` -> `TCOD_console_save_apf`
+- [ ] `TcodConsole.fade` -> `TCOD_console_get_fade`
+- [ ] `TcodConsole.setFade(...)` -> `TCOD_console_set_fade`
+- [ ] `TcodConsole.fadingColor` -> `TCOD_console_get_fading_color`
+- [ ] `TcodConsole.initRoot(...)` -> `TCOD_console_init_root`
+- [ ] `TcodConsole.initRootVsync(...)` -> `TCOD_console_init_root_`
+- [ ] `TcodConsole.setWindowTitle(...)` -> `TCOD_console_set_window_title`
+- [ ] `TcodConsole.fullscreen` -> `TCOD_console_is_fullscreen`
+- [ ] `TcodConsole.setFullscreen(...)` -> `TCOD_console_set_fullscreen`
+- [ ] `TcodConsole.hasMouseFocus` -> `TCOD_console_has_mouse_focus`
+- [ ] `TcodConsole.isActive` -> `TCOD_console_is_active`
+- [ ] `TcodConsole.isWindowClosed` -> `TCOD_console_is_window_closed`
+- [ ] `TcodConsole.setColorControl(...)` -> `TCOD_console_set_color_control`
+- [ ] `TcodConsole.fromXp(...)` -> `TCOD_console_from_xp`
+- [ ] `TcodConsole.loadXpInto(...)` -> `TCOD_console_load_xp`
+- [ ] `TcodConsole.saveXp(...)` -> `TCOD_console_save_xp`
+- [ ] `TcodConsole.listFromXp(...)` -> `TCOD_console_list_from_xp`
+- [ ] `TcodConsole.listSaveXp(...)` -> `TCOD_console_list_save_xp`
+- [ ] `TcodConsole.loadXp(...)` -> `TCOD_load_xp`
+- [ ] `TcodConsole.loadXpFromMemory(...)` -> `TCOD_load_xp_from_memory`
+- [ ] `TcodConsole.saveXpFile(...)` -> `TCOD_save_xp`
+- [ ] `TcodConsole.saveXpToMemory(...)` -> `TCOD_save_xp_to_memory`
+
+## Tileset
+
+### Safe Core
+
+- [ ] `TcodTileset.create(...)` -> `TCOD_tileset_new`
+- [ ] `TcodTileset.tileWidth` -> `TCOD_tileset_get_tile_width_`
+- [ ] `TcodTileset.tileHeight` -> `TCOD_tileset_get_tile_height_`
+- [ ] `TcodTileset.getTileInto(...)` -> `TCOD_tileset_get_tile_`
+- [ ] `TcodTileset.setTile(...)` -> `TCOD_tileset_set_tile_`
+- [ ] `TcodTileset.loadTilesheetFromMemory(...)` -> `TCOD_tileset_load_mem`
+- [ ] `TcodTileset.loadRaw(...)` -> `TCOD_tileset_load_raw`
+- [ ] `TcodTileset.assignTile(...)` -> `TCOD_tileset_assign_tile`
+- [ ] `TcodTileset.getTile(...)` -> `TCOD_tileset_get_tile`
+- [ ] `TcodTileset.notifyTileChanged(...)` -> `TCOD_tileset_notify_tile_changed`
+- [ ] `TcodTileset.reserve(...)` -> `TCOD_tileset_reserve`
+- [ ] `TcodTileset.defaultTileset` -> `TCOD_get_default_tileset`
+- [ ] `TcodTileset.setDefaultTileset(...)` -> `TCOD_set_default_tileset`
+- [ ] `TcodTileset.loadFallbackFont(...)` -> `TCOD_tileset_load_fallback_font_`
+- [ ] `TcodTileset.loadTrueType(...)` -> `TCOD_tileset_load_truetype_`
+
+### Platform / Raw
+
+- [ ] `TcodTileset.renderToSurface(...)` -> `TCOD_tileset_render_to_surface`
+- [ ] `TcodTilesetObserver.create(...)` -> `TCOD_tileset_observer_new`
+
+## Color
+
+- [ ] `TcodColor.fromHsv(...)` -> `TCOD_color_HSV`
+- [ ] `TcodColor.add(...)` -> `TCOD_color_add`
+- [ ] `TcodColor.subtract(...)` -> `TCOD_color_subtract`
+- [ ] `TcodColor.multiply(...)` -> `TCOD_color_multiply`
+- [ ] `TcodColor.multiplyScalar(...)` -> `TCOD_color_multiply_scalar`
+- [ ] `TcodColor.lerp(...)` -> `TCOD_color_lerp`
+- [ ] `TcodColor.alphaBlend(...)` -> `TCOD_color_alpha_blend`
+- [ ] `TcodColor.hsvValues(...)` -> `TCOD_color_get_HSV`
+- [ ] `TcodColor.setHsv(...)` -> `TCOD_color_set_HSV`
+- [ ] `TcodColor.hue` -> `TCOD_color_get_hue`
+- [ ] `TcodColor.setHue(...)` -> `TCOD_color_set_hue`
+- [ ] `TcodColor.saturation` -> `TCOD_color_get_saturation`
+- [ ] `TcodColor.setSaturation(...)` -> `TCOD_color_set_saturation`
+- [ ] `TcodColor.value` -> `TCOD_color_get_value`
+- [ ] `TcodColor.setValue(...)` -> `TCOD_color_set_value`
+- [ ] `TcodColor.shiftHue(...)` -> `TCOD_color_shift_hue`
+- [ ] `TcodColor.scaleHsv(...)` -> `TCOD_color_scale_HSV`
+- [ ] `TcodColor.generateMap(...)` -> `TCOD_color_gen_map`
+
+## Random
+
+- [ ] `TcodRandom.instance` -> `TCOD_random_get_instance`
+- [ ] `TcodRandom.saveState()` -> `TCOD_random_save`
+- [ ] `TcodRandom.restoreState(...)` -> `TCOD_random_restore`
+- [ ] `TcodRandom.nextFloat(...)` -> `TCOD_random_get_float`
+- [ ] `TcodRandom.nextIntMean(...)` -> `TCOD_random_get_int_mean`
+- [ ] `TcodRandom.nextFloatMean(...)` -> `TCOD_random_get_float_mean`
+- [ ] `TcodRandom.nextDoubleMean(...)` -> `TCOD_random_get_double_mean`
+- [ ] `TcodRandomDice.create(...)` -> `TCOD_random_dice_new`
+- [ ] `TcodRandom.rollDice(...)` -> `TCOD_random_dice_roll`
+- [ ] `TcodRandom.rollDiceString(...)` -> `TCOD_random_dice_roll_s`
+
+## Map / FOV
+
+- [ ] `TcodMap.create(...)` -> `TCOD_map_new`
+- [ ] `TcodMap.clear(...)` -> `TCOD_map_clear`
+- [ ] `TcodMap.copyFrom(...)` -> `TCOD_map_copy`
+- [ ] `TcodMap.width` -> `TCOD_map_get_width`
+- [ ] `TcodMap.height` -> `TCOD_map_get_height`
+- [ ] `TcodMap.cellCount` -> `TCOD_map_get_nb_cells`
+- [ ] `TcodMap.setProperties(...)` -> `TCOD_map_set_properties`
+- [ ] `TcodMap.setInFov(...)` -> `TCOD_map_set_in_fov`
+- [ ] `TcodMap.computeFov(...)` -> `TCOD_map_compute_fov`
+- [ ] `TcodMap.isInFov(...)` -> `TCOD_map_is_in_fov`
+- [ ] `TcodMap.isTransparent(...)` -> `TCOD_map_is_transparent`
+- [ ] `TcodMap.isWalkable(...)` -> `TCOD_map_is_walkable`
+
+## Pathfinding
+
+### Path
+
+- [ ] `TcodPath.createFromMap(...)` -> `TCOD_path_new_using_map`
+- [ ] `TcodPath.createFromCallback(...)` -> `TCOD_path_new_using_function`
+- [ ] `TcodPath.compute(...)` -> `TCOD_path_compute`
+- [ ] `TcodPath.get(...)` -> `TCOD_path_get`
+- [ ] `TcodPath.origin` -> `TCOD_path_get_origin`
+- [ ] `TcodPath.destination` -> `TCOD_path_get_destination`
+- [ ] `TcodPath.isEmpty` -> `TCOD_path_is_empty`
+- [ ] `TcodPath.size` -> `TCOD_path_size`
+- [ ] `TcodPath.walk(...)` -> `TCOD_path_walk`
+- [ ] `TcodPath.reverse()` -> `TCOD_path_reverse`
+
+### Dijkstra
+
+- [ ] `TcodDijkstra.create(...)` -> `TCOD_dijkstra_new`
+- [ ] `TcodDijkstra.createFromCallback(...)` -> `TCOD_dijkstra_new_using_function`
+- [ ] `TcodDijkstra.compute(...)` -> `TCOD_dijkstra_compute`
+- [ ] `TcodDijkstra.get(...)` -> `TCOD_dijkstra_get`
+- [ ] `TcodDijkstra.distanceTo(...)` -> `TCOD_dijkstra_get_distance`
+- [ ] `TcodDijkstra.isEmpty` -> `TCOD_dijkstra_is_empty`
+- [ ] `TcodDijkstra.size` -> `TCOD_dijkstra_size`
+- [ ] `TcodDijkstra.setPath(...)` -> `TCOD_dijkstra_path_set`
+- [ ] `TcodDijkstra.walk(...)` -> `TCOD_dijkstra_path_walk`
+- [ ] `TcodDijkstra.reverse()` -> `TCOD_dijkstra_reverse`
+
+### Pathfinder / Frontier Low-Level
+
+- [ ] `TcodPathfinder.create(...)` -> `TCOD_pf_new`
+- [ ] `TcodPathfinder.compute(...)` -> `TCOD_pf_compute`
+- [ ] `TcodPathfinder.computeStep(...)` -> `TCOD_pf_compute_step`
+- [ ] `TcodPathfinder.recompile()` -> `TCOD_pf_recompile`
+- [ ] `TcodPathfinder.setDistancePointer(...)` -> `TCOD_pf_set_distance_pointer`
+- [ ] `TcodPathfinder.setGraph2dPointer(...)` -> `TCOD_pf_set_graph2d_pointer`
+- [ ] `TcodPathfinder.setTraversalPointer(...)` -> `TCOD_pf_set_traversal_pointer`
+- [ ] `TcodFrontier.create(...)` -> `TCOD_frontier_new`
+- [ ] `TcodFrontier.clear()` -> `TCOD_frontier_clear`
+- [ ] `TcodFrontier.pop(...)` -> `TCOD_frontier_pop`
+- [ ] `TcodFrontier.push(...)` -> `TCOD_frontier_push`
+- [ ] `TcodFrontier.size` -> `TCOD_frontier_size`
+
+## Image
+
+- [ ] `TcodImage.create(...)` -> `TCOD_image_new`
+- [ ] `TcodImage.fromConsole(...)` -> `TCOD_image_from_console`
+- [ ] `TcodImage.refreshFromConsole(...)` -> `TCOD_image_refresh_console`
+- [ ] `TcodImage.clear(...)` -> `TCOD_image_clear`
+- [ ] `TcodImage.invert()` -> `TCOD_image_invert`
+- [ ] `TcodImage.flipHorizontal()` -> `TCOD_image_hflip`
+- [ ] `TcodImage.rotate90(...)` -> `TCOD_image_rotate90`
+- [ ] `TcodImage.flipVertical()` -> `TCOD_image_vflip`
+- [ ] `TcodImage.scale(...)` -> `TCOD_image_scale`
+- [ ] `TcodImage.load(...)` -> `TCOD_image_load`
+- [ ] `TcodImage.save(...)` -> `TCOD_image_save`
+- [ ] `TcodImage.size` -> `TCOD_image_get_size`
+- [ ] `TcodImage.getPixel(...)` -> `TCOD_image_get_pixel`
+- [ ] `TcodImage.getMipmapPixel(...)` -> `TCOD_image_get_mipmap_pixel`
+- [ ] `TcodImage.getAlpha(...)` -> `TCOD_image_get_alpha`
+- [ ] `TcodImage.putPixel(...)` -> `TCOD_image_put_pixel`
+- [ ] `TcodImage.setKeyColor(...)` -> `TCOD_image_set_key_color`
+- [ ] `TcodImage.isPixelTransparent(...)` -> `TCOD_image_is_pixel_transparent`
+- [ ] `TcodImage.blit(...)` -> `TCOD_image_blit`
+- [ ] `TcodImage.blitRect(...)` -> `TCOD_image_blit_rect`
+- [ ] `TcodImage.blit2x(...)` -> `TCOD_image_blit_2x`
+
+## Noise
+
+- [ ] `TcodNoise.create(...)` -> `TCOD_noise_new`
+- [ ] `TcodNoise.setType(...)` -> `TCOD_noise_set_type`
+- [ ] `TcodNoise.get(...)` -> `TCOD_noise_get`
+- [ ] `TcodNoise.getEx(...)` -> `TCOD_noise_get_ex`
+- [ ] `TcodNoise.getFbm(...)` -> `TCOD_noise_get_fbm`
+- [ ] `TcodNoise.getFbmEx(...)` -> `TCOD_noise_get_fbm_ex`
+- [ ] `TcodNoise.getFbmVectorized(...)` -> `TCOD_noise_get_fbm_vectorized`
+- [ ] `TcodNoise.getTurbulence(...)` -> `TCOD_noise_get_turbulence`
+- [ ] `TcodNoise.getTurbulenceEx(...)` -> `TCOD_noise_get_turbulence_ex`
+- [ ] `TcodNoise.getTurbulenceVectorized(...)` -> `TCOD_noise_get_turbulence_vectorized`
+- [ ] `TcodNoise.getVectorized(...)` -> `TCOD_noise_get_vectorized`
+
+## BSP
+
+- [ ] `TcodBsp.create(...)` -> `TCOD_bsp_new`
+- [ ] `TcodBsp.createWithSize(...)` -> `TCOD_bsp_new_with_size`
+- [ ] `TcodBsp.left` -> `TCOD_bsp_left`
+- [ ] `TcodBsp.right` -> `TCOD_bsp_right`
+- [ ] `TcodBsp.parent` -> `TCOD_bsp_father`
+- [ ] `TcodBsp.isLeaf` -> `TCOD_bsp_is_leaf`
+- [ ] `TcodBsp.contains(...)` -> `TCOD_bsp_contains`
+- [ ] `TcodBsp.findNode(...)` -> `TCOD_bsp_find_node`
+- [ ] `TcodBsp.resize(...)` -> `TCOD_bsp_resize`
+- [ ] `TcodBsp.splitOnce(...)` -> `TCOD_bsp_split_once`
+- [ ] `TcodBsp.splitRecursive(...)` -> `TCOD_bsp_split_recursive`
+- [ ] `TcodBsp.removeChildren()` -> `TCOD_bsp_remove_sons`
+- [ ] `TcodBsp.traversePreOrder(...)` -> `TCOD_bsp_traverse_pre_order`
+- [ ] `TcodBsp.traverseInOrder(...)` -> `TCOD_bsp_traverse_in_order`
+- [ ] `TcodBsp.traversePostOrder(...)` -> `TCOD_bsp_traverse_post_order`
+- [ ] `TcodBsp.traverseLevelOrder(...)` -> `TCOD_bsp_traverse_level_order`
+- [ ] `TcodBsp.traverseInvertedLevelOrder(...)` -> `TCOD_bsp_traverse_inverted_level_order`
+
+## Line
+
+### Safe Core
+
+- [ ] `TcodLine.init(...)` -> `TCOD_line_init`
+- [ ] `TcodLine.step(...)` -> `TCOD_line_step`
+- [ ] `TcodLine.trace(...)` -> `TCOD_line`
+
+### Low-Level / Utility
+
+- [ ] `TcodLine.initMt(...)` -> `TCOD_line_init_mt`
+- [ ] `TcodLine.stepMt(...)` -> `TCOD_line_step_mt`
+- [ ] `TcodLine.traceMt(...)` -> `TCOD_line_mt`
+
+## Heightmap
+
+- [ ] `TcodHeightmap.create(...)` -> `TCOD_heightmap_new`
+- [ ] `TcodHeightmap.clear()` -> `TCOD_heightmap_clear`
+- [ ] `TcodHeightmap.setValue(...)` -> `TCOD_heightmap_set_value`
+- [ ] `TcodHeightmap.getValue(...)` -> `TCOD_heightmap_get_value`
+- [ ] `TcodHeightmap.getInterpolatedValue(...)` -> `TCOD_heightmap_get_interpolated_value`
+- [ ] `TcodHeightmap.getSlope(...)` -> `TCOD_heightmap_get_slope`
+- [ ] `TcodHeightmap.getNormal(...)` -> `TCOD_heightmap_get_normal`
+- [ ] `TcodHeightmap.getMinMax(...)` -> `TCOD_heightmap_get_minmax`
+- [ ] `TcodHeightmap.countCells(...)` -> `TCOD_heightmap_count_cells`
+- [ ] `TcodHeightmap.hasLandOnBorder(...)` -> `TCOD_heightmap_has_land_on_border`
+- [ ] `TcodHeightmap.copyFrom(...)` -> `TCOD_heightmap_copy`
+- [ ] `TcodHeightmap.add(...)` -> `TCOD_heightmap_add`
+- [ ] `TcodHeightmap.addHeightmap(...)` -> `TCOD_heightmap_add_hm`
+- [ ] `TcodHeightmap.addHill(...)` -> `TCOD_heightmap_add_hill`
+- [ ] `TcodHeightmap.digHill(...)` -> `TCOD_heightmap_dig_hill`
+- [ ] `TcodHeightmap.digBezier(...)` -> `TCOD_heightmap_dig_bezier`
+- [ ] `TcodHeightmap.addVoronoi(...)` -> `TCOD_heightmap_add_voronoi`
+- [ ] `TcodHeightmap.addFbm(...)` -> `TCOD_heightmap_add_fbm`
+- [ ] `TcodHeightmap.scaleFbm(...)` -> `TCOD_heightmap_scale_fbm`
+- [ ] `TcodHeightmap.normalize(...)` -> `TCOD_heightmap_normalize`
+- [ ] `TcodHeightmap.clamp(...)` -> `TCOD_heightmap_clamp`
+- [ ] `TcodHeightmap.scale(...)` -> `TCOD_heightmap_scale`
+- [ ] `TcodHeightmap.rainErosion(...)` -> `TCOD_heightmap_rain_erosion`
+- [ ] `TcodHeightmap.kernelTransform(...)` -> `TCOD_heightmap_kernel_transform`
+- [ ] `TcodHeightmap.islandify(...)` -> `TCOD_heightmap_islandify`
+- [ ] `TcodHeightmap.lerpHeightmap(...)` -> `TCOD_heightmap_lerp_hm`
+- [ ] `TcodHeightmap.multiplyHeightmap(...)` -> `TCOD_heightmap_multiply_hm`
+- [ ] `TcodHeightmap.midPointDisplacement(...)` -> `TCOD_heightmap_mid_point_displacement`
+
+## Text
+
+- [ ] `TcodText.create(...)` -> `TCOD_text_init`
+- [ ] `TcodText.createWithProperties(...)` -> `TCOD_text_init2`
+- [ ] `TcodText.get(...)` -> `TCOD_text_get`
+- [ ] `TcodText.render(...)` -> `TCOD_text_render`
+- [ ] `TcodText.reset()` -> `TCOD_text_reset`
+- [ ] `TcodText.setColors(...)` -> `TCOD_text_set_colors`
+- [ ] `TcodText.setPosition(...)` -> `TCOD_text_set_pos`
+- [ ] `TcodText.setProperties(...)` -> `TCOD_text_set_properties`
+- [ ] `TcodText.update(...)` -> `TCOD_text_update`
+
+## Namegen
+
+- [ ] `TcodNamegen.parse(...)` -> `TCOD_namegen_parse`
+- [ ] `TcodNamegen.generate(...)` -> `TCOD_namegen_generate`
+- [ ] `TcodNamegen.generateCustom(...)` -> `TCOD_namegen_generate_custom`
+- [ ] `TcodNamegen.sets` -> `TCOD_namegen_get_sets`
+
+## Parser / Struct / Lex
+
+### Parser
+
+- [ ] `TcodParser.create(...)` -> `TCOD_parser_new`
+- [ ] `TcodParser.addCustomType(...)` -> `TCOD_parser_new_custom_type`
+- [ ] `TcodParser.createStruct(...)` -> `TCOD_parser_new_struct`
+- [ ] `TcodParser.run(...)` -> `TCOD_parser_run`
+- [ ] `TcodParser.hasProperty(...)` -> `TCOD_parser_has_property`
+- [ ] `TcodParser.getBoolProperty(...)` -> `TCOD_parser_get_bool_property`
+- [ ] `TcodParser.getCharProperty(...)` -> `TCOD_parser_get_char_property`
+- [ ] `TcodParser.getColorProperty(...)` -> `TCOD_parser_get_color_property`
+- [ ] `TcodParser.getCustomProperty(...)` -> `TCOD_parser_get_custom_property`
+- [ ] `TcodParser.getDiceProperty(...)` -> `TCOD_parser_get_dice_property`
+- [ ] `TcodParser.getFloatProperty(...)` -> `TCOD_parser_get_float_property`
+- [ ] `TcodParser.getIntProperty(...)` -> `TCOD_parser_get_int_property`
+- [ ] `TcodParser.getListProperty(...)` -> `TCOD_parser_get_list_property`
+- [ ] `TcodParser.getStringProperty(...)` -> `TCOD_parser_get_string_property`
+- [ ] `TcodParser.error(...)` -> `TCOD_parser_error`
+
+### Parse Value Utilities
+
+- [ ] `TcodParser.parseBoolValue(...)` -> `TCOD_parse_bool_value`
+- [ ] `TcodParser.parseCharValue(...)` -> `TCOD_parse_char_value`
+- [ ] `TcodParser.parseColorValue(...)` -> `TCOD_parse_color_value`
+- [ ] `TcodParser.parseDiceValue(...)` -> `TCOD_parse_dice_value`
+- [ ] `TcodParser.parseFloatValue(...)` -> `TCOD_parse_float_value`
+- [ ] `TcodParser.parseIntegerValue(...)` -> `TCOD_parse_integer_value`
+- [ ] `TcodParser.parsePropertyValue(...)` -> `TCOD_parse_property_value`
+- [ ] `TcodParser.parseStringValue(...)` -> `TCOD_parse_string_value`
+- [ ] `TcodParser.parseValueListValue(...)` -> `TCOD_parse_value_list_value`
+
+### Parser Struct
+
+- [ ] `TcodParserStruct.addFlag(...)` -> `TCOD_struct_add_flag`
+- [ ] `TcodParserStruct.addListProperty(...)` -> `TCOD_struct_add_list_property`
+- [ ] `TcodParserStruct.addProperty(...)` -> `TCOD_struct_add_property`
+- [ ] `TcodParserStruct.addStructure(...)` -> `TCOD_struct_add_structure`
+- [ ] `TcodParserStruct.addValueList(...)` -> `TCOD_struct_add_value_list`
+- [ ] `TcodParserStruct.addValueListSized(...)` -> `TCOD_struct_add_value_list_sized`
+- [ ] `TcodParserStruct.name` -> `TCOD_struct_get_name`
+- [ ] `TcodParserStruct.type` -> `TCOD_struct_get_type`
+- [ ] `TcodParserStruct.isMandatory(...)` -> `TCOD_struct_is_mandatory`
+
+### Lex
+
+- [ ] `TcodLex.create(...)` -> `TCOD_lex_new`
+- [ ] `TcodLex.parse(...)` -> `TCOD_lex_parse`
+- [ ] `TcodLex.parseUntilTokenType(...)` -> `TCOD_lex_parse_until_token_type`
+- [ ] `TcodLex.parseUntilTokenValue(...)` -> `TCOD_lex_parse_until_token_value`
+- [ ] `TcodLex.expectTokenType(...)` -> `TCOD_lex_expect_token_type`
+- [ ] `TcodLex.expectTokenValue(...)` -> `TCOD_lex_expect_token_value`
+- [ ] `TcodLex.tokenName(...)` -> `TCOD_lex_get_token_name`
+- [ ] `TcodLex.lastJavadoc` -> `TCOD_lex_get_last_javadoc`
+- [ ] `TcodLex.hexToInt(...)` -> `TCOD_lex_hextoint`
+- [ ] `TcodLex.savepoint()` -> `TCOD_lex_savepoint`
+- [ ] `TcodLex.restore(...)` -> `TCOD_lex_restore`
+- [ ] `TcodLex.setDataBuffer(...)` -> `TCOD_lex_set_data_buffer`
+- [ ] `TcodLex.setDataFile(...)` -> `TCOD_lex_set_data_file`
+
+## Zip
+
+- [ ] `TcodZip.create(...)` -> `TCOD_zip_new`
+- [ ] `TcodZip.loadFromFile(...)` -> `TCOD_zip_load_from_file`
+- [ ] `TcodZip.saveToFile(...)` -> `TCOD_zip_save_to_file`
+- [ ] `TcodZip.skipBytes(...)` -> `TCOD_zip_skip_bytes`
+- [ ] `TcodZip.currentBytes` -> `TCOD_zip_get_current_bytes`
+- [ ] `TcodZip.remainingBytes` -> `TCOD_zip_get_remaining_bytes`
+- [ ] `TcodZip.putChar(...)` -> `TCOD_zip_put_char`
+- [ ] `TcodZip.getChar(...)` -> `TCOD_zip_get_char`
+- [ ] `TcodZip.putColor(...)` -> `TCOD_zip_put_color`
+- [ ] `TcodZip.getColor(...)` -> `TCOD_zip_get_color`
+- [ ] `TcodZip.putConsole(...)` -> `TCOD_zip_put_console`
+- [ ] `TcodZip.getConsole(...)` -> `TCOD_zip_get_console`
+- [ ] `TcodZip.putData(...)` -> `TCOD_zip_put_data`
+- [ ] `TcodZip.getData(...)` -> `TCOD_zip_get_data`
+- [ ] `TcodZip.putFloat(...)` -> `TCOD_zip_put_float`
+- [ ] `TcodZip.getFloat(...)` -> `TCOD_zip_get_float`
+- [ ] `TcodZip.putImage(...)` -> `TCOD_zip_put_image`
+- [ ] `TcodZip.getImage(...)` -> `TCOD_zip_get_image`
+- [ ] `TcodZip.putInt(...)` -> `TCOD_zip_put_int`
+- [ ] `TcodZip.getInt(...)` -> `TCOD_zip_get_int`
+- [ ] `TcodZip.putRandom(...)` -> `TCOD_zip_put_random`
+- [ ] `TcodZip.getRandom(...)` -> `TCOD_zip_get_random`
+- [ ] `TcodZip.putString(...)` -> `TCOD_zip_put_string`
+- [ ] `TcodZip.getString(...)` -> `TCOD_zip_get_string`
+
+## Mouse
+
+- [ ] `TcodMouse.status` -> `TCOD_mouse_get_status`
+- [ ] `TcodMouse.includesTouch` -> `TCOD_mouse_includes_touch`
+- [ ] `TcodMouse.cursorVisible` -> `TCOD_mouse_is_cursor_visible`
+- [ ] `TcodMouse.move(...)` -> `TCOD_mouse_move`
+- [ ] `TcodMouse.showCursor(...)` -> `TCOD_mouse_show_cursor`
+
+## Sys
+
+- [ ] `TcodSys.accumulateConsole(...)` -> `TCOD_sys_accumulate_console`
+- [ ] `TcodSys.accumulateConsoleRaw(...)` -> `TCOD_sys_accumulate_console_`
+- [ ] `TcodSys.checkForEvent(...)` -> `TCOD_sys_check_for_event`
+- [ ] `TcodSys.clipboardText` -> `TCOD_sys_clipboard_get`
+- [ ] `TcodSys.setClipboardText(...)` -> `TCOD_sys_clipboard_set`
+- [ ] `TcodSys.createDirectory(...)` -> `TCOD_sys_create_directory`
+- [ ] `TcodSys.deleteDirectory(...)` -> `TCOD_sys_delete_directory`
+- [ ] `TcodSys.deleteFile(...)` -> `TCOD_sys_delete_file`
+- [ ] `TcodSys.elapsedMilliseconds` -> `TCOD_sys_elapsed_milli`
+- [ ] `TcodSys.elapsedSeconds` -> `TCOD_sys_elapsed_seconds`
+- [ ] `TcodSys.fileExists(...)` -> `TCOD_sys_file_exists`
+- [ ] `TcodSys.forceFullscreenResolution(...)` -> `TCOD_sys_force_fullscreen_resolution`
+- [ ] `TcodSys.sdlRendererLegacy` -> `TCOD_sys_get_SDL_renderer`
+- [ ] `TcodSys.sdlWindowLegacy` -> `TCOD_sys_get_SDL_window`
+- [ ] `TcodSys.charSize` -> `TCOD_sys_get_char_size`
+- [ ] `TcodSys.currentResolution` -> `TCOD_sys_get_current_resolution`
+- [ ] `TcodSys.currentResolutionX` -> `TCOD_sys_get_current_resolution_x`
+- [ ] `TcodSys.currentResolutionY` -> `TCOD_sys_get_current_resolution_y`
+- [ ] `TcodSys.directoryContent(...)` -> `TCOD_sys_get_directory_content`
+- [ ] `TcodSys.fps` -> `TCOD_sys_get_fps`
+- [ ] `TcodSys.setFps(...)` -> `TCOD_sys_set_fps`
+- [ ] `TcodSys.fullscreenOffsets` -> `TCOD_sys_get_fullscreen_offsets`
+- [ ] `TcodSys.internalConsole` -> `TCOD_sys_get_internal_console`
+- [ ] `TcodSys.internalContext` -> `TCOD_sys_get_internal_context`
+- [ ] `TcodSys.lastFrameLength` -> `TCOD_sys_get_last_frame_length`
+- [ ] `TcodSys.numCores` -> `TCOD_sys_get_num_cores`
+- [ ] `TcodSys.renderer` -> `TCOD_sys_get_renderer`
+- [ ] `TcodSys.setRenderer(...)` -> `TCOD_sys_set_renderer`
+- [ ] `TcodSys.sdlRenderer` -> `TCOD_sys_get_sdl_renderer`
+- [ ] `TcodSys.sdlWindow` -> `TCOD_sys_get_sdl_window`
+- [ ] `TcodSys.isDirectory(...)` -> `TCOD_sys_is_directory`
+- [ ] `TcodSys.processKeyEvent(...)` -> `TCOD_sys_process_key_event`
+- [ ] `TcodSys.processMouseEvent(...)` -> `TCOD_sys_process_mouse_event`
+- [ ] `TcodSys.readFile(...)` -> `TCOD_sys_read_file`
+- [ ] `TcodSys.registerSdlRenderer(...)` -> `TCOD_sys_register_SDL_renderer`
+- [ ] `TcodSys.saveScreenshot(...)` -> `TCOD_sys_save_screenshot`
+- [ ] `TcodSys.shutdown()` -> `TCOD_sys_shutdown`
+- [ ] `TcodSys.sleepMilliseconds(...)` -> `TCOD_sys_sleep_milli`
+- [ ] `TcodSys.startup()` -> `TCOD_sys_startup`
+- [ ] `TcodSys.updateChar(...)` -> `TCOD_sys_update_char`
+- [ ] `TcodSys.waitForEvent(...)` -> `TCOD_sys_wait_for_event`
+- [ ] `TcodSys.writeFile(...)` -> `TCOD_sys_write_file`
+- [ ] `TcodSys.quit()` -> `TCOD_quit`
+
+## Thread / Mutex / Semaphore / Condition
+
+- [ ] `TcodThread.create(...)` -> `TCOD_thread_new`
+- [ ] `TcodThread.wait()` -> `TCOD_thread_wait`
+- [ ] `TcodMutex.create(...)` -> `TCOD_mutex_new`
+- [ ] `TcodMutex.lock()` -> `TCOD_mutex_in`
+- [ ] `TcodMutex.unlock()` -> `TCOD_mutex_out`
+- [ ] `TcodSemaphore.create(...)` -> `TCOD_semaphore_new`
+- [ ] `TcodSemaphore.lock()` -> `TCOD_semaphore_lock`
+- [ ] `TcodSemaphore.unlock()` -> `TCOD_semaphore_unlock`
+- [ ] `TcodCondition.create(...)` -> `TCOD_condition_new`
+- [ ] `TcodCondition.signal()` -> `TCOD_condition_signal`
+- [ ] `TcodCondition.broadcast()` -> `TCOD_condition_broadcast`
+- [ ] `TcodCondition.wait(...)` -> `TCOD_condition_wait`
+
+## Tree / Heap / Misc / Low-Level
+
+- [ ] `TcodTree.create(...)` -> `TCOD_tree_new`
+- [ ] `TcodTree.addChild(...)` -> `TCOD_tree_add_son`
+- [ ] `TcodHeap.init(...)` -> `TCOD_heap_init`
+- [ ] `TcodHeap.clear(...)` -> `TCOD_heap_clear`
+- [ ] `TcodHeap.uninit(...)` -> `TCOD_heap_uninit`
+- [ ] `TcodMinHeap.heapify(...)` -> `TCOD_minheap_heapify`
+- [ ] `TcodMinHeap.pop(...)` -> `TCOD_minheap_pop`
+- [ ] `TcodMinHeap.push(...)` -> `TCOD_minheap_push`

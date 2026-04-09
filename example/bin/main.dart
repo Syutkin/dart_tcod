@@ -73,9 +73,13 @@ void main() {
     while (true) {
       engine.render(rootConsole, context);
       final event = context.waitForEvent();
+      if (event == null) {
+        continue;
+      }
       engine.handleEvents([event]);
     }
   } on ExitGame {
+    // Exit cleanly when the tutorial's escape action requests shutdown.
   } on TcodLoadException catch (error) {
     stderr.writeln('Failed to load libtcod.');
     stderr.writeln(error);

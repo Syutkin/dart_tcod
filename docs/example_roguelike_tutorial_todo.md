@@ -47,6 +47,7 @@
 - [x] `TcodConsole.getHeightRect(x, y, width, height, string) -> int`
 - [x] `TcodConsole.drawRect(x, y, width, height, {codePoint, foreground, background, backgroundFlag})`
 - [x] `TcodConsole.drawFrame(x, y, width, height, {title, foreground, background, backgroundFlag, clear})`
+- [x] `TcodConsole.tilesRgb`
 - [ ] `TcodMap.create(width, height)`
 - [ ] `TcodMap.setProperties(x, y, {isTransparent, isWalkable})`
 - [ ] `TcodMap.computeFov(originX, originY, {radius, lightWalls, algorithm})`
@@ -84,7 +85,7 @@
 - Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-2/
 
 - Нужные методы:
-  - [x] `TcodConsole.putCharEx`
+  - [x] `TcodConsole.tilesRgb`
   - [x] `TcodConsole.print`
 - Результат:
   - [x] отделить сущности от рендера;

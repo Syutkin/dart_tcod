@@ -21,20 +21,18 @@ final class GameMap {
     return 0 <= x && x < width && 0 <= y && y < height;
   }
 
+  List<List<TcodConsoleTile>> get darkTiles {
+    return List.generate(
+      width,
+      // Part 2 renders the whole map with each tile's "dark" appearance.
+      // Visible/light tiles are introduced later once FOV is added.
+      (x) => List.generate(height, (y) => tiles[x][y].dark),
+    );
+  }
+
   void render(TcodConsole console) {
-    // The original tutorial uses Console.tiles_rgb for this bulk draw step.
-    // dart_tcod does not expose that API yet, so each tile is rendered directly.
-    for (var y = 0; y < height; y++) {
-      for (var x = 0; x < width; x++) {
-        final tile = tiles[x][y].dark;
-        console.putCharEx(
-          x,
-          y,
-          tile.char.codeUnitAt(0),
-          tile.foreground,
-          tile.background,
-        );
-      }
-    }
+    // This mirrors `console.tiles_rgb[...] = self.tiles["dark"]` from the
+    // original tutorial: the full map rectangle is filled from the dark layer.
+    console.tilesRgb.fillRect(0, 0, width, height, darkTiles);
   }
 }

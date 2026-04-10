@@ -746,7 +746,7 @@ ffi.Pointer<bindings.TCOD_ConsoleTile> _nativeTilePointerForConsole(
 }) {
   console.ensureNotDisposed(operation);
   _requireCoordinates(width: console.width, height: console.height, x: x, y: y);
-  return console._nativeConsole.ref.tiles.elementAt(_tileIndex(console, x, y));
+  return console._nativeConsole.ref.tiles + _tileIndex(console, x, y);
 }
 
 int _tileIndex(TcodConsole console, int x, int y) {

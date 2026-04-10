@@ -38,7 +38,7 @@ void main() {
       final allocated = _allocateConsoleWithTiles(width: 3, height: 2);
       addTearDown(allocated.console.dispose);
 
-      final nativeTile = allocated.nativeTiles.elementAt(5).ref
+      final nativeTile = (allocated.nativeTiles + 5).ref
         ..ch = 64
         ..fg.r = 10
         ..fg.g = 20
@@ -76,7 +76,7 @@ void main() {
         background: TcodColor(r: 4, g: 5, b: 6),
       );
 
-      final nativeTile = allocated.nativeTiles.elementAt(4).ref;
+      final nativeTile = (allocated.nativeTiles + 4).ref;
       expect(nativeTile.ch, 35);
       expect((nativeTile.fg.r, nativeTile.fg.g, nativeTile.fg.b), (1, 2, 3));
       expect((nativeTile.bg.r, nativeTile.bg.g, nativeTile.bg.b), (4, 5, 6));

@@ -4,6 +4,7 @@ import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
 import 'package:dart_tcod/src/color/src/tcod_color.dart' as color_internal;
 import 'package:dart_tcod/src/console/src/tcod_console.dart' as internal;
+import 'package:ffi/ffi.dart' as pkg_ffi;
 import 'package:test/test.dart';
 
 void main() {
@@ -20,8 +21,250 @@ void main() {
       expect(console, isA<TcodConsole>());
       expect(console.width, 80);
       expect(console.height, 25);
+      expect(console.tilesRgb, isA<TcodConsoleTilesRgbView>());
+      expect(
+        const TcodConsoleTile(
+          codePoint: 64,
+          foreground: TcodColor(r: 255, g: 255, b: 255),
+          background: TcodColor(r: 0, g: 0, b: 0),
+        ),
+        isA<TcodConsoleTile>(),
+      );
       expect(TcodTextAlignment.center, isA<TcodTextAlignment>());
       expect(TcodBackgroundFlag.overlay, isA<TcodBackgroundFlag>());
+    });
+
+    test('tilesRgb reads tile snapshots from the native console buffer', () {
+      final allocated = _allocateConsoleWithTiles(width: 3, height: 2);
+      addTearDown(allocated.console.dispose);
+
+      final nativeTile = allocated.nativeTiles.elementAt(5).ref
+        ..ch = 64
+        ..fg.r = 10
+        ..fg.g = 20
+        ..fg.b = 30
+        ..fg.a = 40
+        ..bg.r = 50
+        ..bg.g = 60
+        ..bg.b = 70
+        ..bg.a = 80;
+
+      final tilesRgb = allocated.console.tilesRgb;
+      final tile = tilesRgb[2][1];
+
+      expect(tilesRgb.width, 3);
+      expect(tilesRgb.height, 2);
+      expect(
+        tile,
+        const TcodConsoleTile(
+          codePoint: 64,
+          foreground: TcodColor(r: 10, g: 20, b: 30),
+          background: TcodColor(r: 50, g: 60, b: 70),
+        ),
+      );
+      expect(nativeTile.fg.a, 40);
+      expect(nativeTile.bg.a, 80);
+    });
+
+    test('tilesRgb writes through to the native console buffer', () {
+      final allocated = _allocateConsoleWithTiles(width: 3, height: 2);
+      addTearDown(allocated.console.dispose);
+
+      allocated.console.tilesRgb[1][1] = const TcodConsoleTile(
+        codePoint: 35,
+        foreground: TcodColor(r: 1, g: 2, b: 3),
+        background: TcodColor(r: 4, g: 5, b: 6),
+      );
+
+      final nativeTile = allocated.nativeTiles.elementAt(4).ref;
+      expect(nativeTile.ch, 35);
+      expect((nativeTile.fg.r, nativeTile.fg.g, nativeTile.fg.b), (1, 2, 3));
+      expect((nativeTile.bg.r, nativeTile.bg.g, nativeTile.bg.b), (4, 5, 6));
+      expect(nativeTile.fg.a, 255);
+      expect(nativeTile.bg.a, 255);
+    });
+
+    test('tilesRgb.fillRect writes a rectangular tile block', () {
+      final allocated = _allocateConsoleWithTiles(width: 4, height: 3);
+      addTearDown(allocated.console.dispose);
+
+      allocated.console.tilesRgb.fillRect(1, 1, 2, 2, [
+        const [
+          TcodConsoleTile(
+            codePoint: 65,
+            foreground: TcodColor(r: 1, g: 2, b: 3),
+            background: TcodColor(r: 4, g: 5, b: 6),
+          ),
+          TcodConsoleTile(
+            codePoint: 66,
+            foreground: TcodColor(r: 7, g: 8, b: 9),
+            background: TcodColor(r: 10, g: 11, b: 12),
+          ),
+        ],
+        const [
+          TcodConsoleTile(
+            codePoint: 67,
+            foreground: TcodColor(r: 13, g: 14, b: 15),
+            background: TcodColor(r: 16, g: 17, b: 18),
+          ),
+          TcodConsoleTile(
+            codePoint: 68,
+            foreground: TcodColor(r: 19, g: 20, b: 21),
+            background: TcodColor(r: 22, g: 23, b: 24),
+          ),
+        ],
+      ]);
+
+      expect(
+        allocated.console.tilesRgb[1][1],
+        const TcodConsoleTile(
+          codePoint: 65,
+          foreground: TcodColor(r: 1, g: 2, b: 3),
+          background: TcodColor(r: 4, g: 5, b: 6),
+        ),
+      );
+      expect(
+        allocated.console.tilesRgb[1][2],
+        const TcodConsoleTile(
+          codePoint: 66,
+          foreground: TcodColor(r: 7, g: 8, b: 9),
+          background: TcodColor(r: 10, g: 11, b: 12),
+        ),
+      );
+      expect(
+        allocated.console.tilesRgb[2][1],
+        const TcodConsoleTile(
+          codePoint: 67,
+          foreground: TcodColor(r: 13, g: 14, b: 15),
+          background: TcodColor(r: 16, g: 17, b: 18),
+        ),
+      );
+      expect(
+        allocated.console.tilesRgb[2][2],
+        const TcodConsoleTile(
+          codePoint: 68,
+          foreground: TcodColor(r: 19, g: 20, b: 21),
+          background: TcodColor(r: 22, g: 23, b: 24),
+        ),
+      );
+    });
+
+    test('tilesRgb.fillRect rejects mismatched tile heights', () {
+      final allocated = _allocateConsoleWithTiles(width: 4, height: 3);
+      addTearDown(allocated.console.dispose);
+
+      expect(
+        () => allocated.console.tilesRgb.fillRect(0, 0, 2, 2, [
+          const [
+            TcodConsoleTile(
+              codePoint: 65,
+              foreground: TcodColor(r: 1, g: 2, b: 3),
+              background: TcodColor(r: 4, g: 5, b: 6),
+            ),
+            TcodConsoleTile(
+              codePoint: 66,
+              foreground: TcodColor(r: 7, g: 8, b: 9),
+              background: TcodColor(r: 10, g: 11, b: 12),
+            ),
+          ],
+          const [
+            TcodConsoleTile(
+              codePoint: 67,
+              foreground: TcodColor(r: 13, g: 14, b: 15),
+              background: TcodColor(r: 16, g: 17, b: 18),
+            ),
+          ],
+        ]),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('tilesRgb.fillRect rejects mismatched tile widths', () {
+      final allocated = _allocateConsoleWithTiles(width: 4, height: 3);
+      addTearDown(allocated.console.dispose);
+
+      expect(
+        () => allocated.console.tilesRgb.fillRect(0, 0, 3, 1, [
+          const [
+            TcodConsoleTile(
+              codePoint: 65,
+              foreground: TcodColor(r: 1, g: 2, b: 3),
+              background: TcodColor(r: 4, g: 5, b: 6),
+            ),
+          ],
+          const [
+            TcodConsoleTile(
+              codePoint: 67,
+              foreground: TcodColor(r: 13, g: 14, b: 15),
+              background: TcodColor(r: 16, g: 17, b: 18),
+            ),
+          ],
+        ]),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('tilesRgb.fillRect rejects out-of-bounds rectangles', () {
+      final allocated = _allocateConsoleWithTiles(width: 4, height: 3);
+      addTearDown(allocated.console.dispose);
+
+      expect(
+        () => allocated.console.tilesRgb.fillRect(3, 2, 2, 1, [
+          const [
+            TcodConsoleTile(
+              codePoint: 65,
+              foreground: TcodColor(r: 1, g: 2, b: 3),
+              background: TcodColor(r: 4, g: 5, b: 6),
+            ),
+          ],
+          const [
+            TcodConsoleTile(
+              codePoint: 67,
+              foreground: TcodColor(r: 13, g: 14, b: 15),
+              background: TcodColor(r: 16, g: 17, b: 18),
+            ),
+          ],
+        ]),
+        throwsA(
+          isA<RangeError>().having(
+            (error) => error.name,
+            'name',
+            'x + width - 1',
+          ),
+        ),
+      );
+    });
+
+    test('tilesRgb rejects invalid x and y coordinates', () {
+      final allocated = _allocateConsoleWithTiles(width: 3, height: 2);
+      addTearDown(allocated.console.dispose);
+
+      expect(
+        () => allocated.console.tilesRgb[-1],
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => allocated.console.tilesRgb[3],
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => allocated.console.tilesRgb[0][-1],
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+      expect(
+        () => allocated.console.tilesRgb[0][2],
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+    });
+
+    test('tilesRgb access after dispose throws TcodDisposedException', () {
+      final allocated = _allocateConsoleWithTiles(width: 3, height: 2);
+      final tilesRgb = allocated.console.tilesRgb;
+
+      allocated.console.dispose();
+
+      expect(() => tilesRgb.width, throwsA(isA<TcodDisposedException>()));
+      expect(() => tilesRgb[0], throwsA(isA<TcodDisposedException>()));
     });
 
     test('test seam preserves dimensions and dispose calls cleanup once', () {
@@ -857,9 +1100,50 @@ TcodConsole _createConsoleWithCapturedCalls(List<Object> calls) {
   );
 }
 
+_AllocatedConsoleWithTiles _allocateConsoleWithTiles({
+  required int width,
+  required int height,
+}) {
+  final nativeConsole = pkg_ffi.calloc<bindings.TCOD_Console>();
+  final nativeTiles = pkg_ffi.calloc<bindings.TCOD_ConsoleTile>(width * height);
+  nativeConsole.ref
+    ..w = width
+    ..h = height
+    ..tiles = nativeTiles
+    ..elements = width * height;
+
+  var freed = false;
+  final console = internal.createTcodConsoleForTest(
+    width: width,
+    height: height,
+    createNativeConsole: ({required int width, required int height}) =>
+        nativeConsole,
+    deleteNativeConsole: (_) {
+      if (freed) {
+        return;
+      }
+      freed = true;
+      pkg_ffi.calloc.free(nativeTiles);
+      pkg_ffi.calloc.free(nativeConsole);
+    },
+  );
+
+  return _AllocatedConsoleWithTiles(console: console, nativeTiles: nativeTiles);
+}
+
 final class _CapturedCreateArgs {
   const _CapturedCreateArgs({required this.width, required this.height});
 
   final int width;
   final int height;
+}
+
+final class _AllocatedConsoleWithTiles {
+  const _AllocatedConsoleWithTiles({
+    required this.console,
+    required this.nativeTiles,
+  });
+
+  final TcodConsole console;
+  final ffi.Pointer<bindings.TCOD_ConsoleTile> nativeTiles;
 }

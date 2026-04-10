@@ -73,6 +73,165 @@ typedef DrawFrameNativeConsoleCallback =
       bool clear,
     });
 
+/// Immutable snapshot of one console tile with a glyph and RGB colors.
+final class TcodConsoleTile {
+  /// Create a tile snapshot with a Unicode [codePoint] and RGB colors.
+  const TcodConsoleTile({
+    required this.codePoint,
+    required this.foreground,
+    required this.background,
+  });
+
+  final int codePoint;
+  final TcodColor foreground;
+  final TcodColor background;
+
+  /// Return a copy with any provided fields replaced.
+  TcodConsoleTile copyWith({
+    int? codePoint,
+    TcodColor? foreground,
+    TcodColor? background,
+  }) {
+    return TcodConsoleTile(
+      codePoint: codePoint ?? this.codePoint,
+      foreground: foreground ?? this.foreground,
+      background: background ?? this.background,
+    );
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodConsoleTile &&
+        other.codePoint == codePoint &&
+        other.foreground == foreground &&
+        other.background == background;
+  }
+
+  @override
+  int get hashCode => Object.hash(codePoint, foreground, background);
+
+  @override
+  String toString() {
+    return 'TcodConsoleTile('
+        'codePoint: $codePoint, '
+        'foreground: $foreground, '
+        'background: $background'
+        ')';
+  }
+}
+
+/// Mutable 2D RGB tile view over a console's native tile buffer.
+final class TcodConsoleTilesRgbView {
+  const TcodConsoleTilesRgbView._(this._console);
+
+  final TcodConsole _console;
+
+  /// The number of tile columns in this console.
+  int get width {
+    _console.ensureNotDisposed('tilesRgb.width');
+    return _console.width;
+  }
+
+  /// The number of tile rows in this console.
+  int get height {
+    _console.ensureNotDisposed('tilesRgb.height');
+    return _console.height;
+  }
+
+  /// Return the mutable column view at [x].
+  TcodConsoleTilesRgbColumnView operator [](int x) {
+    _console.ensureNotDisposed('tilesRgb');
+    _requireCoordinate(x, maxExclusive: _console.width, name: 'x');
+    return TcodConsoleTilesRgbColumnView._(_console, x);
+  }
+
+  /// Fill a rectangular block of this console with [tiles] at [x], [y].
+  ///
+  /// The input is expected to be a column-major `tiles[x][y]` grid.
+  void fillRect(
+    int x,
+    int y,
+    int width,
+    int height,
+    List<List<TcodConsoleTile>> tiles,
+  ) {
+    _console.ensureNotDisposed('tilesRgb.fillRect');
+    _requireCoordinate(x, maxExclusive: _console.width, name: 'x');
+    _requireCoordinate(y, maxExclusive: _console.height, name: 'y');
+    _requireRectFits(
+      x: x,
+      y: y,
+      width: width,
+      height: height,
+      maxWidth: _console.width,
+      maxHeight: _console.height,
+    );
+    if (tiles.length != width) {
+      throw ArgumentError.value(
+        tiles.length,
+        'tiles.length',
+        'tiles width must match the requested rect width.',
+      );
+    }
+
+    for (var sourceX = 0; sourceX < width; sourceX++) {
+      final column = tiles[sourceX];
+      if (column.length != height) {
+        throw ArgumentError.value(
+          column.length,
+          'tiles[$sourceX].length',
+          'tiles height must match the requested rect height.',
+        );
+      }
+
+      final destinationColumn = this[x + sourceX];
+      for (var sourceY = 0; sourceY < height; sourceY++) {
+        destinationColumn[y + sourceY] = column[sourceY];
+      }
+    }
+  }
+}
+
+/// Mutable column view for `console.tilesRgb[x][y]` access.
+final class TcodConsoleTilesRgbColumnView {
+  const TcodConsoleTilesRgbColumnView._(this._console, this._x);
+
+  final TcodConsole _console;
+  final int _x;
+
+  /// Return the tile snapshot at row [y] for this column.
+  TcodConsoleTile operator [](int y) {
+    final nativeTile = _nativeTilePointerForConsole(
+      _console,
+      x: _x,
+      y: y,
+      operation: 'tilesRgb',
+    ).ref;
+    return TcodConsoleTile(
+      codePoint: nativeTile.ch,
+      foreground: _tcodColorFromNativeRgba(nativeTile.fg),
+      background: _tcodColorFromNativeRgba(nativeTile.bg),
+    );
+  }
+
+  /// Overwrite the native tile at row [y] with [value].
+  void operator []=(int y, TcodConsoleTile value) {
+    requireValidTcodColor(value.foreground, 'value.foreground');
+    requireValidTcodColor(value.background, 'value.background');
+    _requireNonNegativeCodePoint(value.codePoint);
+
+    final nativeTilePointer = _nativeTilePointerForConsole(
+      _console,
+      x: _x,
+      y: y,
+      operation: 'tilesRgb',
+    );
+    nativeTilePointer.ref.ch = value.codePoint;
+    _writeNativeRgba(nativeTilePointer.ref.fg, value.foreground);
+    _writeNativeRgba(nativeTilePointer.ref.bg, value.background);
+  }
+}
+
 /// Safe owner for a native libtcod console.
 final class TcodConsole extends OwnedNativeResource {
   TcodConsole._(
@@ -120,6 +279,12 @@ final class TcodConsole extends OwnedNativeResource {
   final GetHeightRectNativeConsoleTextCallback _getHeightRectNativeText;
   final DrawRectNativeConsoleCallback _drawNativeRect;
   final DrawFrameNativeConsoleCallback _drawNativeFrame;
+
+  /// Return a mutable 2D view over this console's tile buffer.
+  TcodConsoleTilesRgbView get tilesRgb {
+    ensureNotDisposed('tilesRgb');
+    return TcodConsoleTilesRgbView._(this);
+  }
 
   /// Clear this console to its default colors and the space character.
   void clear() {
@@ -557,6 +722,37 @@ void _noopDrawNativeFrame(
   bool clear = true,
 }) {}
 
+bindings.TCOD_ColorRGBA _writeNativeRgba(
+  bindings.TCOD_ColorRGBA color,
+  TcodColor value,
+) {
+  color
+    ..r = value.r
+    ..g = value.g
+    ..b = value.b
+    ..a = 255;
+  return color;
+}
+
+TcodColor _tcodColorFromNativeRgba(bindings.TCOD_ColorRGBA color) {
+  return TcodColor(r: color.r, g: color.g, b: color.b);
+}
+
+ffi.Pointer<bindings.TCOD_ConsoleTile> _nativeTilePointerForConsole(
+  TcodConsole console, {
+  required int x,
+  required int y,
+  required String operation,
+}) {
+  console.ensureNotDisposed(operation);
+  _requireCoordinates(width: console.width, height: console.height, x: x, y: y);
+  return console._nativeConsole.ref.tiles.elementAt(_tileIndex(console, x, y));
+}
+
+int _tileIndex(TcodConsole console, int x, int y) {
+  return (y * console.width) + x;
+}
+
 void _requirePositiveDimension(int value, String name) {
   if (value <= 0) {
     throw RangeError.range(value, 1, null, name);
@@ -575,11 +771,36 @@ void _requireCoordinates({
   required int x,
   required int y,
 }) {
-  if (x < 0 || x >= width) {
-    throw RangeError.range(x, 0, width - 1, 'x');
+  _requireCoordinate(x, maxExclusive: width, name: 'x');
+  _requireCoordinate(y, maxExclusive: height, name: 'y');
+}
+
+void _requireCoordinate(
+  int value, {
+  required int maxExclusive,
+  required String name,
+}) {
+  if (value < 0 || value >= maxExclusive) {
+    throw RangeError.range(value, 0, maxExclusive - 1, name);
   }
-  if (y < 0 || y >= height) {
-    throw RangeError.range(y, 0, height - 1, 'y');
+}
+
+void _requireRectFits({
+  required int x,
+  required int y,
+  required int width,
+  required int height,
+  required int maxWidth,
+  required int maxHeight,
+}) {
+  _requirePositiveDimension(width, 'tiles.width');
+  _requirePositiveDimension(height, 'tiles.height');
+
+  if (x + width > maxWidth) {
+    throw RangeError.range(x + width - 1, 0, maxWidth - 1, 'x + width - 1');
+  }
+  if (y + height > maxHeight) {
+    throw RangeError.range(y + height - 1, 0, maxHeight - 1, 'y + height - 1');
   }
 }
 

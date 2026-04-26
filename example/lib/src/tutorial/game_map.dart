@@ -6,12 +6,8 @@ final class GameMap {
   GameMap(this.width, this.height)
     : tiles = List.generate(
         width,
-        (_) => List.generate(height, (_) => tile_types.floor),
-      ) {
-    for (var x = 30; x < 33; x++) {
-      tiles[x][22] = tile_types.wall;
-    }
-  }
+        (_) => List.generate(height, (_) => tile_types.wall),
+      );
 
   final int width;
   final int height;

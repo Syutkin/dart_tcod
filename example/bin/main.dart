@@ -4,8 +4,8 @@ import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod_example/src/tutorial/actions.dart';
 import 'package:dart_tcod_example/src/tutorial/engine.dart';
 import 'package:dart_tcod_example/src/tutorial/entity.dart';
-import 'package:dart_tcod_example/src/tutorial/game_map.dart';
 import 'package:dart_tcod_example/src/tutorial/input_handlers.dart';
+import 'package:dart_tcod_example/src/tutorial/procgen.dart';
 
 const int tilesetColumns = 16;
 const int tilesetRows = 16;
@@ -13,6 +13,9 @@ const int screenWidth = 80;
 const int screenHeight = 50;
 const int mapWidth = 80;
 const int mapHeight = 45;
+const int roomMaxSize = 10;
+const int roomMinSize = 6;
+const int maxRooms = 30;
 const String tilesetRelativePath =
     '../../libtcod/data/fonts/terminal8x8_gs_ro.png';
 
@@ -20,6 +23,7 @@ void main() {
   TcodTileset? tileset;
   TcodContext? context;
   TcodConsole? rootConsole;
+  TcodRandom? rng;
 
   try {
     final tilesetPath = Platform.script
@@ -47,6 +51,7 @@ void main() {
       tileset: tileset,
     );
     rootConsole = TcodConsole.create(width: screenWidth, height: screenHeight);
+    rng = TcodRandom.create();
 
     const eventHandler = EventHandler();
     final player = Entity(
@@ -62,7 +67,15 @@ void main() {
       color: const TcodColor(r: 255, g: 255, b: 0),
     );
     final entities = <Entity>{npc, player};
-    final gameMap = GameMap(mapWidth, mapHeight);
+    final gameMap = generateDungeon(
+      maxRooms: maxRooms,
+      roomMinSize: roomMinSize,
+      roomMaxSize: roomMaxSize,
+      mapWidth: mapWidth,
+      mapHeight: mapHeight,
+      player: player,
+      rng: rng,
+    );
     final engine = Engine(
       entities: entities,
       eventHandler: eventHandler,
@@ -95,5 +108,6 @@ void main() {
     rootConsole?.dispose();
     context?.dispose();
     tileset?.dispose();
+    rng?.dispose();
   }
 }

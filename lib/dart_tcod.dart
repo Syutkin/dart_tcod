@@ -22,6 +22,7 @@ export 'src/context/context.dart'
         TcodQuitEvent,
         TcodScancode,
         TcodRendererType;
+export 'src/line/line.dart' show TcodLine;
 export 'src/console/console.dart'
     show
         TcodBackgroundFlag,

@@ -143,6 +143,10 @@ column-major and should be accessed as `tiles[x][y]`.
 - [x] `TcodMap.dispose()` -> `TCOD_map_delete`
 - [x] `TcodFovAlgorithm`
 
+### Line
+
+- [x] `TcodLine.bresenham(...)` -> pure Dart Bresenham helper
+
 ## Remaining Public Wrapper API
 
 The sections below track callable `libtcod` API that still needs public Dart
@@ -446,17 +450,9 @@ wrappers.
 
 ## Line
 
-### Safe Core
-
-- [ ] `TcodLine.init(...)` -> `TCOD_line_init`
-- [ ] `TcodLine.step(...)` -> `TCOD_line_step`
-- [ ] `TcodLine.trace(...)` -> `TCOD_line`
-
-### Low-Level / Utility
-
-- [ ] `TcodLine.initMt(...)` -> `TCOD_line_init_mt`
-- [ ] `TcodLine.stepMt(...)` -> `TCOD_line_step_mt`
-- [ ] `TcodLine.traceMt(...)` -> `TCOD_line_mt`
+Raw `TCOD_line_*` state/callback APIs are intentionally not exposed as public
+Dart wrappers. The public API follows modern python-tcod and exposes the
+Dart-friendly `TcodLine.bresenham(...)` helper instead.
 
 ## Heightmap
 

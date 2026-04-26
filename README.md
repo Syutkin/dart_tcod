@@ -15,6 +15,18 @@ The project is now desktop-first and targets Linux, macOS, and Windows equally. 
 
 The long-term goal is to support the main `libtcod` domains, including contexts, consoles, tilesets, events, colors, RNG, FOV, pathfinding, and related roguelike utilities. Features are added incrementally and documented in the project roadmap.
 
+## Coordinate Conventions
+
+Tile and grid APIs use zero-based `(x, y)` coordinates. `x` is the
+horizontal column and must satisfy `0 <= x < width`; `y` is the vertical row
+and must satisfy `0 <= y < height`.
+
+For grid-backed wrappers, `width` means the number of columns, `height` means
+the number of rows, and `cellCount == width * height`.
+
+Nested Dart tile buffers are column-major: access them as `tiles[x][y]`.
+This includes console tile views and tutorial map buffers.
+
 ## Local Upstream Layout
 
 Bundled runtime binaries and upstream source inputs are split on purpose:

@@ -278,8 +278,8 @@ Status: completed.
 ## Phase 9: Map / FOV
 
 Status: in progress. The minimal raw map/FOV symbol inventory, managed map
-wrapper, focused mutation/query methods, and guarded deterministic native FOV
-coverage are now defined.
+wrapper, focused mutation/query methods, guarded deterministic native FOV
+coverage, and public coordinate conventions are now defined.
 
 ### Completed
 
@@ -287,6 +287,7 @@ coverage are now defined.
 - [x] P9-03 Add a managed map wrapper with explicit bounds checks.
 - [x] P9-04 Add focused cell mutation and visibility query methods.
 - [x] P9-05 Add deterministic grid-based tests for FOV behavior.
+- [x] P9-07 Review coordinate conventions in public docs before expanding map helpers.
 
 ### Next
 
@@ -295,7 +296,6 @@ No immediate Phase 9 tasks remain before later documentation/example coverage.
 ### Later
 
 - [ ] P9-06 Add example coverage for a small map and visibility scenario.
-- [ ] P9-07 Review coordinate conventions in public docs before expanding map helpers.
 
 ### Exit Criteria
 

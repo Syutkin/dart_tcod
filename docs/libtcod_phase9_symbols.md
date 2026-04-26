@@ -34,6 +34,13 @@ deterministic FOV tests in `P9-05`.
   `width` and `height` values.
 - The Dart wrapper should retain `width`, `height`, and derived cell count as
   Dart-owned metadata for bounds checks instead of calling native size getters.
+- Map and FOV coordinates should use zero-based `(x, y)` tile coordinates:
+  `x` is the horizontal column in `[0, width)`, and `y` is the vertical row in
+  `[0, height)`.
+- `width` should mean columns, `height` should mean rows, and
+  `cellCount == width * height`.
+- FOV origin and query parameters should use the same `(x, y)` convention as
+  all other map helpers.
 - `clear({transparent, walkable})` should map to `TCOD_map_clear`.
 - `setProperties(x, y, {transparent, walkable})` should map to
   `TCOD_map_set_properties`.
@@ -67,6 +74,8 @@ minimal Map/FOV inventory:
   native implementation.
 - Pathfinding can depend on `TCOD_Map` later, but path allocation and traversal
   symbols remain Phase 10 work.
+- Future map, FOV, pathfinding, and grid helpers should preserve the public
+  `(x, y)` coordinate convention before adding convenience APIs.
 
 ### Verification Rule
 

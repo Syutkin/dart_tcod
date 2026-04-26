@@ -123,6 +123,11 @@ Inventory rules:
 
 ### Map / FOV
 
+Coordinate-bearing map, FOV, pathfinding, and grid helpers use zero-based
+`(x, y)` tile coordinates: `x` is the horizontal column in `[0, width)`, and
+`y` is the vertical row in `[0, height)`. Nested Dart tile buffers are
+column-major and should be accessed as `tiles[x][y]`.
+
 - [x] `TcodMap.create(...)` -> `TCOD_map_new`
 - [x] `TcodMap.width` -> Dart-owned map metadata
 - [x] `TcodMap.height` -> Dart-owned map metadata

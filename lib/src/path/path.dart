@@ -1,0 +1,2 @@
+export 'src/tcod_path.dart' show TcodPath;
+export 'src/tcod_path_types.dart' show TcodPathPoint;

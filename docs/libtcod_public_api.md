@@ -351,16 +351,16 @@ wrappers.
 
 ### Path
 
-- [ ] `TcodPath.createFromMap(...)` -> `TCOD_path_new_using_map`
+- [x] `TcodPath.createFromMap(...)` -> `TCOD_path_new_using_map`
 - [ ] `TcodPath.createFromCallback(...)` -> `TCOD_path_new_using_function`
-- [ ] `TcodPath.compute(...)` -> `TCOD_path_compute`
-- [ ] `TcodPath.get(...)` -> `TCOD_path_get`
-- [ ] `TcodPath.origin` -> `TCOD_path_get_origin`
-- [ ] `TcodPath.destination` -> `TCOD_path_get_destination`
-- [ ] `TcodPath.isEmpty` -> `TCOD_path_is_empty`
-- [ ] `TcodPath.size` -> `TCOD_path_size`
-- [ ] `TcodPath.walk(...)` -> `TCOD_path_walk`
-- [ ] `TcodPath.reverse()` -> `TCOD_path_reverse`
+- [x] `TcodPath.compute(...)` -> `TCOD_path_compute`
+- [x] `TcodPath.get(...)` -> `TCOD_path_get`
+- [x] `TcodPath.origin` -> `TCOD_path_get_origin`
+- [x] `TcodPath.destination` -> `TCOD_path_get_destination`
+- [x] `TcodPath.isEmpty` -> `TCOD_path_is_empty`
+- [x] `TcodPath.size` -> `TCOD_path_size`
+- [x] `TcodPath.walk(...)` -> `TCOD_path_walk`
+- [x] `TcodPath.reverse()` -> `TCOD_path_reverse`
 
 ### Dijkstra
 

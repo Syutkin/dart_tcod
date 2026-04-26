@@ -307,15 +307,15 @@ No immediate Phase 9 tasks remain before later documentation/example coverage.
 ## Phase 10: Pathfinding
 
 Status: in progress. The minimal raw path allocation and traversal symbol
-inventory is now defined.
+inventory and managed map-backed path wrapper are now defined.
 
 ### Completed
 
 - [x] P10-02 Identify the minimal path allocation and traversal symbol subset.
+- [x] P10-03 Add a managed path wrapper with explicit lifecycle rules.
 
 ### Next
 
-- [ ] P10-03 Add a managed path wrapper with explicit lifecycle rules.
 - [ ] P10-04 Add deterministic path tests on known grids.
 - [ ] P10-05 Add error-case coverage for invalid coordinates and disposed paths.
 

@@ -121,6 +121,14 @@ Inventory rules:
 - [x] `TcodRandomAlgorithm`
 - [x] `TcodRandomDistribution`
 
+### Map / FOV
+
+- [x] `TcodMap.create(...)` -> `TCOD_map_new`
+- [x] `TcodMap.width` -> Dart-owned map metadata
+- [x] `TcodMap.height` -> Dart-owned map metadata
+- [x] `TcodMap.cellCount` -> Dart-owned map metadata
+- [x] `TcodMap.dispose()` -> `TCOD_map_delete`
+
 ## Remaining Public Wrapper API
 
 The sections below track callable `libtcod` API that still needs public Dart
@@ -323,12 +331,8 @@ wrappers.
 
 ## Map / FOV
 
-- [ ] `TcodMap.create(...)` -> `TCOD_map_new`
 - [ ] `TcodMap.clear(...)` -> `TCOD_map_clear`
 - [ ] `TcodMap.copyFrom(...)` -> `TCOD_map_copy`
-- [ ] `TcodMap.width` -> `TCOD_map_get_width`
-- [ ] `TcodMap.height` -> `TCOD_map_get_height`
-- [ ] `TcodMap.cellCount` -> `TCOD_map_get_nb_cells`
 - [ ] `TcodMap.setProperties(...)` -> `TCOD_map_set_properties`
 - [ ] `TcodMap.setInFov(...)` -> `TCOD_map_set_in_fov`
 - [ ] `TcodMap.computeFov(...)` -> `TCOD_map_compute_fov`

@@ -6,6 +6,7 @@ void main() {
     test('can be imported', () {
       expect(TcodContext, isNotNull);
       expect(TcodConsole, isNotNull);
+      expect(TcodMap, isNotNull);
       expect(TcodTileset, isNotNull);
     });
   });

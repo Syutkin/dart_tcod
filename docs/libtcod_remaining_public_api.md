@@ -1,16 +1,130 @@
-# Remaining `libtcod` Public API
+# `libtcod` Public API Coverage
 
 This document tracks remaining non-deprecated callable `libtcod` public API
-surface which is not yet implemented in `dart_tcod`.
+surface which is not yet implemented in `dart_tcod`, plus the public wrapper
+surface which is already implemented.
 
 Inventory rules:
 
 - Entries use future Dart wrapper names with inline raw mapping.
-- Already implemented public wrapper surface is intentionally omitted.
+- Already implemented public wrapper surface is listed under
+  "Implemented Public Wrapper API".
 - Deprecated callables and generated bridge helpers such as `*_wrapper` are
   intentionally omitted.
 - Destructor-only functions are usually omitted because wrapper disposal is
   handled by owned resource types rather than one-to-one public API methods.
+
+## Implemented Public Wrapper API
+
+### Runtime / Errors
+
+- [x] `TcodException`
+- [x] `TcodLoadException`
+- [x] `TcodDisposedException`
+- [x] `TcodNativeException`
+
+### Color
+
+- [x] `TcodColor(...)` -> Dart RGB value type
+- [x] `TcodColor.fromHex(...)` -> Dart packed `0xRRGGBB` conversion
+- [x] `TcodColor.hexValue` -> Dart packed `0xRRGGBB` conversion
+
+### Context
+
+- [x] `TcodContext.create(...)` -> `TCOD_context_new`
+- [x] `TcodContext.present(...)` -> `TCOD_context_present`
+- [x] `TcodContext.pollEvent()` -> `SDL_PollEvent`
+- [x] `TcodContext.waitForEvent(...)` -> `SDL_WaitEvent`,
+  `SDL_WaitEventTimeout`
+- [x] Context mouse event coordinate conversion ->
+  `TCOD_context_convert_event_coordinates`
+- [x] `TcodContext.dispose()` -> `TCOD_context_delete`
+- [x] `TcodContextOptions`
+- [x] `TcodContextOptions.copyWith(...)`
+- [x] `TcodRendererType`
+
+### Context Events / Input
+
+- [x] `TcodContextEvent`
+- [x] `TcodQuitEvent`
+- [x] `TcodKeyboardEvent`
+- [x] `TcodKeyboardEvent.hasModifier(...)`
+- [x] `TcodKeyboardEvent.hasShift`
+- [x] `TcodKeyboardEvent.hasCtrl`
+- [x] `TcodKeyboardEvent.hasAlt`
+- [x] `TcodKeyboardEvent.hasGui`
+- [x] `TcodKeyboardEvent.scancodeValue`
+- [x] `TcodMouseMotionEvent`
+- [x] `TcodMouseMotionEvent.hasButton(...)`
+- [x] `TcodMouseMotionEvent.isLeftButtonDown`
+- [x] `TcodMouseMotionEvent.isMiddleButtonDown`
+- [x] `TcodMouseMotionEvent.isRightButtonDown`
+- [x] `TcodMouseButtonEvent`
+- [x] `TcodMouseButtonEvent.buttonValue`
+- [x] `TcodMouseWheelEvent`
+- [x] `TcodKeyModifier`
+- [x] `TcodMouseButton`
+- [x] `TcodMouseButton.fromValue(...)`
+- [x] `TcodScancode`
+- [x] `TcodScancode.fromValue(...)`
+
+### Console
+
+- [x] `TcodConsole.create(...)` -> `TCOD_console_new`
+- [x] `TcodConsole.width` -> Dart-owned console metadata
+- [x] `TcodConsole.height` -> Dart-owned console metadata
+- [x] `TcodConsole.tilesRgb` -> native `TCOD_Console.tiles` buffer view
+- [x] `TcodConsole.clear()` -> `TCOD_console_clear`
+- [x] `TcodConsole.setChar(...)` -> `TCOD_console_put_rgb`
+- [x] `TcodConsole.setForeground(...)` -> `TCOD_console_put_rgb`
+- [x] `TcodConsole.setBackground(...)` -> `TCOD_console_put_rgb`
+- [x] `TcodConsole.putCharEx(...)` -> `TCOD_console_put_rgb`
+- [x] `TcodConsole.print(...)` -> `TCOD_console_printn`
+- [x] `TcodConsole.printRect(...)` -> `TCOD_console_printn_rect`
+- [x] `TcodConsole.getHeightRect(...)` -> `TCOD_console_get_height_rect_n`
+- [x] `TcodConsole.drawRect(...)` -> `TCOD_console_draw_rect_rgb`
+- [x] `TcodConsole.drawFrame(...)` -> `TCOD_console_draw_frame_rgb`,
+  `TCOD_console_printn`
+- [x] `TcodConsole.dispose()` -> `TCOD_console_delete`
+- [x] `TcodConsoleTile`
+- [x] `TcodConsoleTile.copyWith(...)`
+- [x] `TcodConsoleTilesRgbView.width`
+- [x] `TcodConsoleTilesRgbView.height`
+- [x] `TcodConsoleTilesRgbView.operator [](...)`
+- [x] `TcodConsoleTilesRgbView.fillRect(...)`
+- [x] `TcodConsoleTilesRgbColumnView.operator [](...)`
+- [x] `TcodConsoleTilesRgbColumnView.operator []=(...)`
+- [x] `TcodTextAlignment`
+- [x] `TcodBackgroundFlag`
+
+### Tileset
+
+- [x] `TcodTileset.loadTilesheet(...)` -> `TCOD_tileset_load`
+- [x] `TcodTileset.path` -> Dart-owned tileset metadata
+- [x] `TcodTileset.columns` -> Dart-owned tileset metadata
+- [x] `TcodTileset.rows` -> Dart-owned tileset metadata
+- [x] `TcodTileset.charmap` -> Dart-owned tileset metadata
+- [x] `TcodTileset.dispose()` -> `TCOD_tileset_delete`
+- [x] `TcodTilesetCharmap.tcod` -> generated libtcod tilesheet charmap
+
+### Random
+
+- [x] `TcodRandom.create(...)` -> `TCOD_random_new`,
+  `TCOD_random_new_from_seed`
+- [x] `TcodRandom.algorithm` -> Dart-owned RNG metadata
+- [x] `TcodRandom.seed` -> Dart-owned RNG metadata
+- [x] `TcodRandom.distribution` -> Dart-owned RNG metadata
+- [x] `TcodRandom.nextInt(...)` -> `TCOD_random_get_int`
+- [x] `TcodRandom.nextDouble(...)` -> `TCOD_random_get_double`
+- [x] `TcodRandom.dispose()` -> `TCOD_random_delete`
+- [x] Optional RNG distribution setup -> `TCOD_random_set_distribution`
+- [x] `TcodRandomAlgorithm`
+- [x] `TcodRandomDistribution`
+
+## Remaining Public Wrapper API
+
+The sections below track callable `libtcod` API that still needs public Dart
+wrappers.
 
 ## Error / Strings / Library / Logging
 

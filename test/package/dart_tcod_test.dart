@@ -7,6 +7,7 @@ void main() {
       expect(TcodContext, isNotNull);
       expect(TcodConsole, isNotNull);
       expect(TcodMap, isNotNull);
+      expect(TcodFovAlgorithm, isNotNull);
       expect(TcodTileset, isNotNull);
     });
   });

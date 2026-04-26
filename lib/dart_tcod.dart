@@ -31,7 +31,7 @@ export 'src/console/console.dart'
         TcodConsoleTilesRgbColumnView,
         TcodConsoleTilesRgbView,
         TcodTextAlignment;
-export 'src/map/map.dart' show TcodMap;
+export 'src/map/map.dart' show TcodFovAlgorithm, TcodMap;
 export 'src/random/random.dart'
     show TcodRandom, TcodRandomAlgorithm, TcodRandomDistribution;
 export 'src/tileset/tileset.dart' show TcodTileset, TcodTilesetCharmap;

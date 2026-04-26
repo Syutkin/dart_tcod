@@ -4,6 +4,12 @@ void requirePositiveTcodMapDimension(int value, String name) {
   }
 }
 
+void requireNonNegativeTcodMapRadius(int value, String name) {
+  if (value < 0) {
+    throw RangeError.range(value, 0, null, name);
+  }
+}
+
 void requireValidTcodMapCoordinates({
   required int width,
   required int height,

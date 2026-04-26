@@ -277,15 +277,15 @@ Status: completed.
 
 ## Phase 9: Map / FOV
 
-Status: not started.
+Status: in progress. The minimal raw map/FOV symbol inventory is now defined,
+but the managed wrapper and deterministic behavior tests are still pending.
 
 ### Completed
 
-No completed tasks yet.
+- [x] P9-02 Identify the minimal map allocation and FOV symbol subset.
 
 ### Next
 
-- [ ] P9-02 Identify the minimal map allocation and FOV symbol subset.
 - [ ] P9-03 Add a managed map wrapper with explicit bounds checks.
 - [ ] P9-04 Add focused cell mutation and visibility query methods.
 - [ ] P9-05 Add deterministic grid-based tests for FOV behavior.

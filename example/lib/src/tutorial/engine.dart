@@ -6,7 +6,6 @@ import 'input_handlers.dart';
 
 final class Engine {
   Engine({
-    required this.entities,
     required this.eventHandler,
     required this.gameMap,
     required this.player,
@@ -14,10 +13,15 @@ final class Engine {
     updateFov();
   }
 
-  final Set<Entity> entities;
   final EventHandler eventHandler;
   final GameMap gameMap;
   final Entity player;
+
+  void handleEnemyTurns() {
+    for (final entity in gameMap.entities.difference({player})) {
+      print('The ${entity.name} wonders when it will get to take a real turn.');
+    }
+  }
 
   void handleEvents(Iterable<TcodContextEvent> events) {
     for (final event in events) {
@@ -27,6 +31,7 @@ final class Engine {
       }
 
       action.perform(this, player);
+      handleEnemyTurns();
       updateFov();
     }
   }
@@ -37,17 +42,6 @@ final class Engine {
 
   void render(TcodConsole console, TcodContext context) {
     gameMap.render(console);
-    for (final entity in entities) {
-      if (gameMap.visible[entity.x][entity.y]) {
-        console.print(
-          entity.x,
-          entity.y,
-          entity.char,
-          foreground: entity.color,
-        );
-      }
-    }
-
     context.present(console);
     console.clear();
   }

@@ -10,10 +10,10 @@ final class EventHandler {
       TcodQuitEvent() => const EscapeAction(),
       TcodKeyboardEvent(isDown: true, scancodeValue: final scancode) =>
         switch (scancode) {
-          TcodScancode.up || TcodScancode.w => const MovementAction(0, -1),
-          TcodScancode.down || TcodScancode.s => const MovementAction(0, 1),
-          TcodScancode.left || TcodScancode.a => const MovementAction(-1, 0),
-          TcodScancode.right || TcodScancode.d => const MovementAction(1, 0),
+          TcodScancode.up || TcodScancode.w => const BumpAction(0, -1),
+          TcodScancode.down || TcodScancode.s => const BumpAction(0, 1),
+          TcodScancode.left || TcodScancode.a => const BumpAction(-1, 0),
+          TcodScancode.right || TcodScancode.d => const BumpAction(1, 0),
           TcodScancode.escape => const EscapeAction(),
           _ => null,
         },

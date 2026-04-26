@@ -1,6 +1,7 @@
 import 'package:dart_tcod/dart_tcod.dart';
 
 import 'entity.dart';
+import 'entity_factories.dart' as entity_factories;
 import 'game_map.dart';
 import 'tile_types.dart' as tile_types;
 
@@ -33,6 +34,30 @@ final class RectangularRoom {
   }
 }
 
+void placeEntities(
+  RectangularRoom room,
+  GameMap dungeon,
+  int maximumMonsters,
+  TcodRandom rng,
+) {
+  final numberOfMonsters = rng.nextInt(0, maximumMonsters);
+
+  for (var i = 0; i < numberOfMonsters; i++) {
+    final x = rng.nextInt(room.x1 + 1, room.x2 - 1);
+    final y = rng.nextInt(room.y1 + 1, room.y2 - 1);
+
+    if (dungeon.entities.any((entity) => entity.x == x && entity.y == y)) {
+      continue;
+    }
+
+    if (rng.nextDouble(0, 1) < 0.8) {
+      entity_factories.orc.spawn(dungeon, x, y);
+    } else {
+      entity_factories.troll.spawn(dungeon, x, y);
+    }
+  }
+}
+
 /// Return an L-shaped tunnel between these two points.
 Iterable<({int x, int y})> tunnelBetween(
   ({int x, int y}) start,
@@ -57,10 +82,11 @@ GameMap generateDungeon({
   required int roomMaxSize,
   required int mapWidth,
   required int mapHeight,
+  required int maxMonstersPerRoom,
   required Entity player,
   required TcodRandom rng,
 }) {
-  final dungeon = GameMap(mapWidth, mapHeight);
+  final dungeon = GameMap(mapWidth, mapHeight, entities: [player]);
   final rooms = <RectangularRoom>[];
 
   for (var r = 0; r < maxRooms; r++) {
@@ -97,6 +123,8 @@ GameMap generateDungeon({
         dungeon.setTile(point.x, point.y, tile_types.floor);
       }
     }
+
+    placeEntities(newRoom, dungeon, maxMonstersPerRoom, rng);
 
     // Finally, append the new room to the list.
     rooms.add(newRoom);

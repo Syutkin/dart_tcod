@@ -3,7 +3,8 @@ import 'dart:io';
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod_example/src/tutorial/actions.dart';
 import 'package:dart_tcod_example/src/tutorial/engine.dart';
-import 'package:dart_tcod_example/src/tutorial/entity.dart';
+import 'package:dart_tcod_example/src/tutorial/entity_factories.dart'
+    as entity_factories;
 import 'package:dart_tcod_example/src/tutorial/game_map.dart';
 import 'package:dart_tcod_example/src/tutorial/input_handlers.dart';
 import 'package:dart_tcod_example/src/tutorial/procgen.dart';
@@ -17,6 +18,7 @@ const int mapHeight = 45;
 const int roomMaxSize = 10;
 const int roomMinSize = 6;
 const int maxRooms = 30;
+const int maxMonstersPerRoom = 2;
 const String tilesetRelativePath =
     '../../libtcod/data/fonts/terminal8x8_gs_ro.png';
 
@@ -56,30 +58,18 @@ void main() {
     rng = TcodRandom.create();
 
     const eventHandler = EventHandler();
-    final player = Entity(
-      x: screenWidth ~/ 2,
-      y: screenHeight ~/ 2,
-      char: '@',
-      color: const TcodColor(r: 255, g: 255, b: 255),
-    );
-    final npc = Entity(
-      x: (screenWidth ~/ 2) - 5,
-      y: screenHeight ~/ 2,
-      char: '@',
-      color: const TcodColor(r: 255, g: 255, b: 0),
-    );
-    final entities = <Entity>{npc, player};
+    final player = entity_factories.player.copy();
     gameMap = generateDungeon(
       maxRooms: maxRooms,
       roomMinSize: roomMinSize,
       roomMaxSize: roomMaxSize,
       mapWidth: mapWidth,
       mapHeight: mapHeight,
+      maxMonstersPerRoom: maxMonstersPerRoom,
       player: player,
       rng: rng,
     );
     final engine = Engine(
-      entities: entities,
       eventHandler: eventHandler,
       gameMap: gameMap,
       player: player,

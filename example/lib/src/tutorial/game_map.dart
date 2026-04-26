@@ -1,13 +1,15 @@
 import 'package:dart_tcod/dart_tcod.dart';
 
+import 'entity.dart';
 import 'tile_types.dart' as tile_types;
 
 final class GameMap {
-  GameMap(this.width, this.height)
+  GameMap(this.width, this.height, {Iterable<Entity> entities = const []})
     : tiles = List.generate(
         width,
         (_) => List.generate(height, (_) => tile_types.wall),
       ),
+      entities = Set.of(entities),
       visible = List.generate(width, (_) => List.filled(height, false)),
       explored = List.generate(width, (_) => List.filled(height, false)),
       _fovMap = TcodMap.create(width: width, height: height) {
@@ -17,12 +19,25 @@ final class GameMap {
   final int width;
   final int height;
   final List<List<tile_types.Tile>> tiles;
+  final Set<Entity> entities;
   final List<List<bool>> visible;
   final List<List<bool>> explored;
   final TcodMap _fovMap;
 
   bool inBounds(int x, int y) {
     return 0 <= x && x < width && 0 <= y && y < height;
+  }
+
+  Entity? getBlockingEntityAtLocation(int locationX, int locationY) {
+    for (final entity in entities) {
+      if (entity.blocksMovement &&
+          entity.x == locationX &&
+          entity.y == locationY) {
+        return entity;
+      }
+    }
+
+    return null;
   }
 
   void setTile(int x, int y, tile_types.Tile tile) {
@@ -68,6 +83,16 @@ final class GameMap {
     // Visible tiles use the light layer, explored tiles use the dark layer,
     // and unexplored tiles are hidden by the shroud.
     console.tilesRgb.fillRect(0, 0, width, height, renderedTiles);
+    for (final entity in entities) {
+      if (visible[entity.x][entity.y]) {
+        console.print(
+          entity.x,
+          entity.y,
+          entity.char,
+          foreground: entity.color,
+        );
+      }
+    }
   }
 
   void dispose() {

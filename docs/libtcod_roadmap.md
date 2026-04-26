@@ -432,12 +432,14 @@ Add the map representation and field-of-view APIs central to roguelike use cases
 
 ### Raw/native work
 
-- Bind map allocation, mutation, FOV computation, and teardown APIs.
+- Bind map allocation, copy, mutation, FOV computation, and teardown APIs.
 
 ### Safe Dart API
 
 - Expose `TcodMap` wrapper.
+- Provide a map copy method for replacing one map's native data from another.
 - Provide focused methods for setting cell properties and recomputing FOV.
+- Provide direct cell-state helpers for FOV, transparency, and walkability.
 - Return Dart-friendly visibility queries.
 
 ### Test strategy

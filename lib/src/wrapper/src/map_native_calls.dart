@@ -62,6 +62,28 @@ final class TcodMapNativeCalls {
     );
   }
 
+  void copyMap(
+    ffi.Pointer<bindings.TCOD_Map> source,
+    ffi.Pointer<bindings.TCOD_Map> dest,
+  ) {
+    requireNonNullPointer(
+      source,
+      operation: 'copy map',
+      nativeSymbol: 'TCOD_map_copy',
+    );
+    requireNonNullPointer(
+      dest,
+      operation: 'copy map',
+      nativeSymbol: 'TCOD_map_copy',
+    );
+    callAndRequireSuccess(
+      _bindingsLibrary,
+      () => _bindingsLibrary.TCOD_map_copy(source, dest),
+      operation: 'copy map',
+      nativeSymbol: 'TCOD_map_copy',
+    );
+  }
+
   void setProperties(
     ffi.Pointer<bindings.TCOD_Map> map,
     int x,
@@ -120,6 +142,33 @@ final class TcodMapNativeCalls {
       nativeSymbol: 'TCOD_map_is_in_fov',
     );
     return _bindingsLibrary.TCOD_map_is_in_fov(map, x, y) != 0;
+  }
+
+  void setInFov(ffi.Pointer<bindings.TCOD_Map> map, int x, int y, bool fov) {
+    requireNonNullPointer(
+      map,
+      operation: 'set map FOV',
+      nativeSymbol: 'TCOD_map_set_in_fov',
+    );
+    _bindingsLibrary.TCOD_map_set_in_fov(map, x, y, _nativeBool(fov));
+  }
+
+  bool isTransparent(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
+    requireNonNullPointer(
+      map,
+      operation: 'query map transparency',
+      nativeSymbol: 'TCOD_map_is_transparent',
+    );
+    return _bindingsLibrary.TCOD_map_is_transparent(map, x, y) != 0;
+  }
+
+  bool isWalkable(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
+    requireNonNullPointer(
+      map,
+      operation: 'query map walkability',
+      nativeSymbol: 'TCOD_map_is_walkable',
+    );
+    return _bindingsLibrary.TCOD_map_is_walkable(map, x, y) != 0;
   }
 }
 

@@ -11,6 +11,11 @@ typedef _MapNewNative =
 typedef _MapDeleteNative = ffi.Void Function(ffi.Pointer<bindings.TCOD_Map>);
 typedef _MapClearNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_Map>, ffi.Uint8, ffi.Uint8);
+typedef _MapCopyNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Map>,
+      ffi.Pointer<bindings.TCOD_Map>,
+    );
 typedef _MapSetPropertiesNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_Map>,
@@ -30,6 +35,17 @@ typedef _MapComputeFovNative =
     );
 typedef _MapIsInFovNative =
     ffi.Uint8 Function(ffi.Pointer<bindings.TCOD_Map>, ffi.Int, ffi.Int);
+typedef _MapSetInFovNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Map>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Uint8,
+    );
+typedef _MapIsTransparentNative =
+    ffi.Uint8 Function(ffi.Pointer<bindings.TCOD_Map>, ffi.Int, ffi.Int);
+typedef _MapIsWalkableNative =
+    ffi.Uint8 Function(ffi.Pointer<bindings.TCOD_Map>, ffi.Int, ffi.Int);
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
 typedef _ClearErrorNative = ffi.Void Function();
 
@@ -38,13 +54,20 @@ ffi.Pointer<bindings.TCOD_Map> _createdMapPointer = ffi.nullptr;
 ({int width, int height})? _capturedCreateArgs;
 ffi.Pointer<bindings.TCOD_Map>? _deletedMap;
 ({int address, int transparent, int walkable})? _capturedClearArgs;
+({int sourceAddress, int destAddress})? _capturedCopyArgs;
 ({int address, int x, int y, int transparent, int walkable})?
 _capturedSetPropertiesArgs;
 ({int address, int x, int y, int maxRadius, int lightWalls, int algorithm})?
 _capturedComputeFovArgs;
 ({int address, int x, int y})? _capturedIsInFovArgs;
+({int address, int x, int y, int fov})? _capturedSetInFovArgs;
+({int address, int x, int y})? _capturedIsTransparentArgs;
+({int address, int x, int y})? _capturedIsWalkableArgs;
+int _nextCopyResult = 0;
 int _nextComputeFovResult = 0;
 int _nextIsInFovResult = 0;
+int _nextIsTransparentResult = 0;
+int _nextIsWalkableResult = 0;
 String? _nextMapErrorMessage;
 
 void main() {
@@ -78,6 +101,16 @@ void main() {
       calls.clearMap(mapPointer, transparent: true, walkable: false);
 
       expect(_capturedClearArgs, (address: 0xB23, transparent: 1, walkable: 0));
+    });
+
+    test('copyMap routes to TCOD_map_copy', () {
+      final calls = TcodMapNativeCalls(_fakeBindings);
+      final sourcePointer = ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB2A);
+      final destPointer = ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB2B);
+
+      calls.copyMap(sourcePointer, destPointer);
+
+      expect(_capturedCopyArgs, (sourceAddress: 0xB2A, destAddress: 0xB2B));
     });
 
     test('setProperties routes bools to TCOD_map_set_properties', () {
@@ -129,6 +162,37 @@ void main() {
       expect(_capturedIsInFovArgs, (address: 0xB26, x: 6, y: 7));
     });
 
+    test('setInFov routes bool to TCOD_map_set_in_fov', () {
+      final calls = TcodMapNativeCalls(_fakeBindings);
+      final mapPointer = ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB2F);
+
+      calls.setInFov(mapPointer, 8, 9, true);
+
+      expect(_capturedSetInFovArgs, (address: 0xB2F, x: 8, y: 9, fov: 1));
+    });
+
+    test('isTransparent routes query and returns native bool result', () {
+      _nextIsTransparentResult = 1;
+      final calls = TcodMapNativeCalls(_fakeBindings);
+      final mapPointer = ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB30);
+
+      final isTransparent = calls.isTransparent(mapPointer, 1, 2);
+
+      expect(isTransparent, isTrue);
+      expect(_capturedIsTransparentArgs, (address: 0xB30, x: 1, y: 2));
+    });
+
+    test('isWalkable routes query and returns native bool result', () {
+      _nextIsWalkableResult = 1;
+      final calls = TcodMapNativeCalls(_fakeBindings);
+      final mapPointer = ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB31);
+
+      final isWalkable = calls.isWalkable(mapPointer, 3, 4);
+
+      expect(isWalkable, isTrue);
+      expect(_capturedIsWalkableArgs, (address: 0xB31, x: 3, y: 4));
+    });
+
     test('createMap converts null creation into TcodNativeException', () {
       _nextMapErrorMessage = 'Could not allocate map.';
       final calls = TcodMapNativeCalls(_fakeBindings);
@@ -146,6 +210,31 @@ void main() {
                 (error) => error.nativeMessage,
                 'nativeMessage',
                 'Could not allocate map.',
+              ),
+        ),
+      );
+    });
+
+    test('copyMap converts native failures into TcodNativeException', () {
+      _nextCopyResult = bindings.TCOD_Error.TCOD_E_OUT_OF_MEMORY.value;
+      _nextMapErrorMessage = 'Out of memory while reallocating dest.';
+      final calls = TcodMapNativeCalls(_fakeBindings);
+      final sourcePointer = ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB2C);
+      final destPointer = ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB2D);
+
+      expect(
+        () => calls.copyMap(sourcePointer, destPointer),
+        throwsA(
+          isA<TcodNativeException>()
+              .having(
+                (error) => error.nativeSymbol,
+                'nativeSymbol',
+                'TCOD_map_copy',
+              )
+              .having(
+                (error) => error.nativeMessage,
+                'nativeMessage',
+                'Out of memory while reallocating dest.',
               ),
         ),
       );
@@ -228,6 +317,24 @@ void main() {
         ),
       );
       expect(
+        () => calls.copyMap(
+          ffi.nullptr,
+          ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB29),
+        ),
+        throwsA(
+          isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
+        ),
+      );
+      expect(
+        () => calls.copyMap(
+          ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB2E),
+          ffi.nullptr,
+        ),
+        throwsA(
+          isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
+        ),
+      );
+      expect(
         () => calls.computeFov(ffi.nullptr, 0, 0),
         throwsA(
           isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
@@ -235,6 +342,24 @@ void main() {
       );
       expect(
         () => calls.isInFov(ffi.nullptr, 0, 0),
+        throwsA(
+          isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
+        ),
+      );
+      expect(
+        () => calls.setInFov(ffi.nullptr, 0, 0, true),
+        throwsA(
+          isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
+        ),
+      );
+      expect(
+        () => calls.isTransparent(ffi.nullptr, 0, 0),
+        throwsA(
+          isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
+        ),
+      );
+      expect(
+        () => calls.isWalkable(ffi.nullptr, 0, 0),
         throwsA(
           isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
         ),
@@ -267,6 +392,10 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     'TCOD_map_clear' => ffi.Pointer.fromFunction<_MapClearNative>(
       _fakeMapClear,
     ).cast<T>(),
+    'TCOD_map_copy' => ffi.Pointer.fromFunction<_MapCopyNative>(
+      _fakeMapCopy,
+      -1,
+    ).cast<T>(),
     'TCOD_map_set_properties' =>
       ffi.Pointer.fromFunction<_MapSetPropertiesNative>(
         _fakeMapSetProperties,
@@ -277,6 +406,18 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     ).cast<T>(),
     'TCOD_map_is_in_fov' => ffi.Pointer.fromFunction<_MapIsInFovNative>(
       _fakeMapIsInFov,
+      0,
+    ).cast<T>(),
+    'TCOD_map_set_in_fov' => ffi.Pointer.fromFunction<_MapSetInFovNative>(
+      _fakeMapSetInFov,
+    ).cast<T>(),
+    'TCOD_map_is_transparent' =>
+      ffi.Pointer.fromFunction<_MapIsTransparentNative>(
+        _fakeMapIsTransparent,
+        0,
+      ).cast<T>(),
+    'TCOD_map_is_walkable' => ffi.Pointer.fromFunction<_MapIsWalkableNative>(
+      _fakeMapIsWalkable,
       0,
     ).cast<T>(),
     'TCOD_get_error' => ffi.Pointer.fromFunction<_GetErrorNative>(
@@ -311,6 +452,20 @@ void _fakeMapClear(
     transparent: transparent,
     walkable: walkable,
   );
+}
+
+int _fakeMapCopy(
+  ffi.Pointer<bindings.TCOD_Map> source,
+  ffi.Pointer<bindings.TCOD_Map> dest,
+) {
+  _capturedCopyArgs = (
+    sourceAddress: source.address,
+    destAddress: dest.address,
+  );
+  if (_nextMapErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  return _nextCopyResult;
 }
 
 void _fakeMapSetProperties(
@@ -356,6 +511,25 @@ int _fakeMapIsInFov(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
   return _nextIsInFovResult;
 }
 
+void _fakeMapSetInFov(
+  ffi.Pointer<bindings.TCOD_Map> map,
+  int x,
+  int y,
+  int fov,
+) {
+  _capturedSetInFovArgs = (address: map.address, x: x, y: y, fov: fov);
+}
+
+int _fakeMapIsTransparent(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
+  _capturedIsTransparentArgs = (address: map.address, x: x, y: y);
+  return _nextIsTransparentResult;
+}
+
+int _fakeMapIsWalkable(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
+  _capturedIsWalkableArgs = (address: map.address, x: x, y: y);
+  return _nextIsWalkableResult;
+}
+
 ffi.Pointer<ffi.Char> _fakeGetError() => _fakeErrorPointer;
 
 void _fakeClearError() {
@@ -382,10 +556,17 @@ void _resetFakeState() {
   _capturedCreateArgs = null;
   _deletedMap = null;
   _capturedClearArgs = null;
+  _capturedCopyArgs = null;
   _capturedSetPropertiesArgs = null;
   _capturedComputeFovArgs = null;
   _capturedIsInFovArgs = null;
+  _capturedSetInFovArgs = null;
+  _capturedIsTransparentArgs = null;
+  _capturedIsWalkableArgs = null;
+  _nextCopyResult = 0;
   _nextComputeFovResult = 0;
   _nextIsInFovResult = 0;
+  _nextIsTransparentResult = 0;
+  _nextIsWalkableResult = 0;
   _nextMapErrorMessage = null;
 }

@@ -279,7 +279,8 @@ Status: completed.
 
 Status: in progress. The minimal raw map/FOV symbol inventory, managed map
 wrapper, focused mutation/query methods, guarded deterministic native FOV
-coverage, and public coordinate conventions are now defined.
+coverage, map copy and cell-state helper support, and public coordinate
+conventions are now defined.
 
 ### Completed
 
@@ -288,6 +289,8 @@ coverage, and public coordinate conventions are now defined.
 - [x] P9-04 Add focused cell mutation and visibility query methods.
 - [x] P9-05 Add deterministic grid-based tests for FOV behavior.
 - [x] P9-07 Review coordinate conventions in public docs before expanding map helpers.
+- [x] P9-08 Add map copy support through `TcodMap.copyFrom`.
+- [x] P9-09 Add direct FOV/transparency/walkability cell helpers.
 
 ### Next
 

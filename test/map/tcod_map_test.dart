@@ -155,6 +155,72 @@ void main() {
       expect(capturedClear, (transparent: true, walkable: false));
     });
 
+    test('copyFrom routes source handle and updates dimensions', () {
+      final source = internal.createTcodMapForTest(
+        width: 6,
+        height: 5,
+        createNativeMap: ({required int width, required int height}) {
+          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB1B);
+        },
+        deleteNativeMap: (_) {},
+      );
+      ffi.Pointer<bindings.TCOD_Map>? capturedSource;
+      final dest = internal.createTcodMapForTest(
+        width: 4,
+        height: 3,
+        createNativeMap: ({required int width, required int height}) {
+          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB1C);
+        },
+        deleteNativeMap: (_) {},
+        copyNativeMap: (sourceNativeMap) {
+          capturedSource = sourceNativeMap;
+        },
+      );
+
+      dest.copyFrom(source);
+
+      expect(capturedSource?.address, 0xB1B);
+      expect(dest.width, 6);
+      expect(dest.height, 5);
+      expect(dest.cellCount, 30);
+    });
+
+    test('copyFrom validates destination and source lifecycle', () {
+      var copyCalls = 0;
+      final source = internal.createTcodMapForTest(
+        width: 4,
+        height: 3,
+        createNativeMap: ({required int width, required int height}) {
+          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB1D);
+        },
+        deleteNativeMap: (_) {},
+      );
+      final dest = internal.createTcodMapForTest(
+        width: 4,
+        height: 3,
+        createNativeMap: ({required int width, required int height}) {
+          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB1E);
+        },
+        deleteNativeMap: (_) {},
+        copyNativeMap: (_) {
+          copyCalls++;
+        },
+      );
+
+      source.dispose();
+
+      expect(
+        () => dest.copyFrom(source),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(copyCalls, 0);
+
+      dest.dispose();
+
+      expect(() => dest.copyFrom(dest), throwsA(isA<TcodDisposedException>()));
+      expect(copyCalls, 0);
+    });
+
     test('setProperties validates coordinates and routes callback', () {
       ({int x, int y, bool transparent, bool walkable})? capturedProperties;
       final map = internal.createTcodMapForTest(
@@ -284,6 +350,87 @@ void main() {
       );
     });
 
+    test('setInFov validates coordinates and routes callback', () {
+      ({int x, int y, bool fov})? capturedFov;
+      final map = internal.createTcodMapForTest(
+        width: 4,
+        height: 3,
+        createNativeMap: ({required int width, required int height}) {
+          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB20);
+        },
+        deleteNativeMap: (_) {},
+        setNativeInFov: (x, y, {required fov}) {
+          capturedFov = (x: x, y: y, fov: fov);
+        },
+      );
+
+      map.setInFov(2, 1, fov: true);
+
+      expect(capturedFov, (x: 2, y: 1, fov: true));
+      expect(
+        () => map.setInFov(4, 1, fov: false),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => map.setInFov(2, -1, fov: false),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+    });
+
+    test('isTransparent validates coordinates and returns callback result', () {
+      ({int x, int y})? capturedQuery;
+      final map = internal.createTcodMapForTest(
+        width: 4,
+        height: 3,
+        createNativeMap: ({required int width, required int height}) {
+          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB32);
+        },
+        deleteNativeMap: (_) {},
+        isNativeTransparent: (x, y) {
+          capturedQuery = (x: x, y: y);
+          return x == 1 && y == 2;
+        },
+      );
+
+      expect(map.isTransparent(1, 2), isTrue);
+      expect(capturedQuery, (x: 1, y: 2));
+      expect(
+        () => map.isTransparent(4, 1),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => map.isTransparent(2, -1),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+    });
+
+    test('isWalkable validates coordinates and returns callback result', () {
+      ({int x, int y})? capturedQuery;
+      final map = internal.createTcodMapForTest(
+        width: 4,
+        height: 3,
+        createNativeMap: ({required int width, required int height}) {
+          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB33);
+        },
+        deleteNativeMap: (_) {},
+        isNativeWalkable: (x, y) {
+          capturedQuery = (x: x, y: y);
+          return x == 3 && y == 0;
+        },
+      );
+
+      expect(map.isWalkable(3, 0), isTrue);
+      expect(capturedQuery, (x: 3, y: 0));
+      expect(
+        () => map.isWalkable(4, 1),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => map.isWalkable(2, -1),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+    });
+
     test('public methods throw after dispose', () {
       final map = internal.createTcodMapForTest(
         width: 4,
@@ -297,12 +444,22 @@ void main() {
       map.dispose();
 
       expect(() => map.clear(), throwsA(isA<TcodDisposedException>()));
+      expect(() => map.copyFrom(map), throwsA(isA<TcodDisposedException>()));
       expect(
         () => map.setProperties(0, 0, transparent: true, walkable: true),
         throwsA(isA<TcodDisposedException>()),
       );
       expect(() => map.computeFov(0, 0), throwsA(isA<TcodDisposedException>()));
       expect(() => map.isInFov(0, 0), throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => map.setInFov(0, 0, fov: true),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => map.isTransparent(0, 0),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(() => map.isWalkable(0, 0), throwsA(isA<TcodDisposedException>()));
     });
 
     test('internal handle helper throws after dispose', () {

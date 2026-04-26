@@ -133,9 +133,13 @@ column-major and should be accessed as `tiles[x][y]`.
 - [x] `TcodMap.height` -> Dart-owned map metadata
 - [x] `TcodMap.cellCount` -> Dart-owned map metadata
 - [x] `TcodMap.clear(...)` -> `TCOD_map_clear`
+- [x] `TcodMap.copyFrom(...)` -> `TCOD_map_copy`
 - [x] `TcodMap.setProperties(...)` -> `TCOD_map_set_properties`
 - [x] `TcodMap.computeFov(...)` -> `TCOD_map_compute_fov`
 - [x] `TcodMap.isInFov(...)` -> `TCOD_map_is_in_fov`
+- [x] `TcodMap.setInFov(...)` -> `TCOD_map_set_in_fov`
+- [x] `TcodMap.isTransparent(...)` -> `TCOD_map_is_transparent`
+- [x] `TcodMap.isWalkable(...)` -> `TCOD_map_is_walkable`
 - [x] `TcodMap.dispose()` -> `TCOD_map_delete`
 - [x] `TcodFovAlgorithm`
 
@@ -338,13 +342,6 @@ wrappers.
 - [ ] `TcodRandomDice.create(...)` -> `TCOD_random_dice_new`
 - [ ] `TcodRandom.rollDice(...)` -> `TCOD_random_dice_roll`
 - [ ] `TcodRandom.rollDiceString(...)` -> `TCOD_random_dice_roll_s`
-
-## Map / FOV
-
-- [ ] `TcodMap.copyFrom(...)` -> `TCOD_map_copy`
-- [ ] `TcodMap.setInFov(...)` -> `TCOD_map_set_in_fov`
-- [ ] `TcodMap.isTransparent(...)` -> `TCOD_map_is_transparent`
-- [ ] `TcodMap.isWalkable(...)` -> `TCOD_map_is_walkable`
 
 ## Pathfinding
 

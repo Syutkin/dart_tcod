@@ -4,6 +4,7 @@ import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod_example/src/tutorial/actions.dart';
 import 'package:dart_tcod_example/src/tutorial/engine.dart';
 import 'package:dart_tcod_example/src/tutorial/entity.dart';
+import 'package:dart_tcod_example/src/tutorial/game_map.dart';
 import 'package:dart_tcod_example/src/tutorial/input_handlers.dart';
 import 'package:dart_tcod_example/src/tutorial/procgen.dart';
 
@@ -24,6 +25,7 @@ void main() {
   TcodContext? context;
   TcodConsole? rootConsole;
   TcodRandom? rng;
+  GameMap? gameMap;
 
   try {
     final tilesetPath = Platform.script
@@ -67,7 +69,7 @@ void main() {
       color: const TcodColor(r: 255, g: 255, b: 0),
     );
     final entities = <Entity>{npc, player};
-    final gameMap = generateDungeon(
+    gameMap = generateDungeon(
       maxRooms: maxRooms,
       roomMinSize: roomMinSize,
       roomMaxSize: roomMaxSize,
@@ -105,6 +107,7 @@ void main() {
     stderr.writeln(error);
     exitCode = 1;
   } finally {
+    gameMap?.dispose();
     rootConsole?.dispose();
     context?.dispose();
     tileset?.dispose();

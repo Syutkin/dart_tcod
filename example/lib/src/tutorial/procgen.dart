@@ -79,7 +79,7 @@ GameMap generateDungeon({
 
     // Dig out this room's inner area.
     for (final point in newRoom.inner) {
-      dungeon.tiles[point.x][point.y] = tile_types.floor;
+      dungeon.setTile(point.x, point.y, tile_types.floor);
     }
 
     if (rooms.isEmpty) {
@@ -94,7 +94,7 @@ GameMap generateDungeon({
         newRoom.center,
         rng,
       )) {
-        dungeon.tiles[point.x][point.y] = tile_types.floor;
+        dungeon.setTile(point.x, point.y, tile_types.floor);
       }
     }
 

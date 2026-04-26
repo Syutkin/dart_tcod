@@ -48,10 +48,10 @@
 - [x] `TcodConsole.drawRect(x, y, width, height, {codePoint, foreground, background, backgroundFlag})`
 - [x] `TcodConsole.drawFrame(x, y, width, height, {title, foreground, background, backgroundFlag, clear})`
 - [x] `TcodConsole.tilesRgb`
-- [ ] `TcodMap.create(width, height)`
-- [ ] `TcodMap.setProperties(x, y, {isTransparent, isWalkable})`
-- [ ] `TcodMap.computeFov(originX, originY, {radius, lightWalls, algorithm})`
-- [ ] `TcodMap.isInFov(x, y)`
+- [x] `TcodMap.create(width, height)`
+- [x] `TcodMap.setProperties(x, y, {isTransparent, isWalkable})`
+- [x] `TcodMap.computeFov(originX, originY, {radius, lightWalls, algorithm})`
+- [x] `TcodMap.isInFov(x, y)`
 - [ ] `TcodPath.createFromMap(map, {diagonalCost})`
 - [ ] `TcodPath.compute(originX, originY, destinationX, destinationY)`
 - [ ] `TcodPath.walk()`
@@ -110,14 +110,14 @@
 - Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-4/
 
 - Нужные методы:
-  - [ ] `TcodMap.create`
-  - [ ] `TcodMap.setProperties`
-  - [ ] `TcodMap.computeFov`
-  - [ ] `TcodMap.isInFov`
+  - [x] `TcodMap.create`
+  - [x] `TcodMap.setProperties`
+  - [x] `TcodMap.computeFov`
+  - [x] `TcodMap.isInFov`
 - Результат:
-  - [ ] пересчитывать видимость от игрока;
-  - [ ] скрывать невидимые сущности;
-  - [ ] различать `visible` и `explored` tiles.
+  - [x] пересчитывать видимость от игрока;
+  - [x] скрывать невидимые сущности;
+  - [x] различать `visible` и `explored` tiles.
 
 ### Part 5: враги, bump, очередность ходов
 

@@ -10,7 +10,9 @@ final class Engine {
     required this.eventHandler,
     required this.gameMap,
     required this.player,
-  });
+  }) {
+    updateFov();
+  }
 
   final Set<Entity> entities;
   final EventHandler eventHandler;
@@ -25,13 +27,25 @@ final class Engine {
       }
 
       action.perform(this, player);
+      updateFov();
     }
+  }
+
+  void updateFov() {
+    gameMap.computeFov(player.x, player.y, radius: 8);
   }
 
   void render(TcodConsole console, TcodContext context) {
     gameMap.render(console);
     for (final entity in entities) {
-      console.print(entity.x, entity.y, entity.char, foreground: entity.color);
+      if (gameMap.visible[entity.x][entity.y]) {
+        console.print(
+          entity.x,
+          entity.y,
+          entity.char,
+          foreground: entity.color,
+        );
+      }
     }
 
     context.present(console);

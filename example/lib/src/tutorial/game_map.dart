@@ -7,28 +7,70 @@ final class GameMap {
     : tiles = List.generate(
         width,
         (_) => List.generate(height, (_) => tile_types.wall),
-      );
+      ),
+      visible = List.generate(width, (_) => List.filled(height, false)),
+      explored = List.generate(width, (_) => List.filled(height, false)),
+      _fovMap = TcodMap.create(width: width, height: height) {
+    _fovMap.clear(transparent: false, walkable: false);
+  }
 
   final int width;
   final int height;
   final List<List<tile_types.Tile>> tiles;
+  final List<List<bool>> visible;
+  final List<List<bool>> explored;
+  final TcodMap _fovMap;
 
   bool inBounds(int x, int y) {
     return 0 <= x && x < width && 0 <= y && y < height;
   }
 
-  List<List<TcodConsoleTile>> get darkTiles {
+  void setTile(int x, int y, tile_types.Tile tile) {
+    tiles[x][y] = tile;
+    _fovMap.setProperties(
+      x,
+      y,
+      transparent: tile.transparent,
+      walkable: tile.walkable,
+    );
+  }
+
+  void computeFov(int originX, int originY, {int radius = 8}) {
+    _fovMap.computeFov(originX, originY, maxRadius: radius);
+
+    for (var x = 0; x < width; x++) {
+      for (var y = 0; y < height; y++) {
+        final isVisible = _fovMap.isInFov(x, y);
+        visible[x][y] = isVisible;
+        if (isVisible) {
+          explored[x][y] = true;
+        }
+      }
+    }
+  }
+
+  List<List<TcodConsoleTile>> get renderedTiles {
     return List.generate(
       width,
-      // Part 2 renders the whole map with each tile's "dark" appearance.
-      // Visible/light tiles are introduced later once FOV is added.
-      (x) => List.generate(height, (y) => tiles[x][y].dark),
+      (x) => List.generate(height, (y) {
+        if (visible[x][y]) {
+          return tiles[x][y].light;
+        }
+        if (explored[x][y]) {
+          return tiles[x][y].dark;
+        }
+        return tile_types.shroud;
+      }),
     );
   }
 
   void render(TcodConsole console) {
-    // This mirrors `console.tiles_rgb[...] = self.tiles["dark"]` from the
-    // original tutorial: the full map rectangle is filled from the dark layer.
-    console.tilesRgb.fillRect(0, 0, width, height, darkTiles);
+    // Visible tiles use the light layer, explored tiles use the dark layer,
+    // and unexplored tiles are hidden by the shroud.
+    console.tilesRgb.fillRect(0, 0, width, height, renderedTiles);
+  }
+
+  void dispose() {
+    _fovMap.dispose();
   }
 }

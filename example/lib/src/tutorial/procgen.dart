@@ -1,9 +1,98 @@
 import 'package:dart_tcod/dart_tcod.dart';
 
+import 'entity.dart';
 import 'entity_factories.dart' as entity_factories;
 import 'engine.dart';
 import 'game_map.dart';
 import 'tile_types.dart' as tile_types;
+
+final maxItemsByFloor = <({int floorMinimum, int value})>[
+  (floorMinimum: 1, value: 1),
+  (floorMinimum: 4, value: 2),
+];
+
+final maxMonstersByFloor = <({int floorMinimum, int value})>[
+  (floorMinimum: 1, value: 2),
+  (floorMinimum: 4, value: 3),
+  (floorMinimum: 6, value: 5),
+];
+
+final itemChances = <int, List<({Entity entity, int weight})>>{
+  0: [(entity: entity_factories.healthPotion, weight: 35)],
+  2: [(entity: entity_factories.confusionScroll, weight: 10)],
+  4: [(entity: entity_factories.lightningScroll, weight: 25)],
+  6: [(entity: entity_factories.fireballScroll, weight: 25)],
+};
+
+final enemyChances = <int, List<({Entity entity, int weight})>>{
+  0: [(entity: entity_factories.orc, weight: 80)],
+  3: [(entity: entity_factories.troll, weight: 15)],
+  5: [(entity: entity_factories.troll, weight: 30)],
+  7: [(entity: entity_factories.troll, weight: 60)],
+};
+
+int getMaxValueForFloor(
+  List<({int floorMinimum, int value})> maxValueByFloor,
+  int floor,
+) {
+  var currentValue = 0;
+
+  for (final (:floorMinimum, :value) in maxValueByFloor) {
+    if (floorMinimum > floor) {
+      break;
+    }
+    currentValue = value;
+  }
+
+  return currentValue;
+}
+
+List<Entity> getEntitiesAtRandom(
+  Map<int, List<({Entity entity, int weight})>> weightedChancesByFloor,
+  int numberOfEntities,
+  int floor,
+  TcodRandom rng,
+) {
+  final entityWeightedChances = <Entity, int>{};
+
+  for (final MapEntry(key: floorMinimum, value: values)
+      in weightedChancesByFloor.entries) {
+    if (floorMinimum > floor) {
+      break;
+    }
+    for (final (:entity, :weight) in values) {
+      entityWeightedChances[entity] = weight;
+    }
+  }
+
+  final entities = entityWeightedChances.keys.toList();
+  final weights = entityWeightedChances.values.toList();
+  final totalWeight = weights.fold(0, (sum, weight) => sum + weight);
+  if (totalWeight <= 0) {
+    return const [];
+  }
+
+  return [
+    for (var i = 0; i < numberOfEntities; i++)
+      _chooseWeightedEntity(entities, weights, totalWeight, rng),
+  ];
+}
+
+Entity _chooseWeightedEntity(
+  List<Entity> entities,
+  List<int> weights,
+  int totalWeight,
+  TcodRandom rng,
+) {
+  var roll = rng.nextInt(1, totalWeight);
+  for (var i = 0; i < entities.length; i++) {
+    roll -= weights[i];
+    if (roll <= 0) {
+      return entities[i];
+    }
+  }
+  return entities.last;
+}
 
 final class RectangularRoom {
   RectangularRoom(this.x1, this.y1, int width, int height)
@@ -37,14 +126,31 @@ final class RectangularRoom {
 void placeEntities(
   RectangularRoom room,
   GameMap dungeon,
-  int maximumMonsters,
-  int maximumItems,
+  int floorNumber,
   TcodRandom rng,
 ) {
-  final numberOfMonsters = rng.nextInt(0, maximumMonsters);
-  final numberOfItems = rng.nextInt(0, maximumItems);
+  final numberOfMonsters = rng.nextInt(
+    0,
+    getMaxValueForFloor(maxMonstersByFloor, floorNumber),
+  );
+  final numberOfItems = rng.nextInt(
+    0,
+    getMaxValueForFloor(maxItemsByFloor, floorNumber),
+  );
+  final monsters = getEntitiesAtRandom(
+    enemyChances,
+    numberOfMonsters,
+    floorNumber,
+    rng,
+  );
+  final items = getEntitiesAtRandom(
+    itemChances,
+    numberOfItems,
+    floorNumber,
+    rng,
+  );
 
-  for (var i = 0; i < numberOfMonsters; i++) {
+  for (final entity in [...monsters, ...items]) {
     final x = rng.nextInt(room.x1 + 1, room.x2 - 1);
     final y = rng.nextInt(room.y1 + 1, room.y2 - 1);
 
@@ -52,31 +158,7 @@ void placeEntities(
       continue;
     }
 
-    if (rng.nextDouble(0, 1) < 0.8) {
-      entity_factories.orc.spawn(dungeon, x, y);
-    } else {
-      entity_factories.troll.spawn(dungeon, x, y);
-    }
-  }
-
-  for (var i = 0; i < numberOfItems; i++) {
-    final x = rng.nextInt(room.x1 + 1, room.x2 - 1);
-    final y = rng.nextInt(room.y1 + 1, room.y2 - 1);
-
-    if (dungeon.entities.any((entity) => entity.x == x && entity.y == y)) {
-      continue;
-    }
-
-    final itemChance = rng.nextDouble(0, 1);
-    if (itemChance < 0.7) {
-      entity_factories.healthPotion.spawn(dungeon, x, y);
-    } else if (itemChance < 0.8) {
-      entity_factories.fireballScroll.spawn(dungeon, x, y);
-    } else if (itemChance < 0.9) {
-      entity_factories.confusionScroll.spawn(dungeon, x, y);
-    } else {
-      entity_factories.lightningScroll.spawn(dungeon, x, y);
-    }
+    entity.spawn(dungeon, x, y);
   }
 }
 
@@ -104,8 +186,6 @@ GameMap generateDungeon({
   required int roomMaxSize,
   required int mapWidth,
   required int mapHeight,
-  required int maxMonstersPerRoom,
-  required int maxItemsPerRoom,
   required Engine engine,
   required TcodRandom rng,
 }) {
@@ -149,7 +229,7 @@ GameMap generateDungeon({
     }
     centerOfLastRoom = newRoom.center;
 
-    placeEntities(newRoom, dungeon, maxMonstersPerRoom, maxItemsPerRoom, rng);
+    placeEntities(newRoom, dungeon, engine.gameWorld.currentFloor, rng);
 
     // Finally, append the new room to the list.
     rooms.add(newRoom);

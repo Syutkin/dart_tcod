@@ -14,7 +14,7 @@ import 'render_order.dart';
 import 'tile_types.dart' as tile_types;
 
 const String saveGamePath = 'savegame.sav';
-const int saveGameVersion = 2;
+const int saveGameVersion = 3;
 
 void saveGame(Engine engine) {
   const encoder = JsonEncoder.withIndent('  ');
@@ -315,8 +315,6 @@ Map<String, Object?> _gameWorldToJson(GameWorld gameWorld) {
     'maxRooms': gameWorld.maxRooms,
     'roomMinSize': gameWorld.roomMinSize,
     'roomMaxSize': gameWorld.roomMaxSize,
-    'maxMonstersPerRoom': gameWorld.maxMonstersPerRoom,
-    'maxItemsPerRoom': gameWorld.maxItemsPerRoom,
   };
 }
 
@@ -329,8 +327,6 @@ GameWorld _gameWorldFromJson(Map<String, Object?> json, Engine engine) {
     maxRooms: json['maxRooms'] as int,
     roomMinSize: json['roomMinSize'] as int,
     roomMaxSize: json['roomMaxSize'] as int,
-    maxMonstersPerRoom: json['maxMonstersPerRoom'] as int,
-    maxItemsPerRoom: json['maxItemsPerRoom'] as int,
   );
 }
 

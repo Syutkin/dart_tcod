@@ -292,16 +292,16 @@
 - Нужные методы:
   - [x] `TcodRandom.nextInt`.
 - Результат:
-  - [ ] добавить `maxItemsByFloor` и `maxMonstersByFloor`;
-  - [ ] добавить helper для выбора максимального значения по текущему этажу;
-  - [ ] передавать в `placeEntities` номер этажа вместо фиксированных лимитов;
-  - [ ] убрать фиксированные `maxMonstersPerRoom` и `maxItemsPerRoom` из `GameWorld`/setup;
-  - [ ] добавить weighted tables `itemChances` и `enemyChances`;
-  - [ ] сделать helper weighted random selection для сущностей по этажу;
-  - [ ] генерировать monsters/items через weighted tables;
-  - [ ] постепенно повышать число монстров и предметов по этажам;
-  - [ ] постепенно открывать новые предметы по этажам;
-  - [ ] увеличивать шанс troll на глубоких этажах.
+  - [x] добавить `maxItemsByFloor` и `maxMonstersByFloor`;
+  - [x] добавить helper для выбора максимального значения по текущему этажу;
+  - [x] передавать в `placeEntities` номер этажа вместо фиксированных лимитов;
+  - [x] убрать фиксированные `maxMonstersPerRoom` и `maxItemsPerRoom` из `GameWorld`/setup;
+  - [x] добавить weighted tables `itemChances` и `enemyChances`;
+  - [x] сделать helper weighted random selection для сущностей по этажу;
+  - [x] генерировать monsters/items через weighted tables;
+  - [x] постепенно повышать число монстров и предметов по этажам;
+  - [x] постепенно открывать новые предметы по этажам;
+  - [x] увеличивать шанс troll на глубоких этажах.
 
 ### Part 13: equipment
 

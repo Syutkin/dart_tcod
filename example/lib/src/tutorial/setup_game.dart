@@ -10,8 +10,6 @@ const int mapHeight = 43;
 const int roomMaxSize = 10;
 const int roomMinSize = 6;
 const int maxRooms = 30;
-const int maxMonstersPerRoom = 2;
-const int maxItemsPerRoom = 2;
 
 Engine newGame(TcodRandom rng) {
   final player = entity_factories.player.copy();
@@ -24,8 +22,6 @@ Engine newGame(TcodRandom rng) {
     roomMaxSize: roomMaxSize,
     mapWidth: mapWidth,
     mapHeight: mapHeight,
-    maxMonstersPerRoom: maxMonstersPerRoom,
-    maxItemsPerRoom: maxItemsPerRoom,
   );
   engine.gameWorld.generateFloor();
   engine.updateFov();

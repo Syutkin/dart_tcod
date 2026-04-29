@@ -152,8 +152,6 @@ final class GameWorld {
     required this.maxRooms,
     required this.roomMinSize,
     required this.roomMaxSize,
-    required this.maxMonstersPerRoom,
-    required this.maxItemsPerRoom,
     this.currentFloor = 0,
   });
 
@@ -163,8 +161,6 @@ final class GameWorld {
   final int maxRooms;
   final int roomMinSize;
   final int roomMaxSize;
-  final int maxMonstersPerRoom;
-  final int maxItemsPerRoom;
   int currentFloor;
 
   void generateFloor() {
@@ -179,8 +175,6 @@ final class GameWorld {
       roomMaxSize: roomMaxSize,
       mapWidth: mapWidth,
       mapHeight: mapHeight,
-      maxMonstersPerRoom: maxMonstersPerRoom,
-      maxItemsPerRoom: maxItemsPerRoom,
       engine: engine,
       rng: engine.rng,
     );

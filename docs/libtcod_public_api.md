@@ -1,33 +1,64 @@
 # `libtcod` Public API Coverage
 
-This document tracks remaining non-deprecated callable `libtcod` public API
-surface which is not yet implemented in `dart_tcod`, plus the public wrapper
-surface which is already implemented.
+This document tracks non-deprecated callable `libtcod` public API surface and
+whether each public Dart wrapper is implemented in `dart_tcod`.
 
 Inventory rules:
 
 - Entries use future Dart wrapper names with inline raw mapping.
-- Already implemented public wrapper surface is listed under
-  "Implemented Public Wrapper API".
+- `[x]` entries are implemented public wrapper surface.
+- `[ ]` entries are remaining public wrapper surface.
 - Deprecated callables and generated bridge helpers such as `*_wrapper` are
   intentionally omitted.
 - Destructor-only functions are usually omitted because wrapper disposal is
   handled by owned resource types rather than one-to-one public API methods.
 
-## Implemented Public Wrapper API
-
-### Runtime / Errors
+## Runtime / Errors / Strings / Library / Logging
 
 - [x] `TcodException`
 - [x] `TcodLoadException`
 - [x] `TcodDisposedException`
 - [x] `TcodNativeException`
+- [ ] `TcodString.duplicate(...)` -> `TCOD_strdup`
+- [ ] `TcodString.compareIgnoreCase(...)` -> `TCOD_strcasecmp`
+- [ ] `TcodString.compareIgnoreCaseN(...)` -> `TCOD_strncasecmp`
+- [ ] `TcodError.message` -> `TCOD_get_error`
+- [ ] `TcodError.set(...)` -> `TCOD_set_error`
+- [ ] `TcodError.setFormat(...)` -> `TCOD_set_errorf`
+- [ ] `TcodError.clear()` -> `TCOD_clear_error`
+- [ ] `TcodDynamicLibrary.load(...)` -> `TCOD_load_library`
+- [ ] `TcodDynamicLibrary.close()` -> `TCOD_close_library`
+- [ ] `TcodDynamicLibrary.getFunctionAddress(...)` -> `TCOD_get_function_address`
+- [ ] `TcodLog.setCallback(...)` -> `TCOD_set_log_callback`
+- [ ] `TcodLog.setLevel(...)` -> `TCOD_set_log_level`
+- [ ] `TcodLog.verbose(...)` -> `TCOD_log_verbose_`
+- [ ] `TcodLog.verboseFormat(...)` -> `TCOD_log_verbose_fmt_`
 
-### Color
+## Color
 
 - [x] `TcodColor(...)` -> Dart RGB value type
 - [x] `TcodColor.fromHex(...)` -> Dart packed `0xRRGGBB` conversion
 - [x] `TcodColor.hexValue` -> Dart packed `0xRRGGBB` conversion
+- [ ] `TcodColor.fromHsv(...)` -> `TCOD_color_HSV`
+- [ ] `TcodColor.add(...)` -> `TCOD_color_add`
+- [ ] `TcodColor.subtract(...)` -> `TCOD_color_subtract`
+- [ ] `TcodColor.multiply(...)` -> `TCOD_color_multiply`
+- [ ] `TcodColor.multiplyScalar(...)` -> `TCOD_color_multiply_scalar`
+- [ ] `TcodColor.lerp(...)` -> `TCOD_color_lerp`
+- [ ] `TcodColor.alphaBlend(...)` -> `TCOD_color_alpha_blend`
+- [ ] `TcodColor.hsvValues(...)` -> `TCOD_color_get_HSV`
+- [ ] `TcodColor.setHsv(...)` -> `TCOD_color_set_HSV`
+- [ ] `TcodColor.hue` -> `TCOD_color_get_hue`
+- [ ] `TcodColor.setHue(...)` -> `TCOD_color_set_hue`
+- [ ] `TcodColor.saturation` -> `TCOD_color_get_saturation`
+- [ ] `TcodColor.setSaturation(...)` -> `TCOD_color_set_saturation`
+- [ ] `TcodColor.value` -> `TCOD_color_get_value`
+- [ ] `TcodColor.setValue(...)` -> `TCOD_color_set_value`
+- [ ] `TcodColor.shiftHue(...)` -> `TCOD_color_shift_hue`
+- [ ] `TcodColor.scaleHsv(...)` -> `TCOD_color_scale_HSV`
+- [ ] `TcodColor.generateMap(...)` -> `TCOD_color_gen_map`
+
+## Context / Events / Renderer
 
 ### Context
 
@@ -42,6 +73,21 @@ Inventory rules:
 - [x] `TcodContextOptions`
 - [x] `TcodContextOptions.copyWith(...)`
 - [x] `TcodRendererType`
+- [ ] `TcodContext.screenPixelToTileDouble(...)` -> `TCOD_context_screen_pixel_to_tile_d`
+- [ ] `TcodContext.screenPixelToTileInt(...)` -> `TCOD_context_screen_pixel_to_tile_i`
+- [ ] `TcodContext.convertEventCoordinates(...)` -> `TCOD_context_convert_event_coordinates`
+- [ ] `TcodContext.saveScreenshot(...)` -> `TCOD_context_save_screenshot`
+- [ ] `TcodContext.changeTileset(...)` -> `TCOD_context_change_tileset`
+- [ ] `TcodContext.rendererType` -> `TCOD_context_get_renderer_type`
+- [ ] `TcodContext.recommendedConsoleSize(...)` -> `TCOD_context_recommended_console_size`
+- [ ] `TcodContext.screenCapture(...)` -> `TCOD_context_screen_capture`
+- [ ] `TcodContext.screenCaptureAlloc(...)` -> `TCOD_context_screen_capture_alloc`
+- [ ] `TcodContext.setMouseTransform(...)` -> `TCOD_context_set_mouse_transform`
+
+### Context Platform / Raw
+
+- [ ] `TcodContext.sdlWindow` -> `TCOD_context_get_sdl_window`
+- [ ] `TcodContext.sdlRenderer` -> `TCOD_context_get_sdl_renderer`
 
 ### Context Events / Input
 
@@ -68,7 +114,18 @@ Inventory rules:
 - [x] `TcodScancode`
 - [x] `TcodScancode.fromValue(...)`
 
-### Console
+### Renderer / Viewport / SDL
+
+- [ ] `TcodViewport.create(...)` -> `TCOD_viewport_new`
+- [ ] `TcodRenderer.initSdl2(...)` -> `TCOD_renderer_init_sdl2`
+- [ ] `TcodRenderer.initSdl3(...)` -> `TCOD_renderer_init_sdl3`
+- [ ] `TcodSdl2Atlas.create(...)` -> `TCOD_sdl2_atlas_new`
+- [ ] `TcodSdl2Renderer.setupTexture(...)` -> `TCOD_sdl2_render_texture_setup`
+- [ ] `TcodSdl2Renderer.renderTexture(...)` -> `TCOD_sdl2_render_texture`
+
+## Console
+
+### Core / Tiles
 
 - [x] `TcodConsole.create(...)` -> `TCOD_console_new`
 - [x] `TcodConsole.width` -> Dart-owned console metadata
@@ -96,111 +153,6 @@ Inventory rules:
 - [x] `TcodConsoleTilesRgbColumnView.operator []=(...)`
 - [x] `TcodTextAlignment`
 - [x] `TcodBackgroundFlag`
-
-### Tileset
-
-- [x] `TcodTileset.loadTilesheet(...)` -> `TCOD_tileset_load`
-- [x] `TcodTileset.path` -> Dart-owned tileset metadata
-- [x] `TcodTileset.columns` -> Dart-owned tileset metadata
-- [x] `TcodTileset.rows` -> Dart-owned tileset metadata
-- [x] `TcodTileset.charmap` -> Dart-owned tileset metadata
-- [x] `TcodTileset.dispose()` -> `TCOD_tileset_delete`
-- [x] `TcodTilesetCharmap.tcod` -> generated libtcod tilesheet charmap
-
-### Random
-
-- [x] `TcodRandom.create(...)` -> `TCOD_random_new`,
-  `TCOD_random_new_from_seed`
-- [x] `TcodRandom.algorithm` -> Dart-owned RNG metadata
-- [x] `TcodRandom.seed` -> Dart-owned RNG metadata
-- [x] `TcodRandom.distribution` -> Dart-owned RNG metadata
-- [x] `TcodRandom.nextInt(...)` -> `TCOD_random_get_int`
-- [x] `TcodRandom.nextDouble(...)` -> `TCOD_random_get_double`
-- [x] `TcodRandom.dispose()` -> `TCOD_random_delete`
-- [x] Optional RNG distribution setup -> `TCOD_random_set_distribution`
-- [x] `TcodRandomAlgorithm`
-- [x] `TcodRandomDistribution`
-
-### Map / FOV
-
-Coordinate-bearing map, FOV, pathfinding, and grid helpers use zero-based
-`(x, y)` tile coordinates: `x` is the horizontal column in `[0, width)`, and
-`y` is the vertical row in `[0, height)`. Nested Dart tile buffers are
-column-major and should be accessed as `tiles[x][y]`.
-
-- [x] `TcodMap.create(...)` -> `TCOD_map_new`
-- [x] `TcodMap.width` -> Dart-owned map metadata
-- [x] `TcodMap.height` -> Dart-owned map metadata
-- [x] `TcodMap.cellCount` -> Dart-owned map metadata
-- [x] `TcodMap.clear(...)` -> `TCOD_map_clear`
-- [x] `TcodMap.copyFrom(...)` -> `TCOD_map_copy`
-- [x] `TcodMap.setProperties(...)` -> `TCOD_map_set_properties`
-- [x] `TcodMap.computeFov(...)` -> `TCOD_map_compute_fov`
-- [x] `TcodMap.isInFov(...)` -> `TCOD_map_is_in_fov`
-- [x] `TcodMap.setInFov(...)` -> `TCOD_map_set_in_fov`
-- [x] `TcodMap.isTransparent(...)` -> `TCOD_map_is_transparent`
-- [x] `TcodMap.isWalkable(...)` -> `TCOD_map_is_walkable`
-- [x] `TcodMap.dispose()` -> `TCOD_map_delete`
-- [x] `TcodFovAlgorithm`
-
-### Line
-
-- [x] `TcodLine.bresenham(...)` -> pure Dart Bresenham helper
-
-## Remaining Public Wrapper API
-
-The sections below track callable `libtcod` API that still needs public Dart
-wrappers.
-
-## Error / Strings / Library / Logging
-
-- [ ] `TcodString.duplicate(...)` -> `TCOD_strdup`
-- [ ] `TcodString.compareIgnoreCase(...)` -> `TCOD_strcasecmp`
-- [ ] `TcodString.compareIgnoreCaseN(...)` -> `TCOD_strncasecmp`
-- [ ] `TcodError.message` -> `TCOD_get_error`
-- [ ] `TcodError.set(...)` -> `TCOD_set_error`
-- [ ] `TcodError.setFormat(...)` -> `TCOD_set_errorf`
-- [ ] `TcodError.clear()` -> `TCOD_clear_error`
-- [ ] `TcodDynamicLibrary.load(...)` -> `TCOD_load_library`
-- [ ] `TcodDynamicLibrary.close()` -> `TCOD_close_library`
-- [ ] `TcodDynamicLibrary.getFunctionAddress(...)` -> `TCOD_get_function_address`
-- [ ] `TcodLog.setCallback(...)` -> `TCOD_set_log_callback`
-- [ ] `TcodLog.setLevel(...)` -> `TCOD_set_log_level`
-- [ ] `TcodLog.verbose(...)` -> `TCOD_log_verbose_`
-- [ ] `TcodLog.verboseFormat(...)` -> `TCOD_log_verbose_fmt_`
-
-## Renderer / Viewport / SDL
-
-### Renderer / Viewport
-
-- [ ] `TcodViewport.create(...)` -> `TCOD_viewport_new`
-- [ ] `TcodRenderer.initSdl2(...)` -> `TCOD_renderer_init_sdl2`
-- [ ] `TcodRenderer.initSdl3(...)` -> `TCOD_renderer_init_sdl3`
-- [ ] `TcodSdl2Atlas.create(...)` -> `TCOD_sdl2_atlas_new`
-- [ ] `TcodSdl2Renderer.setupTexture(...)` -> `TCOD_sdl2_render_texture_setup`
-- [ ] `TcodSdl2Renderer.renderTexture(...)` -> `TCOD_sdl2_render_texture`
-
-## Context
-
-### Safe Core
-
-- [ ] `TcodContext.screenPixelToTileDouble(...)` -> `TCOD_context_screen_pixel_to_tile_d`
-- [ ] `TcodContext.screenPixelToTileInt(...)` -> `TCOD_context_screen_pixel_to_tile_i`
-- [ ] `TcodContext.convertEventCoordinates(...)` -> `TCOD_context_convert_event_coordinates`
-- [ ] `TcodContext.saveScreenshot(...)` -> `TCOD_context_save_screenshot`
-- [ ] `TcodContext.changeTileset(...)` -> `TCOD_context_change_tileset`
-- [ ] `TcodContext.rendererType` -> `TCOD_context_get_renderer_type`
-- [ ] `TcodContext.recommendedConsoleSize(...)` -> `TCOD_context_recommended_console_size`
-- [ ] `TcodContext.screenCapture(...)` -> `TCOD_context_screen_capture`
-- [ ] `TcodContext.screenCaptureAlloc(...)` -> `TCOD_context_screen_capture_alloc`
-- [ ] `TcodContext.setMouseTransform(...)` -> `TCOD_context_set_mouse_transform`
-
-### Platform / Raw
-
-- [ ] `TcodContext.sdlWindow` -> `TCOD_context_get_sdl_window`
-- [ ] `TcodContext.sdlRenderer` -> `TCOD_context_get_sdl_renderer`
-
-## Console
 
 ### Instance-Style
 
@@ -290,8 +242,15 @@ wrappers.
 
 ## Tileset
 
-### Safe Core
+### Core
 
+- [x] `TcodTileset.loadTilesheet(...)` -> `TCOD_tileset_load`
+- [x] `TcodTileset.path` -> Dart-owned tileset metadata
+- [x] `TcodTileset.columns` -> Dart-owned tileset metadata
+- [x] `TcodTileset.rows` -> Dart-owned tileset metadata
+- [x] `TcodTileset.charmap` -> Dart-owned tileset metadata
+- [x] `TcodTileset.dispose()` -> `TCOD_tileset_delete`
+- [x] `TcodTilesetCharmap.tcod` -> generated libtcod tilesheet charmap
 - [ ] `TcodTileset.create(...)` -> `TCOD_tileset_new`
 - [ ] `TcodTileset.tileWidth` -> `TCOD_tileset_get_tile_width_`
 - [ ] `TcodTileset.tileHeight` -> `TCOD_tileset_get_tile_height_`
@@ -313,29 +272,19 @@ wrappers.
 - [ ] `TcodTileset.renderToSurface(...)` -> `TCOD_tileset_render_to_surface`
 - [ ] `TcodTilesetObserver.create(...)` -> `TCOD_tileset_observer_new`
 
-## Color
-
-- [ ] `TcodColor.fromHsv(...)` -> `TCOD_color_HSV`
-- [ ] `TcodColor.add(...)` -> `TCOD_color_add`
-- [ ] `TcodColor.subtract(...)` -> `TCOD_color_subtract`
-- [ ] `TcodColor.multiply(...)` -> `TCOD_color_multiply`
-- [ ] `TcodColor.multiplyScalar(...)` -> `TCOD_color_multiply_scalar`
-- [ ] `TcodColor.lerp(...)` -> `TCOD_color_lerp`
-- [ ] `TcodColor.alphaBlend(...)` -> `TCOD_color_alpha_blend`
-- [ ] `TcodColor.hsvValues(...)` -> `TCOD_color_get_HSV`
-- [ ] `TcodColor.setHsv(...)` -> `TCOD_color_set_HSV`
-- [ ] `TcodColor.hue` -> `TCOD_color_get_hue`
-- [ ] `TcodColor.setHue(...)` -> `TCOD_color_set_hue`
-- [ ] `TcodColor.saturation` -> `TCOD_color_get_saturation`
-- [ ] `TcodColor.setSaturation(...)` -> `TCOD_color_set_saturation`
-- [ ] `TcodColor.value` -> `TCOD_color_get_value`
-- [ ] `TcodColor.setValue(...)` -> `TCOD_color_set_value`
-- [ ] `TcodColor.shiftHue(...)` -> `TCOD_color_shift_hue`
-- [ ] `TcodColor.scaleHsv(...)` -> `TCOD_color_scale_HSV`
-- [ ] `TcodColor.generateMap(...)` -> `TCOD_color_gen_map`
-
 ## Random
 
+- [x] `TcodRandom.create(...)` -> `TCOD_random_new`,
+  `TCOD_random_new_from_seed`
+- [x] `TcodRandom.algorithm` -> Dart-owned RNG metadata
+- [x] `TcodRandom.seed` -> Dart-owned RNG metadata
+- [x] `TcodRandom.distribution` -> Dart-owned RNG metadata
+- [x] `TcodRandom.nextInt(...)` -> `TCOD_random_get_int`
+- [x] `TcodRandom.nextDouble(...)` -> `TCOD_random_get_double`
+- [x] `TcodRandom.dispose()` -> `TCOD_random_delete`
+- [x] Optional RNG distribution setup -> `TCOD_random_set_distribution`
+- [x] `TcodRandomAlgorithm`
+- [x] `TcodRandomDistribution`
 - [ ] `TcodRandom.instance` -> `TCOD_random_get_instance`
 - [ ] `TcodRandom.saveState()` -> `TCOD_random_save`
 - [ ] `TcodRandom.restoreState(...)` -> `TCOD_random_restore`
@@ -347,7 +296,29 @@ wrappers.
 - [ ] `TcodRandom.rollDice(...)` -> `TCOD_random_dice_roll`
 - [ ] `TcodRandom.rollDiceString(...)` -> `TCOD_random_dice_roll_s`
 
-## Pathfinding
+## Map / FOV / Pathfinding
+
+### Map / FOV
+
+Coordinate-bearing map, FOV, pathfinding, and grid helpers use zero-based
+`(x, y)` tile coordinates: `x` is the horizontal column in `[0, width)`, and
+`y` is the vertical row in `[0, height)`. Nested Dart tile buffers are
+column-major and should be accessed as `tiles[x][y]`.
+
+- [x] `TcodMap.create(...)` -> `TCOD_map_new`
+- [x] `TcodMap.width` -> Dart-owned map metadata
+- [x] `TcodMap.height` -> Dart-owned map metadata
+- [x] `TcodMap.cellCount` -> Dart-owned map metadata
+- [x] `TcodMap.clear(...)` -> `TCOD_map_clear`
+- [x] `TcodMap.copyFrom(...)` -> `TCOD_map_copy`
+- [x] `TcodMap.setProperties(...)` -> `TCOD_map_set_properties`
+- [x] `TcodMap.computeFov(...)` -> `TCOD_map_compute_fov`
+- [x] `TcodMap.isInFov(...)` -> `TCOD_map_is_in_fov`
+- [x] `TcodMap.setInFov(...)` -> `TCOD_map_set_in_fov`
+- [x] `TcodMap.isTransparent(...)` -> `TCOD_map_is_transparent`
+- [x] `TcodMap.isWalkable(...)` -> `TCOD_map_is_walkable`
+- [x] `TcodMap.dispose()` -> `TCOD_map_delete`
+- [x] `TcodFovAlgorithm`
 
 ### Path
 
@@ -389,6 +360,14 @@ wrappers.
 - [ ] `TcodFrontier.pop(...)` -> `TCOD_frontier_pop`
 - [ ] `TcodFrontier.push(...)` -> `TCOD_frontier_push`
 - [ ] `TcodFrontier.size` -> `TCOD_frontier_size`
+
+## Line
+
+- [x] `TcodLine.bresenham(...)` -> pure Dart Bresenham helper
+
+Raw `TCOD_line_*` state/callback APIs are intentionally not exposed as public
+Dart wrappers. The public API follows modern python-tcod and exposes the
+Dart-friendly `TcodLine.bresenham(...)` helper instead.
 
 ## Image
 
@@ -446,12 +425,6 @@ wrappers.
 - [ ] `TcodBsp.traversePostOrder(...)` -> `TCOD_bsp_traverse_post_order`
 - [ ] `TcodBsp.traverseLevelOrder(...)` -> `TCOD_bsp_traverse_level_order`
 - [ ] `TcodBsp.traverseInvertedLevelOrder(...)` -> `TCOD_bsp_traverse_inverted_level_order`
-
-## Line
-
-Raw `TCOD_line_*` state/callback APIs are intentionally not exposed as public
-Dart wrappers. The public API follows modern python-tcod and exposes the
-Dart-friendly `TcodLine.bresenham(...)` helper instead.
 
 ## Heightmap
 

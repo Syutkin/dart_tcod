@@ -488,43 +488,44 @@ Expose A* and related pathfinding support in a wrapper API that is predictable f
 
 - Core pathfinding workflows are available without exposing callback-heavy raw APIs.
 
-## Phase 11: BSP / Noise / Heightmap / Image
+## Phase 11: Image
 
 ### Goal
 
-Expand into the broader procedural-generation and utility modules once the base FFI/wrapper model is mature.
+Add the Image subsystem as the first Phase 11 slice while keeping BSP, Noise, and Heightmap deferred.
 
 ### User-visible outcome
 
-- Consumers can access advanced generation utilities incrementally.
+- Consumers can create, load, mutate, save, and blit `TcodImage` values through a safe Dart wrapper.
 
 ### Raw/native work
 
-- Bind each subsystem in separate slices, not as one giant expansion.
-- Verify each domain’s resource model before exposing wrappers.
+- Bind the selected `TCOD_image_*` raw calls through a dedicated native-call layer.
+- Exclude `TCOD_image_blit_2x` because its wrapper API is deprecated.
+- Verify image ownership with `TCOD_image_delete` before exposing the wrapper publicly.
 
 ### Safe Dart API
 
-- Add one subsystem at a time:
-  - `TcodBsp`
-  - `TcodNoise`
-  - `TcodHeightmap`
-  - `TcodImage`
+- Add `TcodImage` with create/load/from-console constructors, pixel access, transforms, save, transparency, and console blitting.
+- Defer `TcodBsp`, `TcodNoise`, and `TcodHeightmap` to later subsystem-specific slices.
 - Avoid a convenience-heavy redesign; stay close to `libtcod` concepts.
 
 ### Test strategy
 
-- Deterministic tests where feasible.
-- Domain-specific fixture tests for generated values and image mutations.
+- Symbol inventory coverage for the selected `TCOD_image_*` subset.
+- Native-call tests for marshalling, pointer checks, errors, and file paths.
+- Fixture/smoke tests for image load/save, pixel mutation, and transforms.
 
 ### Risks
 
 - This phase contains the highest API-surface growth risk.
-- Some subsystems may deserve deferral if their native semantics are awkward in Dart.
+- Image loading/saving depends on the bundled native library being built with image support.
+- The deprecated double-resolution blit API must stay out of the Dart wrapper.
 
 ### Done criteria
 
-- Each subsystem is released only after it has its own tests, docs, and wrapper conventions.
+- `TcodImage` is released with its own tests, docs, smoke coverage, and wrapper conventions.
+- BSP, Noise, and Heightmap remain deferred until their own subsystem-specific phases.
 
 ## Phase 12: Examples, CI, Packaging, and Release Management
 

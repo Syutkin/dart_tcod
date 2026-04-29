@@ -649,6 +649,13 @@ ffi.Pointer<bindings.TCOD_Console> nativeConsoleHandleForContext(
   TcodConsole console, {
   required String operation,
 }) {
+  return nativeConsoleHandleForOperation(console, operation: operation);
+}
+
+ffi.Pointer<bindings.TCOD_Console> nativeConsoleHandleForOperation(
+  TcodConsole console, {
+  required String operation,
+}) {
   console.ensureNotDisposed(operation);
   return console._nativeConsole;
 }

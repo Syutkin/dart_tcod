@@ -328,30 +328,33 @@ path coverage are now defined.
 
 - Core pathfinding workflows are available without exposing callback-heavy raw APIs.
 
-## Phase 11: BSP / Noise / Heightmap / Image
+## Phase 11: Image
 
-Status: not started.
+Status: completed.
 
 ### Completed
 
-No completed tasks yet.
+- [x] P11-02 Pick one subsystem at a time instead of opening this whole phase at once: `Image` is the selected subsystem.
+- [x] P11-03 Define the first candidate subsystem based on user demand and raw-surface stability.
+- [x] P11-04 Add `TcodImage` with owned native lifecycle and dispose safety.
+- [x] P11-05 Add image native-call tests for create/load/save/delete, size, pixels, key color, transparency, refresh, and blit.
+- [x] P11-06 Add image symbol inventory coverage and exclude deprecated `TCOD_image_blit_2x`.
+- [x] P11-07 Add image fixture/smoke coverage for load, save, pixel mutation, and transforms.
 
 ### Next
 
-- [ ] P11-02 Pick one subsystem at a time instead of opening this whole phase at once.
-- [ ] P11-03 Define the first candidate subsystem based on user demand and raw-surface stability.
-- [ ] P11-04 Add subsystem-specific lifecycle and test requirements before implementation starts.
+No open Image tasks.
 
 ### Later
 
-- [ ] P11-05 Add `TcodBsp` only after its own raw subset and tests are ready.
-- [ ] P11-06 Add `TcodNoise` only after its own raw subset and tests are ready.
-- [ ] P11-07 Add `TcodHeightmap` only after its own raw subset and tests are ready.
-- [ ] P11-08 Add `TcodImage` only after its own raw subset and tests are ready.
+- [ ] P11-08 Add `TcodBsp` only after its own raw subset and tests are ready.
+- [ ] P11-09 Add `TcodNoise` only after its own raw subset and tests are ready.
+- [ ] P11-10 Add `TcodHeightmap` only after its own raw subset and tests are ready.
 
 ### Exit Criteria
 
-- Each subsystem is released only after it has its own tests, docs, and wrapper conventions.
+- `TcodImage` is released only after it has its own tests, docs, fixture/smoke coverage, and wrapper conventions.
+- `TCOD_image_blit_2x` remains excluded because its wrapper API is deprecated.
 
 ## Phase 12: Examples, CI, Packaging, and Release Management
 

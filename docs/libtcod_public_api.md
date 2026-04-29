@@ -392,27 +392,26 @@ wrappers.
 
 ## Image
 
-- [ ] `TcodImage.create(...)` -> `TCOD_image_new`
-- [ ] `TcodImage.fromConsole(...)` -> `TCOD_image_from_console`
-- [ ] `TcodImage.refreshFromConsole(...)` -> `TCOD_image_refresh_console`
-- [ ] `TcodImage.clear(...)` -> `TCOD_image_clear`
-- [ ] `TcodImage.invert()` -> `TCOD_image_invert`
-- [ ] `TcodImage.flipHorizontal()` -> `TCOD_image_hflip`
-- [ ] `TcodImage.rotate90(...)` -> `TCOD_image_rotate90`
-- [ ] `TcodImage.flipVertical()` -> `TCOD_image_vflip`
-- [ ] `TcodImage.scale(...)` -> `TCOD_image_scale`
-- [ ] `TcodImage.load(...)` -> `TCOD_image_load`
-- [ ] `TcodImage.save(...)` -> `TCOD_image_save`
-- [ ] `TcodImage.size` -> `TCOD_image_get_size`
-- [ ] `TcodImage.getPixel(...)` -> `TCOD_image_get_pixel`
-- [ ] `TcodImage.getMipmapPixel(...)` -> `TCOD_image_get_mipmap_pixel`
-- [ ] `TcodImage.getAlpha(...)` -> `TCOD_image_get_alpha`
-- [ ] `TcodImage.putPixel(...)` -> `TCOD_image_put_pixel`
-- [ ] `TcodImage.setKeyColor(...)` -> `TCOD_image_set_key_color`
-- [ ] `TcodImage.isPixelTransparent(...)` -> `TCOD_image_is_pixel_transparent`
-- [ ] `TcodImage.blit(...)` -> `TCOD_image_blit`
-- [ ] `TcodImage.blitRect(...)` -> `TCOD_image_blit_rect`
-- [ ] `TcodImage.blit2x(...)` -> `TCOD_image_blit_2x`
+- [x] `TcodImage.create(...)` -> `TCOD_image_new`
+- [x] `TcodImage.fromConsole(...)` -> `TCOD_image_from_console`
+- [x] `TcodImage.refreshFromConsole(...)` -> `TCOD_image_refresh_console`
+- [x] `TcodImage.clear(...)` -> `TCOD_image_clear`
+- [x] `TcodImage.invert()` -> `TCOD_image_invert`
+- [x] `TcodImage.flipHorizontal()` -> `TCOD_image_hflip`
+- [x] `TcodImage.rotate90(...)` -> `TCOD_image_rotate90`
+- [x] `TcodImage.flipVertical()` -> `TCOD_image_vflip`
+- [x] `TcodImage.scale(...)` -> `TCOD_image_scale`
+- [x] `TcodImage.load(...)` -> `TCOD_image_load`
+- [x] `TcodImage.save(...)` -> `TCOD_image_save`
+- [x] `TcodImage.size` -> `TCOD_image_get_size`
+- [x] `TcodImage.getPixel(...)` -> `TCOD_image_get_pixel`
+- [x] `TcodImage.getMipmapPixel(...)` -> `TCOD_image_get_mipmap_pixel`
+- [x] `TcodImage.getAlpha(...)` -> `TCOD_image_get_alpha`
+- [x] `TcodImage.putPixel(...)` -> `TCOD_image_put_pixel`
+- [x] `TcodImage.setKeyColor(...)` -> `TCOD_image_set_key_color`
+- [x] `TcodImage.isPixelTransparent(...)` -> `TCOD_image_is_pixel_transparent`
+- [x] `TcodImage.blit(...)` -> `TCOD_image_blit`
+- [x] `TcodImage.blitRect(...)` -> `TCOD_image_blit_rect`
 
 ## Noise
 

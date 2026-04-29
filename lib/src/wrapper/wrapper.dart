@@ -3,6 +3,7 @@
 export 'src/console_native_calls.dart';
 export 'src/context_event_native_calls.dart';
 export 'src/context_native_calls.dart';
+export 'src/image_native_calls.dart';
 export 'src/map_native_calls.dart';
 export 'src/native_allocation_scope.dart';
 export 'src/native_error.dart';

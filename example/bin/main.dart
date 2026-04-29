@@ -59,7 +59,7 @@ void main() {
     rng = TcodRandom.create();
 
     final player = entity_factories.player.copy();
-    final engine = Engine(player: player);
+    final engine = Engine(player: player, rng: rng);
     gameMap = generateDungeon(
       maxRooms: maxRooms,
       roomMinSize: roomMinSize,

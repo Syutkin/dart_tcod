@@ -51,6 +51,11 @@ const waitKeys = <TcodScancode>{
   TcodScancode.clear,
 };
 
+const confirmKeys = <TcodScancode>{
+  TcodScancode.returnKey,
+  TcodScancode.keypadEnter,
+};
+
 const cursorYKeys = <TcodScancode, int>{
   TcodScancode.up: -1,
   TcodScancode.down: 1,
@@ -115,15 +120,29 @@ abstract base class EventHandler {
   }
 
   void updateMouseLocation(TcodContextEvent event) {
-    if (event is! TcodMouseMotionEvent) {
-      return;
+    final tileLocation = eventTileLocation(event);
+    if (tileLocation != null) {
+      engine.mouseLocation = tileLocation;
+    }
+  }
+
+  ({int x, int y})? eventTileLocation(TcodContextEvent event) {
+    final ({double x, double y})? pixelLocation = switch (event) {
+      TcodMouseMotionEvent(x: final x, y: final y) => (x: x, y: y),
+      TcodMouseButtonEvent(x: final x, y: final y) => (x: x, y: y),
+      _ => null,
+    };
+    if (pixelLocation == null) {
+      return null;
     }
 
-    final tileX = event.x ~/ tilePixelWidth;
-    final tileY = event.y ~/ tilePixelHeight;
-    if (engine.gameMap.inBounds(tileX, tileY)) {
-      engine.mouseLocation = (x: tileX, y: tileY);
+    final tileX = pixelLocation.x ~/ tilePixelWidth;
+    final tileY = pixelLocation.y ~/ tilePixelHeight;
+    if (!engine.gameMap.inBounds(tileX, tileY)) {
+      return null;
     }
+
+    return (x: tileX, y: tileY);
   }
 }
 
@@ -155,6 +174,10 @@ final class MainGameEventHandler extends EventHandler {
     }
     if (scancode == TcodScancode.v) {
       engine.eventHandler = HistoryViewer(engine);
+      return null;
+    }
+    if (scancode == TcodScancode.slash) {
+      engine.eventHandler = LookHandler(engine);
       return null;
     }
     if (scancode == TcodScancode.g) {
@@ -347,6 +370,161 @@ final class InventoryDropHandler extends InventoryEventHandler {
   @override
   Action? onItemSelected(Item item) {
     return DropItem(engine.player, item);
+  }
+}
+
+base class SelectIndexHandler extends AskUserEventHandler {
+  SelectIndexHandler(super.engine)
+    : cursorLocation = (x: engine.player.x, y: engine.player.y);
+
+  ({int x, int y}) cursorLocation;
+
+  @override
+  void updateMouseLocation(TcodContextEvent event) {
+    final tileLocation = eventTileLocation(event);
+    if (tileLocation == null) {
+      return;
+    }
+
+    engine.mouseLocation = tileLocation;
+    cursorLocation = tileLocation;
+  }
+
+  @override
+  void onRender(TcodConsole console) {
+    super.onRender(console);
+
+    final (:x, :y) = cursorLocation;
+    if (!engine.gameMap.inBounds(x, y)) {
+      return;
+    }
+
+    final tile = console.tilesRgb[x][y];
+    console.tilesRgb[x][y] = tile.copyWith(
+      foreground: color.black,
+      background: color.white,
+    );
+  }
+
+  @override
+  Action? dispatch(TcodContextEvent event) {
+    if (event is TcodQuitEvent) {
+      throw const ExitGame();
+    }
+
+    if (event is TcodMouseButtonEvent && event.isDown) {
+      if (event.buttonValue == TcodMouseButton.left) {
+        final tileLocation = eventTileLocation(event);
+        if (tileLocation != null) {
+          cursorLocation = tileLocation;
+          return onIndexSelected(tileLocation);
+        }
+      }
+      return onExit();
+    }
+
+    if (event is! TcodKeyboardEvent || !event.isDown) {
+      return null;
+    }
+
+    final scancode = event.scancodeValue;
+    if (scancode == null) {
+      return null;
+    }
+    if (modifierKeys.contains(scancode)) {
+      return null;
+    }
+    if (confirmKeys.contains(scancode)) {
+      return onIndexSelected(cursorLocation);
+    }
+
+    final move = moveKeys[scancode];
+    if (move != null) {
+      var modifier = 1;
+      if (event.hasShift) {
+        modifier *= 5;
+      }
+      if (event.hasCtrl) {
+        modifier *= 10;
+      }
+      if (event.hasAlt) {
+        modifier *= 20;
+      }
+
+      final maxX = engine.gameMap.width - 1;
+      final maxY = engine.gameMap.height - 1;
+      cursorLocation = (
+        x: (cursorLocation.x + move.dx * modifier).clamp(0, maxX),
+        y: (cursorLocation.y + move.dy * modifier).clamp(0, maxY),
+      );
+      return null;
+    }
+
+    return onExit();
+  }
+
+  Action? onIndexSelected(({int x, int y}) xy) {
+    return null;
+  }
+}
+
+final class LookHandler extends SelectIndexHandler {
+  LookHandler(super.engine);
+
+  @override
+  Action? onIndexSelected(({int x, int y}) xy) {
+    return onExit();
+  }
+}
+
+final class SingleRangedAttackHandler extends SelectIndexHandler {
+  SingleRangedAttackHandler(super.engine, {required this.callback});
+
+  final Action? Function(({int x, int y}) xy) callback;
+
+  @override
+  Action? onIndexSelected(({int x, int y}) xy) {
+    return callback(xy);
+  }
+}
+
+final class AreaRangedAttackHandler extends SelectIndexHandler {
+  AreaRangedAttackHandler(
+    super.engine, {
+    required this.radius,
+    required this.callback,
+  });
+
+  final int radius;
+  final Action? Function(({int x, int y}) xy) callback;
+
+  @override
+  void onRender(TcodConsole console) {
+    super.onRender(console);
+
+    final (:x, :y) = cursorLocation;
+    final left = (x - radius - 1).clamp(0, console.width - 1);
+    final top = (y - radius - 1).clamp(0, console.height - 1);
+    final right = (x + radius + 2).clamp(0, console.width);
+    final bottom = (y + radius + 2).clamp(0, console.height);
+    final width = right - left;
+    final height = bottom - top;
+
+    if (width > 0 && height > 0) {
+      console.drawFrame(
+        left,
+        top,
+        width,
+        height,
+        foreground: color.red,
+        clear: false,
+      );
+    }
+  }
+
+  @override
+  Action? onIndexSelected(({int x, int y}) xy) {
+    return callback(xy);
   }
 }
 

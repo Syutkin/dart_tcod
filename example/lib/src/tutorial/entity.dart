@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dart_tcod/dart_tcod.dart';
 
 import 'components/ai.dart';
@@ -88,6 +90,10 @@ base class Entity {
   void move({required int dx, required int dy}) {
     x += dx;
     y += dy;
+  }
+
+  double distance(int x, int y) {
+    return math.sqrt(math.pow(this.x - x, 2) + math.pow(this.y - y, 2));
   }
 }
 

@@ -8,7 +8,7 @@ import 'message_log.dart';
 import 'render_functions.dart';
 
 final class Engine {
-  Engine({required this.player}) {
+  Engine({required this.player, required this.rng}) {
     eventHandler = MainGameEventHandler(this);
   }
 
@@ -17,6 +17,7 @@ final class Engine {
   final MessageLog messageLog = MessageLog();
   ({int x, int y}) mouseLocation = (x: 0, y: 0);
   final Actor player;
+  final TcodRandom rng;
 
   void handleEnemyTurns() {
     for (final entity in Set<Actor>.of(gameMap.actors).difference({player})) {

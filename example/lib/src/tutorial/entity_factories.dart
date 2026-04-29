@@ -39,3 +39,24 @@ final healthPotion = Item(
   color: const TcodColor(r: 127, g: 0, b: 255),
   name: 'Health Potion',
 );
+
+final lightningScroll = Item(
+  consumable: LightningDamageConsumable(damage: 20, maximumRange: 5),
+  char: '~',
+  color: const TcodColor(r: 255, g: 255, b: 0),
+  name: 'Lightning Scroll',
+);
+
+final confusionScroll = Item(
+  consumable: ConfusionConsumable(numberOfTurns: 10),
+  char: '~',
+  color: const TcodColor(r: 207, g: 63, b: 255),
+  name: 'Confusion Scroll',
+);
+
+final fireballScroll = Item(
+  consumable: FireballDamageConsumable(damage: 12, radius: 3),
+  char: '~',
+  color: const TcodColor(r: 255, g: 0, b: 0),
+  name: 'Fireball Scroll',
+);

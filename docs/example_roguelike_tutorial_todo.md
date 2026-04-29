@@ -210,26 +210,26 @@
   - [x] `TcodConsole.drawFrame`;
   - [x] `TcodMap.isInFov`.
 - Результат:
-  - [ ] расширить цвета для ranged/status эффектов;
-  - [ ] добавить `Entity.distance`;
-  - [ ] добавить `LightningDamageConsumable`;
-  - [ ] добавить `lightningScroll` и генерировать его вместо части healing
+  - [x] расширить цвета для ranged/status эффектов;
+  - [x] добавить `Entity.distance`;
+  - [x] добавить `LightningDamageConsumable`;
+  - [x] добавить `lightningScroll` и генерировать его вместо части healing
         potions;
-  - [ ] добавить confirm keys для target selection;
-  - [ ] добавить `SelectIndexHandler` с курсором выбора клетки, управлением
+  - [x] добавить confirm keys для target selection;
+  - [x] добавить `SelectIndexHandler` с курсором выбора клетки, управлением
         клавиатурой/мышью и модификаторами скорости;
-  - [ ] добавить `LookHandler`, открываемый клавишей `/`;
-  - [ ] добавить `ConfusedEnemy`, который временно ходит случайно и потом
+  - [x] добавить `LookHandler`, открываемый клавишей `/`;
+  - [x] добавить `ConfusedEnemy`, который временно ходит случайно и потом
         возвращает прежний AI;
-  - [ ] добавить `SingleRangedAttackHandler` для выбора одной цели;
-  - [ ] добавить `ConfusionConsumable`;
-  - [ ] добавить `confusionScroll` и генерировать его через item chances;
-  - [ ] запретить targeted scrolls по невидимой клетке, пустой клетке или
+  - [x] добавить `SingleRangedAttackHandler` для выбора одной цели;
+  - [x] добавить `ConfusionConsumable`;
+  - [x] добавить `confusionScroll` и генерировать его через item chances;
+  - [x] запретить targeted scrolls по невидимой клетке, пустой клетке или
         самому игроку, где это требуется оригиналом;
-  - [ ] добавить `AreaRangedAttackHandler` с подсветкой области действия;
-  - [ ] добавить `FireballDamageConsumable`;
-  - [ ] добавить `fireballScroll` и генерировать его через item chances;
-  - [ ] наносить fireball-урон всем actors в радиусе, включая игрока, и не
+  - [x] добавить `AreaRangedAttackHandler` с подсветкой области действия;
+  - [x] добавить `FireballDamageConsumable`;
+  - [x] добавить `fireballScroll` и генерировать его через item chances;
+  - [x] наносить fireball-урон всем actors в радиусе, включая игрока, и не
         расходовать scroll, если целей нет.
 
 ### Part 10: save/load

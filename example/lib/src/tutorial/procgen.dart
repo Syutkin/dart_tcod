@@ -67,7 +67,16 @@ void placeEntities(
       continue;
     }
 
-    entity_factories.healthPotion.spawn(dungeon, x, y);
+    final itemChance = rng.nextDouble(0, 1);
+    if (itemChance < 0.7) {
+      entity_factories.healthPotion.spawn(dungeon, x, y);
+    } else if (itemChance < 0.8) {
+      entity_factories.fireballScroll.spawn(dungeon, x, y);
+    } else if (itemChance < 0.9) {
+      entity_factories.confusionScroll.spawn(dungeon, x, y);
+    } else {
+      entity_factories.lightningScroll.spawn(dungeon, x, y);
+    }
   }
 }
 

@@ -3,6 +3,7 @@ import 'dart:math' as math;
 import 'package:dart_tcod/dart_tcod.dart';
 
 import '../actions.dart';
+import '../color.dart' as color;
 
 abstract base class BaseAI extends Action {
   const BaseAI(super.entity);
@@ -89,6 +90,39 @@ final class HostileEnemy extends BaseAI {
           destination.y - entity.y,
         ).perform();
       }
+    }
+
+    return WaitAction(entity).perform();
+  }
+}
+
+final class ConfusedEnemy extends BaseAI {
+  ConfusedEnemy(
+    super.entity, {
+    required this.previousAi,
+    required this.turnsRemaining,
+  });
+
+  final BaseAI previousAi;
+  int turnsRemaining;
+
+  @override
+  void perform() {
+    if (turnsRemaining <= 0) {
+      engine.messageLog.addMessage(
+        'The ${entity.name} is no longer confused.',
+        foreground: color.statusEffectApplied,
+      );
+      entity.ai = previousAi;
+      return;
+    }
+
+    final dx = engine.rng.nextInt(-1, 1);
+    final dy = engine.rng.nextInt(-1, 1);
+    turnsRemaining -= 1;
+
+    if (dx != 0 || dy != 0) {
+      return BumpAction(entity, dx, dy).perform();
     }
 
     return WaitAction(entity).perform();

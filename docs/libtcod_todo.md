@@ -347,16 +347,89 @@ No open Image tasks.
 
 ### Later
 
-- [ ] P11-08 Add `TcodBsp` only after its own raw subset and tests are ready.
-- [ ] P11-09 Add `TcodNoise` only after its own raw subset and tests are ready.
-- [ ] P11-10 Add `TcodHeightmap` only after its own raw subset and tests are ready.
+No later Image tasks.
 
 ### Exit Criteria
 
 - `TcodImage` is released only after it has its own tests, docs, fixture/smoke coverage, and wrapper conventions.
 - `TCOD_image_blit_2x` remains excluded because its wrapper API is deprecated.
 
-## Phase 12: Examples, CI, Packaging, and Release Management
+## Phase 12: BSP
+
+Status: not started. This phase should begin only after the BSP raw subset,
+safe wrapper shape, and test plan are ready.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P12-01 Identify the BSP raw symbol subset.
+- [ ] P12-02 Add `TcodBsp` with owned native lifecycle and disposal safety.
+- [ ] P12-03 Add BSP unit tests for construction, splitting, traversal, and disposal.
+- [ ] P12-04 Add guarded native smoke coverage for representative BSP workflows.
+
+### Later
+
+- [ ] P12-05 Add docs/example coverage for a basic BSP partitioning flow.
+
+### Exit Criteria
+
+- `TcodBsp` is available without exposing raw pointers.
+- BSP behavior has focused wrapper tests and guarded native coverage.
+
+## Phase 13: Noise
+
+Status: not started. This phase should begin only after the noise raw subset,
+safe wrapper shape, and test plan are ready.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P13-01 Identify the noise raw symbol subset.
+- [ ] P13-02 Add `TcodNoise` with owned native lifecycle and disposal safety.
+- [ ] P13-03 Add noise unit tests for construction, sampling, and disposal.
+- [ ] P13-04 Add guarded deterministic native smoke coverage for representative noise workflows.
+
+### Later
+
+- [ ] P13-05 Add docs/example coverage for a basic procedural noise flow.
+
+### Exit Criteria
+
+- `TcodNoise` is available without exposing raw pointers.
+- Noise behavior has focused wrapper tests and guarded native coverage.
+
+## Phase 14: Heightmap
+
+Status: not started. This phase should begin only after the heightmap raw
+subset, safe wrapper shape, and test plan are ready.
+
+### Completed
+
+No completed tasks yet.
+
+### Next
+
+- [ ] P14-01 Identify the heightmap raw symbol subset.
+- [ ] P14-02 Add `TcodHeightmap` with owned native lifecycle and disposal safety.
+- [ ] P14-03 Add heightmap unit tests for construction, cell access, transforms, and disposal.
+- [ ] P14-04 Add guarded native smoke coverage for representative heightmap workflows.
+
+### Later
+
+- [ ] P14-05 Add docs/example coverage for a basic heightmap generation flow.
+
+### Exit Criteria
+
+- `TcodHeightmap` is available without exposing raw pointers.
+- Heightmap behavior has focused wrapper tests and guarded native coverage.
+
+## Phase 15: Examples, CI, Packaging, and Release Management
 
 Status: not started. Some docs and local scaffolding exist, but there is no real desktop CI or release discipline yet.
 
@@ -366,17 +439,17 @@ No completed tasks yet.
 
 ### Next
 
-- [ ] P12-02 Add CI analysis coverage for the package.
-- [ ] P12-03 Add CI unit-test coverage for the package.
-- [ ] P12-04 Add guarded native-enabled CI jobs for Linux, macOS, and Windows once the first rendering slice exists.
-- [ ] P12-05 Add example smoke validation in CI.
-- [ ] P12-06 Document installation and runtime expectations for supported desktop targets.
+- [ ] P15-02 Add CI analysis coverage for the package.
+- [ ] P15-03 Add CI unit-test coverage for the package.
+- [ ] P15-04 Add guarded native-enabled CI jobs for Linux, macOS, and Windows once the first rendering slice exists.
+- [ ] P15-05 Add example smoke validation in CI.
+- [ ] P15-06 Document installation and runtime expectations for supported desktop targets.
 
 ### Later
 
-- [ ] P12-07 Validate bundled-binary production and loading in CI for each desktop target.
-- [ ] P12-08 Add release notes/checklist for runtime package refresh, submodule state, and compatibility notes.
-- [ ] P12-09 Tighten package publishing guidance once the public wrapper API is real.
+- [ ] P15-07 Validate bundled-binary production and loading in CI for each desktop target.
+- [ ] P15-08 Add release notes/checklist for runtime package refresh, submodule state, and compatibility notes.
+- [ ] P15-09 Tighten package publishing guidance once the public wrapper API is real.
 
 ### Exit Criteria
 

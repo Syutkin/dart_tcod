@@ -1,0 +1,1 @@
+enum EquipmentType { weapon, armor }

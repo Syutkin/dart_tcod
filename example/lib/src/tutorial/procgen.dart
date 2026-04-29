@@ -20,8 +20,14 @@ final maxMonstersByFloor = <({int floorMinimum, int value})>[
 final itemChances = <int, List<({Entity entity, int weight})>>{
   0: [(entity: entity_factories.healthPotion, weight: 35)],
   2: [(entity: entity_factories.confusionScroll, weight: 10)],
-  4: [(entity: entity_factories.lightningScroll, weight: 25)],
-  6: [(entity: entity_factories.fireballScroll, weight: 25)],
+  4: [
+    (entity: entity_factories.lightningScroll, weight: 25),
+    (entity: entity_factories.sword, weight: 5),
+  ],
+  6: [
+    (entity: entity_factories.fireballScroll, weight: 25),
+    (entity: entity_factories.chainMail, weight: 15),
+  ],
 };
 
 final enemyChances = <int, List<({Entity entity, int weight})>>{

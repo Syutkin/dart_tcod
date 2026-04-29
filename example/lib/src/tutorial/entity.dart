@@ -4,6 +4,8 @@ import 'package:dart_tcod/dart_tcod.dart';
 
 import 'components/ai.dart';
 import 'components/consumable.dart';
+import 'components/equipment.dart';
+import 'components/equippable.dart';
 import 'components/fighter.dart';
 import 'components/inventory.dart';
 import 'components/level.dart';
@@ -101,6 +103,7 @@ base class Entity {
 final class Actor extends Entity {
   Actor({
     required this.aiFactory,
+    required this.equipment,
     required this.fighter,
     required this.inventory,
     required this.level,
@@ -114,6 +117,7 @@ final class Actor extends Entity {
     super.renderOrder = RenderOrder.actor,
   }) {
     ai = aiFactory(this);
+    equipment.parent = this;
     fighter.parent = this;
     inventory.parent = this;
     level.parent = this;
@@ -121,6 +125,7 @@ final class Actor extends Entity {
 
   final BaseAI Function(Actor entity) aiFactory;
   BaseAI? ai;
+  final Equipment equipment;
   final Fighter fighter;
   final Inventory inventory;
   final Level level;
@@ -131,6 +136,7 @@ final class Actor extends Entity {
   Actor copy() {
     return Actor(
       aiFactory: aiFactory,
+      equipment: equipment.copy(),
       fighter: fighter.copy(),
       inventory: inventory.copy(),
       level: level.copy(),
@@ -147,7 +153,8 @@ final class Actor extends Entity {
 
 final class Item extends Entity {
   Item({
-    required this.consumable,
+    this.consumable,
+    this.equippable,
     super.gameMap,
     super.x,
     super.y,
@@ -157,15 +164,18 @@ final class Item extends Entity {
     super.blocksMovement = false,
     super.renderOrder = RenderOrder.item,
   }) {
-    consumable.parent = this;
+    consumable?.parent = this;
+    equippable?.parent = this;
   }
 
-  final Consumable consumable;
+  final Consumable? consumable;
+  final Equippable? equippable;
 
   @override
   Item copy() {
     return Item(
-      consumable: consumable.copy(),
+      consumable: consumable?.copy(),
+      equippable: equippable?.copy(),
       x: x,
       y: y,
       char: char,

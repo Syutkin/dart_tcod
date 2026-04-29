@@ -567,7 +567,11 @@ abstract base class InventoryEventHandler extends AskUserEventHandler {
       for (var i = 0; i < numberOfItemsInInventory; i++) {
         final item = engine.player.inventory.items[i];
         final itemKey = String.fromCharCode('a'.codeUnitAt(0) + i);
-        console.print(x + 1, y + i + 1, '($itemKey) ${item.name}');
+        final isEquipped = engine.player.equipment.itemIsEquipped(item);
+        final itemString = isEquipped
+            ? '($itemKey) ${item.name} (E)'
+            : '($itemKey) ${item.name}';
+        console.print(x + 1, y + i + 1, itemString);
       }
     } else {
       console.print(x + 1, y + 1, '(Empty)');
@@ -631,7 +635,14 @@ final class InventoryActivateHandler extends InventoryEventHandler {
 
   @override
   ActionOrHandler? onItemSelected(Item item) {
-    return item.consumable.getAction(engine.player);
+    final consumable = item.consumable;
+    if (consumable != null) {
+      return consumable.getAction(engine.player);
+    }
+    if (item.equippable != null) {
+      return ActionResult(EquipAction(engine.player, item));
+    }
+    return null;
   }
 }
 

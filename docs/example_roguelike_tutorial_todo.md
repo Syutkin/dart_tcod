@@ -311,25 +311,25 @@
   - [x] `TcodConsole.print`
   - [x] `TcodConsole.drawFrame`
 - Результат:
-  - [ ] добавить `EquipmentType` для weapon/armor;
-  - [ ] добавить `Equippable` component с `powerBonus`, `defenseBonus` и типом слота;
-  - [ ] добавить equippable variants: Dagger, Sword, Leather Armor, Chain Mail;
-  - [ ] сделать `Item` совместимым и с `Consumable`, и с `Equippable`;
-  - [ ] не активировать `ItemAction`, если у item нет consumable;
-  - [ ] добавить `Equipment` component со слотами weapon/armor;
-  - [ ] считать `powerBonus` и `defenseBonus` из экипированных предметов;
-  - [ ] добавить `itemIsEquipped`, `equipToSlot`, `unequipFromSlot` и `toggleEquip`;
-  - [ ] добавить `Equipment` component всем actor factories;
-  - [ ] заменить `Fighter.power/defense` на computed значения из base stat + equipment bonus;
-  - [ ] обновить level-up, чтобы он повышал `basePower`/`baseDefense`;
-  - [ ] добавить factories для dagger, sword, leather armor и chain mail;
-  - [ ] добавить sword и chain mail в floor-based `itemChances`;
-  - [ ] добавить `EquipAction`;
-  - [ ] в inventory menu показывать `(E)` рядом с экипированными предметами;
-  - [ ] при выборе equippable item из inventory выполнять equip/unequip;
-  - [ ] при drop экипированного предмета сначала unequip;
-  - [ ] выдавать игроку стартовые dagger и leather armor;
-  - [ ] экипировать стартовые предметы без сообщений в message log.
+  - [x] добавить `EquipmentType` для weapon/armor;
+  - [x] добавить `Equippable` component с `powerBonus`, `defenseBonus` и типом слота;
+  - [x] добавить equippable variants: Dagger, Sword, Leather Armor, Chain Mail;
+  - [x] сделать `Item` совместимым и с `Consumable`, и с `Equippable`;
+  - [x] не активировать `ItemAction`, если у item нет consumable;
+  - [x] добавить `Equipment` component со слотами weapon/armor;
+  - [x] считать `powerBonus` и `defenseBonus` из экипированных предметов;
+  - [x] добавить `itemIsEquipped`, `equipToSlot`, `unequipFromSlot` и `toggleEquip`;
+  - [x] добавить `Equipment` component всем actor factories;
+  - [x] заменить `Fighter.power/defense` на computed значения из base stat + equipment bonus;
+  - [x] обновить level-up, чтобы он повышал `basePower`/`baseDefense`;
+  - [x] добавить factories для dagger, sword, leather armor и chain mail;
+  - [x] добавить sword и chain mail в floor-based `itemChances`;
+  - [x] добавить `EquipAction`;
+  - [x] в inventory menu показывать `(E)` рядом с экипированными предметами;
+  - [x] при выборе equippable item из inventory выполнять equip/unequip;
+  - [x] при drop экипированного предмета сначала unequip;
+  - [x] выдавать игроку стартовые dagger и leather armor;
+  - [x] экипировать стартовые предметы без сообщений в message log.
 
 ## Acceptance
 

@@ -51,13 +51,13 @@ final class Level extends BaseComponent {
   }
 
   void increasePower({int amount = 1}) {
-    (parent as Actor).fighter.power += amount;
+    (parent as Actor).fighter.basePower += amount;
     engine.messageLog.addMessage('You feel stronger!');
     increaseLevel();
   }
 
   void increaseDefense({int amount = 1}) {
-    (parent as Actor).fighter.defense += amount;
+    (parent as Actor).fighter.baseDefense += amount;
     engine.messageLog.addMessage('Your movements are getting swifter!');
     increaseLevel();
   }

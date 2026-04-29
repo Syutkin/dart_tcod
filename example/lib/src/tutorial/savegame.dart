@@ -5,6 +5,7 @@ import 'package:dart_tcod/dart_tcod.dart';
 
 import 'components/ai.dart';
 import 'components/consumable.dart';
+import 'components/equippable.dart';
 import 'engine.dart';
 import 'entity.dart';
 import 'entity_factories.dart' as entity_factories;
@@ -14,7 +15,7 @@ import 'render_order.dart';
 import 'tile_types.dart' as tile_types;
 
 const String saveGamePath = 'savegame.sav';
-const int saveGameVersion = 3;
+const int saveGameVersion = 4;
 
 void saveGame(Engine engine) {
   const encoder = JsonEncoder.withIndent('  ');
@@ -150,8 +151,8 @@ Map<String, Object?> _actorToJson(Actor actor, {required String type}) {
     'fighter': {
       'hp': actor.fighter.hp,
       'maxHp': actor.fighter.maxHp,
-      'defense': actor.fighter.defense,
-      'power': actor.fighter.power,
+      'baseDefense': actor.fighter.baseDefense,
+      'basePower': actor.fighter.basePower,
     },
     'level': {
       'currentLevel': actor.level.currentLevel,
@@ -162,6 +163,7 @@ Map<String, Object?> _actorToJson(Actor actor, {required String type}) {
     },
     'ai': _aiToJson(actor.ai),
     'inventory': [for (final item in actor.inventory.items) _itemToJson(item)],
+    'equipment': _equipmentToJson(actor),
   };
 }
 
@@ -176,8 +178,8 @@ Actor _actorFromJson(Map<String, Object?> json) {
 
   final fighterJson = _asMap(json['fighter']);
   actor.fighter.maxHp = fighterJson['maxHp'] as int;
-  actor.fighter.defense = fighterJson['defense'] as int;
-  actor.fighter.power = fighterJson['power'] as int;
+  actor.fighter.baseDefense = fighterJson['baseDefense'] as int;
+  actor.fighter.basePower = fighterJson['basePower'] as int;
   final levelJson = _asMap(json['level']);
   actor.level.currentLevel = levelJson['currentLevel'] as int;
   actor.level.currentXp = levelJson['currentXp'] as int;
@@ -199,6 +201,10 @@ Item _itemFromJson(Map<String, Object?> json) {
     'lightningScroll' => entity_factories.lightningScroll.copy(),
     'confusionScroll' => entity_factories.confusionScroll.copy(),
     'fireballScroll' => entity_factories.fireballScroll.copy(),
+    'dagger' => entity_factories.dagger.copy(),
+    'sword' => entity_factories.sword.copy(),
+    'leatherArmor' => entity_factories.leatherArmor.copy(),
+    'chainMail' => entity_factories.chainMail.copy(),
     final type => throw FormatException('Unknown item type: $type.'),
   };
   _applyEntityState(item, json);
@@ -212,6 +218,10 @@ void _restoreInventory(Actor actor, Map<String, Object?> json) {
     item.parent = actor.inventory;
     actor.inventory.items.add(item);
   }
+
+  final equipmentJson = _asMap(json['equipment']);
+  actor.equipment.weapon = _inventoryItemAt(actor, equipmentJson['weapon']);
+  actor.equipment.armor = _inventoryItemAt(actor, equipmentJson['armor']);
 }
 
 Map<String, Object?> _entityStateToJson(Entity entity) {
@@ -347,8 +357,40 @@ String _itemType(Item item) {
     LightningDamageConsumable() => 'lightningScroll',
     ConfusionConsumable() => 'confusionScroll',
     FireballDamageConsumable() => 'fireballScroll',
+    null => switch (item.equippable) {
+      Dagger() => 'dagger',
+      Sword() => 'sword',
+      LeatherArmor() => 'leatherArmor',
+      ChainMail() => 'chainMail',
+      _ => throw StateError('Unknown item factory for ${item.name}.'),
+    },
     _ => throw StateError('Unknown item factory for ${item.name}.'),
   };
+}
+
+Map<String, Object?> _equipmentToJson(Actor actor) {
+  return {
+    'weapon': _inventoryIndexOf(actor, actor.equipment.weapon),
+    'armor': _inventoryIndexOf(actor, actor.equipment.armor),
+  };
+}
+
+int? _inventoryIndexOf(Actor actor, Item? item) {
+  if (item == null) {
+    return null;
+  }
+  final index = actor.inventory.items.indexOf(item);
+  if (index == -1) {
+    return null;
+  }
+  return index;
+}
+
+Item? _inventoryItemAt(Actor actor, Object? index) {
+  if (index == null) {
+    return null;
+  }
+  return actor.inventory.items[index as int];
 }
 
 Map<String, Object?> _asMap(Object? value) {

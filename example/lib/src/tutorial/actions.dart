@@ -188,7 +188,7 @@ final class ItemAction extends Action {
 
   @override
   void perform() {
-    item.consumable.activate(this);
+    item.consumable?.activate(this);
   }
 }
 
@@ -197,6 +197,20 @@ final class DropItem extends ItemAction {
 
   @override
   void perform() {
+    if (entity.equipment.itemIsEquipped(item)) {
+      entity.equipment.toggleEquip(item);
+    }
     entity.inventory.drop(item);
+  }
+}
+
+final class EquipAction extends Action {
+  const EquipAction(super.entity, this.item);
+
+  final Item item;
+
+  @override
+  void perform() {
+    entity.equipment.toggleEquip(item);
   }
 }

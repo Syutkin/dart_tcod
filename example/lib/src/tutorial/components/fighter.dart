@@ -6,18 +6,34 @@ import '../render_order.dart';
 import 'base_component.dart';
 
 final class Fighter extends BaseComponent {
-  Fighter({required int hp, required this.defense, required this.power})
+  Fighter({required int hp, required this.baseDefense, required this.basePower})
     : maxHp = hp,
       _hp = hp;
 
   int maxHp;
   int _hp;
-  int defense;
-  int power;
+  int baseDefense;
+  int basePower;
 
   int get hp => _hp;
 
   Actor get actor => parent as Actor;
+
+  int get defense {
+    return baseDefense + defenseBonus;
+  }
+
+  int get power {
+    return basePower + powerBonus;
+  }
+
+  int get defenseBonus {
+    return actor.equipment.defenseBonus;
+  }
+
+  int get powerBonus {
+    return actor.equipment.powerBonus;
+  }
 
   set hp(int value) {
     _hp = value.clamp(0, maxHp);
@@ -27,7 +43,8 @@ final class Fighter extends BaseComponent {
   }
 
   Fighter copy() {
-    return Fighter(hp: maxHp, defense: defense, power: power).._hp = _hp;
+    return Fighter(hp: maxHp, baseDefense: baseDefense, basePower: basePower)
+      .._hp = _hp;
   }
 
   int heal(int amount) {

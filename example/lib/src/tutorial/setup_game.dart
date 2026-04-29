@@ -30,5 +30,16 @@ Engine newGame(TcodRandom rng) {
     foreground: color.welcomeText,
   );
 
+  final dagger = entity_factories.dagger.copy();
+  final leatherArmor = entity_factories.leatherArmor.copy();
+  dagger.parent = player.inventory;
+  leatherArmor.parent = player.inventory;
+
+  player.inventory.items.add(dagger);
+  player.equipment.toggleEquip(dagger, addMessage: false);
+
+  player.inventory.items.add(leatherArmor);
+  player.equipment.toggleEquip(leatherArmor, addMessage: false);
+
   return engine;
 }

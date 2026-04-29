@@ -52,10 +52,10 @@
 - [x] `TcodMap.setProperties(x, y, {isTransparent, isWalkable})`
 - [x] `TcodMap.computeFov(originX, originY, {radius, lightWalls, algorithm})`
 - [x] `TcodMap.isInFov(x, y)`
-- [ ] `TcodPath.createFromMap(map, {diagonalCost})`
-- [ ] `TcodPath.compute(originX, originY, destinationX, destinationY)`
-- [ ] `TcodPath.walk()`
-- [ ] `TcodPath.isEmpty`
+- [x] `TcodPath.createFromMap(map, {diagonalCost})`
+- [x] `TcodPath.compute(originX, originY, destinationX, destinationY)`
+- [x] `TcodPath.walk()`
+- [x] `TcodPath.isEmpty`
 - [ ] `TcodRandom.create({seed, algorithm})`
 - [ ] `TcodRandom.nextInt(min, max)`
 - [ ] `TcodRandom.nextDouble(min, max)`
@@ -135,15 +135,14 @@
 - Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-6/
 
 - Нужные методы:
-  - [ ] `TcodPath.createFromMap`
-  - [ ] `TcodPath.compute`
-  - [ ] `TcodPath.walk`
-  - [ ] `TcodPath.isEmpty`
+  - [x] `TcodPath.createFromMap`
+  - [x] `TcodPath.compute`
+  - [x] `TcodPath.walk`
+  - [x] `TcodPath.isEmpty`
 - Результат:
-  - [ ] враги умеют идти к игроку;
-  - [ ] melee наносит урон;
-  - [ ] сущности умирают и меняют состояние;
-  - [ ] появляется базовый `message log`.
+  - [x] враги умеют идти к игроку;
+  - [x] melee наносит урон;
+  - [x] сущности умирают и меняют состояние;
 
 ### Part 7: интерфейс
 
@@ -156,10 +155,16 @@
   - [x] `TcodConsole.drawRect`
   - [x] `TcodConsole.drawFrame`
 - Результат:
-  - [ ] полоска HP;
-  - [ ] область сообщений;
-  - [ ] подписи под курсором мыши;
-  - [ ] простые UI-панели без ручной посимвольной отрисовки.
+  - [ ] вынести игровые цвета в отдельный tutorial-модуль;
+  - [ ] заменить текстовый HP на цветную полоску HP;
+  - [ ] уменьшить высоту карты, чтобы освободить нижнюю UI-область;
+  - [ ] добавить базовый `message log` с накоплением и стэкингом сообщений;
+  - [ ] выводить welcome-сообщение в `message log`;
+  - [ ] заменить `print` в атаке и смерти на цветные сообщения в `message log`;
+  - [ ] выводить `message log` в нижней UI-области;
+  - [ ] отслеживать позицию мыши в координатах тайлов;
+  - [ ] показывать имена видимых сущностей под курсором мыши;
+  - [ ] добавить экран истории сообщений, открываемый клавишей `v`, со скроллом.
 
 ### Part 8: предметы и инвентарь
 
@@ -170,9 +175,31 @@
   - [x] `TcodConsole.drawFrame`
   - [x] события клавиатуры.
 - Результат:
-  - [ ] подбирать предметы;
-  - [ ] открывать inventory screen;
-  - [ ] использовать и выбрасывать предметы.
+  - [ ] выполнить рефакторы после Part 7: `BaseAI` как action, `parent`
+        вместо прямой привязки компонента к entity, перенос item-parent в
+        `GameMap`/`Inventory`;
+  - [ ] расширить цвета для invalid/impossible/error/healing сообщений;
+  - [ ] добавить `Fighter.heal` и `Fighter.takeDamage`;
+  - [ ] добавить исключение `Impossible` и обработку невозможных действий без
+        траты хода игрока;
+  - [ ] игнорировать `Impossible` во время ходов AI;
+  - [ ] добавить `Consumable` и `HealingConsumable`;
+  - [ ] добавить `Item` и фабрику `healthPotion`;
+  - [ ] генерировать healing potions в комнатах через `maxItemsPerRoom`;
+  - [ ] добавить `Inventory` с capacity, списком items и drop-логикой;
+  - [ ] добавить inventory игроку и пустые inventory врагам;
+  - [ ] добавить `GameMap.items`;
+  - [ ] добавить `PickupAction` и подбор предметов клавишей `g`;
+  - [ ] добавить `ItemAction` для активации предметов;
+  - [ ] добавить `AskUserEventHandler` для временных режимов ввода;
+  - [ ] добавить inventory menu с выбором предмета по буквам `a-z`;
+  - [ ] открыть use menu клавишей `i`;
+  - [ ] открыть drop menu клавишей `d`;
+  - [ ] использовать healing potion и удалять его из inventory после успешного
+        применения;
+  - [ ] не расходовать healing potion и ход, если HP уже полный;
+  - [ ] убрать отдельный `EscapeAction`, если выход уже обрабатывается
+        event-handler'ами.
 
 ### Part 9: target selection и ranged items
 
@@ -181,11 +208,29 @@
 - Нужные методы:
   - [x] mouse events;
   - [x] `TcodConsole.drawFrame`;
-  - [ ] `TcodMap.isInFov`.
+  - [x] `TcodMap.isInFov`.
 - Результат:
-  - [ ] выбрать цель мышью;
-  - [ ] поддержать `single-target` и `area targeting`;
-  - [ ] запретить применение в невидимую область.
+  - [ ] расширить цвета для ranged/status эффектов;
+  - [ ] добавить `Entity.distance`;
+  - [ ] добавить `LightningDamageConsumable`;
+  - [ ] добавить `lightningScroll` и генерировать его вместо части healing
+        potions;
+  - [ ] добавить confirm keys для target selection;
+  - [ ] добавить `SelectIndexHandler` с курсором выбора клетки, управлением
+        клавиатурой/мышью и модификаторами скорости;
+  - [ ] добавить `LookHandler`, открываемый клавишей `/`;
+  - [ ] добавить `ConfusedEnemy`, который временно ходит случайно и потом
+        возвращает прежний AI;
+  - [ ] добавить `SingleRangedAttackHandler` для выбора одной цели;
+  - [ ] добавить `ConfusionConsumable`;
+  - [ ] добавить `confusionScroll` и генерировать его через item chances;
+  - [ ] запретить targeted scrolls по невидимой клетке, пустой клетке или
+        самому игроку, где это требуется оригиналом;
+  - [ ] добавить `AreaRangedAttackHandler` с подсветкой области действия;
+  - [ ] добавить `FireballDamageConsumable`;
+  - [ ] добавить `fireballScroll` и генерировать его через item chances;
+  - [ ] наносить fireball-урон всем actors в радиусе, включая игрока, и не
+        расходовать scroll, если целей нет.
 
 ### Part 10: save/load
 
@@ -194,33 +239,69 @@
 - Нужные методы:
   - прямых `tcod`-методов не требуется сверх уже имеющихся.
 - Результат:
-  - [ ] сохранить сериализуемое состояние игры;
-  - [ ] загрузить его обратно;
-  - [ ] иметь main menu с `new game` / `continue`.
+  - [ ] расширить цвета для main menu;
+  - [ ] добавить `QuitWithoutSaving`;
+  - [ ] добавить `BaseEventHandler` и `ActionOrHandler`, чтобы handlers могли
+        возвращать action или следующий handler;
+  - [ ] перевести input handlers на возврат нового handler вместо прямой
+        записи в `engine.eventHandler`;
+  - [ ] переносить переход в game-over handler в общий action handling после
+        смерти игрока;
+  - [ ] хранить активный handler в `main`, а не в `Engine`;
+  - [ ] убрать `eventHandler` из `Engine`;
+  - [ ] вынести создание новой игры в `setupGame.newGame`;
+  - [ ] добавить main menu с background image и пунктами `new game`,
+        `continue`, `quit`;
+  - [ ] запускать приложение с main menu вместо немедленного создания dungeon;
+  - [ ] добавить сохранение `Engine` в `savegame.sav`;
+  - [ ] сохранять игру при штатном выходе и unexpected exception, если активен
+        игровой handler;
+  - [ ] добавить `PopupMessage` для ошибок загрузки;
+  - [ ] добавить загрузку `savegame.sav` из main menu;
+  - [ ] показывать popup, если save отсутствует или не загрузился;
+  - [ ] при game over удалять `savegame.sav` и выходить без сохранения;
+  - [ ] добавить `*.sav` в `.gitignore`.
 
 ### Part 11: этажи и progression
 
 - Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-11/
 
 - Нужные методы:
-  - [ ] `TcodRandom.nextInt`;
+  - [x] `TcodRandom.nextInt`;
   - [x] text/frame helpers.
 - Результат:
-  - [ ] лестница на следующий этаж;
-  - [ ] реген/награда за спуск;
-  - [ ] XP и level up;
-  - [ ] `character screen`.
+  - [ ] добавить tile `downStairs` и хранить `downstairsLocation` на карте;
+  - [ ] размещать лестницу в последней комнате этажа;
+  - [ ] показывать текущий dungeon level в UI;
+  - [ ] добавить `GameWorld` с `currentFloor` и `generateFloor`;
+  - [ ] генерировать новый этаж через `GameWorld.generateFloor`;
+  - [ ] добавить `TakeStairsAction` и спуск по клавише `>`;
+  - [ ] лечить игрока на половину `maxHp` при спуске и писать сообщение;
+  - [ ] добавить `Level` component с `currentLevel`, XP, `xpGiven` и порогом следующего уровня;
+  - [ ] выдавать игроку XP за смерть врагов;
+  - [ ] добавить `LevelUpAction` и `LevelUpEventHandler`;
+  - [ ] выбирать бонус level up: Constitution, Strength или Agility;
+  - [ ] блокировать обычные действия, пока игрок не выбрал level-up бонус;
+  - [ ] добавить `CharacterScreenEventHandler` по клавише `c`;
+  - [ ] показывать в character screen level, XP, XP до следующего уровня, attack и defense.
 
 ### Part 12: scaling difficulty
 
 - Оригинал: https://rogueliketutorials.com/tutorials/tcod/v2/part-12/
 
 - Нужные методы:
-  - [ ] `TcodRandom.nextInt`
+  - [x] `TcodRandom.nextInt`.
 - Результат:
-  - [ ] рост числа и силы монстров по этажам;
-  - [ ] рост качества/числа предметов;
-  - [ ] `floor-based tables` для генерации.
+  - [ ] добавить `maxItemsByFloor` и `maxMonstersByFloor`;
+  - [ ] добавить helper для выбора максимального значения по текущему этажу;
+  - [ ] передавать в `placeEntities` номер этажа вместо фиксированных лимитов;
+  - [ ] убрать фиксированные `maxMonstersPerRoom` и `maxItemsPerRoom` из `GameWorld`/setup;
+  - [ ] добавить weighted tables `itemChances` и `enemyChances`;
+  - [ ] сделать helper weighted random selection для сущностей по этажу;
+  - [ ] генерировать monsters/items через weighted tables;
+  - [ ] постепенно повышать число монстров и предметов по этажам;
+  - [ ] постепенно открывать новые предметы по этажам;
+  - [ ] увеличивать шанс troll на глубоких этажах.
 
 ### Part 13: equipment
 
@@ -230,10 +311,25 @@
   - [x] `TcodConsole.print`
   - [x] `TcodConsole.drawFrame`
 - Результат:
-  - [ ] слоты оружия и брони;
-  - [ ] `equip`/`unequip`;
-  - [ ] бонусы к силе и защите;
-  - [ ] отображение экипировки в UI.
+  - [ ] добавить `EquipmentType` для weapon/armor;
+  - [ ] добавить `Equippable` component с `powerBonus`, `defenseBonus` и типом слота;
+  - [ ] добавить equippable variants: Dagger, Sword, Leather Armor, Chain Mail;
+  - [ ] сделать `Item` совместимым и с `Consumable`, и с `Equippable`;
+  - [ ] не активировать `ItemAction`, если у item нет consumable;
+  - [ ] добавить `Equipment` component со слотами weapon/armor;
+  - [ ] считать `powerBonus` и `defenseBonus` из экипированных предметов;
+  - [ ] добавить `itemIsEquipped`, `equipToSlot`, `unequipFromSlot` и `toggleEquip`;
+  - [ ] добавить `Equipment` component всем actor factories;
+  - [ ] заменить `Fighter.power/defense` на computed значения из base stat + equipment bonus;
+  - [ ] обновить level-up, чтобы он повышал `basePower`/`baseDefense`;
+  - [ ] добавить factories для dagger, sword, leather armor и chain mail;
+  - [ ] добавить sword и chain mail в floor-based `itemChances`;
+  - [ ] добавить `EquipAction`;
+  - [ ] в inventory menu показывать `(E)` рядом с экипированными предметами;
+  - [ ] при выборе equippable item из inventory выполнять equip/unequip;
+  - [ ] при drop экипированного предмета сначала unequip;
+  - [ ] выдавать игроку стартовые dagger и leather armor;
+  - [ ] экипировать стартовые предметы без сообщений в message log.
 
 ## Acceptance
 

@@ -9,8 +9,8 @@ import 'package:dart_tcod_example/src/tutorial/entity_factories.dart'
 import 'package:dart_tcod_example/src/tutorial/game_map.dart';
 import 'package:dart_tcod_example/src/tutorial/procgen.dart';
 
-const int tilesetColumns = 16;
-const int tilesetRows = 16;
+const int tilesetColumns = 32;
+const int tilesetRows = 8;
 const int screenWidth = 80;
 const int screenHeight = 50;
 const int mapWidth = 80;
@@ -21,7 +21,7 @@ const int maxRooms = 30;
 const int maxMonstersPerRoom = 2;
 const int maxItemsPerRoom = 2;
 const String tilesetRelativePath =
-    '../../libtcod/data/fonts/terminal8x8_gs_ro.png';
+    '../data/dejavu10x10_gs_tc.png';
 
 void main() {
   TcodTileset? tileset;
@@ -45,7 +45,7 @@ void main() {
       path: tilesetPath,
       columns: tilesetColumns,
       rows: tilesetRows,
-      charmap: TcodTilesetCharmap.cp437,
+      charmap: TcodTilesetCharmap.tcod,
     );
     context = TcodContext.create(
       options: TcodContextOptions(

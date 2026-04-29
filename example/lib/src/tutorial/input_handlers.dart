@@ -6,6 +6,8 @@ import 'engine.dart';
 import 'entity.dart';
 import 'exceptions.dart';
 import 'message_log.dart';
+import 'savegame.dart';
+import 'setup_game.dart' as setup_game;
 
 const moveKeys = <TcodScancode, ({int dx, int dy})>{
   // Arrow keys.
@@ -75,20 +77,189 @@ const modifierKeys = <TcodScancode>{
   TcodScancode.rAlt,
 };
 
-abstract base class EventHandler {
+sealed class ActionOrHandler {
+  const ActionOrHandler();
+}
+
+final class ActionResult extends ActionOrHandler {
+  const ActionResult(this.action);
+
+  final Action action;
+}
+
+final class HandlerResult extends ActionOrHandler {
+  const HandlerResult(this.handler);
+
+  final BaseEventHandler handler;
+}
+
+abstract base class BaseEventHandler {
+  const BaseEventHandler();
+
+  BaseEventHandler handleEvent(TcodContextEvent event) {
+    final state = dispatch(event);
+    if (state is HandlerResult) {
+      return state.handler;
+    }
+    if (state is ActionResult) {
+      throw StateError('$runtimeType can not handle actions.');
+    }
+    return this;
+  }
+
+  ActionOrHandler? dispatch(TcodContextEvent event) {
+    if (event is TcodQuitEvent) {
+      throw const ExitGame();
+    }
+    return null;
+  }
+
+  void onRender(TcodConsole console);
+}
+
+final class MainMenu extends BaseEventHandler {
+  const MainMenu({required this.backgroundImage, required this.rng});
+
+  final TcodImage backgroundImage;
+  final TcodRandom rng;
+
+  @override
+  ActionOrHandler? dispatch(TcodContextEvent event) {
+    final baseAction = super.dispatch(event);
+    if (baseAction != null) {
+      return baseAction;
+    }
+
+    if (event is! TcodKeyboardEvent || !event.isDown) {
+      return null;
+    }
+
+    return switch (event.scancodeValue) {
+      TcodScancode.n => HandlerResult(
+        MainGameEventHandler(setup_game.newGame(rng)),
+      ),
+      TcodScancode.c => _continueGame(),
+      TcodScancode.q || TcodScancode.escape => throw const ExitGame(),
+      _ => null,
+    };
+  }
+
+  ActionOrHandler _continueGame() {
+    try {
+      return HandlerResult(MainGameEventHandler(loadGame(rng)));
+    } catch (error) {
+      return HandlerResult(PopupMessage(this, 'Failed to load save:\n$error'));
+    }
+  }
+
+  @override
+  void onRender(TcodConsole console) {
+    backgroundImage.blitRect(
+      console,
+      x: 0,
+      y: 0,
+      width: console.width,
+      height: console.height,
+    );
+
+    console.print(
+      console.width ~/ 2,
+      console.height ~/ 2 - 4,
+      'TOMBS OF THE ANCIENT KINGS',
+      foreground: color.menuTitle,
+      alignment: TcodTextAlignment.center,
+    );
+    console.print(
+      console.width ~/ 2,
+      console.height - 2,
+      'By (Your name here)',
+      foreground: color.menuTitle,
+      alignment: TcodTextAlignment.center,
+    );
+
+    const menuWidth = 24;
+    final menuX = console.width ~/ 2 - menuWidth ~/ 2;
+    final menuY = console.height ~/ 2 - 2;
+    console.print(
+      menuX,
+      menuY,
+      '[N] Play a new game',
+      foreground: color.menuText,
+    );
+    console.print(
+      menuX,
+      menuY + 1,
+      '[C] Continue last game',
+      foreground: color.menuText,
+    );
+    console.print(menuX, menuY + 2, '[Q] Quit', foreground: color.menuText);
+  }
+}
+
+final class PopupMessage extends BaseEventHandler {
+  const PopupMessage(this.previousHandler, this.text);
+
+  final BaseEventHandler previousHandler;
+  final String text;
+
+  @override
+  ActionOrHandler? dispatch(TcodContextEvent event) {
+    final baseAction = super.dispatch(event);
+    if (baseAction != null) {
+      return baseAction;
+    }
+    if (event is TcodKeyboardEvent && event.isDown) {
+      return HandlerResult(previousHandler);
+    }
+    if (event is TcodMouseButtonEvent && event.isDown) {
+      return HandlerResult(previousHandler);
+    }
+    return null;
+  }
+
+  @override
+  void onRender(TcodConsole console) {
+    previousHandler.onRender(console);
+
+    const width = 60;
+    final lines = MessageLog.wrap(text, width - 4).toList();
+    final height = (lines.length + 4).clamp(5, console.height);
+    final x = (console.width - width) ~/ 2;
+    final y = (console.height - height) ~/ 2;
+
+    console.drawFrame(
+      x,
+      y,
+      width,
+      height,
+      foreground: color.white,
+      background: color.black,
+    );
+    for (var i = 0; i < lines.length && i < height - 2; i++) {
+      console.print(x + 2, y + 2 + i, lines[i], foreground: color.menuText);
+    }
+  }
+}
+
+abstract base class EventHandler extends BaseEventHandler {
   const EventHandler(this.engine);
 
   final Engine engine;
 
-  void handleEvent(TcodContextEvent event) {
-    handleEvents([event]);
-  }
-
-  void handleEvents(Iterable<TcodContextEvent> events) {
-    for (final event in events) {
-      updateMouseLocation(event);
-      handleAction(dispatch(event));
+  @override
+  BaseEventHandler handleEvent(TcodContextEvent event) {
+    updateMouseLocation(event);
+    final state = dispatch(event);
+    if (state is HandlerResult) {
+      return state.handler;
     }
+    if (state is ActionResult && handleAction(state.action)) {
+      if (!engine.player.isAlive) {
+        return GameOverEventHandler(engine);
+      }
+      return MainGameEventHandler(engine);
+    }
+    return this;
   }
 
   bool handleAction(Action? action) {
@@ -108,15 +279,9 @@ abstract base class EventHandler {
     return true;
   }
 
+  @override
   void onRender(TcodConsole console) {
     engine.render(console);
-  }
-
-  Action? dispatch(TcodContextEvent event) {
-    if (event is TcodQuitEvent) {
-      throw const ExitGame();
-    }
-    return null;
   }
 
   void updateMouseLocation(TcodContextEvent event) {
@@ -150,7 +315,7 @@ final class MainGameEventHandler extends EventHandler {
   const MainGameEventHandler(super.engine);
 
   @override
-  Action? dispatch(TcodContextEvent event) {
+  ActionOrHandler? dispatch(TcodContextEvent event) {
     final player = engine.player;
     final baseAction = super.dispatch(event);
     if (baseAction != null) {
@@ -164,7 +329,7 @@ final class MainGameEventHandler extends EventHandler {
     };
   }
 
-  Action? _dispatchKeydown(Actor player, TcodScancode? scancode) {
+  ActionOrHandler? _dispatchKeydown(Actor player, TcodScancode? scancode) {
     if (scancode == null) {
       return null;
     }
@@ -173,30 +338,26 @@ final class MainGameEventHandler extends EventHandler {
       throw const ExitGame();
     }
     if (scancode == TcodScancode.v) {
-      engine.eventHandler = HistoryViewer(engine);
-      return null;
+      return HandlerResult(HistoryViewer(engine));
     }
     if (scancode == TcodScancode.slash) {
-      engine.eventHandler = LookHandler(engine);
-      return null;
+      return HandlerResult(LookHandler(engine));
     }
     if (scancode == TcodScancode.g) {
-      return PickupAction(player);
+      return ActionResult(PickupAction(player));
     }
     if (scancode == TcodScancode.i) {
-      engine.eventHandler = InventoryActivateHandler(engine);
-      return null;
+      return HandlerResult(InventoryActivateHandler(engine));
     }
     if (scancode == TcodScancode.d) {
-      engine.eventHandler = InventoryDropHandler(engine);
-      return null;
+      return HandlerResult(InventoryDropHandler(engine));
     }
     final move = moveKeys[scancode];
     if (move != null) {
-      return BumpAction(player, move.dx, move.dy);
+      return ActionResult(BumpAction(player, move.dx, move.dy));
     }
     if (waitKeys.contains(scancode)) {
-      return WaitAction(player);
+      return ActionResult(WaitAction(player));
     }
 
     return null;
@@ -207,7 +368,11 @@ final class GameOverEventHandler extends EventHandler {
   const GameOverEventHandler(super.engine);
 
   @override
-  Action? dispatch(TcodContextEvent event) {
+  ActionOrHandler? dispatch(TcodContextEvent event) {
+    if (event is TcodQuitEvent) {
+      throw const QuitWithoutSaving();
+    }
+
     final baseAction = super.dispatch(event);
     if (baseAction != null) {
       return baseAction;
@@ -215,7 +380,7 @@ final class GameOverEventHandler extends EventHandler {
 
     return switch (event) {
       TcodKeyboardEvent(isDown: true, scancodeValue: TcodScancode.escape) =>
-        throw const ExitGame(),
+        throw const QuitWithoutSaving(),
       _ => null,
     };
   }
@@ -225,18 +390,23 @@ base class AskUserEventHandler extends EventHandler {
   const AskUserEventHandler(super.engine);
 
   @override
-  bool handleAction(Action? action) {
-    if (super.handleAction(action)) {
-      if (engine.player.isAlive) {
-        engine.eventHandler = MainGameEventHandler(engine);
-      }
-      return true;
+  BaseEventHandler handleEvent(TcodContextEvent event) {
+    updateMouseLocation(event);
+    final state = dispatch(event);
+    if (state is HandlerResult) {
+      return state.handler;
     }
-    return false;
+    if (state is ActionResult && handleAction(state.action)) {
+      if (!engine.player.isAlive) {
+        return GameOverEventHandler(engine);
+      }
+      return MainGameEventHandler(engine);
+    }
+    return this;
   }
 
   @override
-  Action? dispatch(TcodContextEvent event) {
+  ActionOrHandler? dispatch(TcodContextEvent event) {
     final baseAction = super.dispatch(event);
     if (baseAction != null) {
       return baseAction;
@@ -250,7 +420,7 @@ base class AskUserEventHandler extends EventHandler {
     };
   }
 
-  Action? _dispatchKeydown(TcodScancode? scancode) {
+  ActionOrHandler? _dispatchKeydown(TcodScancode? scancode) {
     if (scancode != null && modifierKeys.contains(scancode)) {
       return null;
     }
@@ -258,9 +428,8 @@ base class AskUserEventHandler extends EventHandler {
     return onExit();
   }
 
-  Action? onExit() {
-    engine.eventHandler = MainGameEventHandler(engine);
-    return null;
+  ActionOrHandler? onExit() {
+    return HandlerResult(MainGameEventHandler(engine));
   }
 }
 
@@ -301,7 +470,7 @@ abstract base class InventoryEventHandler extends AskUserEventHandler {
   }
 
   @override
-  Action? dispatch(TcodContextEvent event) {
+  ActionOrHandler? dispatch(TcodContextEvent event) {
     if (event is TcodQuitEvent) {
       throw const ExitGame();
     }
@@ -346,7 +515,7 @@ abstract base class InventoryEventHandler extends AskUserEventHandler {
     return null;
   }
 
-  Action? onItemSelected(Item item);
+  ActionOrHandler? onItemSelected(Item item);
 }
 
 final class InventoryActivateHandler extends InventoryEventHandler {
@@ -356,7 +525,7 @@ final class InventoryActivateHandler extends InventoryEventHandler {
   String get title => 'Select an item to use';
 
   @override
-  Action? onItemSelected(Item item) {
+  ActionOrHandler? onItemSelected(Item item) {
     return item.consumable.getAction(engine.player);
   }
 }
@@ -368,8 +537,8 @@ final class InventoryDropHandler extends InventoryEventHandler {
   String get title => 'Select an item to drop';
 
   @override
-  Action? onItemSelected(Item item) {
-    return DropItem(engine.player, item);
+  ActionOrHandler? onItemSelected(Item item) {
+    return ActionResult(DropItem(engine.player, item));
   }
 }
 
@@ -407,7 +576,7 @@ base class SelectIndexHandler extends AskUserEventHandler {
   }
 
   @override
-  Action? dispatch(TcodContextEvent event) {
+  ActionOrHandler? dispatch(TcodContextEvent event) {
     if (event is TcodQuitEvent) {
       throw const ExitGame();
     }
@@ -463,7 +632,7 @@ base class SelectIndexHandler extends AskUserEventHandler {
     return onExit();
   }
 
-  Action? onIndexSelected(({int x, int y}) xy) {
+  ActionOrHandler? onIndexSelected(({int x, int y}) xy) {
     return null;
   }
 }
@@ -472,7 +641,7 @@ final class LookHandler extends SelectIndexHandler {
   LookHandler(super.engine);
 
   @override
-  Action? onIndexSelected(({int x, int y}) xy) {
+  ActionOrHandler? onIndexSelected(({int x, int y}) xy) {
     return onExit();
   }
 }
@@ -480,10 +649,10 @@ final class LookHandler extends SelectIndexHandler {
 final class SingleRangedAttackHandler extends SelectIndexHandler {
   SingleRangedAttackHandler(super.engine, {required this.callback});
 
-  final Action? Function(({int x, int y}) xy) callback;
+  final ActionOrHandler? Function(({int x, int y}) xy) callback;
 
   @override
-  Action? onIndexSelected(({int x, int y}) xy) {
+  ActionOrHandler? onIndexSelected(({int x, int y}) xy) {
     return callback(xy);
   }
 }
@@ -496,7 +665,7 @@ final class AreaRangedAttackHandler extends SelectIndexHandler {
   });
 
   final int radius;
-  final Action? Function(({int x, int y}) xy) callback;
+  final ActionOrHandler? Function(({int x, int y}) xy) callback;
 
   @override
   void onRender(TcodConsole console) {
@@ -523,7 +692,7 @@ final class AreaRangedAttackHandler extends SelectIndexHandler {
   }
 
   @override
-  Action? onIndexSelected(({int x, int y}) xy) {
+  ActionOrHandler? onIndexSelected(({int x, int y}) xy) {
     return callback(xy);
   }
 }
@@ -559,15 +728,14 @@ final class HistoryViewer extends EventHandler {
   }
 
   @override
-  Action? dispatch(TcodContextEvent event) {
+  ActionOrHandler? dispatch(TcodContextEvent event) {
     if (event is! TcodKeyboardEvent || !event.isDown) {
       return super.dispatch(event);
     }
 
     final scancode = event.scancodeValue;
     if (scancode == null || logLength == 0) {
-      engine.eventHandler = MainGameEventHandler(engine);
-      return null;
+      return HandlerResult(MainGameEventHandler(engine));
     }
 
     final adjust = cursorYKeys[scancode];
@@ -584,7 +752,7 @@ final class HistoryViewer extends EventHandler {
     } else if (scancode == TcodScancode.end) {
       cursor = logLength - 1;
     } else {
-      engine.eventHandler = MainGameEventHandler(engine);
+      return HandlerResult(MainGameEventHandler(engine));
     }
 
     return null;

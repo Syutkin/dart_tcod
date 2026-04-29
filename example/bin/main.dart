@@ -2,41 +2,41 @@ import 'dart:io';
 
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod_example/src/tutorial/actions.dart';
-import 'package:dart_tcod_example/src/tutorial/color.dart' as color;
-import 'package:dart_tcod_example/src/tutorial/engine.dart';
-import 'package:dart_tcod_example/src/tutorial/entity_factories.dart'
-    as entity_factories;
-import 'package:dart_tcod_example/src/tutorial/game_map.dart';
-import 'package:dart_tcod_example/src/tutorial/procgen.dart';
+import 'package:dart_tcod_example/src/tutorial/exceptions.dart';
+import 'package:dart_tcod_example/src/tutorial/input_handlers.dart';
+import 'package:dart_tcod_example/src/tutorial/savegame.dart';
 
 const int tilesetColumns = 32;
 const int tilesetRows = 8;
 const int screenWidth = 80;
 const int screenHeight = 50;
-const int mapWidth = 80;
-const int mapHeight = 43;
-const int roomMaxSize = 10;
-const int roomMinSize = 6;
-const int maxRooms = 30;
-const int maxMonstersPerRoom = 2;
-const int maxItemsPerRoom = 2;
-const String tilesetRelativePath =
-    '../data/dejavu10x10_gs_tc.png';
+const String tilesetRelativePath = '../data/dejavu10x10_gs_tc.png';
+const String menuBackgroundRelativePath = '../data/menu_background.png';
 
 void main() {
   TcodTileset? tileset;
   TcodContext? context;
   TcodConsole? rootConsole;
   TcodRandom? rng;
-  GameMap? gameMap;
+  TcodImage? menuBackground;
+  BaseEventHandler? handler;
 
   try {
     final tilesetPath = Platform.script
         .resolve(tilesetRelativePath)
         .toFilePath(windows: Platform.isWindows);
+    final menuBackgroundPath = Platform.script
+        .resolve(menuBackgroundRelativePath)
+        .toFilePath(windows: Platform.isWindows);
     if (!File(tilesetPath).existsSync()) {
       stderr.writeln('Could not find the tileset PNG.');
       stderr.writeln('Expected repo-local file: $tilesetPath');
+      exitCode = 1;
+      return;
+    }
+    if (!File(menuBackgroundPath).existsSync()) {
+      stderr.writeln('Could not find the menu background PNG.');
+      stderr.writeln('Expected repo-local file: $menuBackgroundPath');
       exitCode = 1;
       return;
     }
@@ -57,30 +57,12 @@ void main() {
     );
     rootConsole = TcodConsole.create(width: screenWidth, height: screenHeight);
     rng = TcodRandom.create();
-
-    final player = entity_factories.player.copy();
-    final engine = Engine(player: player, rng: rng);
-    gameMap = generateDungeon(
-      maxRooms: maxRooms,
-      roomMinSize: roomMinSize,
-      roomMaxSize: roomMaxSize,
-      mapWidth: mapWidth,
-      mapHeight: mapHeight,
-      maxMonstersPerRoom: maxMonstersPerRoom,
-      maxItemsPerRoom: maxItemsPerRoom,
-      engine: engine,
-      rng: rng,
-    );
-    engine.gameMap = gameMap;
-    engine.updateFov();
-    engine.messageLog.addMessage(
-      'Hello and welcome, adventurer, to yet another dungeon!',
-      foreground: color.welcomeText,
-    );
+    menuBackground = TcodImage.load(menuBackgroundPath);
+    handler = MainMenu(backgroundImage: menuBackground, rng: rng);
 
     while (true) {
       rootConsole.clear();
-      engine.eventHandler.onRender(rootConsole);
+      handler!.onRender(rootConsole);
       context.present(rootConsole);
 
       final event = context.waitForEvent();
@@ -88,19 +70,22 @@ void main() {
         continue;
       }
       try {
-        engine.eventHandler.handleEvent(event);
+        handler = handler.handleEvent(event);
+      } on QuitWithoutSaving {
+        rethrow;
       } on ExitGame {
         rethrow;
       } catch (error, stackTrace) {
         stderr.writeln(error);
         stderr.writeln(stackTrace);
-        engine.messageLog.addMessage(
-          '$error\n$stackTrace',
-          foreground: color.error,
-        );
+        _saveLiveGame(handler);
+        rethrow;
       }
     }
+  } on QuitWithoutSaving {
+    deleteSaveGame();
   } on ExitGame {
+    _saveLiveGame(handler);
     // Exit cleanly when the tutorial's escape action requests shutdown.
   } on TcodLoadException catch (error) {
     stderr.writeln('Failed to load libtcod.');
@@ -113,11 +98,29 @@ void main() {
     stderr.writeln('Failed to render the frame.');
     stderr.writeln(error);
     exitCode = 1;
+  } catch (error, stackTrace) {
+    stderr.writeln(error);
+    stderr.writeln(stackTrace);
+    _saveLiveGame(handler);
+    exitCode = 1;
   } finally {
-    gameMap?.dispose();
+    _disposeHandlerGame(handler);
+    menuBackground?.dispose();
     rootConsole?.dispose();
     context?.dispose();
     tileset?.dispose();
     rng?.dispose();
+  }
+}
+
+void _saveLiveGame(BaseEventHandler? handler) {
+  if (handler is EventHandler && handler.engine.player.isAlive) {
+    saveGame(handler.engine);
+  }
+}
+
+void _disposeHandlerGame(BaseEventHandler? handler) {
+  if (handler is EventHandler) {
+    handler.engine.gameMap.dispose();
   }
 }

@@ -3,16 +3,12 @@ import 'package:dart_tcod/dart_tcod.dart';
 import 'entity.dart';
 import 'exceptions.dart';
 import 'game_map.dart';
-import 'input_handlers.dart';
 import 'message_log.dart';
 import 'render_functions.dart';
 
 final class Engine {
-  Engine({required this.player, required this.rng}) {
-    eventHandler = MainGameEventHandler(this);
-  }
+  Engine({required this.player, required this.rng});
 
-  late EventHandler eventHandler;
   late GameMap gameMap;
   final MessageLog messageLog = MessageLog();
   ({int x, int y}) mouseLocation = (x: 0, y: 0);
@@ -27,10 +23,6 @@ final class Engine {
         // Ignore impossible action exceptions from AI.
       }
     }
-  }
-
-  void switchToGameOver() {
-    eventHandler = GameOverEventHandler(this);
   }
 
   void updateFov() {

@@ -21,3 +21,6 @@ const statusEffectApplied = TcodColor(r: 0x3f, g: 0xff, b: 0x3f);
 const barText = white;
 const barFilled = TcodColor(r: 0x00, g: 0x60, b: 0x00);
 const barEmpty = TcodColor(r: 0x40, g: 0x10, b: 0x10);
+
+const menuTitle = TcodColor(r: 0xff, g: 0xff, b: 0x3f);
+const menuText = white;

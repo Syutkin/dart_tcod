@@ -10,8 +10,8 @@ import 'inventory.dart';
 abstract base class Consumable extends BaseComponent {
   Item get item => parent as Item;
 
-  actions.Action? getAction(Actor consumer) {
-    return actions.ItemAction(consumer, item);
+  ActionOrHandler? getAction(Actor consumer) {
+    return ActionResult(actions.ItemAction(consumer, item));
   }
 
   void activate(actions.ItemAction action);
@@ -103,17 +103,19 @@ final class ConfusionConsumable extends Consumable {
   final int numberOfTurns;
 
   @override
-  actions.Action? getAction(Actor consumer) {
+  ActionOrHandler? getAction(Actor consumer) {
     engine.messageLog.addMessage(
       'Select a target location.',
       foreground: color.needsTarget,
     );
-    engine.eventHandler = SingleRangedAttackHandler(
-      engine,
-      callback: (targetLocation) =>
+    return HandlerResult(
+      SingleRangedAttackHandler(
+        engine,
+        callback: (targetLocation) => ActionResult(
           actions.ItemAction(consumer, item, targetLocation: targetLocation),
+        ),
+      ),
     );
-    return null;
   }
 
   @override
@@ -162,18 +164,20 @@ final class FireballDamageConsumable extends Consumable {
   final int radius;
 
   @override
-  actions.Action? getAction(Actor consumer) {
+  ActionOrHandler? getAction(Actor consumer) {
     engine.messageLog.addMessage(
       'Select a target location.',
       foreground: color.needsTarget,
     );
-    engine.eventHandler = AreaRangedAttackHandler(
-      engine,
-      radius: radius,
-      callback: (targetLocation) =>
+    return HandlerResult(
+      AreaRangedAttackHandler(
+        engine,
+        radius: radius,
+        callback: (targetLocation) => ActionResult(
           actions.ItemAction(consumer, item, targetLocation: targetLocation),
+        ),
+      ),
     );
-    return null;
   }
 
   @override

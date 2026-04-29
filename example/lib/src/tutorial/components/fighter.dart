@@ -10,10 +10,10 @@ final class Fighter extends BaseComponent {
     : maxHp = hp,
       _hp = hp;
 
-  final int maxHp;
+  int maxHp;
   int _hp;
-  final int defense;
-  final int power;
+  int defense;
+  int power;
 
   int get hp => _hp;
 
@@ -53,7 +53,6 @@ final class Fighter extends BaseComponent {
     if (engine.player == actor) {
       deathMessage = 'You died!';
       deathMessageColor = color.playerDie;
-      engine.switchToGameOver();
     } else {
       deathMessage = '${actor.name} is dead!';
       deathMessageColor = color.enemyDie;

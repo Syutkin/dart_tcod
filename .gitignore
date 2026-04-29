@@ -8,3 +8,6 @@ pubspec.lock
 
 # Test coverage artifacts
 coverage/
+
+# Tutorial save files
+*.sav

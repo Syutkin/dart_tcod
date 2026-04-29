@@ -239,28 +239,28 @@
 - Нужные методы:
   - прямых `tcod`-методов не требуется сверх уже имеющихся.
 - Результат:
-  - [ ] расширить цвета для main menu;
-  - [ ] добавить `QuitWithoutSaving`;
-  - [ ] добавить `BaseEventHandler` и `ActionOrHandler`, чтобы handlers могли
+  - [x] расширить цвета для main menu;
+  - [x] добавить `QuitWithoutSaving`;
+  - [x] добавить `BaseEventHandler` и `ActionOrHandler`, чтобы handlers могли
         возвращать action или следующий handler;
-  - [ ] перевести input handlers на возврат нового handler вместо прямой
+  - [x] перевести input handlers на возврат нового handler вместо прямой
         записи в `engine.eventHandler`;
-  - [ ] переносить переход в game-over handler в общий action handling после
+  - [x] переносить переход в game-over handler в общий action handling после
         смерти игрока;
-  - [ ] хранить активный handler в `main`, а не в `Engine`;
-  - [ ] убрать `eventHandler` из `Engine`;
-  - [ ] вынести создание новой игры в `setupGame.newGame`;
-  - [ ] добавить main menu с background image и пунктами `new game`,
+  - [x] хранить активный handler в `main`, а не в `Engine`;
+  - [x] убрать `eventHandler` из `Engine`;
+  - [x] вынести создание новой игры в `setup_game.newGame`;
+  - [x] добавить main menu с background image и пунктами `new game`,
         `continue`, `quit`;
-  - [ ] запускать приложение с main menu вместо немедленного создания dungeon;
-  - [ ] добавить сохранение `Engine` в `savegame.sav`;
-  - [ ] сохранять игру при штатном выходе и unexpected exception, если активен
+  - [x] запускать приложение с main menu вместо немедленного создания dungeon;
+  - [x] добавить сохранение `Engine` в `savegame.sav`;
+  - [x] сохранять игру при штатном выходе и unexpected exception, если активен
         игровой handler;
-  - [ ] добавить `PopupMessage` для ошибок загрузки;
-  - [ ] добавить загрузку `savegame.sav` из main menu;
-  - [ ] показывать popup, если save отсутствует или не загрузился;
-  - [ ] при game over удалять `savegame.sav` и выходить без сохранения;
-  - [ ] добавить `*.sav` в `.gitignore`.
+  - [x] добавить `PopupMessage` для ошибок загрузки;
+  - [x] добавить загрузку `savegame.sav` из main menu;
+  - [x] показывать popup, если save отсутствует или не загрузился;
+  - [x] при game over удалять `savegame.sav` и выходить без сохранения;
+  - [x] добавить `*.sav` в `.gitignore`.
 
 ### Part 11: этажи и progression
 

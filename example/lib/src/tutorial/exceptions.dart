@@ -8,3 +8,7 @@ final class Impossible implements Exception {
     return message;
   }
 }
+
+final class QuitWithoutSaving implements Exception {
+  const QuitWithoutSaving();
+}

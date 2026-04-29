@@ -6,7 +6,6 @@ import 'package:dart_tcod_example/src/tutorial/engine.dart';
 import 'package:dart_tcod_example/src/tutorial/entity_factories.dart'
     as entity_factories;
 import 'package:dart_tcod_example/src/tutorial/game_map.dart';
-import 'package:dart_tcod_example/src/tutorial/input_handlers.dart';
 import 'package:dart_tcod_example/src/tutorial/procgen.dart';
 
 const int tilesetColumns = 16;
@@ -57,8 +56,8 @@ void main() {
     rootConsole = TcodConsole.create(width: screenWidth, height: screenHeight);
     rng = TcodRandom.create();
 
-    const eventHandler = EventHandler();
     final player = entity_factories.player.copy();
+    final engine = Engine(player: player);
     gameMap = generateDungeon(
       maxRooms: maxRooms,
       roomMinSize: roomMinSize,
@@ -66,14 +65,11 @@ void main() {
       mapWidth: mapWidth,
       mapHeight: mapHeight,
       maxMonstersPerRoom: maxMonstersPerRoom,
-      player: player,
+      engine: engine,
       rng: rng,
     );
-    final engine = Engine(
-      eventHandler: eventHandler,
-      gameMap: gameMap,
-      player: player,
-    );
+    engine.gameMap = gameMap;
+    engine.updateFov();
 
     while (true) {
       engine.render(rootConsole, context);
@@ -81,7 +77,7 @@ void main() {
       if (event == null) {
         continue;
       }
-      engine.handleEvents([event]);
+      engine.eventHandler.handleEvent(event);
     }
   } on ExitGame {
     // Exit cleanly when the tutorial's escape action requests shutdown.

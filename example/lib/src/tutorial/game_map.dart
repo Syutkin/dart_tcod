@@ -1,21 +1,30 @@
 import 'package:dart_tcod/dart_tcod.dart';
 
+import 'engine.dart';
 import 'entity.dart';
 import 'tile_types.dart' as tile_types;
 
 final class GameMap {
-  GameMap(this.width, this.height, {Iterable<Entity> entities = const []})
-    : tiles = List.generate(
-        width,
-        (_) => List.generate(height, (_) => tile_types.wall),
-      ),
-      entities = Set.of(entities),
-      visible = List.generate(width, (_) => List.filled(height, false)),
-      explored = List.generate(width, (_) => List.filled(height, false)),
-      _fovMap = TcodMap.create(width: width, height: height) {
+  GameMap(
+    this.engine,
+    this.width,
+    this.height, {
+    Iterable<Entity> entities = const [],
+  }) : tiles = List.generate(
+         width,
+         (_) => List.generate(height, (_) => tile_types.wall),
+       ),
+       entities = <Entity>{},
+       visible = List.generate(width, (_) => List.filled(height, false)),
+       explored = List.generate(width, (_) => List.filled(height, false)),
+       _fovMap = TcodMap.create(width: width, height: height) {
     _fovMap.clear(transparent: false, walkable: false);
+    for (final entity in entities) {
+      entity.place(entity.x, entity.y, gameMap: this);
+    }
   }
 
+  final Engine engine;
   final int width;
   final int height;
   final List<List<tile_types.Tile>> tiles;

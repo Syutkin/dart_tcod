@@ -1,41 +1,49 @@
 import 'engine.dart';
 import 'entity.dart';
 
-abstract interface class Action {
-  void perform(Engine engine, Entity entity);
+abstract base class Action {
+  const Action(this.entity);
+
+  final Entity entity;
+
+  Engine get engine => entity.gameMap.engine;
+
+  void perform();
 }
 
 final class ExitGame implements Exception {
   const ExitGame();
 }
 
-final class EscapeAction implements Action {
-  const EscapeAction();
+final class EscapeAction extends Action {
+  const EscapeAction(super.entity);
 
   @override
-  void perform(Engine engine, Entity entity) {
+  void perform() {
     throw const ExitGame();
   }
 }
 
-abstract base class ActionWithDirection implements Action {
-  const ActionWithDirection(this.dx, this.dy);
+abstract base class ActionWithDirection extends Action {
+  const ActionWithDirection(super.entity, this.dx, this.dy);
 
   final int dx;
   final int dy;
+
+  ({int x, int y}) get destination => (x: entity.x + dx, y: entity.y + dy);
+
+  Entity? get blockingEntity {
+    final (:x, :y) = destination;
+    return engine.gameMap.getBlockingEntityAtLocation(x, y);
+  }
 }
 
 final class MeleeAction extends ActionWithDirection {
-  const MeleeAction(super.dx, super.dy);
+  const MeleeAction(super.entity, super.dx, super.dy);
 
   @override
-  void perform(Engine engine, Entity entity) {
-    final destinationX = entity.x + dx;
-    final destinationY = entity.y + dy;
-    final target = engine.gameMap.getBlockingEntityAtLocation(
-      destinationX,
-      destinationY,
-    );
+  void perform() {
+    final target = blockingEntity;
     if (target == null) {
       return;
     }
@@ -45,24 +53,19 @@ final class MeleeAction extends ActionWithDirection {
 }
 
 final class MovementAction extends ActionWithDirection {
-  const MovementAction(super.dx, super.dy);
+  const MovementAction(super.entity, super.dx, super.dy);
 
   @override
-  void perform(Engine engine, Entity entity) {
-    final destinationX = entity.x + dx;
-    final destinationY = entity.y + dy;
+  void perform() {
+    final (:x, :y) = destination;
 
-    if (!engine.gameMap.inBounds(destinationX, destinationY)) {
+    if (!engine.gameMap.inBounds(x, y)) {
       return;
     }
-    if (!engine.gameMap.tiles[destinationX][destinationY].walkable) {
+    if (!engine.gameMap.tiles[x][y].walkable) {
       return;
     }
-    if (engine.gameMap.getBlockingEntityAtLocation(
-          destinationX,
-          destinationY,
-        ) !=
-        null) {
+    if (blockingEntity != null) {
       return;
     }
 
@@ -71,21 +74,14 @@ final class MovementAction extends ActionWithDirection {
 }
 
 final class BumpAction extends ActionWithDirection {
-  const BumpAction(super.dx, super.dy);
+  const BumpAction(super.entity, super.dx, super.dy);
 
   @override
-  void perform(Engine engine, Entity entity) {
-    final destinationX = entity.x + dx;
-    final destinationY = entity.y + dy;
-
-    if (engine.gameMap.getBlockingEntityAtLocation(
-          destinationX,
-          destinationY,
-        ) !=
-        null) {
-      return MeleeAction(dx, dy).perform(engine, entity);
+  void perform() {
+    if (blockingEntity != null) {
+      return MeleeAction(entity, dx, dy).perform();
     }
 
-    return MovementAction(dx, dy).perform(engine, entity);
+    return MovementAction(entity, dx, dy).perform();
   }
 }

@@ -1,7 +1,7 @@
 import 'package:dart_tcod/dart_tcod.dart';
 
-import 'entity.dart';
 import 'entity_factories.dart' as entity_factories;
+import 'engine.dart';
 import 'game_map.dart';
 import 'tile_types.dart' as tile_types;
 
@@ -83,10 +83,11 @@ GameMap generateDungeon({
   required int mapWidth,
   required int mapHeight,
   required int maxMonstersPerRoom,
-  required Entity player,
+  required Engine engine,
   required TcodRandom rng,
 }) {
-  final dungeon = GameMap(mapWidth, mapHeight, entities: [player]);
+  final player = engine.player;
+  final dungeon = GameMap(engine, mapWidth, mapHeight, entities: [player]);
   final rooms = <RectangularRoom>[];
 
   for (var r = 0; r < maxRooms; r++) {
@@ -111,8 +112,7 @@ GameMap generateDungeon({
     if (rooms.isEmpty) {
       // The first room is where the player starts.
       final center = newRoom.center;
-      player.x = center.x;
-      player.y = center.y;
+      player.place(center.x, center.y, gameMap: dungeon);
     } else {
       // Dig out a tunnel between this room and the previous one.
       for (final point in tunnelBetween(

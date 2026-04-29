@@ -8,7 +8,12 @@ const enemyAtk = TcodColor(r: 0xff, g: 0xc0, b: 0xc0);
 const playerDie = TcodColor(r: 0xff, g: 0x30, b: 0x30);
 const enemyDie = TcodColor(r: 0xff, g: 0xa0, b: 0x30);
 
+const invalid = TcodColor(r: 0xff, g: 0xff, b: 0x00);
+const impossible = TcodColor(r: 0x80, g: 0x80, b: 0x80);
+const error = TcodColor(r: 0xff, g: 0x40, b: 0x40);
+
 const welcomeText = TcodColor(r: 0x20, g: 0xa0, b: 0xff);
+const healthRecovered = TcodColor(r: 0x00, g: 0xff, b: 0x00);
 
 const barText = white;
 const barFilled = TcodColor(r: 0x00, g: 0x60, b: 0x00);

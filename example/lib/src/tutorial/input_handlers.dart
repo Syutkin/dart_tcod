@@ -1,8 +1,10 @@
 import 'package:dart_tcod/dart_tcod.dart';
 
 import 'actions.dart';
+import 'color.dart' as color;
 import 'engine.dart';
 import 'entity.dart';
+import 'exceptions.dart';
 import 'message_log.dart';
 
 const moveKeys = <TcodScancode, ({int dx, int dy})>{
@@ -59,6 +61,15 @@ const cursorYKeys = <TcodScancode, int>{
 const tilePixelWidth = 8;
 const tilePixelHeight = 8;
 
+const modifierKeys = <TcodScancode>{
+  TcodScancode.lShift,
+  TcodScancode.rShift,
+  TcodScancode.lCtrl,
+  TcodScancode.rCtrl,
+  TcodScancode.lAlt,
+  TcodScancode.rAlt,
+};
+
 abstract base class EventHandler {
   const EventHandler(this.engine);
 
@@ -75,8 +86,21 @@ abstract base class EventHandler {
     }
   }
 
-  void handleAction(Action? action) {
-    action?.perform();
+  bool handleAction(Action? action) {
+    if (action == null) {
+      return false;
+    }
+
+    try {
+      action.perform();
+    } on Impossible catch (error) {
+      engine.messageLog.addMessage(error.message, foreground: color.impossible);
+      return false;
+    }
+
+    engine.handleEnemyTurns();
+    engine.updateFov();
+    return true;
   }
 
   void onRender(TcodConsole console) {
@@ -84,10 +108,10 @@ abstract base class EventHandler {
   }
 
   Action? dispatch(TcodContextEvent event) {
-    return switch (event) {
-      TcodQuitEvent() => EscapeAction(engine.player),
-      _ => null,
-    };
+    if (event is TcodQuitEvent) {
+      throw const ExitGame();
+    }
+    return null;
   }
 
   void updateMouseLocation(TcodContextEvent event) {
@@ -105,17 +129,6 @@ abstract base class EventHandler {
 
 final class MainGameEventHandler extends EventHandler {
   const MainGameEventHandler(super.engine);
-
-  @override
-  void handleAction(Action? action) {
-    if (action == null) {
-      return;
-    }
-
-    action.perform();
-    engine.handleEnemyTurns();
-    engine.updateFov();
-  }
 
   @override
   Action? dispatch(TcodContextEvent event) {
@@ -137,19 +150,30 @@ final class MainGameEventHandler extends EventHandler {
       return null;
     }
 
+    if (scancode == TcodScancode.escape) {
+      throw const ExitGame();
+    }
+    if (scancode == TcodScancode.v) {
+      engine.eventHandler = HistoryViewer(engine);
+      return null;
+    }
+    if (scancode == TcodScancode.g) {
+      return PickupAction(player);
+    }
+    if (scancode == TcodScancode.i) {
+      engine.eventHandler = InventoryActivateHandler(engine);
+      return null;
+    }
+    if (scancode == TcodScancode.d) {
+      engine.eventHandler = InventoryDropHandler(engine);
+      return null;
+    }
     final move = moveKeys[scancode];
     if (move != null) {
       return BumpAction(player, move.dx, move.dy);
     }
     if (waitKeys.contains(scancode)) {
       return WaitAction(player);
-    }
-    if (scancode == TcodScancode.escape) {
-      return EscapeAction(player);
-    }
-    if (scancode == TcodScancode.v) {
-      engine.eventHandler = HistoryViewer(engine);
-      return null;
     }
 
     return null;
@@ -168,9 +192,161 @@ final class GameOverEventHandler extends EventHandler {
 
     return switch (event) {
       TcodKeyboardEvent(isDown: true, scancodeValue: TcodScancode.escape) =>
-        EscapeAction(engine.player),
+        throw const ExitGame(),
       _ => null,
     };
+  }
+}
+
+base class AskUserEventHandler extends EventHandler {
+  const AskUserEventHandler(super.engine);
+
+  @override
+  bool handleAction(Action? action) {
+    if (super.handleAction(action)) {
+      if (engine.player.isAlive) {
+        engine.eventHandler = MainGameEventHandler(engine);
+      }
+      return true;
+    }
+    return false;
+  }
+
+  @override
+  Action? dispatch(TcodContextEvent event) {
+    final baseAction = super.dispatch(event);
+    if (baseAction != null) {
+      return baseAction;
+    }
+
+    return switch (event) {
+      TcodKeyboardEvent(isDown: true, scancodeValue: final scancode) =>
+        _dispatchKeydown(scancode),
+      TcodMouseButtonEvent(isDown: true) => onExit(),
+      _ => null,
+    };
+  }
+
+  Action? _dispatchKeydown(TcodScancode? scancode) {
+    if (scancode != null && modifierKeys.contains(scancode)) {
+      return null;
+    }
+
+    return onExit();
+  }
+
+  Action? onExit() {
+    engine.eventHandler = MainGameEventHandler(engine);
+    return null;
+  }
+}
+
+abstract base class InventoryEventHandler extends AskUserEventHandler {
+  const InventoryEventHandler(super.engine);
+
+  String get title;
+
+  @override
+  void onRender(TcodConsole console) {
+    super.onRender(console);
+
+    final numberOfItemsInInventory = engine.player.inventory.items.length;
+    final height = (numberOfItemsInInventory + 2).clamp(3, console.height);
+    final x = engine.player.x <= 30 ? 40 : 0;
+    const y = 0;
+    final width = title.length + 4;
+
+    console.drawFrame(
+      x,
+      y,
+      width,
+      height,
+      title: title,
+      foreground: color.white,
+      background: color.black,
+    );
+
+    if (numberOfItemsInInventory > 0) {
+      for (var i = 0; i < numberOfItemsInInventory; i++) {
+        final item = engine.player.inventory.items[i];
+        final itemKey = String.fromCharCode('a'.codeUnitAt(0) + i);
+        console.print(x + 1, y + i + 1, '($itemKey) ${item.name}');
+      }
+    } else {
+      console.print(x + 1, y + 1, '(Empty)');
+    }
+  }
+
+  @override
+  Action? dispatch(TcodContextEvent event) {
+    if (event is TcodQuitEvent) {
+      throw const ExitGame();
+    }
+
+    if (event is TcodMouseButtonEvent && event.isDown) {
+      return onExit();
+    }
+
+    if (event is! TcodKeyboardEvent || !event.isDown) {
+      return null;
+    }
+    final scancode = event.scancodeValue;
+    final index = inventoryIndex(scancode);
+    if (index != null) {
+      try {
+        final selectedItem = engine.player.inventory.items[index];
+        return onItemSelected(selectedItem);
+      } on RangeError {
+        engine.messageLog.addMessage(
+          'Invalid entry.',
+          foreground: color.invalid,
+        );
+        return null;
+      }
+    }
+
+    if (scancode != null && modifierKeys.contains(scancode)) {
+      return null;
+    }
+    return onExit();
+  }
+
+  int? inventoryIndex(TcodScancode? scancode) {
+    if (scancode == null) {
+      return null;
+    }
+
+    final index = scancode.value - TcodScancode.a.value;
+    if (0 <= index && index <= 25) {
+      return index;
+    }
+    return null;
+  }
+
+  Action? onItemSelected(Item item);
+}
+
+final class InventoryActivateHandler extends InventoryEventHandler {
+  const InventoryActivateHandler(super.engine);
+
+  @override
+  String get title => 'Select an item to use';
+
+  @override
+  Action? onItemSelected(Item item) {
+    return item.consumable.getAction(engine.player);
+  }
+}
+
+final class InventoryDropHandler extends InventoryEventHandler {
+  const InventoryDropHandler(super.engine);
+
+  @override
+  String get title => 'Select an item to drop';
+
+  @override
+  Action? onItemSelected(Item item) {
+    return DropItem(engine.player, item);
   }
 }
 

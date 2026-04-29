@@ -1,9 +1,15 @@
 import 'package:dart_tcod/dart_tcod.dart';
 
 import 'components/ai.dart';
+import 'components/consumable.dart';
 import 'components/fighter.dart';
+import 'components/inventory.dart';
 import 'game_map.dart';
 import 'render_order.dart';
+
+abstract interface class EntityParent {
+  GameMap get gameMap;
+}
 
 base class Entity {
   Entity({
@@ -28,14 +34,22 @@ base class Entity {
   String name;
   bool blocksMovement;
   RenderOrder renderOrder;
-  GameMap? _gameMap;
+  EntityParent? _parent;
+
+  EntityParent get parent {
+    final parent = _parent;
+    if (parent == null) {
+      throw StateError('Entity "$name" does not have a parent.');
+    }
+    return parent;
+  }
+
+  set parent(EntityParent parent) {
+    _parent = parent;
+  }
 
   GameMap get gameMap {
-    final gameMap = _gameMap;
-    if (gameMap == null) {
-      throw StateError('Entity "$name" is not placed on a game map.');
-    }
-    return gameMap;
+    return parent.gameMap;
   }
 
   Entity copy() {
@@ -63,8 +77,11 @@ base class Entity {
       return;
     }
 
-    _gameMap?.entities.remove(this);
-    _gameMap = gameMap;
+    final oldParent = _parent;
+    if (oldParent is GameMap) {
+      oldParent.entities.remove(this);
+    }
+    parent = gameMap;
     gameMap.entities.add(this);
   }
 
@@ -76,8 +93,9 @@ base class Entity {
 
 final class Actor extends Entity {
   Actor({
-    required this.ai,
+    required this.aiFactory,
     required this.fighter,
+    required this.inventory,
     super.gameMap,
     super.x,
     super.y,
@@ -87,20 +105,56 @@ final class Actor extends Entity {
     super.blocksMovement = true,
     super.renderOrder = RenderOrder.actor,
   }) {
-    ai?.entity = this;
-    fighter.entity = this;
+    ai = aiFactory(this);
+    fighter.parent = this;
+    inventory.parent = this;
   }
 
+  final BaseAI Function(Actor entity) aiFactory;
   BaseAI? ai;
   final Fighter fighter;
+  final Inventory inventory;
 
   bool get isAlive => ai != null;
 
   @override
   Actor copy() {
     return Actor(
-      ai: ai?.copy(),
+      aiFactory: aiFactory,
       fighter: fighter.copy(),
+      inventory: inventory.copy(),
+      x: x,
+      y: y,
+      char: char,
+      color: color,
+      name: name,
+      blocksMovement: blocksMovement,
+      renderOrder: renderOrder,
+    );
+  }
+}
+
+final class Item extends Entity {
+  Item({
+    required this.consumable,
+    super.gameMap,
+    super.x,
+    super.y,
+    super.char = '?',
+    super.color = const TcodColor(r: 255, g: 255, b: 255),
+    super.name = '<Unnamed>',
+    super.blocksMovement = false,
+    super.renderOrder = RenderOrder.item,
+  }) {
+    consumable.parent = this;
+  }
+
+  final Consumable consumable;
+
+  @override
+  Item copy() {
+    return Item(
+      consumable: consumable.copy(),
       x: x,
       y: y,
       char: char,

@@ -49,6 +49,10 @@ final class MessageLog {
     );
   }
 
+  static Iterable<String> wrap(String text, int width) {
+    return _wrapText(text, width);
+  }
+
   static void renderMessages(
     TcodConsole console, {
     required int x,
@@ -60,7 +64,7 @@ final class MessageLog {
     var yOffset = height - 1;
 
     for (final message in messages.toList().reversed) {
-      for (final line in _wrapText(message.fullText, width).reversed) {
+      for (final line in wrap(message.fullText, width).toList().reversed) {
         console.print(x, y + yOffset, line, foreground: message.foreground);
         yOffset -= 1;
         if (yOffset < 0) {

@@ -1,8 +1,11 @@
 import '../engine.dart';
 import '../entity.dart';
+import '../game_map.dart';
 
 abstract base class BaseComponent {
-  late Actor entity;
+  late Entity parent;
 
-  Engine get engine => entity.gameMap.engine;
+  GameMap get gameMap => parent.gameMap;
+
+  Engine get engine => gameMap.engine;
 }

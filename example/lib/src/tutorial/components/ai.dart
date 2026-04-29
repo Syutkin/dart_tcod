@@ -3,10 +3,9 @@ import 'dart:math' as math;
 import 'package:dart_tcod/dart_tcod.dart';
 
 import '../actions.dart';
-import 'base_component.dart';
 
-abstract base class BaseAI extends BaseComponent {
-  void perform();
+abstract base class BaseAI extends Action {
+  const BaseAI(super.entity);
 
   List<({int x, int y})> getPathTo(int destinationX, int destinationY) {
     final gameMap = entity.gameMap;
@@ -64,11 +63,11 @@ abstract base class BaseAI extends BaseComponent {
       pathMap.dispose();
     }
   }
-
-  BaseAI copy();
 }
 
 final class HostileEnemy extends BaseAI {
+  const HostileEnemy(super.entity);
+
   @override
   void perform() {
     final target = engine.player;
@@ -93,10 +92,5 @@ final class HostileEnemy extends BaseAI {
     }
 
     return WaitAction(entity).perform();
-  }
-
-  @override
-  HostileEnemy copy() {
-    return HostileEnemy();
   }
 }

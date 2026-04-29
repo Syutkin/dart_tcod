@@ -4,7 +4,7 @@ import 'engine.dart';
 import 'entity.dart';
 import 'tile_types.dart' as tile_types;
 
-final class GameMap {
+final class GameMap implements EntityParent {
   GameMap(
     this.engine,
     this.width,
@@ -33,9 +33,20 @@ final class GameMap {
   final List<List<bool>> explored;
   final TcodMap _fovMap;
 
+  @override
+  GameMap get gameMap => this;
+
   Iterable<Actor> get actors sync* {
     for (final entity in entities) {
       if (entity is Actor && entity.isAlive) {
+        yield entity;
+      }
+    }
+  }
+
+  Iterable<Item> get items sync* {
+    for (final entity in entities) {
+      if (entity is Item) {
         yield entity;
       }
     }

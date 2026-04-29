@@ -1,6 +1,7 @@
 import 'package:dart_tcod/dart_tcod.dart';
 
 import 'entity.dart';
+import 'exceptions.dart';
 import 'game_map.dart';
 import 'input_handlers.dart';
 import 'message_log.dart';
@@ -19,7 +20,11 @@ final class Engine {
 
   void handleEnemyTurns() {
     for (final entity in Set<Actor>.of(gameMap.actors).difference({player})) {
-      entity.ai?.perform();
+      try {
+        entity.ai?.perform();
+      } on Impossible {
+        // Ignore impossible action exceptions from AI.
+      }
     }
   }
 

@@ -1,6 +1,7 @@
+import 'color.dart' as color;
 import 'engine.dart';
 import 'entity.dart';
-import 'color.dart' as color;
+import 'exceptions.dart';
 
 abstract base class Action {
   const Action(this.entity);
@@ -14,15 +15,6 @@ abstract base class Action {
 
 final class ExitGame implements Exception {
   const ExitGame();
-}
-
-final class EscapeAction extends Action {
-  const EscapeAction(super.entity);
-
-  @override
-  void perform() {
-    throw const ExitGame();
-  }
 }
 
 final class WaitAction extends Action {
@@ -58,7 +50,7 @@ final class MeleeAction extends ActionWithDirection {
   void perform() {
     final target = targetActor;
     if (target == null) {
-      return;
+      throw const Impossible('Nothing to attack.');
     }
 
     final damage = entity.fighter.power - target.fighter.defense;
@@ -72,7 +64,7 @@ final class MeleeAction extends ActionWithDirection {
         '$attackDescription for $damage hit points.',
         foreground: attackColor,
       );
-      target.fighter.hp -= damage;
+      target.fighter.takeDamage(damage);
     } else {
       engine.messageLog.addMessage(
         '$attackDescription but does no damage.',
@@ -90,13 +82,13 @@ final class MovementAction extends ActionWithDirection {
     final (:x, :y) = destination;
 
     if (!engine.gameMap.inBounds(x, y)) {
-      return;
+      throw const Impossible('That way is blocked.');
     }
     if (!engine.gameMap.tiles[x][y].walkable) {
-      return;
+      throw const Impossible('That way is blocked.');
     }
     if (blockingEntity != null) {
-      return;
+      throw const Impossible('That way is blocked.');
     }
 
     entity.move(dx: dx, dy: dy);
@@ -113,5 +105,60 @@ final class BumpAction extends ActionWithDirection {
     }
 
     return MovementAction(entity, dx, dy).perform();
+  }
+}
+
+final class PickupAction extends Action {
+  const PickupAction(super.entity);
+
+  @override
+  void perform() {
+    final actorLocationX = entity.x;
+    final actorLocationY = entity.y;
+    final inventory = entity.inventory;
+
+    for (final item in engine.gameMap.items) {
+      if (actorLocationX != item.x || actorLocationY != item.y) {
+        continue;
+      }
+      if (inventory.items.length >= inventory.capacity) {
+        throw const Impossible('Your inventory is full.');
+      }
+
+      engine.gameMap.entities.remove(item);
+      item.parent = inventory;
+      inventory.items.add(item);
+      engine.messageLog.addMessage('You picked up the ${item.name}!');
+      return;
+    }
+
+    throw const Impossible('There is nothing here to pick up.');
+  }
+}
+
+final class ItemAction extends Action {
+  ItemAction(super.entity, this.item, {({int x, int y})? targetLocation})
+    : targetLocation = targetLocation ?? (x: entity.x, y: entity.y);
+
+  final Item item;
+  final ({int x, int y}) targetLocation;
+
+  Actor? get targetActor {
+    final (:x, :y) = targetLocation;
+    return engine.gameMap.getActorAtLocation(x, y);
+  }
+
+  @override
+  void perform() {
+    item.consumable.activate(this);
+  }
+}
+
+final class DropItem extends ItemAction {
+  DropItem(super.entity, super.item);
+
+  @override
+  void perform() {
+    entity.inventory.drop(item);
   }
 }

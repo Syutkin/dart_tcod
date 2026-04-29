@@ -175,30 +175,30 @@
   - [x] `TcodConsole.drawFrame`
   - [x] события клавиатуры.
 - Результат:
-  - [ ] выполнить рефакторы после Part 7: `BaseAI` как action, `parent`
+  - [x] выполнить рефакторы после Part 7: `BaseAI` как action, `parent`
         вместо прямой привязки компонента к entity, перенос item-parent в
         `GameMap`/`Inventory`;
-  - [ ] расширить цвета для invalid/impossible/error/healing сообщений;
-  - [ ] добавить `Fighter.heal` и `Fighter.takeDamage`;
-  - [ ] добавить исключение `Impossible` и обработку невозможных действий без
+  - [x] расширить цвета для invalid/impossible/error/healing сообщений;
+  - [x] добавить `Fighter.heal` и `Fighter.takeDamage`;
+  - [x] добавить исключение `Impossible` и обработку невозможных действий без
         траты хода игрока;
-  - [ ] игнорировать `Impossible` во время ходов AI;
-  - [ ] добавить `Consumable` и `HealingConsumable`;
-  - [ ] добавить `Item` и фабрику `healthPotion`;
-  - [ ] генерировать healing potions в комнатах через `maxItemsPerRoom`;
-  - [ ] добавить `Inventory` с capacity, списком items и drop-логикой;
-  - [ ] добавить inventory игроку и пустые inventory врагам;
-  - [ ] добавить `GameMap.items`;
-  - [ ] добавить `PickupAction` и подбор предметов клавишей `g`;
-  - [ ] добавить `ItemAction` для активации предметов;
-  - [ ] добавить `AskUserEventHandler` для временных режимов ввода;
-  - [ ] добавить inventory menu с выбором предмета по буквам `a-z`;
-  - [ ] открыть use menu клавишей `i`;
-  - [ ] открыть drop menu клавишей `d`;
-  - [ ] использовать healing potion и удалять его из inventory после успешного
+  - [x] игнорировать `Impossible` во время ходов AI;
+  - [x] добавить `Consumable` и `HealingConsumable`;
+  - [x] добавить `Item` и фабрику `healthPotion`;
+  - [x] генерировать healing potions в комнатах через `maxItemsPerRoom`;
+  - [x] добавить `Inventory` с capacity, списком items и drop-логикой;
+  - [x] добавить inventory игроку и пустые inventory врагам;
+  - [x] добавить `GameMap.items`;
+  - [x] добавить `PickupAction` и подбор предметов клавишей `g`;
+  - [x] добавить `ItemAction` для активации предметов;
+  - [x] добавить `AskUserEventHandler` для временных режимов ввода;
+  - [x] добавить inventory menu с выбором предмета по буквам `a-z`;
+  - [x] открыть use menu клавишей `i`;
+  - [x] открыть drop menu клавишей `d`;
+  - [x] использовать healing potion и удалять его из inventory после успешного
         применения;
-  - [ ] не расходовать healing potion и ход, если HP уже полный;
-  - [ ] убрать отдельный `EscapeAction`, если выход уже обрабатывается
+  - [x] не расходовать healing potion и ход, если HP уже полный;
+  - [x] убрать отдельный `EscapeAction`, если выход уже обрабатывается
         event-handler'ами.
 
 ### Part 9: target selection и ranged items

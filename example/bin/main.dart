@@ -19,6 +19,7 @@ const int roomMaxSize = 10;
 const int roomMinSize = 6;
 const int maxRooms = 30;
 const int maxMonstersPerRoom = 2;
+const int maxItemsPerRoom = 2;
 const String tilesetRelativePath =
     '../../libtcod/data/fonts/terminal8x8_gs_ro.png';
 
@@ -66,6 +67,7 @@ void main() {
       mapWidth: mapWidth,
       mapHeight: mapHeight,
       maxMonstersPerRoom: maxMonstersPerRoom,
+      maxItemsPerRoom: maxItemsPerRoom,
       engine: engine,
       rng: rng,
     );
@@ -85,7 +87,18 @@ void main() {
       if (event == null) {
         continue;
       }
-      engine.eventHandler.handleEvent(event);
+      try {
+        engine.eventHandler.handleEvent(event);
+      } on ExitGame {
+        rethrow;
+      } catch (error, stackTrace) {
+        stderr.writeln(error);
+        stderr.writeln(stackTrace);
+        engine.messageLog.addMessage(
+          '$error\n$stackTrace',
+          foreground: color.error,
+        );
+      }
     }
   } on ExitGame {
     // Exit cleanly when the tutorial's escape action requests shutdown.

@@ -38,9 +38,11 @@ void placeEntities(
   RectangularRoom room,
   GameMap dungeon,
   int maximumMonsters,
+  int maximumItems,
   TcodRandom rng,
 ) {
   final numberOfMonsters = rng.nextInt(0, maximumMonsters);
+  final numberOfItems = rng.nextInt(0, maximumItems);
 
   for (var i = 0; i < numberOfMonsters; i++) {
     final x = rng.nextInt(room.x1 + 1, room.x2 - 1);
@@ -55,6 +57,17 @@ void placeEntities(
     } else {
       entity_factories.troll.spawn(dungeon, x, y);
     }
+  }
+
+  for (var i = 0; i < numberOfItems; i++) {
+    final x = rng.nextInt(room.x1 + 1, room.x2 - 1);
+    final y = rng.nextInt(room.y1 + 1, room.y2 - 1);
+
+    if (dungeon.entities.any((entity) => entity.x == x && entity.y == y)) {
+      continue;
+    }
+
+    entity_factories.healthPotion.spawn(dungeon, x, y);
   }
 }
 
@@ -83,6 +96,7 @@ GameMap generateDungeon({
   required int mapWidth,
   required int mapHeight,
   required int maxMonstersPerRoom,
+  required int maxItemsPerRoom,
   required Engine engine,
   required TcodRandom rng,
 }) {
@@ -124,7 +138,7 @@ GameMap generateDungeon({
       }
     }
 
-    placeEntities(newRoom, dungeon, maxMonstersPerRoom, rng);
+    placeEntities(newRoom, dungeon, maxMonstersPerRoom, maxItemsPerRoom, rng);
 
     // Finally, append the new room to the list.
     rooms.add(newRoom);

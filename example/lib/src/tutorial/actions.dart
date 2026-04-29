@@ -4,7 +4,7 @@ import 'entity.dart';
 abstract base class Action {
   const Action(this.entity);
 
-  final Entity entity;
+  final Actor entity;
 
   Engine get engine => entity.gameMap.engine;
 
@@ -24,6 +24,13 @@ final class EscapeAction extends Action {
   }
 }
 
+final class WaitAction extends Action {
+  const WaitAction(super.entity);
+
+  @override
+  void perform() {}
+}
+
 abstract base class ActionWithDirection extends Action {
   const ActionWithDirection(super.entity, this.dx, this.dy);
 
@@ -36,6 +43,11 @@ abstract base class ActionWithDirection extends Action {
     final (:x, :y) = destination;
     return engine.gameMap.getBlockingEntityAtLocation(x, y);
   }
+
+  Actor? get targetActor {
+    final (:x, :y) = destination;
+    return engine.gameMap.getActorAtLocation(x, y);
+  }
 }
 
 final class MeleeAction extends ActionWithDirection {
@@ -43,12 +55,20 @@ final class MeleeAction extends ActionWithDirection {
 
   @override
   void perform() {
-    final target = blockingEntity;
+    final target = targetActor;
     if (target == null) {
       return;
     }
 
-    print('You kick the ${target.name}, much to its annoyance!');
+    final damage = entity.fighter.power - target.fighter.defense;
+    final attackDescription = '${entity.name} attacks ${target.name}';
+
+    if (damage > 0) {
+      print('$attackDescription for $damage hit points.');
+      target.fighter.hp -= damage;
+    } else {
+      print('$attackDescription but does no damage.');
+    }
   }
 }
 
@@ -78,7 +98,7 @@ final class BumpAction extends ActionWithDirection {
 
   @override
   void perform() {
-    if (blockingEntity != null) {
+    if (targetActor != null) {
       return MeleeAction(entity, dx, dy).perform();
     }
 

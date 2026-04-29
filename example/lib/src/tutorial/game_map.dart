@@ -33,6 +33,14 @@ final class GameMap {
   final List<List<bool>> explored;
   final TcodMap _fovMap;
 
+  Iterable<Actor> get actors sync* {
+    for (final entity in entities) {
+      if (entity is Actor && entity.isAlive) {
+        yield entity;
+      }
+    }
+  }
+
   bool inBounds(int x, int y) {
     return 0 <= x && x < width && 0 <= y && y < height;
   }
@@ -43,6 +51,16 @@ final class GameMap {
           entity.x == locationX &&
           entity.y == locationY) {
         return entity;
+      }
+    }
+
+    return null;
+  }
+
+  Actor? getActorAtLocation(int x, int y) {
+    for (final actor in actors) {
+      if (actor.x == x && actor.y == y) {
+        return actor;
       }
     }
 
@@ -92,7 +110,10 @@ final class GameMap {
     // Visible tiles use the light layer, explored tiles use the dark layer,
     // and unexplored tiles are hidden by the shroud.
     console.tilesRgb.fillRect(0, 0, width, height, renderedTiles);
-    for (final entity in entities) {
+    final entitiesSortedForRendering = entities.toList()
+      ..sort((a, b) => a.renderOrder.index.compareTo(b.renderOrder.index));
+
+    for (final entity in entitiesSortedForRendering) {
       if (visible[entity.x][entity.y]) {
         console.print(
           entity.x,

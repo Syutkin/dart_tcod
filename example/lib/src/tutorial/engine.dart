@@ -6,17 +6,21 @@ import 'input_handlers.dart';
 
 final class Engine {
   Engine({required this.player}) {
-    eventHandler = EventHandler(this);
+    eventHandler = MainGameEventHandler(this);
   }
 
-  late final EventHandler eventHandler;
+  late EventHandler eventHandler;
   late GameMap gameMap;
-  final Entity player;
+  final Actor player;
 
   void handleEnemyTurns() {
-    for (final entity in gameMap.entities.difference({player})) {
-      print('The ${entity.name} wonders when it will get to take a real turn.');
+    for (final entity in Set<Actor>.of(gameMap.actors).difference({player})) {
+      entity.ai?.perform();
     }
+  }
+
+  void switchToGameOver() {
+    eventHandler = GameOverEventHandler(this);
   }
 
   void updateFov() {
@@ -25,6 +29,7 @@ final class Engine {
 
   void render(TcodConsole console, TcodContext context) {
     gameMap.render(console);
+    console.print(1, 47, 'HP: ${player.fighter.hp}/${player.fighter.maxHp}');
     context.present(console);
     console.clear();
   }

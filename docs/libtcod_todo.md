@@ -315,10 +315,9 @@ path coverage are now defined.
 - [x] P10-02 Identify the minimal path allocation and traversal symbol subset.
 - [x] P10-03 Add a managed path wrapper with explicit lifecycle rules.
 - [x] P10-04 Add deterministic path tests on known grids.
+- [x] P10-05 Add error-case coverage for invalid coordinates and disposed paths.
 
 ### Next
-
-- [ ] P10-05 Add error-case coverage for invalid coordinates and disposed paths.
 
 ### Later
 

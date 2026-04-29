@@ -131,14 +131,29 @@ void main() {
         expect(path.compute(0, 1, 4, 3), isTrue);
         expect(capturedCompute, (ox: 0, oy: 1, dx: 4, dy: 3));
 
-        expect(
-          () => path.compute(-1, 0, 4, 3),
-          throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
-        );
-        expect(
-          () => path.compute(0, 0, 5, 3),
-          throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
-        );
+        final invalidComputes = <({void Function() invoke, String name})>[
+          (invoke: () => path.compute(-1, 0, 4, 3), name: 'x'),
+          (invoke: () => path.compute(5, 0, 4, 3), name: 'x'),
+          (invoke: () => path.compute(0, -1, 4, 3), name: 'y'),
+          (invoke: () => path.compute(0, 4, 4, 3), name: 'y'),
+          (invoke: () => path.compute(0, 0, -1, 3), name: 'x'),
+          (invoke: () => path.compute(0, 0, 5, 3), name: 'x'),
+          (invoke: () => path.compute(0, 0, 4, -1), name: 'y'),
+          (invoke: () => path.compute(0, 0, 4, 4), name: 'y'),
+        ];
+
+        for (final invalidCompute in invalidComputes) {
+          expect(
+            invalidCompute.invoke,
+            throwsA(
+              isA<RangeError>().having(
+                (error) => error.name,
+                'name',
+                invalidCompute.name,
+              ),
+            ),
+          );
+        }
         expect(capturedCompute, (ox: 0, oy: 1, dx: 4, dy: 3));
       },
     );
@@ -237,23 +252,71 @@ void main() {
     });
 
     test('methods reject disposed path before callbacks', () {
+      var computeCalls = 0;
       var sizeCalls = 0;
+      var isEmptyCalls = 0;
+      var getCalls = 0;
+      var originCalls = 0;
+      var destinationCalls = 0;
+      var walkCalls = 0;
+      var reverseCalls = 0;
       final path = _createPath(
         _createMap(),
+        computeNativePath: (originX, originY, destinationX, destinationY) {
+          computeCalls++;
+          return true;
+        },
         nativePathSize: () {
           sizeCalls++;
-          return 0;
+          return 2;
+        },
+        nativePathIsEmpty: () {
+          isEmptyCalls++;
+          return false;
+        },
+        getNativePathPoint: (index) {
+          getCalls++;
+          return (x: index, y: index);
+        },
+        nativePathOrigin: () {
+          originCalls++;
+          return (x: 0, y: 0);
+        },
+        nativePathDestination: () {
+          destinationCalls++;
+          return (x: 1, y: 1);
+        },
+        walkNativePath: ({required recalculateWhenNeeded}) {
+          walkCalls++;
+          return (x: 1, y: 0);
+        },
+        reverseNativePath: () {
+          reverseCalls++;
         },
       );
 
       path.dispose();
 
       expect(() => path.size, throwsA(isA<TcodDisposedException>()));
+      expect(() => path.isEmpty, throwsA(isA<TcodDisposedException>()));
       expect(
         () => path.compute(0, 0, 1, 1),
         throwsA(isA<TcodDisposedException>()),
       );
+      expect(() => path.get(0), throwsA(isA<TcodDisposedException>()));
+      expect(() => path.origin, throwsA(isA<TcodDisposedException>()));
+      expect(() => path.destination, throwsA(isA<TcodDisposedException>()));
+      expect(() => path.walk(), throwsA(isA<TcodDisposedException>()));
+      expect(() => path.reverse(), throwsA(isA<TcodDisposedException>()));
+
+      expect(computeCalls, 0);
       expect(sizeCalls, 0);
+      expect(isEmptyCalls, 0);
+      expect(getCalls, 0);
+      expect(originCalls, 0);
+      expect(destinationCalls, 0);
+      expect(walkCalls, 0);
+      expect(reverseCalls, 0);
     });
 
     test('methods reject disposed source map before callbacks', () {

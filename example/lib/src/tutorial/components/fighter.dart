@@ -1,5 +1,6 @@
 import 'package:dart_tcod/dart_tcod.dart';
 
+import '../color.dart' as color;
 import '../render_order.dart';
 import 'base_component.dart';
 
@@ -28,12 +29,15 @@ final class Fighter extends BaseComponent {
 
   void die() {
     final String deathMessage;
+    final TcodColor deathMessageColor;
 
     if (engine.player == entity) {
       deathMessage = 'You died!';
+      deathMessageColor = color.playerDie;
       engine.switchToGameOver();
     } else {
       deathMessage = '${entity.name} is dead!';
+      deathMessageColor = color.enemyDie;
     }
 
     entity.char = '%';
@@ -43,6 +47,6 @@ final class Fighter extends BaseComponent {
     entity.name = 'remains of ${entity.name}';
     entity.renderOrder = RenderOrder.corpse;
 
-    print(deathMessage);
+    engine.messageLog.addMessage(deathMessage, foreground: deathMessageColor);
   }
 }

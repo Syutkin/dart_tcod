@@ -1,5 +1,6 @@
 import 'engine.dart';
 import 'entity.dart';
+import 'color.dart' as color;
 
 abstract base class Action {
   const Action(this.entity);
@@ -62,12 +63,21 @@ final class MeleeAction extends ActionWithDirection {
 
     final damage = entity.fighter.power - target.fighter.defense;
     final attackDescription = '${entity.name} attacks ${target.name}';
+    final attackColor = entity == engine.player
+        ? color.playerAtk
+        : color.enemyAtk;
 
     if (damage > 0) {
-      print('$attackDescription for $damage hit points.');
+      engine.messageLog.addMessage(
+        '$attackDescription for $damage hit points.',
+        foreground: attackColor,
+      );
       target.fighter.hp -= damage;
     } else {
-      print('$attackDescription but does no damage.');
+      engine.messageLog.addMessage(
+        '$attackDescription but does no damage.',
+        foreground: attackColor,
+      );
     }
   }
 }

@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod_example/src/tutorial/actions.dart';
+import 'package:dart_tcod_example/src/tutorial/color.dart' as color;
 import 'package:dart_tcod_example/src/tutorial/engine.dart';
 import 'package:dart_tcod_example/src/tutorial/entity_factories.dart'
     as entity_factories;
@@ -13,7 +14,7 @@ const int tilesetRows = 16;
 const int screenWidth = 80;
 const int screenHeight = 50;
 const int mapWidth = 80;
-const int mapHeight = 45;
+const int mapHeight = 43;
 const int roomMaxSize = 10;
 const int roomMinSize = 6;
 const int maxRooms = 30;
@@ -70,9 +71,16 @@ void main() {
     );
     engine.gameMap = gameMap;
     engine.updateFov();
+    engine.messageLog.addMessage(
+      'Hello and welcome, adventurer, to yet another dungeon!',
+      foreground: color.welcomeText,
+    );
 
     while (true) {
-      engine.render(rootConsole, context);
+      rootConsole.clear();
+      engine.eventHandler.onRender(rootConsole);
+      context.present(rootConsole);
+
       final event = context.waitForEvent();
       if (event == null) {
         continue;

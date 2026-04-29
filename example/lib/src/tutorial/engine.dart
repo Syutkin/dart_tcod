@@ -3,6 +3,8 @@ import 'package:dart_tcod/dart_tcod.dart';
 import 'entity.dart';
 import 'game_map.dart';
 import 'input_handlers.dart';
+import 'message_log.dart';
+import 'render_functions.dart';
 
 final class Engine {
   Engine({required this.player}) {
@@ -11,6 +13,8 @@ final class Engine {
 
   late EventHandler eventHandler;
   late GameMap gameMap;
+  final MessageLog messageLog = MessageLog();
+  ({int x, int y}) mouseLocation = (x: 0, y: 0);
   final Actor player;
 
   void handleEnemyTurns() {
@@ -27,10 +31,15 @@ final class Engine {
     gameMap.computeFov(player.x, player.y, radius: 8);
   }
 
-  void render(TcodConsole console, TcodContext context) {
+  void render(TcodConsole console) {
     gameMap.render(console);
-    console.print(1, 47, 'HP: ${player.fighter.hp}/${player.fighter.maxHp}');
-    context.present(console);
-    console.clear();
+    messageLog.render(console, x: 21, y: 45, width: 40, height: 5);
+    renderBar(
+      console,
+      currentValue: player.fighter.hp,
+      maximumValue: player.fighter.maxHp,
+      totalWidth: 20,
+    );
+    renderNamesAtMouseLocation(console, x: 21, y: 44, engine: this);
   }
 }

@@ -3,7 +3,7 @@ import 'dart:io';
 Future<void> main() async {
   final process = await Process.start(
     Platform.resolvedExecutable,
-    const <String>['test', 'smoke_test'],
+    const <String>['test', '--concurrency=1', 'smoke_test'],
     workingDirectory: Directory.current.path,
     environment: <String, String>{
       ...Platform.environment,

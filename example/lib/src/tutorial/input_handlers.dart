@@ -65,8 +65,8 @@ const cursorYKeys = <TcodScancode, int>{
   TcodScancode.pageDown: 10,
 };
 
-const tilePixelWidth = 8;
-const tilePixelHeight = 8;
+const tilePixelWidth = 10;
+const tilePixelHeight = 10;
 
 const modifierKeys = <TcodScancode>{
   TcodScancode.lShift,

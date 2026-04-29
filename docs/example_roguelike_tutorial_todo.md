@@ -270,20 +270,20 @@
   - [x] `TcodRandom.nextInt`;
   - [x] text/frame helpers.
 - Результат:
-  - [ ] добавить tile `downStairs` и хранить `downstairsLocation` на карте;
-  - [ ] размещать лестницу в последней комнате этажа;
-  - [ ] показывать текущий dungeon level в UI;
-  - [ ] добавить `GameWorld` с `currentFloor` и `generateFloor`;
-  - [ ] генерировать новый этаж через `GameWorld.generateFloor`;
-  - [ ] добавить `TakeStairsAction` и спуск по клавише `>`;
-  - [ ] лечить игрока на половину `maxHp` при спуске и писать сообщение;
-  - [ ] добавить `Level` component с `currentLevel`, XP, `xpGiven` и порогом следующего уровня;
-  - [ ] выдавать игроку XP за смерть врагов;
-  - [ ] добавить `LevelUpAction` и `LevelUpEventHandler`;
-  - [ ] выбирать бонус level up: Constitution, Strength или Agility;
-  - [ ] блокировать обычные действия, пока игрок не выбрал level-up бонус;
-  - [ ] добавить `CharacterScreenEventHandler` по клавише `c`;
-  - [ ] показывать в character screen level, XP, XP до следующего уровня, attack и defense.
+  - [x] добавить tile `downStairs` и хранить `downstairsLocation` на карте;
+  - [x] размещать лестницу в последней комнате этажа;
+  - [x] показывать текущий dungeon level в UI;
+  - [x] добавить `GameWorld` с `currentFloor` и `generateFloor`;
+  - [x] генерировать новый этаж через `GameWorld.generateFloor`;
+  - [x] добавить `TakeStairsAction` и спуск по клавише `>`;
+  - [x] лечить игрока на половину `maxHp` при спуске и писать сообщение;
+  - [x] добавить `Level` component с `currentLevel`, XP, `xpGiven` и порогом следующего уровня;
+  - [x] выдавать игроку XP за смерть врагов;
+  - [x] добавить `LevelUpAction` и `LevelUpEventHandler`;
+  - [x] выбирать бонус level up: Constitution, Strength или Agility;
+  - [x] блокировать обычные действия, пока игрок не выбрал level-up бонус;
+  - [x] добавить `CharacterScreenEventHandler` по клавише `c`;
+  - [x] показывать в character screen level, XP, XP до следующего уровня, attack и defense.
 
 ### Part 12: scaling difficulty
 

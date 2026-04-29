@@ -68,3 +68,18 @@ final wall = newTile(
     background: TcodColor(r: 130, g: 110, b: 50),
   ),
 );
+
+final downStairs = newTile(
+  walkable: true,
+  transparent: true,
+  dark: TcodConsoleTile(
+    codePoint: '>'.codePoint,
+    foreground: TcodColor(r: 0, g: 0, b: 100),
+    background: TcodColor(r: 50, g: 50, b: 150),
+  ),
+  light: TcodConsoleTile(
+    codePoint: '>'.codePoint,
+    foreground: _white,
+    background: TcodColor(r: 200, g: 180, b: 50),
+  ),
+);

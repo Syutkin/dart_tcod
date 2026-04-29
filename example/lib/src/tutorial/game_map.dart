@@ -2,6 +2,7 @@ import 'package:dart_tcod/dart_tcod.dart';
 
 import 'engine.dart';
 import 'entity.dart';
+import 'procgen.dart' as procgen;
 import 'tile_types.dart' as tile_types;
 
 final class GameMap implements EntityParent {
@@ -17,6 +18,7 @@ final class GameMap implements EntityParent {
        entities = <Entity>{},
        visible = List.generate(width, (_) => List.filled(height, false)),
        explored = List.generate(width, (_) => List.filled(height, false)),
+       downstairsLocation = (x: 0, y: 0),
        _fovMap = TcodMap.create(width: width, height: height) {
     _fovMap.clear(transparent: false, walkable: false);
     for (final entity in entities) {
@@ -31,6 +33,7 @@ final class GameMap implements EntityParent {
   final Set<Entity> entities;
   final List<List<bool>> visible;
   final List<List<bool>> explored;
+  ({int x, int y}) downstairsLocation;
   final TcodMap _fovMap;
 
   @override
@@ -138,5 +141,48 @@ final class GameMap implements EntityParent {
 
   void dispose() {
     _fovMap.dispose();
+  }
+}
+
+final class GameWorld {
+  GameWorld({
+    required this.engine,
+    required this.mapWidth,
+    required this.mapHeight,
+    required this.maxRooms,
+    required this.roomMinSize,
+    required this.roomMaxSize,
+    required this.maxMonstersPerRoom,
+    required this.maxItemsPerRoom,
+    this.currentFloor = 0,
+  });
+
+  final Engine engine;
+  final int mapWidth;
+  final int mapHeight;
+  final int maxRooms;
+  final int roomMinSize;
+  final int roomMaxSize;
+  final int maxMonstersPerRoom;
+  final int maxItemsPerRoom;
+  int currentFloor;
+
+  void generateFloor() {
+    if (currentFloor > 0) {
+      engine.gameMap.dispose();
+    }
+
+    currentFloor += 1;
+    engine.gameMap = procgen.generateDungeon(
+      maxRooms: maxRooms,
+      roomMinSize: roomMinSize,
+      roomMaxSize: roomMaxSize,
+      mapWidth: mapWidth,
+      mapHeight: mapHeight,
+      maxMonstersPerRoom: maxMonstersPerRoom,
+      maxItemsPerRoom: maxItemsPerRoom,
+      engine: engine,
+      rng: engine.rng,
+    );
   }
 }

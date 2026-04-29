@@ -112,6 +112,7 @@ GameMap generateDungeon({
   final player = engine.player;
   final dungeon = GameMap(engine, mapWidth, mapHeight, entities: [player]);
   final rooms = <RectangularRoom>[];
+  var centerOfLastRoom = (x: 0, y: 0);
 
   for (var r = 0; r < maxRooms; r++) {
     final roomWidth = rng.nextInt(roomMinSize, roomMaxSize);
@@ -146,12 +147,20 @@ GameMap generateDungeon({
         dungeon.setTile(point.x, point.y, tile_types.floor);
       }
     }
+    centerOfLastRoom = newRoom.center;
 
     placeEntities(newRoom, dungeon, maxMonstersPerRoom, maxItemsPerRoom, rng);
 
     // Finally, append the new room to the list.
     rooms.add(newRoom);
   }
+
+  dungeon.setTile(
+    centerOfLastRoom.x,
+    centerOfLastRoom.y,
+    tile_types.downStairs,
+  );
+  dungeon.downstairsLocation = centerOfLastRoom;
 
   return dungeon;
 }

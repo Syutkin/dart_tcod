@@ -3,7 +3,7 @@ import 'package:dart_tcod/dart_tcod.dart';
 import 'color.dart' as color;
 import 'engine.dart';
 import 'entity_factories.dart' as entity_factories;
-import 'procgen.dart';
+import 'game_map.dart';
 
 const int mapWidth = 80;
 const int mapHeight = 43;
@@ -17,7 +17,8 @@ Engine newGame(TcodRandom rng) {
   final player = entity_factories.player.copy();
   final engine = Engine(player: player, rng: rng);
 
-  engine.gameMap = generateDungeon(
+  engine.gameWorld = GameWorld(
+    engine: engine,
     maxRooms: maxRooms,
     roomMinSize: roomMinSize,
     roomMaxSize: roomMaxSize,
@@ -25,9 +26,8 @@ Engine newGame(TcodRandom rng) {
     mapHeight: mapHeight,
     maxMonstersPerRoom: maxMonstersPerRoom,
     maxItemsPerRoom: maxItemsPerRoom,
-    engine: engine,
-    rng: rng,
   );
+  engine.gameWorld.generateFloor();
   engine.updateFov();
   engine.messageLog.addMessage(
     'Hello and welcome, adventurer, to yet another dungeon!',

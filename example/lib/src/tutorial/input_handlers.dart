@@ -257,6 +257,9 @@ abstract base class EventHandler extends BaseEventHandler {
       if (!engine.player.isAlive) {
         return GameOverEventHandler(engine);
       }
+      if (engine.player.level.requiresLevelUp) {
+        return LevelUpEventHandler(engine);
+      }
       return MainGameEventHandler(engine);
     }
     return this;
@@ -323,19 +326,22 @@ final class MainGameEventHandler extends EventHandler {
     }
 
     return switch (event) {
-      TcodKeyboardEvent(isDown: true, scancodeValue: final scancode) =>
-        _dispatchKeydown(player, scancode),
+      TcodKeyboardEvent(isDown: true) => _dispatchKeydown(player, event),
       _ => null,
     };
   }
 
-  ActionOrHandler? _dispatchKeydown(Actor player, TcodScancode? scancode) {
+  ActionOrHandler? _dispatchKeydown(Actor player, TcodKeyboardEvent event) {
+    final scancode = event.scancodeValue;
     if (scancode == null) {
       return null;
     }
 
     if (scancode == TcodScancode.escape) {
       throw const ExitGame();
+    }
+    if (scancode == TcodScancode.period && event.hasShift) {
+      return ActionResult(TakeStairsAction(player));
     }
     if (scancode == TcodScancode.v) {
       return HandlerResult(HistoryViewer(engine));
@@ -351,6 +357,9 @@ final class MainGameEventHandler extends EventHandler {
     }
     if (scancode == TcodScancode.d) {
       return HandlerResult(InventoryDropHandler(engine));
+    }
+    if (scancode == TcodScancode.c) {
+      return HandlerResult(CharacterScreenEventHandler(engine));
     }
     final move = moveKeys[scancode];
     if (move != null) {
@@ -400,6 +409,9 @@ base class AskUserEventHandler extends EventHandler {
       if (!engine.player.isAlive) {
         return GameOverEventHandler(engine);
       }
+      if (engine.player.level.requiresLevelUp) {
+        return LevelUpEventHandler(engine);
+      }
       return MainGameEventHandler(engine);
     }
     return this;
@@ -430,6 +442,99 @@ base class AskUserEventHandler extends EventHandler {
 
   ActionOrHandler? onExit() {
     return HandlerResult(MainGameEventHandler(engine));
+  }
+}
+
+final class LevelUpEventHandler extends AskUserEventHandler {
+  const LevelUpEventHandler(super.engine);
+
+  @override
+  void onRender(TcodConsole console) {
+    super.onRender(console);
+
+    final x = engine.player.x <= 30 ? 40 : 0;
+    const y = 0;
+    const width = 35;
+    const height = 8;
+
+    console.drawFrame(
+      x,
+      y,
+      width,
+      height,
+      title: 'Level Up',
+      foreground: color.white,
+      background: color.black,
+    );
+    console.print(x + 1, y + 1, 'Congratulations! You level up!');
+    console.print(x + 1, y + 2, 'Select an attribute to increase.');
+    console.print(x + 1, y + 4, 'a) Constitution (+20 HP)');
+    console.print(x + 1, y + 5, 'b) Strength (+1 attack)');
+    console.print(x + 1, y + 6, 'c) Agility (+1 defense)');
+  }
+
+  @override
+  ActionOrHandler? dispatch(TcodContextEvent event) {
+    if (event is TcodQuitEvent) {
+      throw const ExitGame();
+    }
+    if (event is TcodMouseButtonEvent && event.isDown) {
+      return null;
+    }
+    if (event is! TcodKeyboardEvent || !event.isDown) {
+      return null;
+    }
+
+    final choice = switch (event.scancodeValue) {
+      TcodScancode.a => LevelUpChoice.constitution,
+      TcodScancode.b => LevelUpChoice.strength,
+      TcodScancode.c => LevelUpChoice.agility,
+      _ => null,
+    };
+    if (choice == null) {
+      engine.messageLog.addMessage('Invalid entry.', foreground: color.invalid);
+      return null;
+    }
+
+    LevelUpAction(engine.player, choice).perform();
+    if (engine.player.level.requiresLevelUp) {
+      return HandlerResult(LevelUpEventHandler(engine));
+    }
+    return onExit();
+  }
+}
+
+final class CharacterScreenEventHandler extends AskUserEventHandler {
+  const CharacterScreenEventHandler(super.engine);
+
+  @override
+  void onRender(TcodConsole console) {
+    super.onRender(console);
+
+    final player = engine.player;
+    final x = player.x <= 30 ? 40 : 0;
+    const y = 0;
+    const width = 30;
+    const height = 10;
+
+    console.drawFrame(
+      x,
+      y,
+      width,
+      height,
+      title: 'Character Information',
+      foreground: color.white,
+      background: color.black,
+    );
+    console.print(x + 1, y + 1, 'Level: ${player.level.currentLevel}');
+    console.print(x + 1, y + 2, 'XP: ${player.level.currentXp}');
+    console.print(
+      x + 1,
+      y + 3,
+      'XP for next Level: ${player.level.experienceToNextLevel}',
+    );
+    console.print(x + 1, y + 5, 'Attack: ${player.fighter.power}');
+    console.print(x + 1, y + 6, 'Defense: ${player.fighter.defense}');
   }
 }
 

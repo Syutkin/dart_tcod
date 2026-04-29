@@ -24,6 +24,44 @@ final class WaitAction extends Action {
   void perform() {}
 }
 
+final class TakeStairsAction extends Action {
+  const TakeStairsAction(super.entity);
+
+  @override
+  void perform() {
+    if ((x: entity.x, y: entity.y) != engine.gameMap.downstairsLocation) {
+      throw const Impossible('There are no stairs here.');
+    }
+
+    engine.gameWorld.generateFloor();
+    entity.fighter.heal(entity.fighter.maxHp ~/ 2);
+    engine.messageLog.addMessage(
+      'You descend the staircase.',
+      foreground: color.descend,
+    );
+  }
+}
+
+enum LevelUpChoice { constitution, strength, agility }
+
+final class LevelUpAction extends Action {
+  const LevelUpAction(super.entity, this.choice);
+
+  final LevelUpChoice choice;
+
+  @override
+  void perform() {
+    switch (choice) {
+      case LevelUpChoice.constitution:
+        entity.level.increaseMaxHp();
+      case LevelUpChoice.strength:
+        entity.level.increasePower();
+      case LevelUpChoice.agility:
+        entity.level.increaseDefense();
+    }
+  }
+}
+
 abstract base class ActionWithDirection extends Action {
   const ActionWithDirection(super.entity, this.dx, this.dy);
 

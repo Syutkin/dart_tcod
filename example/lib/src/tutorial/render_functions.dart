@@ -56,6 +56,14 @@ void renderBar(
   );
 }
 
+void renderDungeonLevel(
+  TcodConsole console, {
+  required int dungeonLevel,
+  required ({int x, int y}) location,
+}) {
+  console.print(location.x, location.y, 'Dungeon level: $dungeonLevel');
+}
+
 void renderNamesAtMouseLocation(
   TcodConsole console, {
   required int x,

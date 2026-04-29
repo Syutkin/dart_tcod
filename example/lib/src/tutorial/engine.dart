@@ -10,6 +10,7 @@ final class Engine {
   Engine({required this.player, required this.rng});
 
   late GameMap gameMap;
+  late GameWorld gameWorld;
   final MessageLog messageLog = MessageLog();
   ({int x, int y}) mouseLocation = (x: 0, y: 0);
   final Actor player;
@@ -37,6 +38,11 @@ final class Engine {
       currentValue: player.fighter.hp,
       maximumValue: player.fighter.maxHp,
       totalWidth: 20,
+    );
+    renderDungeonLevel(
+      console,
+      dungeonLevel: gameWorld.currentFloor,
+      location: (x: 0, y: 47),
     );
     renderNamesAtMouseLocation(console, x: 21, y: 44, engine: this);
   }

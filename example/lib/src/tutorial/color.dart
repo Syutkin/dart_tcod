@@ -17,6 +17,7 @@ const welcomeText = TcodColor(r: 0x20, g: 0xa0, b: 0xff);
 const healthRecovered = TcodColor(r: 0x00, g: 0xff, b: 0x00);
 const needsTarget = TcodColor(r: 0x3f, g: 0xff, b: 0xff);
 const statusEffectApplied = TcodColor(r: 0x3f, g: 0xff, b: 0x3f);
+const descend = TcodColor(r: 0x9f, g: 0x3f, b: 0xff);
 
 const barText = white;
 const barFilled = TcodColor(r: 0x00, g: 0x60, b: 0x00);

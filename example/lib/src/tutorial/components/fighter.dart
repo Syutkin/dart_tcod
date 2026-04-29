@@ -66,5 +66,6 @@ final class Fighter extends BaseComponent {
     actor.renderOrder = RenderOrder.corpse;
 
     engine.messageLog.addMessage(deathMessage, foreground: deathMessageColor);
+    engine.player.level.addXp(actor.level.xpGiven);
   }
 }

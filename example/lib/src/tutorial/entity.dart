@@ -6,6 +6,7 @@ import 'components/ai.dart';
 import 'components/consumable.dart';
 import 'components/fighter.dart';
 import 'components/inventory.dart';
+import 'components/level.dart';
 import 'game_map.dart';
 import 'render_order.dart';
 
@@ -102,6 +103,7 @@ final class Actor extends Entity {
     required this.aiFactory,
     required this.fighter,
     required this.inventory,
+    required this.level,
     super.gameMap,
     super.x,
     super.y,
@@ -114,12 +116,14 @@ final class Actor extends Entity {
     ai = aiFactory(this);
     fighter.parent = this;
     inventory.parent = this;
+    level.parent = this;
   }
 
   final BaseAI Function(Actor entity) aiFactory;
   BaseAI? ai;
   final Fighter fighter;
   final Inventory inventory;
+  final Level level;
 
   bool get isAlive => ai != null;
 
@@ -129,6 +133,7 @@ final class Actor extends Entity {
       aiFactory: aiFactory,
       fighter: fighter.copy(),
       inventory: inventory.copy(),
+      level: level.copy(),
       x: x,
       y: y,
       char: char,

@@ -14,7 +14,7 @@ import 'render_order.dart';
 import 'tile_types.dart' as tile_types;
 
 const String saveGamePath = 'savegame.sav';
-const int saveGameVersion = 1;
+const int saveGameVersion = 2;
 
 void saveGame(Engine engine) {
   const encoder = JsonEncoder.withIndent('  ');
@@ -44,9 +44,14 @@ Map<String, Object?> _engineToJson(Engine engine) {
   return {
     'version': saveGameVersion,
     'player': _actorToJson(engine.player, type: 'player'),
+    'gameWorld': _gameWorldToJson(engine.gameWorld),
     'map': {
       'width': gameMap.width,
       'height': gameMap.height,
+      'downstairsLocation': {
+        'x': gameMap.downstairsLocation.x,
+        'y': gameMap.downstairsLocation.y,
+      },
       'tiles': List.generate(
         gameMap.width,
         (x) =>
@@ -71,12 +76,18 @@ Map<String, Object?> _engineToJson(Engine engine) {
 Engine _engineFromJson(Map<String, Object?> json, TcodRandom rng) {
   final player = _actorFromJson(_asMap(json['player']));
   final engine = Engine(player: player, rng: rng);
+  engine.gameWorld = _gameWorldFromJson(_asMap(json['gameWorld']), engine);
 
   final mapJson = _asMap(json['map']);
   final width = mapJson['width'] as int;
   final height = mapJson['height'] as int;
   final gameMap = GameMap(engine, width, height);
   engine.gameMap = gameMap;
+  final downstairsLocation = _asMap(mapJson['downstairsLocation']);
+  gameMap.downstairsLocation = (
+    x: downstairsLocation['x'] as int,
+    y: downstairsLocation['y'] as int,
+  );
 
   final tiles = mapJson['tiles'] as List<Object?>;
   final explored = mapJson['explored'] as List<Object?>;
@@ -142,6 +153,13 @@ Map<String, Object?> _actorToJson(Actor actor, {required String type}) {
       'defense': actor.fighter.defense,
       'power': actor.fighter.power,
     },
+    'level': {
+      'currentLevel': actor.level.currentLevel,
+      'currentXp': actor.level.currentXp,
+      'levelUpBase': actor.level.levelUpBase,
+      'levelUpFactor': actor.level.levelUpFactor,
+      'xpGiven': actor.level.xpGiven,
+    },
     'ai': _aiToJson(actor.ai),
     'inventory': [for (final item in actor.inventory.items) _itemToJson(item)],
   };
@@ -160,6 +178,12 @@ Actor _actorFromJson(Map<String, Object?> json) {
   actor.fighter.maxHp = fighterJson['maxHp'] as int;
   actor.fighter.defense = fighterJson['defense'] as int;
   actor.fighter.power = fighterJson['power'] as int;
+  final levelJson = _asMap(json['level']);
+  actor.level.currentLevel = levelJson['currentLevel'] as int;
+  actor.level.currentXp = levelJson['currentXp'] as int;
+  actor.level.levelUpBase = levelJson['levelUpBase'] as int;
+  actor.level.levelUpFactor = levelJson['levelUpFactor'] as int;
+  actor.level.xpGiven = levelJson['xpGiven'] as int;
   actor.ai = _aiFromJson(actor, json['ai']);
   actor.fighter.hp = fighterJson['hp'] as int;
   return actor;
@@ -268,6 +292,9 @@ TcodColor _colorFromJson(Map<String, Object?> json) {
 }
 
 String _tileId(tile_types.Tile tile) {
+  if (identical(tile, tile_types.downStairs)) {
+    return 'downStairs';
+  }
   return identical(tile, tile_types.floor) ? 'floor' : 'wall';
 }
 
@@ -275,8 +302,36 @@ tile_types.Tile _tileFromId(String id) {
   return switch (id) {
     'floor' => tile_types.floor,
     'wall' => tile_types.wall,
+    'downStairs' => tile_types.downStairs,
     _ => throw FormatException('Unknown tile id: $id.'),
   };
+}
+
+Map<String, Object?> _gameWorldToJson(GameWorld gameWorld) {
+  return {
+    'currentFloor': gameWorld.currentFloor,
+    'mapWidth': gameWorld.mapWidth,
+    'mapHeight': gameWorld.mapHeight,
+    'maxRooms': gameWorld.maxRooms,
+    'roomMinSize': gameWorld.roomMinSize,
+    'roomMaxSize': gameWorld.roomMaxSize,
+    'maxMonstersPerRoom': gameWorld.maxMonstersPerRoom,
+    'maxItemsPerRoom': gameWorld.maxItemsPerRoom,
+  };
+}
+
+GameWorld _gameWorldFromJson(Map<String, Object?> json, Engine engine) {
+  return GameWorld(
+    engine: engine,
+    currentFloor: json['currentFloor'] as int,
+    mapWidth: json['mapWidth'] as int,
+    mapHeight: json['mapHeight'] as int,
+    maxRooms: json['maxRooms'] as int,
+    roomMinSize: json['roomMinSize'] as int,
+    roomMaxSize: json['roomMaxSize'] as int,
+    maxMonstersPerRoom: json['maxMonstersPerRoom'] as int,
+    maxItemsPerRoom: json['maxItemsPerRoom'] as int,
+  );
 }
 
 String _actorType(Actor actor) {

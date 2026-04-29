@@ -15,10 +15,10 @@ Inventory rules:
 
 ## Runtime / Errors / Strings / Library / Logging
 
-- [x] `TcodException`
-- [x] `TcodLoadException`
-- [x] `TcodDisposedException`
-- [x] `TcodNativeException`
+- [x] `TcodException` -> Dart-only exception base
+- [x] `TcodLoadException` -> Dart-only dynamic library load failure
+- [x] `TcodDisposedException` -> Dart-only owned resource lifecycle guard
+- [x] `TcodNativeException` -> `TCOD_get_error`
 - [ ] `TcodString.duplicate(...)` -> `TCOD_strdup`
 - [ ] `TcodString.compareIgnoreCase(...)` -> `TCOD_strcasecmp`
 - [ ] `TcodString.compareIgnoreCaseN(...)` -> `TCOD_strncasecmp`
@@ -70,9 +70,9 @@ Inventory rules:
 - [x] Context mouse event coordinate conversion ->
   `TCOD_context_convert_event_coordinates`
 - [x] `TcodContext.dispose()` -> `TCOD_context_delete`
-- [x] `TcodContextOptions`
-- [x] `TcodContextOptions.copyWith(...)`
-- [x] `TcodRendererType`
+- [x] `TcodContextOptions` -> `TCOD_ContextParams`
+- [x] `TcodContextOptions.copyWith(...)` -> Dart-only value helper
+- [x] `TcodRendererType` -> `TCOD_renderer_t`
 - [ ] `TcodContext.screenPixelToTileDouble(...)` -> `TCOD_context_screen_pixel_to_tile_d`
 - [ ] `TcodContext.screenPixelToTileInt(...)` -> `TCOD_context_screen_pixel_to_tile_i`
 - [ ] `TcodContext.convertEventCoordinates(...)` -> `TCOD_context_convert_event_coordinates`
@@ -91,28 +91,28 @@ Inventory rules:
 
 ### Context Events / Input
 
-- [x] `TcodContextEvent`
-- [x] `TcodQuitEvent`
-- [x] `TcodKeyboardEvent`
-- [x] `TcodKeyboardEvent.hasModifier(...)`
-- [x] `TcodKeyboardEvent.hasShift`
-- [x] `TcodKeyboardEvent.hasCtrl`
-- [x] `TcodKeyboardEvent.hasAlt`
-- [x] `TcodKeyboardEvent.hasGui`
-- [x] `TcodKeyboardEvent.scancodeValue`
-- [x] `TcodMouseMotionEvent`
-- [x] `TcodMouseMotionEvent.hasButton(...)`
-- [x] `TcodMouseMotionEvent.isLeftButtonDown`
-- [x] `TcodMouseMotionEvent.isMiddleButtonDown`
-- [x] `TcodMouseMotionEvent.isRightButtonDown`
-- [x] `TcodMouseButtonEvent`
-- [x] `TcodMouseButtonEvent.buttonValue`
-- [x] `TcodMouseWheelEvent`
-- [x] `TcodKeyModifier`
-- [x] `TcodMouseButton`
-- [x] `TcodMouseButton.fromValue(...)`
-- [x] `TcodScancode`
-- [x] `TcodScancode.fromValue(...)`
+- [x] `TcodContextEvent` -> `SDL_Event`
+- [x] `TcodQuitEvent` -> `SDL_Event.quit`
+- [x] `TcodKeyboardEvent` -> `SDL_KeyboardEvent`
+- [x] `TcodKeyboardEvent.hasModifier(...)` -> `SDL_Keymod` bitmask check
+- [x] `TcodKeyboardEvent.hasShift` -> `SDL_KMOD_SHIFT`
+- [x] `TcodKeyboardEvent.hasCtrl` -> `SDL_KMOD_CTRL`
+- [x] `TcodKeyboardEvent.hasAlt` -> `SDL_KMOD_ALT`
+- [x] `TcodKeyboardEvent.hasGui` -> `SDL_KMOD_GUI`
+- [x] `TcodKeyboardEvent.scancodeValue` -> `SDL_Scancode`
+- [x] `TcodMouseMotionEvent` -> `SDL_MouseMotionEvent`
+- [x] `TcodMouseMotionEvent.hasButton(...)` -> `SDL_BUTTON_MASK`
+- [x] `TcodMouseMotionEvent.isLeftButtonDown` -> `SDL_BUTTON_LMASK`
+- [x] `TcodMouseMotionEvent.isMiddleButtonDown` -> `SDL_BUTTON_MMASK`
+- [x] `TcodMouseMotionEvent.isRightButtonDown` -> `SDL_BUTTON_RMASK`
+- [x] `TcodMouseButtonEvent` -> `SDL_MouseButtonEvent`
+- [x] `TcodMouseButtonEvent.buttonValue` -> `SDL_BUTTON_*`
+- [x] `TcodMouseWheelEvent` -> `SDL_MouseWheelEvent`
+- [x] `TcodKeyModifier` -> `SDL_Keymod`
+- [x] `TcodMouseButton` -> `SDL_BUTTON_*`, `SDL_BUTTON_MASK`
+- [x] `TcodMouseButton.fromValue(...)` -> `SDL_BUTTON_*`
+- [x] `TcodScancode` -> `SDL_Scancode`
+- [x] `TcodScancode.fromValue(...)` -> `SDL_Scancode`
 
 ### Renderer / Viewport / SDL
 
@@ -143,16 +143,16 @@ Inventory rules:
 - [x] `TcodConsole.drawFrame(...)` -> `TCOD_console_draw_frame_rgb`,
   `TCOD_console_printn`
 - [x] `TcodConsole.dispose()` -> `TCOD_console_delete`
-- [x] `TcodConsoleTile`
-- [x] `TcodConsoleTile.copyWith(...)`
-- [x] `TcodConsoleTilesRgbView.width`
-- [x] `TcodConsoleTilesRgbView.height`
-- [x] `TcodConsoleTilesRgbView.operator [](...)`
-- [x] `TcodConsoleTilesRgbView.fillRect(...)`
-- [x] `TcodConsoleTilesRgbColumnView.operator [](...)`
-- [x] `TcodConsoleTilesRgbColumnView.operator []=(...)`
-- [x] `TcodTextAlignment`
-- [x] `TcodBackgroundFlag`
+- [x] `TcodConsoleTile` -> `TCOD_ConsoleTile`
+- [x] `TcodConsoleTile.copyWith(...)` -> Dart-only value helper
+- [x] `TcodConsoleTilesRgbView.width` -> native `TCOD_Console.w` metadata
+- [x] `TcodConsoleTilesRgbView.height` -> native `TCOD_Console.h` metadata
+- [x] `TcodConsoleTilesRgbView.operator [](...)` -> native `TCOD_Console.tiles` buffer view
+- [x] `TcodConsoleTilesRgbView.fillRect(...)` -> native `TCOD_Console.tiles` buffer writes
+- [x] `TcodConsoleTilesRgbColumnView.operator [](...)` -> native `TCOD_Console.tiles` buffer view
+- [x] `TcodConsoleTilesRgbColumnView.operator []=(...)` -> native `TCOD_Console.tiles` buffer writes
+- [x] `TcodTextAlignment` -> `TCOD_alignment_t`
+- [x] `TcodBackgroundFlag` -> `TCOD_bkgnd_flag_t`
 
 ### Instance-Style
 
@@ -283,8 +283,8 @@ Inventory rules:
 - [x] `TcodRandom.nextDouble(...)` -> `TCOD_random_get_double`
 - [x] `TcodRandom.dispose()` -> `TCOD_random_delete`
 - [x] Optional RNG distribution setup -> `TCOD_random_set_distribution`
-- [x] `TcodRandomAlgorithm`
-- [x] `TcodRandomDistribution`
+- [x] `TcodRandomAlgorithm` -> `TCOD_random_algo_t`
+- [x] `TcodRandomDistribution` -> `TCOD_distribution_t`
 - [ ] `TcodRandom.instance` -> `TCOD_random_get_instance`
 - [ ] `TcodRandom.saveState()` -> `TCOD_random_save`
 - [ ] `TcodRandom.restoreState(...)` -> `TCOD_random_restore`
@@ -318,7 +318,7 @@ column-major and should be accessed as `tiles[x][y]`.
 - [x] `TcodMap.isTransparent(...)` -> `TCOD_map_is_transparent`
 - [x] `TcodMap.isWalkable(...)` -> `TCOD_map_is_walkable`
 - [x] `TcodMap.dispose()` -> `TCOD_map_delete`
-- [x] `TcodFovAlgorithm`
+- [x] `TcodFovAlgorithm` -> `TCOD_fov_algorithm_t`
 
 ### Path
 

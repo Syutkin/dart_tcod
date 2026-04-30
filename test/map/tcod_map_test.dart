@@ -323,6 +323,116 @@ void main() {
       );
     });
 
+    test('computeVisibleFov returns coordinate-indexed visible cells', () {
+      ({
+        int x,
+        int y,
+        int maxRadius,
+        bool lightWalls,
+        TcodFovAlgorithm algorithm,
+      })?
+      capturedFov;
+      final queriedCells = <({int x, int y})>[];
+      final map = internal.createTcodMapForTest(
+        width: 3,
+        height: 2,
+        createNativeMap: ({required int width, required int height}) {
+          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB34);
+        },
+        deleteNativeMap: (_) {},
+        computeNativeFov:
+            (
+              x,
+              y, {
+              required maxRadius,
+              required lightWalls,
+              required algorithm,
+            }) {
+              capturedFov = (
+                x: x,
+                y: y,
+                maxRadius: maxRadius,
+                lightWalls: lightWalls,
+                algorithm: algorithm,
+              );
+            },
+        isNativeInFov: (x, y) {
+          queriedCells.add((x: x, y: y));
+          return (x == 0 && y == 1) || (x == 2 && y == 0);
+        },
+      );
+
+      final visible = map.computeVisibleFov(
+        1,
+        1,
+        maxRadius: 5,
+        lightWalls: false,
+        algorithm: TcodFovAlgorithm.symmetricShadowcast,
+      );
+
+      expect(capturedFov, (
+        x: 1,
+        y: 1,
+        maxRadius: 5,
+        lightWalls: false,
+        algorithm: TcodFovAlgorithm.symmetricShadowcast,
+      ));
+      expect(visible, hasLength(3));
+      expect(visible.map((column) => column.length), everyElement(2));
+      expect(visible[0][0], isFalse);
+      expect(visible[0][1], isTrue);
+      expect(visible[1][0], isFalse);
+      expect(visible[1][1], isFalse);
+      expect(visible[2][0], isTrue);
+      expect(visible[2][1], isFalse);
+      expect(queriedCells, [
+        (x: 0, y: 0),
+        (x: 0, y: 1),
+        (x: 1, y: 0),
+        (x: 1, y: 1),
+        (x: 2, y: 0),
+        (x: 2, y: 1),
+      ]);
+    });
+
+    test('computeVisibleFov validates inputs like computeFov', () {
+      var computeCalls = 0;
+      final map = internal.createTcodMapForTest(
+        width: 3,
+        height: 2,
+        createNativeMap: ({required int width, required int height}) {
+          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB35);
+        },
+        deleteNativeMap: (_) {},
+        computeNativeFov:
+            (
+              _,
+              _, {
+              required maxRadius,
+              required lightWalls,
+              required algorithm,
+            }) {
+              computeCalls++;
+            },
+      );
+
+      expect(
+        () => map.computeVisibleFov(-1, 1),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
+      );
+      expect(
+        () => map.computeVisibleFov(2, 2),
+        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
+      );
+      expect(
+        () => map.computeVisibleFov(2, 1, maxRadius: -1),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'maxRadius'),
+        ),
+      );
+      expect(computeCalls, 0);
+    });
+
     test('isInFov validates coordinates and returns callback result', () {
       ({int x, int y})? capturedQuery;
       final map = internal.createTcodMapForTest(
@@ -450,6 +560,10 @@ void main() {
         throwsA(isA<TcodDisposedException>()),
       );
       expect(() => map.computeFov(0, 0), throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => map.computeVisibleFov(0, 0),
+        throwsA(isA<TcodDisposedException>()),
+      );
       expect(() => map.isInFov(0, 0), throwsA(isA<TcodDisposedException>()));
       expect(
         () => map.setInFov(0, 0, fov: true),

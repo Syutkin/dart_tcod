@@ -32,7 +32,7 @@ Tile newTile({
 
 const _white = TcodColor(r: 255, g: 255, b: 255);
 
-// SHROUD represents unexplored, unseen tiles.
+// Shroud represents unexplored, unseen tiles.
 final shroud = TcodConsoleTile(
   codePoint: ' '.codePoint,
   foreground: _white,

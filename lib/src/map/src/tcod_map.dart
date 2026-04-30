@@ -146,6 +146,30 @@ final class TcodMap extends OwnedNativeResource {
     );
   }
 
+  /// Compute field-of-view from [x], [y] and return the visible cells.
+  ///
+  /// The returned grid follows the map coordinate convention: [x][y].
+  List<List<bool>> computeVisibleFov(
+    int x,
+    int y, {
+    int maxRadius = 0,
+    bool lightWalls = true,
+    TcodFovAlgorithm algorithm = TcodFovAlgorithm.basic,
+  }) {
+    computeFov(
+      x,
+      y,
+      maxRadius: maxRadius,
+      lightWalls: lightWalls,
+      algorithm: algorithm,
+    );
+
+    return List.generate(
+      width,
+      (mapX) => List.generate(height, (mapY) => isInFov(mapX, mapY)),
+    );
+  }
+
   /// Return whether the cell at [x], [y] is in the last computed FOV.
   bool isInFov(int x, int y) {
     ensureNotDisposed('isInFov');

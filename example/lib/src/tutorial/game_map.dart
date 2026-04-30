@@ -92,11 +92,15 @@ final class GameMap implements EntityParent {
   }
 
   void computeFov(int originX, int originY, {int radius = 8}) {
-    _fovMap.computeFov(originX, originY, maxRadius: radius);
+    final visibleFov = _fovMap.computeVisibleFov(
+      originX,
+      originY,
+      maxRadius: radius,
+    );
 
     for (var x = 0; x < width; x++) {
       for (var y = 0; y < height; y++) {
-        final isVisible = _fovMap.isInFov(x, y);
+        final isVisible = visibleFov[x][y];
         visible[x][y] = isVisible;
         if (isVisible) {
           explored[x][y] = true;

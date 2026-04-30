@@ -18,9 +18,7 @@ final class GameMap implements EntityParent {
        entities = <Entity>{},
        visible = List.generate(width, (_) => List.filled(height, false)),
        explored = List.generate(width, (_) => List.filled(height, false)),
-       downstairsLocation = (x: 0, y: 0),
-       _fovMap = TcodMap.create(width: width, height: height) {
-    _fovMap.clear(transparent: false, walkable: false);
+       downstairsLocation = (x: 0, y: 0) {
     for (final entity in entities) {
       entity.place(entity.x, entity.y, gameMap: this);
     }
@@ -34,7 +32,6 @@ final class GameMap implements EntityParent {
   final List<List<bool>> visible;
   final List<List<bool>> explored;
   ({int x, int y}) downstairsLocation;
-  final TcodMap _fovMap;
 
   @override
   GameMap get gameMap => this;
@@ -83,29 +80,40 @@ final class GameMap implements EntityParent {
 
   void setTile(int x, int y, tile_types.Tile tile) {
     tiles[x][y] = tile;
-    _fovMap.setProperties(
-      x,
-      y,
-      transparent: tile.transparent,
-      walkable: tile.walkable,
-    );
   }
 
   void computeFov(int originX, int originY, {int radius = 8}) {
-    final visibleFov = _fovMap.computeVisibleFov(
-      originX,
-      originY,
-      maxRadius: radius,
-    );
-
-    for (var x = 0; x < width; x++) {
-      for (var y = 0; y < height; y++) {
-        final isVisible = visibleFov[x][y];
-        visible[x][y] = isVisible;
-        if (isVisible) {
-          explored[x][y] = true;
+    final fovMap = TcodMap.create(width: width, height: height);
+    try {
+      for (var x = 0; x < width; x++) {
+        for (var y = 0; y < height; y++) {
+          final tile = tiles[x][y];
+          fovMap.setProperties(
+            x,
+            y,
+            transparent: tile.transparent,
+            walkable: tile.walkable,
+          );
         }
       }
+
+      final visibleFov = fovMap.computeVisibleFov(
+        originX,
+        originY,
+        maxRadius: radius,
+      );
+
+      for (var x = 0; x < width; x++) {
+        for (var y = 0; y < height; y++) {
+          final isVisible = visibleFov[x][y];
+          visible[x][y] = isVisible;
+          if (isVisible) {
+            explored[x][y] = true;
+          }
+        }
+      }
+    } finally {
+      fovMap.dispose();
     }
   }
 
@@ -142,10 +150,6 @@ final class GameMap implements EntityParent {
       }
     }
   }
-
-  void dispose() {
-    _fovMap.dispose();
-  }
 }
 
 final class GameWorld {
@@ -168,10 +172,6 @@ final class GameWorld {
   int currentFloor;
 
   void generateFloor() {
-    if (currentFloor > 0) {
-      engine.gameMap.dispose();
-    }
-
     currentFloor += 1;
     engine.gameMap = procgen.generateDungeon(
       maxRooms: maxRooms,

@@ -104,7 +104,6 @@ void main() {
     _saveLiveGame(handler);
     exitCode = 1;
   } finally {
-    _disposeHandlerGame(handler);
     menuBackground?.dispose();
     rootConsole?.dispose();
     context?.dispose();
@@ -116,11 +115,5 @@ void main() {
 void _saveLiveGame(BaseEventHandler? handler) {
   if (handler is EventHandler && handler.engine.player.isAlive) {
     saveGame(handler.engine);
-  }
-}
-
-void _disposeHandlerGame(BaseEventHandler? handler) {
-  if (handler is EventHandler) {
-    handler.engine.gameMap.dispose();
   }
 }

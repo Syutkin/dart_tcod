@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dart_tcod/dart_tcod.dart';
 
 import 'engine.dart';
@@ -18,6 +20,7 @@ final class GameMap implements EntityParent {
        entities = <Entity>{},
        visible = List.generate(width, (_) => List.filled(height, false)),
        explored = List.generate(width, (_) => List.filled(height, false)),
+       light = List.generate(width, (_) => List.filled(height, 0)),
        downstairsLocation = (x: 0, y: 0) {
     for (final entity in entities) {
       entity.place(entity.x, entity.y, gameMap: this);
@@ -31,6 +34,7 @@ final class GameMap implements EntityParent {
   final Set<Entity> entities;
   final List<List<bool>> visible;
   final List<List<bool>> explored;
+  final List<List<double>> light;
   ({int x, int y}) downstairsLocation;
 
   @override
@@ -87,6 +91,7 @@ final class GameMap implements EntityParent {
     try {
       for (var x = 0; x < width; x++) {
         for (var y = 0; y < height; y++) {
+          light[x][y] = 0;
           final tile = tiles[x][y];
           fovMap.setProperties(
             x,
@@ -108,6 +113,13 @@ final class GameMap implements EntityParent {
           final isVisible = visibleFov[x][y];
           visible[x][y] = isVisible;
           if (isVisible) {
+            light[x][y] = _lightIntensity(
+              originX: originX,
+              originY: originY,
+              x: x,
+              y: y,
+              radius: radius,
+            );
             explored[x][y] = true;
           }
         }
@@ -122,7 +134,7 @@ final class GameMap implements EntityParent {
       width,
       (x) => List.generate(height, (y) {
         if (visible[x][y]) {
-          return tiles[x][y].light;
+          return _lerpTile(tiles[x][y].dark, tiles[x][y].light, light[x][y]);
         }
         if (explored[x][y]) {
           return tiles[x][y].dark;
@@ -133,8 +145,8 @@ final class GameMap implements EntityParent {
   }
 
   void render(TcodConsole console) {
-    // Visible tiles use the light layer, explored tiles use the dark layer,
-    // and unexplored tiles are hidden by the shroud.
+    // Visible tiles are blended by light intensity, explored tiles use the
+    // dark layer, and unexplored tiles are hidden by the shroud.
     console.tilesRgb.fillRect(0, 0, width, height, renderedTiles);
     final entitiesSortedForRendering = entities.toList()
       ..sort((a, b) => a.renderOrder.index.compareTo(b.renderOrder.index));
@@ -150,6 +162,46 @@ final class GameMap implements EntityParent {
       }
     }
   }
+}
+
+double _lightIntensity({
+  required int originX,
+  required int originY,
+  required int x,
+  required int y,
+  required int radius,
+}) {
+  if (x == originX && y == originY) {
+    return 1;
+  }
+  if (radius <= 0) {
+    return 0;
+  }
+
+  final dx = x - originX;
+  final dy = y - originY;
+  final distance = math.sqrt(dx * dx + dy * dy);
+  return (1 - distance / radius).clamp(0, 1).toDouble();
+}
+
+TcodConsoleTile _lerpTile(
+  TcodConsoleTile dark,
+  TcodConsoleTile light,
+  double amount,
+) {
+  return light.copyWith(
+    foreground: _lerpColor(dark.foreground, light.foreground, amount),
+    background: _lerpColor(dark.background, light.background, amount),
+  );
+}
+
+TcodColor _lerpColor(TcodColor dark, TcodColor light, double amount) {
+  final clamped = amount.clamp(0, 1);
+  return TcodColor(
+    r: (dark.r + (light.r - dark.r) * clamped).round(),
+    g: (dark.g + (light.g - dark.g) * clamped).round(),
+    b: (dark.b + (light.b - dark.b) * clamped).round(),
+  );
 }
 
 final class GameWorld {

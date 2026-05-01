@@ -7,21 +7,15 @@ import 'package:test/test.dart';
 typedef _PathNewUsingMapNative =
     bindings.TCOD_path_t Function(ffi.Pointer<bindings.TCOD_Map>, ffi.Float);
 typedef _PathComputeNative =
-    ffi.Uint8 Function(
-      bindings.TCOD_path_t,
-      ffi.Int,
-      ffi.Int,
-      ffi.Int,
-      ffi.Int,
-    );
+    ffi.Bool Function(bindings.TCOD_path_t, ffi.Int, ffi.Int, ffi.Int, ffi.Int);
 typedef _PathWalkNative =
-    ffi.Uint8 Function(
+    ffi.Bool Function(
       bindings.TCOD_path_t,
       ffi.Pointer<ffi.Int>,
       ffi.Pointer<ffi.Int>,
-      ffi.Uint8,
+      ffi.Bool,
     );
-typedef _PathIsEmptyNative = ffi.Uint8 Function(bindings.TCOD_path_t);
+typedef _PathIsEmptyNative = ffi.Bool Function(bindings.TCOD_path_t);
 typedef _PathSizeNative = ffi.Int Function(bindings.TCOD_path_t);
 typedef _PathGetNative =
     ffi.Void Function(
@@ -72,15 +66,15 @@ void main() {
             ).cast<T>(),
           'TCOD_path_compute' => ffi.Pointer.fromFunction<_PathComputeNative>(
             _fakePathCompute,
-            0,
+            false,
           ).cast<T>(),
           'TCOD_path_walk' => ffi.Pointer.fromFunction<_PathWalkNative>(
             _fakePathWalk,
-            0,
+            false,
           ).cast<T>(),
           'TCOD_path_is_empty' => ffi.Pointer.fromFunction<_PathIsEmptyNative>(
             _fakePathIsEmpty,
-            0,
+            false,
           ).cast<T>(),
           'TCOD_path_size' => ffi.Pointer.fromFunction<_PathSizeNative>(
             _fakePathSize,
@@ -121,19 +115,19 @@ void main() {
         final origin = (x: x.value, y: y.value);
         bindingsLibrary.TCOD_path_get_destination(path, x, y);
         final destination = (x: x.value, y: y.value);
-        final walked = bindingsLibrary.TCOD_path_walk(path, x, y, 1);
+        final walked = bindingsLibrary.TCOD_path_walk(path, x, y, true);
         final walkedTo = (x: x.value, y: y.value);
         bindingsLibrary.TCOD_path_reverse(path);
         bindingsLibrary.TCOD_path_delete(path);
 
         expect(path.address, 0xC0D);
-        expect(computed, 1);
+        expect(computed, isTrue);
         expect(size, 3);
-        expect(pathIsEmpty, 0);
+        expect(pathIsEmpty, isFalse);
         expect(firstStep, (x: 1, y: 0));
         expect(origin, (x: 0, y: 0));
         expect(destination, (x: 4, y: 3));
-        expect(walked, 1);
+        expect(walked, isTrue);
         expect(walkedTo, (x: 1, y: 0));
         expect(
           lookedUpSymbols,
@@ -166,29 +160,29 @@ bindings.TCOD_path_t _fakePathNewUsingMap(
   return bindings.TCOD_path_t.fromAddress(0xC0D);
 }
 
-int _fakePathCompute(
+bool _fakePathCompute(
   bindings.TCOD_path_t path,
   int ox,
   int oy,
   int dx,
   int dy,
 ) {
-  return 1;
+  return true;
 }
 
-int _fakePathWalk(
+bool _fakePathWalk(
   bindings.TCOD_path_t path,
   ffi.Pointer<ffi.Int> x,
   ffi.Pointer<ffi.Int> y,
-  int recalculateWhenNeeded,
+  bool recalculateWhenNeeded,
 ) {
   x.value = 1;
   y.value = 0;
-  return 1;
+  return true;
 }
 
-int _fakePathIsEmpty(bindings.TCOD_path_t path) {
-  return 0;
+bool _fakePathIsEmpty(bindings.TCOD_path_t path) {
+  return false;
 }
 
 int _fakePathSize(bindings.TCOD_path_t path) {

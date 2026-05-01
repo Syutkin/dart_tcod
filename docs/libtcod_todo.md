@@ -310,6 +310,10 @@ Status: in progress. The minimal raw path allocation and traversal symbol
 inventory, managed map-backed path wrapper, and guarded deterministic native
 path coverage are now defined.
 
+The first `TcodPathfinder` slice is 2D grid-only and intentionally hides raw
+`TCOD_pf_set_*_pointer` APIs behind Dart-owned cost, distance, and traversal
+buffers.
+
 ### Completed
 
 - [x] P10-02 Identify the minimal path allocation and traversal symbol subset.

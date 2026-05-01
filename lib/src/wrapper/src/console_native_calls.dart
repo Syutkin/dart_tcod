@@ -305,7 +305,7 @@ final class TcodConsoleNativeCalls {
           _toNativeColorPointer(scope, foreground, argumentName: 'foreground'),
           _toNativeColorPointer(scope, background, argumentName: 'background'),
           backgroundFlag.nativeValue,
-          clear ? 1 : 0,
+          clear,
         ),
         operation: 'draw console frame',
         nativeSymbol: 'TCOD_console_draw_frame_rgb',

@@ -13,6 +13,7 @@ headers:
   entry-points:
     - headers/tcod_event_ffi_shim.h
 compiler-opts:
+  - -I/usr/lib/clang/22/include
   - -I../libtcod/src
   - -I../libtcod/src/libtcod
   - -I../SDL/include

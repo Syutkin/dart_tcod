@@ -348,18 +348,29 @@ column-major and should be accessed as `tiles[x][y]`.
 
 ### Pathfinder / Frontier Low-Level
 
-- [ ] `TcodPathfinder.create(...)` -> `TCOD_pf_new`
-- [ ] `TcodPathfinder.compute(...)` -> `TCOD_pf_compute`
+- [x] `TcodPathfinder.create2d(...)` -> `TCOD_pf_new`
+- [x] `TcodPathfinder.resolve()` -> `TCOD_pf_compute`
 - [ ] `TcodPathfinder.computeStep(...)` -> `TCOD_pf_compute_step`
-- [ ] `TcodPathfinder.recompile()` -> `TCOD_pf_recompile`
-- [ ] `TcodPathfinder.setDistancePointer(...)` -> `TCOD_pf_set_distance_pointer`
-- [ ] `TcodPathfinder.setGraph2dPointer(...)` -> `TCOD_pf_set_graph2d_pointer`
-- [ ] `TcodPathfinder.setTraversalPointer(...)` -> `TCOD_pf_set_traversal_pointer`
+- [x] `TcodPathfinder.rebuildFrontier()` -> `TCOD_pf_recompile`
+- [x] `TcodPathfinder.addRoot(...)` -> Dart-owned distance buffer + `TCOD_pf_recompile`
+- [x] `TcodPathfinder.clear()` -> Dart-owned distance/traversal buffers
+- [x] `TcodPathfinder.distanceAt(...)` -> Dart-owned distance buffer
+- [x] `TcodPathfinder.pathFrom(...)` -> Dart-owned traversal buffer
+- [x] `TcodPathfinder.pathTo(...)` -> Dart-owned traversal buffer
+- [ ] `TcodPathfinder.setDistancePointer(...)` -> intentionally not public
+- [ ] `TcodPathfinder.setGraph2dPointer(...)` -> intentionally not public
+- [ ] `TcodPathfinder.setTraversalPointer(...)` -> intentionally not public
 - [ ] `TcodFrontier.create(...)` -> `TCOD_frontier_new`
 - [ ] `TcodFrontier.clear()` -> `TCOD_frontier_clear`
 - [ ] `TcodFrontier.pop(...)` -> `TCOD_frontier_pop`
 - [ ] `TcodFrontier.push(...)` -> `TCOD_frontier_push`
 - [ ] `TcodFrontier.size` -> `TCOD_frontier_size`
+
+`TcodPathfinder` v1 is intentionally 2D grid-only and hides raw pointer APIs.
+Its public shape follows the python-tcod `Pathfinder`/`SimpleGraph` workflow:
+create a cost grid, add one or more roots, resolve distances, then query
+`pathFrom`/`pathTo`. Design reference:
+https://python-tcod.readthedocs.io/en/latest/tcod/path.html
 
 ## Line
 

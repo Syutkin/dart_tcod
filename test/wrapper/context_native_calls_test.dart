@@ -77,7 +77,7 @@ void main() {
       expect(_capturedParams!.sdlWindowFlags, 99);
       expect(_capturedParams!.windowX, 11);
       expect(_capturedParams!.windowY, 22);
-      expect(_capturedParams!.windowXyDefined, 1);
+      expect(_capturedParams!.windowXyDefined, isTrue);
       expect(_capturedParams!.pixelWidth, 320);
       expect(_capturedParams!.pixelHeight, 240);
       expect(_capturedParams!.tcodVersion, 0);
@@ -392,6 +392,6 @@ final class _CapturedContextParams {
   final bool argvIsNull;
   final bool cliOutputIsNull;
   final bool cliUserdataIsNull;
-  final int windowXyDefined;
+  final bool windowXyDefined;
   final int consoleAddress;
 }

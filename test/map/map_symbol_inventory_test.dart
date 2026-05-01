@@ -6,14 +6,14 @@ import 'package:test/test.dart';
 typedef _MapNewNative =
     ffi.Pointer<bindings.TCOD_Map> Function(ffi.Int, ffi.Int);
 typedef _MapClearNative =
-    ffi.Void Function(ffi.Pointer<bindings.TCOD_Map>, ffi.Uint8, ffi.Uint8);
+    ffi.Void Function(ffi.Pointer<bindings.TCOD_Map>, ffi.Bool, ffi.Bool);
 typedef _MapSetPropertiesNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_Map>,
       ffi.Int,
       ffi.Int,
-      ffi.Uint8,
-      ffi.Uint8,
+      ffi.Bool,
+      ffi.Bool,
     );
 typedef _MapComputeFovNative =
     ffi.Int Function(
@@ -21,11 +21,11 @@ typedef _MapComputeFovNative =
       ffi.Int,
       ffi.Int,
       ffi.Int,
-      ffi.Uint8,
+      ffi.Bool,
       ffi.Int,
     );
 typedef _MapIsInFovNative =
-    ffi.Uint8 Function(ffi.Pointer<bindings.TCOD_Map>, ffi.Int, ffi.Int);
+    ffi.Bool Function(ffi.Pointer<bindings.TCOD_Map>, ffi.Int, ffi.Int);
 typedef _MapDeleteNative = ffi.Void Function(ffi.Pointer<bindings.TCOD_Map>);
 
 void main() {
@@ -63,7 +63,7 @@ void main() {
               ).cast<T>(),
             'TCOD_map_is_in_fov' => ffi.Pointer.fromFunction<_MapIsInFovNative>(
               _fakeMapIsInFov,
-              0,
+              false,
             ).cast<T>(),
             'TCOD_map_delete' => ffi.Pointer.fromFunction<_MapDeleteNative>(
               _fakeMapDelete,
@@ -76,14 +76,14 @@ void main() {
       );
 
       final map = bindingsLibrary.TCOD_map_new(10, 8);
-      bindingsLibrary.TCOD_map_clear(map, 1, 0);
-      bindingsLibrary.TCOD_map_set_properties(map, 4, 3, 1, 1);
+      bindingsLibrary.TCOD_map_clear(map, true, false);
+      bindingsLibrary.TCOD_map_set_properties(map, 4, 3, true, true);
       final computeResult = bindingsLibrary.TCOD_map_compute_fov(
         map,
         4,
         3,
         6,
-        1,
+        true,
         bindings.TCOD_fov_algorithm_t.FOV_SYMMETRIC_SHADOWCAST,
       );
       final visible = bindingsLibrary.TCOD_map_is_in_fov(map, 4, 3);
@@ -91,7 +91,7 @@ void main() {
 
       expect(map.address, 0xB01);
       expect(computeResult, bindings.TCOD_Error.TCOD_E_OK);
-      expect(visible, 1);
+      expect(visible, isTrue);
       expect(
         lookedUpSymbols,
         equals(<String>[
@@ -114,16 +114,16 @@ ffi.Pointer<bindings.TCOD_Map> _fakeMapNew(int width, int height) {
 
 void _fakeMapClear(
   ffi.Pointer<bindings.TCOD_Map> map,
-  int transparent,
-  int walkable,
+  bool transparent,
+  bool walkable,
 ) {}
 
 void _fakeMapSetProperties(
   ffi.Pointer<bindings.TCOD_Map> map,
   int x,
   int y,
-  int isTransparent,
-  int isWalkable,
+  bool isTransparent,
+  bool isWalkable,
 ) {}
 
 int _fakeMapComputeFov(
@@ -131,14 +131,14 @@ int _fakeMapComputeFov(
   int povX,
   int povY,
   int maxRadius,
-  int lightWalls,
+  bool lightWalls,
   int algorithm,
 ) {
   return bindings.TCOD_Error.TCOD_E_OK.value;
 }
 
-int _fakeMapIsInFov(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
-  return 1;
+bool _fakeMapIsInFov(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
+  return true;
 }
 
 void _fakeMapDelete(ffi.Pointer<bindings.TCOD_Map> map) {}

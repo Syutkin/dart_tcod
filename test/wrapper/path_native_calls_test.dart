@@ -10,21 +10,15 @@ typedef _PathNewUsingMapNative =
     bindings.TCOD_path_t Function(ffi.Pointer<bindings.TCOD_Map>, ffi.Float);
 typedef _PathDeleteNative = ffi.Void Function(bindings.TCOD_path_t);
 typedef _PathComputeNative =
-    ffi.Uint8 Function(
-      bindings.TCOD_path_t,
-      ffi.Int,
-      ffi.Int,
-      ffi.Int,
-      ffi.Int,
-    );
+    ffi.Bool Function(bindings.TCOD_path_t, ffi.Int, ffi.Int, ffi.Int, ffi.Int);
 typedef _PathWalkNative =
-    ffi.Uint8 Function(
+    ffi.Bool Function(
       bindings.TCOD_path_t,
       ffi.Pointer<ffi.Int>,
       ffi.Pointer<ffi.Int>,
-      ffi.Uint8,
+      ffi.Bool,
     );
-typedef _PathIsEmptyNative = ffi.Uint8 Function(bindings.TCOD_path_t);
+typedef _PathIsEmptyNative = ffi.Bool Function(bindings.TCOD_path_t);
 typedef _PathSizeNative = ffi.Int Function(bindings.TCOD_path_t);
 typedef _PathGetNative =
     ffi.Void Function(
@@ -48,16 +42,16 @@ bindings.TCOD_path_t _createdPathPointer = ffi.nullptr;
 ({int mapAddress, double diagonalCost})? _capturedCreateArgs;
 bindings.TCOD_path_t? _deletedPath;
 ({int pathAddress, int ox, int oy, int dx, int dy})? _capturedComputeArgs;
-({int pathAddress, int recalculateWhenNeeded})? _capturedWalkArgs;
+({int pathAddress, bool recalculateWhenNeeded})? _capturedWalkArgs;
 ({int pathAddress, int index})? _capturedGetArgs;
 int? _capturedIsEmptyPathAddress;
 int? _capturedSizePathAddress;
 int? _capturedOriginPathAddress;
 int? _capturedDestinationPathAddress;
 int? _capturedReversePathAddress;
-int _nextComputeResult = 0;
-int _nextWalkResult = 0;
-int _nextIsEmptyResult = 0;
+bool _nextComputeResult = false;
+bool _nextWalkResult = false;
+bool _nextIsEmptyResult = false;
 int _nextSizeResult = 0;
 String? _nextPathErrorMessage;
 
@@ -88,7 +82,7 @@ void main() {
     });
 
     test('computePath routes coordinates and returns native bool result', () {
-      _nextComputeResult = 1;
+      _nextComputeResult = true;
       final calls = TcodPathNativeCalls(_fakeBindings);
       final pathPointer = bindings.TCOD_path_t.fromAddress(0xC23);
 
@@ -105,7 +99,7 @@ void main() {
     });
 
     test('pathIsEmpty and pathSize route queries', () {
-      _nextIsEmptyResult = 1;
+      _nextIsEmptyResult = true;
       _nextSizeResult = 7;
       final calls = TcodPathNativeCalls(_fakeBindings);
       final pathPointer = bindings.TCOD_path_t.fromAddress(0xC24);
@@ -140,14 +134,17 @@ void main() {
     });
 
     test('walkPath returns point when native walk advances', () {
-      _nextWalkResult = 1;
+      _nextWalkResult = true;
       final calls = TcodPathNativeCalls(_fakeBindings);
       final pathPointer = bindings.TCOD_path_t.fromAddress(0xC27);
 
       final point = calls.walkPath(pathPointer, recalculateWhenNeeded: false);
 
       expect(point, (x: 5, y: 6));
-      expect(_capturedWalkArgs, (pathAddress: 0xC27, recalculateWhenNeeded: 0));
+      expect(_capturedWalkArgs, (
+        pathAddress: 0xC27,
+        recalculateWhenNeeded: false,
+      ));
     });
 
     test('walkPath returns null when native walk cannot advance', () {
@@ -157,7 +154,10 @@ void main() {
       final point = calls.walkPath(pathPointer, recalculateWhenNeeded: true);
 
       expect(point, isNull);
-      expect(_capturedWalkArgs, (pathAddress: 0xC28, recalculateWhenNeeded: 1));
+      expect(_capturedWalkArgs, (
+        pathAddress: 0xC28,
+        recalculateWhenNeeded: true,
+      ));
     });
 
     test('reversePath routes to TCOD_path_reverse', () {
@@ -303,15 +303,15 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     ).cast<T>(),
     'TCOD_path_compute' => ffi.Pointer.fromFunction<_PathComputeNative>(
       _fakePathCompute,
-      0,
+      false,
     ).cast<T>(),
     'TCOD_path_walk' => ffi.Pointer.fromFunction<_PathWalkNative>(
       _fakePathWalk,
-      0,
+      false,
     ).cast<T>(),
     'TCOD_path_is_empty' => ffi.Pointer.fromFunction<_PathIsEmptyNative>(
       _fakePathIsEmpty,
-      0,
+      false,
     ).cast<T>(),
     'TCOD_path_size' => ffi.Pointer.fromFunction<_PathSizeNative>(
       _fakePathSize,
@@ -355,7 +355,7 @@ void _fakePathDelete(bindings.TCOD_path_t path) {
   _deletedPath = path;
 }
 
-int _fakePathCompute(
+bool _fakePathCompute(
   bindings.TCOD_path_t path,
   int ox,
   int oy,
@@ -372,11 +372,11 @@ int _fakePathCompute(
   return _nextComputeResult;
 }
 
-int _fakePathWalk(
+bool _fakePathWalk(
   bindings.TCOD_path_t path,
   ffi.Pointer<ffi.Int> x,
   ffi.Pointer<ffi.Int> y,
-  int recalculateWhenNeeded,
+  bool recalculateWhenNeeded,
 ) {
   _capturedWalkArgs = (
     pathAddress: path.address,
@@ -387,7 +387,7 @@ int _fakePathWalk(
   return _nextWalkResult;
 }
 
-int _fakePathIsEmpty(bindings.TCOD_path_t path) {
+bool _fakePathIsEmpty(bindings.TCOD_path_t path) {
   _capturedIsEmptyPathAddress = path.address;
   return _nextIsEmptyResult;
 }
@@ -465,9 +465,9 @@ void _resetFakeState() {
   _capturedOriginPathAddress = null;
   _capturedDestinationPathAddress = null;
   _capturedReversePathAddress = null;
-  _nextComputeResult = 0;
-  _nextWalkResult = 0;
-  _nextIsEmptyResult = 0;
+  _nextComputeResult = false;
+  _nextWalkResult = false;
+  _nextIsEmptyResult = false;
   _nextSizeResult = 0;
   _nextPathErrorMessage = null;
 }

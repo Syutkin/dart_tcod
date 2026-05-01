@@ -79,7 +79,7 @@ typedef _ImageBlitRectNative =
       ffi.UnsignedInt,
     );
 typedef _ImageTransparentNative =
-    ffi.Uint8 Function(ffi.Pointer<bindings.TCOD_Image>, ffi.Int, ffi.Int);
+    ffi.Bool Function(ffi.Pointer<bindings.TCOD_Image>, ffi.Int, ffi.Int);
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
 typedef _ClearErrorNative = ffi.Void Function();
 
@@ -153,7 +153,7 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     'TCOD_image_is_pixel_transparent' =>
       ffi.Pointer.fromFunction<_ImageTransparentNative>(
         _fakeImageTransparent,
-        0,
+        false,
       ).cast<T>(),
     'TCOD_image_blit' => ffi.Pointer.fromFunction<_ImageBlitNative>(
       _fakeImageBlit,
@@ -211,7 +211,7 @@ _capturedBlitRectArgs;
 TcodColor _nextPixel = const TcodColor(r: 0, g: 0, b: 0);
 TcodColor _nextMipmapPixel = const TcodColor(r: 0, g: 0, b: 0);
 int _nextAlpha = 0;
-int _nextTransparent = 0;
+bool _nextTransparent = false;
 int _nextSaveResult = 0;
 String? _nextSaveErrorMessage;
 
@@ -301,7 +301,7 @@ void main() {
       _nextPixel = const TcodColor(r: 10, g: 20, b: 30);
       _nextMipmapPixel = const TcodColor(r: 40, g: 50, b: 60);
       _nextAlpha = 127;
-      _nextTransparent = 1;
+      _nextTransparent = true;
       final calls = TcodImageNativeCalls(_fakeBindings);
       final image = ffi.Pointer<bindings.TCOD_Image>.fromAddress(0xD07);
 
@@ -567,7 +567,7 @@ void _fakeImageSetKeyColor(
   );
 }
 
-int _fakeImageTransparent(
+bool _fakeImageTransparent(
   ffi.Pointer<bindings.TCOD_Image> image,
   int x,
   int y,
@@ -668,7 +668,7 @@ void _resetFakeState() {
   _nextPixel = const TcodColor(r: 0, g: 0, b: 0);
   _nextMipmapPixel = const TcodColor(r: 0, g: 0, b: 0);
   _nextAlpha = 0;
-  _nextTransparent = 0;
+  _nextTransparent = false;
   _nextSaveResult = 0;
   _nextSaveErrorMessage = null;
   _deletedImageAddress = null;

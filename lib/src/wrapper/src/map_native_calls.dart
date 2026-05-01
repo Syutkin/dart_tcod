@@ -55,11 +55,7 @@ final class TcodMapNativeCalls {
       operation: 'clear map',
       nativeSymbol: 'TCOD_map_clear',
     );
-    _bindingsLibrary.TCOD_map_clear(
-      map,
-      _nativeBool(transparent),
-      _nativeBool(walkable),
-    );
+    _bindingsLibrary.TCOD_map_clear(map, transparent, walkable);
   }
 
   void copyMap(
@@ -96,13 +92,7 @@ final class TcodMapNativeCalls {
       operation: 'set map properties',
       nativeSymbol: 'TCOD_map_set_properties',
     );
-    _bindingsLibrary.TCOD_map_set_properties(
-      map,
-      x,
-      y,
-      _nativeBool(transparent),
-      _nativeBool(walkable),
-    );
+    _bindingsLibrary.TCOD_map_set_properties(map, x, y, transparent, walkable);
   }
 
   void computeFov(
@@ -127,7 +117,7 @@ final class TcodMapNativeCalls {
         x,
         y,
         maxRadius,
-        _nativeBool(lightWalls),
+        lightWalls,
         algorithm,
       ),
       operation: 'compute map FOV',
@@ -141,7 +131,7 @@ final class TcodMapNativeCalls {
       operation: 'query map FOV',
       nativeSymbol: 'TCOD_map_is_in_fov',
     );
-    return _bindingsLibrary.TCOD_map_is_in_fov(map, x, y) != 0;
+    return _bindingsLibrary.TCOD_map_is_in_fov(map, x, y);
   }
 
   void setInFov(ffi.Pointer<bindings.TCOD_Map> map, int x, int y, bool fov) {
@@ -150,7 +140,7 @@ final class TcodMapNativeCalls {
       operation: 'set map FOV',
       nativeSymbol: 'TCOD_map_set_in_fov',
     );
-    _bindingsLibrary.TCOD_map_set_in_fov(map, x, y, _nativeBool(fov));
+    _bindingsLibrary.TCOD_map_set_in_fov(map, x, y, fov);
   }
 
   bool isTransparent(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
@@ -159,7 +149,7 @@ final class TcodMapNativeCalls {
       operation: 'query map transparency',
       nativeSymbol: 'TCOD_map_is_transparent',
     );
-    return _bindingsLibrary.TCOD_map_is_transparent(map, x, y) != 0;
+    return _bindingsLibrary.TCOD_map_is_transparent(map, x, y);
   }
 
   bool isWalkable(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
@@ -168,8 +158,6 @@ final class TcodMapNativeCalls {
       operation: 'query map walkability',
       nativeSymbol: 'TCOD_map_is_walkable',
     );
-    return _bindingsLibrary.TCOD_map_is_walkable(map, x, y) != 0;
+    return _bindingsLibrary.TCOD_map_is_walkable(map, x, y);
   }
 }
-
-int _nativeBool(bool value) => value ? 1 : 0;

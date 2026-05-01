@@ -61,11 +61,11 @@ void main() {
               _fakeRandomGetInt,
               0,
             ).cast<T>(),
-            'TCOD_random_get_double' =>
-              ffi.Pointer.fromFunction<_RandomGetDoubleNative>(
-                _fakeRandomGetDouble,
-                0.0,
-              ).cast<T>(),
+          'TCOD_random_get_double' =>
+            ffi.Pointer.fromFunction<_RandomGetDoubleNative>(
+              _fakeRandomGetDouble,
+              0.0,
+            ).cast<T>(),
           _ => throw UnsupportedError('Unexpected symbol lookup: $symbolName'),
         };
       });

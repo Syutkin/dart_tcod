@@ -51,9 +51,11 @@ enum VendoredPackage {
   String get directoryName =>
       '$bundledAssetName-$vendoredLibtcodVersion-$targetDirectorySuffix';
 
-  String get packageRootRelativePath => '$bundledAssetsRootDirectory/$directoryName';
+  String get packageRootRelativePath =>
+      '$bundledAssetsRootDirectory/$directoryName';
 
-  String get bundledLibraryPath => '$packageRootRelativePath/$bundledLibraryRelativePath';
+  String get bundledLibraryPath =>
+      '$packageRootRelativePath/$bundledLibraryRelativePath';
 }
 
 VendoredPackage? vendoredPackageForTarget(
@@ -65,8 +67,10 @@ VendoredPackage? vendoredPackageForTarget(
   }
 
   return switch ((platform, architecture)) {
-    (DesktopPlatform.linux, DesktopArchitecture.x64) => VendoredPackage.linuxX64,
-    (DesktopPlatform.macos, DesktopArchitecture.x64) => VendoredPackage.macosX64,
+    (DesktopPlatform.linux, DesktopArchitecture.x64) =>
+      VendoredPackage.linuxX64,
+    (DesktopPlatform.macos, DesktopArchitecture.x64) =>
+      VendoredPackage.macosX64,
     (DesktopPlatform.macos, DesktopArchitecture.arm64) =>
       VendoredPackage.macosArm64,
     (DesktopPlatform.windows, DesktopArchitecture.x64) =>
@@ -80,9 +84,9 @@ final class BundledAssetResolver {
     required String currentDirectoryPath,
     required String executableDirectoryPath,
     required bool Function(String path) fileExists,
-  })  : _currentDirectoryPath = currentDirectoryPath,
-        _executableDirectoryPath = executableDirectoryPath,
-        _fileExists = fileExists;
+  }) : _currentDirectoryPath = currentDirectoryPath,
+       _executableDirectoryPath = executableDirectoryPath,
+       _fileExists = fileExists;
 
   factory BundledAssetResolver.system() {
     return BundledAssetResolver(
@@ -139,8 +143,9 @@ final class BundledAssetResolver {
     required DesktopPlatform platform,
   }) {
     final windows = platform == DesktopPlatform.windows;
-    return Uri.directory(baseDirectory, windows: windows)
-        .resolve(relativePath)
-        .toFilePath(windows: windows);
+    return Uri.directory(
+      baseDirectory,
+      windows: windows,
+    ).resolve(relativePath).toFilePath(windows: windows);
   }
 }

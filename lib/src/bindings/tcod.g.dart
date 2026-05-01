@@ -70,7 +70,7 @@ class TcodBindings {
           ffi.Int Function(
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<ffi.Char>,
-            ffi.Int,
+            ffi.Size,
           )
         >
       >('TCOD_strncasecmp');
@@ -93,23 +93,23 @@ class TcodBindings {
       _TCOD_line_initPtr.asFunction<void Function(int, int, int, int)>();
 
   /// advance one step. returns true if we reach destination
-  int TCOD_line_step(ffi.Pointer<ffi.Int> xCur, ffi.Pointer<ffi.Int> yCur) {
+  bool TCOD_line_step(ffi.Pointer<ffi.Int> xCur, ffi.Pointer<ffi.Int> yCur) {
     return _TCOD_line_step(xCur, yCur);
   }
 
   late final _TCOD_line_stepPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>)
+          ffi.Bool Function(ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>)
         >
       >('TCOD_line_step');
   late final _TCOD_line_step =
       _TCOD_line_stepPtr.asFunction<
-        int Function(ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>)
+        bool Function(ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>)
       >();
 
   /// atomic callback function. Stops when the callback returns false
-  int TCOD_line(
+  bool TCOD_line(
     int xFrom,
     int yFrom,
     int xTo,
@@ -122,7 +122,7 @@ class TcodBindings {
   late final _TCOD_linePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Int,
             ffi.Int,
             ffi.Int,
@@ -133,7 +133,7 @@ class TcodBindings {
       >('TCOD_line');
   late final _TCOD_line =
       _TCOD_linePtr.asFunction<
-        int Function(int, int, int, int, TCOD_line_listener_t)
+        bool Function(int, int, int, int, TCOD_line_listener_t)
       >();
 
   void TCOD_line_init_mt(
@@ -163,7 +163,7 @@ class TcodBindings {
         void Function(int, int, int, int, ffi.Pointer<TCOD_bresenham_data_t>)
       >();
 
-  int TCOD_line_step_mt(
+  bool TCOD_line_step_mt(
     ffi.Pointer<ffi.Int> xCur,
     ffi.Pointer<ffi.Int> yCur,
     ffi.Pointer<TCOD_bresenham_data_t> data,
@@ -174,7 +174,7 @@ class TcodBindings {
   late final _TCOD_line_step_mtPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<ffi.Int>,
             ffi.Pointer<ffi.Int>,
             ffi.Pointer<TCOD_bresenham_data_t>,
@@ -183,14 +183,14 @@ class TcodBindings {
       >('TCOD_line_step_mt');
   late final _TCOD_line_step_mt =
       _TCOD_line_step_mtPtr.asFunction<
-        int Function(
+        bool Function(
           ffi.Pointer<ffi.Int>,
           ffi.Pointer<ffi.Int>,
           ffi.Pointer<TCOD_bresenham_data_t>,
         )
       >();
 
-  int TCOD_line_mt(
+  bool TCOD_line_mt(
     int xFrom,
     int yFrom,
     int xTo,
@@ -204,7 +204,7 @@ class TcodBindings {
   late final _TCOD_line_mtPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Int,
             ffi.Int,
             ffi.Int,
@@ -216,7 +216,7 @@ class TcodBindings {
       >('TCOD_line_mt');
   late final _TCOD_line_mt =
       _TCOD_line_mtPtr.asFunction<
-        int Function(
+        bool Function(
           int,
           int,
           int,
@@ -337,18 +337,18 @@ class TcodBindings {
         ffi.Pointer<TCOD_bsp_t> Function(ffi.Pointer<TCOD_bsp_t>)
       >();
 
-  int TCOD_bsp_is_leaf(ffi.Pointer<TCOD_bsp_t> node) {
+  bool TCOD_bsp_is_leaf(ffi.Pointer<TCOD_bsp_t> node) {
     return _TCOD_bsp_is_leaf(node);
   }
 
   late final _TCOD_bsp_is_leafPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<TCOD_bsp_t>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<TCOD_bsp_t>)>>(
         'TCOD_bsp_is_leaf',
       );
   late final _TCOD_bsp_is_leaf =
-      _TCOD_bsp_is_leafPtr.asFunction<int Function(ffi.Pointer<TCOD_bsp_t>)>();
+      _TCOD_bsp_is_leafPtr.asFunction<bool Function(ffi.Pointer<TCOD_bsp_t>)>();
 
-  int TCOD_bsp_traverse_pre_order(
+  bool TCOD_bsp_traverse_pre_order(
     ffi.Pointer<TCOD_bsp_t> node,
     TCOD_bsp_callback_t listener,
     ffi.Pointer<ffi.Void> userData,
@@ -359,7 +359,7 @@ class TcodBindings {
   late final _TCOD_bsp_traverse_pre_orderPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<TCOD_bsp_t>,
             TCOD_bsp_callback_t,
             ffi.Pointer<ffi.Void>,
@@ -368,14 +368,14 @@ class TcodBindings {
       >('TCOD_bsp_traverse_pre_order');
   late final _TCOD_bsp_traverse_pre_order =
       _TCOD_bsp_traverse_pre_orderPtr.asFunction<
-        int Function(
+        bool Function(
           ffi.Pointer<TCOD_bsp_t>,
           TCOD_bsp_callback_t,
           ffi.Pointer<ffi.Void>,
         )
       >();
 
-  int TCOD_bsp_traverse_in_order(
+  bool TCOD_bsp_traverse_in_order(
     ffi.Pointer<TCOD_bsp_t> node,
     TCOD_bsp_callback_t listener,
     ffi.Pointer<ffi.Void> userData,
@@ -386,7 +386,7 @@ class TcodBindings {
   late final _TCOD_bsp_traverse_in_orderPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<TCOD_bsp_t>,
             TCOD_bsp_callback_t,
             ffi.Pointer<ffi.Void>,
@@ -395,14 +395,14 @@ class TcodBindings {
       >('TCOD_bsp_traverse_in_order');
   late final _TCOD_bsp_traverse_in_order =
       _TCOD_bsp_traverse_in_orderPtr.asFunction<
-        int Function(
+        bool Function(
           ffi.Pointer<TCOD_bsp_t>,
           TCOD_bsp_callback_t,
           ffi.Pointer<ffi.Void>,
         )
       >();
 
-  int TCOD_bsp_traverse_post_order(
+  bool TCOD_bsp_traverse_post_order(
     ffi.Pointer<TCOD_bsp_t> node,
     TCOD_bsp_callback_t listener,
     ffi.Pointer<ffi.Void> userData,
@@ -413,7 +413,7 @@ class TcodBindings {
   late final _TCOD_bsp_traverse_post_orderPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<TCOD_bsp_t>,
             TCOD_bsp_callback_t,
             ffi.Pointer<ffi.Void>,
@@ -422,14 +422,14 @@ class TcodBindings {
       >('TCOD_bsp_traverse_post_order');
   late final _TCOD_bsp_traverse_post_order =
       _TCOD_bsp_traverse_post_orderPtr.asFunction<
-        int Function(
+        bool Function(
           ffi.Pointer<TCOD_bsp_t>,
           TCOD_bsp_callback_t,
           ffi.Pointer<ffi.Void>,
         )
       >();
 
-  int TCOD_bsp_traverse_level_order(
+  bool TCOD_bsp_traverse_level_order(
     ffi.Pointer<TCOD_bsp_t> node,
     TCOD_bsp_callback_t listener,
     ffi.Pointer<ffi.Void> userData,
@@ -440,7 +440,7 @@ class TcodBindings {
   late final _TCOD_bsp_traverse_level_orderPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<TCOD_bsp_t>,
             TCOD_bsp_callback_t,
             ffi.Pointer<ffi.Void>,
@@ -449,14 +449,14 @@ class TcodBindings {
       >('TCOD_bsp_traverse_level_order');
   late final _TCOD_bsp_traverse_level_order =
       _TCOD_bsp_traverse_level_orderPtr.asFunction<
-        int Function(
+        bool Function(
           ffi.Pointer<TCOD_bsp_t>,
           TCOD_bsp_callback_t,
           ffi.Pointer<ffi.Void>,
         )
       >();
 
-  int TCOD_bsp_traverse_inverted_level_order(
+  bool TCOD_bsp_traverse_inverted_level_order(
     ffi.Pointer<TCOD_bsp_t> node,
     TCOD_bsp_callback_t listener,
     ffi.Pointer<ffi.Void> userData,
@@ -467,7 +467,7 @@ class TcodBindings {
   late final _TCOD_bsp_traverse_inverted_level_orderPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<TCOD_bsp_t>,
             TCOD_bsp_callback_t,
             ffi.Pointer<ffi.Void>,
@@ -476,26 +476,26 @@ class TcodBindings {
       >('TCOD_bsp_traverse_inverted_level_order');
   late final _TCOD_bsp_traverse_inverted_level_order =
       _TCOD_bsp_traverse_inverted_level_orderPtr.asFunction<
-        int Function(
+        bool Function(
           ffi.Pointer<TCOD_bsp_t>,
           TCOD_bsp_callback_t,
           ffi.Pointer<ffi.Void>,
         )
       >();
 
-  int TCOD_bsp_contains(ffi.Pointer<TCOD_bsp_t> node, int x, int y) {
+  bool TCOD_bsp_contains(ffi.Pointer<TCOD_bsp_t> node, int x, int y) {
     return _TCOD_bsp_contains(node, x, y);
   }
 
   late final _TCOD_bsp_containsPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_bsp_t>, ffi.Int, ffi.Int)
+          ffi.Bool Function(ffi.Pointer<TCOD_bsp_t>, ffi.Int, ffi.Int)
         >
       >('TCOD_bsp_contains');
   late final _TCOD_bsp_contains =
       _TCOD_bsp_containsPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_bsp_t>, int, int)
+        bool Function(ffi.Pointer<TCOD_bsp_t>, int, int)
       >();
 
   ffi.Pointer<TCOD_bsp_t> TCOD_bsp_find_node(
@@ -550,7 +550,7 @@ class TcodBindings {
 
   void TCOD_bsp_split_once(
     ffi.Pointer<TCOD_bsp_t> node,
-    int horizontal,
+    bool horizontal,
     int position,
   ) {
     return _TCOD_bsp_split_once(node, horizontal, position);
@@ -559,12 +559,12 @@ class TcodBindings {
   late final _TCOD_bsp_split_oncePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Void Function(ffi.Pointer<TCOD_bsp_t>, ffi.Uint8, ffi.Int)
+          ffi.Void Function(ffi.Pointer<TCOD_bsp_t>, ffi.Bool, ffi.Int)
         >
       >('TCOD_bsp_split_once');
   late final _TCOD_bsp_split_once =
       _TCOD_bsp_split_oncePtr.asFunction<
-        void Function(ffi.Pointer<TCOD_bsp_t>, int, int)
+        void Function(ffi.Pointer<TCOD_bsp_t>, bool, int)
       >();
 
   void TCOD_bsp_split_recursive(
@@ -657,17 +657,17 @@ class TcodBindings {
       >();
 
   /// basic operations
-  int TCOD_color_equals(TCOD_color_t c1, TCOD_color_t c2) {
+  bool TCOD_color_equals(TCOD_color_t c1, TCOD_color_t c2) {
     return _TCOD_color_equals(c1, c2);
   }
 
   late final _TCOD_color_equalsPtr =
       _lookup<
-        ffi.NativeFunction<ffi.Uint8 Function(TCOD_color_t, TCOD_color_t)>
+        ffi.NativeFunction<ffi.Bool Function(TCOD_color_t, TCOD_color_t)>
       >('TCOD_color_equals');
   late final _TCOD_color_equals =
       _TCOD_color_equalsPtr.asFunction<
-        int Function(TCOD_color_t, TCOD_color_t)
+        bool Function(TCOD_color_t, TCOD_color_t)
       >();
 
   TCOD_color_t TCOD_color_add(TCOD_color_t c1, TCOD_color_t c2) {
@@ -1182,7 +1182,7 @@ class TcodBindings {
       _lookup<
         ffi.NativeFunction<
           ffi.Pointer<TCOD_Tileset> Function(
-            ffi.Int,
+            ffi.Size,
             ffi.Pointer<ffi.UnsignedChar>,
             ffi.Int,
             ffi.Int,
@@ -1936,7 +1936,7 @@ class TcodBindings {
     int y,
     int rw,
     int rh,
-    int clear,
+    bool clear,
     TCOD_bkgnd_flag_t flag,
   ) {
     return _TCOD_console_rect(con, x, y, rw, rh, clear, flag.value);
@@ -1951,14 +1951,14 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Int,
-            ffi.Uint8,
+            ffi.Bool,
             ffi.UnsignedInt,
           )
         >
       >('TCOD_console_rect');
   late final _TCOD_console_rect =
       _TCOD_console_rectPtr.asFunction<
-        void Function(ffi.Pointer<TCOD_Console>, int, int, int, int, int, int)
+        void Function(ffi.Pointer<TCOD_Console>, int, int, int, int, bool, int)
       >();
 
   /// Draw a horizontal line using the default colors.
@@ -2127,7 +2127,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_ColorRGB> fg,
     ffi.Pointer<TCOD_ColorRGB> bg,
     TCOD_bkgnd_flag_t flag,
-    int clear,
+    bool clear,
   ) {
     return TCOD_Error.fromValue(
       _TCOD_console_draw_frame_rgb(
@@ -2158,7 +2158,7 @@ class TcodBindings {
             ffi.Pointer<TCOD_ColorRGB>,
             ffi.Pointer<TCOD_ColorRGB>,
             ffi.UnsignedInt,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_console_draw_frame_rgb');
@@ -2174,7 +2174,7 @@ class TcodBindings {
           ffi.Pointer<TCOD_ColorRGB>,
           ffi.Pointer<TCOD_ColorRGB>,
           int,
-          int,
+          bool,
         )
       >();
 
@@ -3007,7 +3007,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_Image>, TCOD_color_t)
       >();
 
-  int TCOD_image_is_pixel_transparent(
+  bool TCOD_image_is_pixel_transparent(
     ffi.Pointer<TCOD_Image> image,
     int x,
     int y,
@@ -3018,12 +3018,12 @@ class TcodBindings {
   late final _TCOD_image_is_pixel_transparentPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_Image>, ffi.Int, ffi.Int)
+          ffi.Bool Function(ffi.Pointer<TCOD_Image>, ffi.Int, ffi.Int)
         >
       >('TCOD_image_is_pixel_transparent');
   late final _TCOD_image_is_pixel_transparent =
       _TCOD_image_is_pixel_transparentPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Image>, int, int)
+        bool Function(ffi.Pointer<TCOD_Image>, int, int)
       >();
 
   /// Return a new list.
@@ -3295,19 +3295,19 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_List>, ffi.Pointer<ffi.Void>)
       >();
 
-  int TCOD_list_contains(ffi.Pointer<TCOD_List> l, ffi.Pointer<ffi.Void> elt) {
+  bool TCOD_list_contains(ffi.Pointer<TCOD_List> l, ffi.Pointer<ffi.Void> elt) {
     return _TCOD_list_contains(l, elt);
   }
 
   late final _TCOD_list_containsPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_List>, ffi.Pointer<ffi.Void>)
+          ffi.Bool Function(ffi.Pointer<TCOD_List>, ffi.Pointer<ffi.Void>)
         >
       >('TCOD_list_contains');
   late final _TCOD_list_contains =
       _TCOD_list_containsPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_List>, ffi.Pointer<ffi.Void>)
+        bool Function(ffi.Pointer<TCOD_List>, ffi.Pointer<ffi.Void>)
       >();
 
   void TCOD_list_clear(ffi.Pointer<TCOD_List> l) {
@@ -3372,16 +3372,18 @@ class TcodBindings {
         )
       >();
 
-  int TCOD_list_is_empty(ffi.Pointer<TCOD_List> l) {
+  bool TCOD_list_is_empty(ffi.Pointer<TCOD_List> l) {
     return _TCOD_list_is_empty(l);
   }
 
   late final _TCOD_list_is_emptyPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<TCOD_List>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<TCOD_List>)>>(
         'TCOD_list_is_empty',
       );
   late final _TCOD_list_is_empty =
-      _TCOD_list_is_emptyPtr.asFunction<int Function(ffi.Pointer<TCOD_List>)>();
+      _TCOD_list_is_emptyPtr.asFunction<
+        bool Function(ffi.Pointer<TCOD_List>)
+      >();
 
   TCOD_Error TCOD_console_set_custom_font(
     ffi.Pointer<ffi.Char> fontFile,
@@ -3476,7 +3478,7 @@ class TcodBindings {
       >();
 
   void TCOD_console_map_string_to_font_utf(
-    ffi.Pointer<ffi.Int> s,
+    ffi.Pointer<ffi.WChar> s,
     int fontCharX,
     int fontCharY,
   ) {
@@ -3486,12 +3488,12 @@ class TcodBindings {
   late final _TCOD_console_map_string_to_font_utfPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Void Function(ffi.Pointer<ffi.Int>, ffi.Int, ffi.Int)
+          ffi.Void Function(ffi.Pointer<ffi.WChar>, ffi.Int, ffi.Int)
         >
       >('TCOD_console_map_string_to_font_utf');
   late final _TCOD_console_map_string_to_font_utf =
       _TCOD_console_map_string_to_font_utfPtr.asFunction<
-        void Function(ffi.Pointer<ffi.Int>, int, int)
+        void Function(ffi.Pointer<ffi.WChar>, int, int)
       >();
 
   void TCOD_console_set_dirty(int x, int y, int w, int h) {
@@ -3545,16 +3547,16 @@ class TcodBindings {
       _TCOD_console_flushPtr.asFunction<int Function()>();
 
   /// Return True if the libtcod keycode is held.
-  int TCOD_console_is_key_pressed(TCOD_keycode_t key) {
+  bool TCOD_console_is_key_pressed(TCOD_keycode_t key) {
     return _TCOD_console_is_key_pressed(key.value);
   }
 
   late final _TCOD_console_is_key_pressedPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(ffi.UnsignedInt)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.UnsignedInt)>>(
         'TCOD_console_is_key_pressed',
       );
   late final _TCOD_console_is_key_pressed =
-      _TCOD_console_is_key_pressedPtr.asFunction<int Function(int)>();
+      _TCOD_console_is_key_pressedPtr.asFunction<bool Function(int)>();
 
   /// ASCII paint file support
   TCOD_console_t TCOD_console_from_file(ffi.Pointer<ffi.Char> filename) {
@@ -3570,7 +3572,7 @@ class TcodBindings {
         TCOD_console_t Function(ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_console_load_asc(
+  bool TCOD_console_load_asc(
     TCOD_console_t con,
     ffi.Pointer<ffi.Char> filename,
   ) {
@@ -3580,15 +3582,15 @@ class TcodBindings {
   late final _TCOD_console_load_ascPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_console_load_asc');
   late final _TCOD_console_load_asc =
       _TCOD_console_load_ascPtr.asFunction<
-        int Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+        bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_console_load_apf(
+  bool TCOD_console_load_apf(
     TCOD_console_t con,
     ffi.Pointer<ffi.Char> filename,
   ) {
@@ -3598,15 +3600,15 @@ class TcodBindings {
   late final _TCOD_console_load_apfPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_console_load_apf');
   late final _TCOD_console_load_apf =
       _TCOD_console_load_apfPtr.asFunction<
-        int Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+        bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_console_save_asc(
+  bool TCOD_console_save_asc(
     TCOD_console_t con,
     ffi.Pointer<ffi.Char> filename,
   ) {
@@ -3616,15 +3618,15 @@ class TcodBindings {
   late final _TCOD_console_save_ascPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_console_save_asc');
   late final _TCOD_console_save_asc =
       _TCOD_console_save_ascPtr.asFunction<
-        int Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+        bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_console_save_apf(
+  bool TCOD_console_save_apf(
     TCOD_console_t con,
     ffi.Pointer<ffi.Char> filename,
   ) {
@@ -3634,12 +3636,12 @@ class TcodBindings {
   late final _TCOD_console_save_apfPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_console_save_apf');
   late final _TCOD_console_save_apf =
       _TCOD_console_save_apfPtr.asFunction<
-        int Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+        bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
       >();
 
   /// Return immediately with a recently pressed key.
@@ -3657,16 +3659,18 @@ class TcodBindings {
       >();
 
   /// Wait for a key press event, then return it.
-  TCOD_key_t TCOD_console_wait_for_keypress(int flush) {
+  TCOD_key_t TCOD_console_wait_for_keypress(bool flush) {
     return _TCOD_console_wait_for_keypress(flush);
   }
 
   late final _TCOD_console_wait_for_keypressPtr =
-      _lookup<ffi.NativeFunction<TCOD_key_t Function(ffi.Uint8)>>(
+      _lookup<ffi.NativeFunction<TCOD_key_t Function(ffi.Bool)>>(
         'TCOD_console_wait_for_keypress',
       );
   late final _TCOD_console_wait_for_keypress =
-      _TCOD_console_wait_for_keypressPtr.asFunction<TCOD_key_t Function(int)>();
+      _TCOD_console_wait_for_keypressPtr.asFunction<
+        TCOD_key_t Function(bool)
+      >();
 
   void TCOD_console_credits() {
     return _TCOD_console_credits();
@@ -3688,23 +3692,25 @@ class TcodBindings {
   late final _TCOD_console_credits_reset =
       _TCOD_console_credits_resetPtr.asFunction<void Function()>();
 
-  int TCOD_console_credits_render(int x, int y, int alpha) {
+  bool TCOD_console_credits_render(int x, int y, bool alpha) {
     return _TCOD_console_credits_render(x, y, alpha);
   }
 
   late final _TCOD_console_credits_renderPtr =
       _lookup<
-        ffi.NativeFunction<ffi.Uint8 Function(ffi.Int, ffi.Int, ffi.Uint8)>
+        ffi.NativeFunction<ffi.Bool Function(ffi.Int, ffi.Int, ffi.Bool)>
       >('TCOD_console_credits_render');
   late final _TCOD_console_credits_render =
-      _TCOD_console_credits_renderPtr.asFunction<int Function(int, int, int)>();
+      _TCOD_console_credits_renderPtr.asFunction<
+        bool Function(int, int, bool)
+      >();
 
   /// Render a libtcod credit animation to a console.
-  int TCOD_console_credits_render_ex(
+  bool TCOD_console_credits_render_ex(
     ffi.Pointer<TCOD_Console> console,
     int x,
     int y,
-    int alpha,
+    bool alpha,
     double delta_time,
   ) {
     return _TCOD_console_credits_render_ex(console, x, y, alpha, delta_time);
@@ -3713,18 +3719,18 @@ class TcodBindings {
   late final _TCOD_console_credits_render_exPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<TCOD_Console>,
             ffi.Int,
             ffi.Int,
-            ffi.Uint8,
+            ffi.Bool,
             ffi.Float,
           )
         >
       >('TCOD_console_credits_render_ex');
   late final _TCOD_console_credits_render_ex =
       _TCOD_console_credits_render_exPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Console>, int, int, int, double)
+        bool Function(ffi.Pointer<TCOD_Console>, int, int, bool, double)
       >();
 
   void TCOD_console_set_keyboard_repeat(int initial_delay, int interval) {
@@ -3792,7 +3798,7 @@ class TcodBindings {
     int w,
     int h,
     ffi.Pointer<ffi.Char> title,
-    int fullscreen,
+    bool fullscreen,
     TCOD_renderer_t renderer,
   ) {
     return TCOD_Error.fromValue(
@@ -3807,23 +3813,23 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Pointer<ffi.Char>,
-            ffi.Uint8,
+            ffi.Bool,
             ffi.UnsignedInt,
           )
         >
       >('TCOD_console_init_root');
   late final _TCOD_console_init_root =
       _TCOD_console_init_rootPtr.asFunction<
-        int Function(int, int, ffi.Pointer<ffi.Char>, int, int)
+        int Function(int, int, ffi.Pointer<ffi.Char>, bool, int)
       >();
 
   TCOD_Error TCOD_console_init_root_(
     int w,
     int h,
     ffi.Pointer<ffi.Char> title,
-    int fullscreen,
+    bool fullscreen,
     TCOD_renderer_t renderer,
-    int vsync,
+    bool vsync,
   ) {
     return TCOD_Error.fromValue(
       _TCOD_console_init_root_(w, h, title, fullscreen, renderer.value, vsync),
@@ -3837,15 +3843,15 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Pointer<ffi.Char>,
-            ffi.Uint8,
+            ffi.Bool,
             ffi.UnsignedInt,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_console_init_root_');
   late final _TCOD_console_init_root_ =
       _TCOD_console_init_root_Ptr.asFunction<
-        int Function(int, int, ffi.Pointer<ffi.Char>, int, int, int)
+        int Function(int, int, ffi.Pointer<ffi.Char>, bool, int, bool)
       >();
 
   /// Change the title string of the active window.
@@ -3863,64 +3869,64 @@ class TcodBindings {
       >();
 
   /// Set the display to be full-screen or windowed.
-  void TCOD_console_set_fullscreen(int fullscreen) {
+  void TCOD_console_set_fullscreen(bool fullscreen) {
     return _TCOD_console_set_fullscreen(fullscreen);
   }
 
   late final _TCOD_console_set_fullscreenPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Uint8)>>(
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Bool)>>(
         'TCOD_console_set_fullscreen',
       );
   late final _TCOD_console_set_fullscreen =
-      _TCOD_console_set_fullscreenPtr.asFunction<void Function(int)>();
+      _TCOD_console_set_fullscreenPtr.asFunction<void Function(bool)>();
 
   /// Return true if the display is full-screen.
-  int TCOD_console_is_fullscreen() {
+  bool TCOD_console_is_fullscreen() {
     return _TCOD_console_is_fullscreen();
   }
 
   late final _TCOD_console_is_fullscreenPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function()>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function()>>(
         'TCOD_console_is_fullscreen',
       );
   late final _TCOD_console_is_fullscreen =
-      _TCOD_console_is_fullscreenPtr.asFunction<int Function()>();
+      _TCOD_console_is_fullscreenPtr.asFunction<bool Function()>();
 
   /// Return true if the window has mouse focus.
-  int TCOD_console_has_mouse_focus() {
+  bool TCOD_console_has_mouse_focus() {
     return _TCOD_console_has_mouse_focus();
   }
 
   late final _TCOD_console_has_mouse_focusPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function()>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function()>>(
         'TCOD_console_has_mouse_focus',
       );
   late final _TCOD_console_has_mouse_focus =
-      _TCOD_console_has_mouse_focusPtr.asFunction<int Function()>();
+      _TCOD_console_has_mouse_focusPtr.asFunction<bool Function()>();
 
   /// Return true if the window has keyboard focus.
-  int TCOD_console_is_active() {
+  bool TCOD_console_is_active() {
     return _TCOD_console_is_active();
   }
 
   late final _TCOD_console_is_activePtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function()>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function()>>(
         'TCOD_console_is_active',
       );
   late final _TCOD_console_is_active =
-      _TCOD_console_is_activePtr.asFunction<int Function()>();
+      _TCOD_console_is_activePtr.asFunction<bool Function()>();
 
   /// Return true if the window is closing.
-  int TCOD_console_is_window_closed() {
+  bool TCOD_console_is_window_closed() {
     return _TCOD_console_is_window_closed();
   }
 
   late final _TCOD_console_is_window_closedPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function()>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function()>>(
         'TCOD_console_is_window_closed',
       );
   late final _TCOD_console_is_window_closed =
-      _TCOD_console_is_window_closedPtr.asFunction<int Function()>();
+      _TCOD_console_is_window_closedPtr.asFunction<bool Function()>();
 
   /// Return an SDL_Window pointer if one is in use, returns NULL otherwise. ..
   /// versionadded:: 1.11
@@ -4188,7 +4194,7 @@ class TcodBindings {
     int y,
     int w,
     int h,
-    int empty,
+    bool empty,
     TCOD_bkgnd_flag_t flag,
     ffi.Pointer<ffi.Char> fmt,
   ) {
@@ -4204,7 +4210,7 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Int,
-            ffi.Uint8,
+            ffi.Bool,
             ffi.UnsignedInt,
             ffi.Pointer<ffi.Char>,
           )
@@ -4218,7 +4224,7 @@ class TcodBindings {
           int,
           int,
           int,
-          int,
+          bool,
           int,
           ffi.Pointer<ffi.Char>,
         )
@@ -4267,7 +4273,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_Console> con,
     int x,
     int y,
-    ffi.Pointer<ffi.Int> fmt,
+    ffi.Pointer<ffi.WChar> fmt,
   ) {
     return _TCOD_console_print_utf(con, x, y, fmt);
   }
@@ -4279,13 +4285,18 @@ class TcodBindings {
             ffi.Pointer<TCOD_Console>,
             ffi.Int,
             ffi.Int,
-            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.WChar>,
           )
         >
       >('TCOD_console_print_utf');
   late final _TCOD_console_print_utf =
       _TCOD_console_print_utfPtr.asFunction<
-        void Function(ffi.Pointer<TCOD_Console>, int, int, ffi.Pointer<ffi.Int>)
+        void Function(
+          ffi.Pointer<TCOD_Console>,
+          int,
+          int,
+          ffi.Pointer<ffi.WChar>,
+        )
       >();
 
   /// *************************************************************************
@@ -4296,7 +4307,7 @@ class TcodBindings {
     int y,
     TCOD_bkgnd_flag_t flag,
     TCOD_alignment_t alignment,
-    ffi.Pointer<ffi.Int> fmt,
+    ffi.Pointer<ffi.WChar> fmt,
   ) {
     return _TCOD_console_print_ex_utf(
       con,
@@ -4317,7 +4328,7 @@ class TcodBindings {
             ffi.Int,
             ffi.UnsignedInt,
             ffi.UnsignedInt,
-            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.WChar>,
           )
         >
       >('TCOD_console_print_ex_utf');
@@ -4329,7 +4340,7 @@ class TcodBindings {
           int,
           int,
           int,
-          ffi.Pointer<ffi.Int>,
+          ffi.Pointer<ffi.WChar>,
         )
       >();
 
@@ -4341,7 +4352,7 @@ class TcodBindings {
     int y,
     int w,
     int h,
-    ffi.Pointer<ffi.Int> fmt,
+    ffi.Pointer<ffi.WChar> fmt,
   ) {
     return _TCOD_console_print_rect_utf(con, x, y, w, h, fmt);
   }
@@ -4355,7 +4366,7 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Int,
-            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.WChar>,
           )
         >
       >('TCOD_console_print_rect_utf');
@@ -4367,7 +4378,7 @@ class TcodBindings {
           int,
           int,
           int,
-          ffi.Pointer<ffi.Int>,
+          ffi.Pointer<ffi.WChar>,
         )
       >();
 
@@ -4381,7 +4392,7 @@ class TcodBindings {
     int h,
     TCOD_bkgnd_flag_t flag,
     TCOD_alignment_t alignment,
-    ffi.Pointer<ffi.Int> fmt,
+    ffi.Pointer<ffi.WChar> fmt,
   ) {
     return _TCOD_console_print_rect_ex_utf(
       con,
@@ -4406,7 +4417,7 @@ class TcodBindings {
             ffi.Int,
             ffi.UnsignedInt,
             ffi.UnsignedInt,
-            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.WChar>,
           )
         >
       >('TCOD_console_print_rect_ex_utf');
@@ -4420,7 +4431,7 @@ class TcodBindings {
           int,
           int,
           int,
-          ffi.Pointer<ffi.Int>,
+          ffi.Pointer<ffi.WChar>,
         )
       >();
 
@@ -4432,7 +4443,7 @@ class TcodBindings {
     int y,
     int w,
     int h,
-    ffi.Pointer<ffi.Int> fmt,
+    ffi.Pointer<ffi.WChar> fmt,
   ) {
     return _TCOD_console_get_height_rect_utf(con, x, y, w, h, fmt);
   }
@@ -4446,7 +4457,7 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Int,
-            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.WChar>,
           )
         >
       >('TCOD_console_get_height_rect_utf');
@@ -4458,7 +4469,7 @@ class TcodBindings {
           int,
           int,
           int,
-          ffi.Pointer<ffi.Int>,
+          ffi.Pointer<ffi.WChar>,
         )
       >();
 
@@ -4754,7 +4765,7 @@ class TcodBindings {
             ffi.Pointer<TCOD_Console>,
             ffi.Int,
             ffi.Int,
-            ffi.Int,
+            ffi.Size,
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<TCOD_ColorRGB>,
             ffi.Pointer<TCOD_ColorRGB>,
@@ -4816,7 +4827,7 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Int,
-            ffi.Int,
+            ffi.Size,
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<TCOD_ColorRGB>,
             ffi.Pointer<TCOD_ColorRGB>,
@@ -4872,7 +4883,7 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Int,
-            ffi.Int,
+            ffi.Size,
             ffi.Pointer<ffi.Char>,
           )
         >
@@ -4902,7 +4913,7 @@ class TcodBindings {
   late final _TCOD_console_get_height_rect_wnPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Int Function(ffi.Int, ffi.Int, ffi.Pointer<ffi.Char>)
+          ffi.Int Function(ffi.Int, ffi.Size, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_console_get_height_rect_wn');
   late final _TCOD_console_get_height_rect_wn =
@@ -4921,7 +4932,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_ColorRGB> fg,
     ffi.Pointer<TCOD_ColorRGB> bg,
     TCOD_bkgnd_flag_t flag,
-    int clear,
+    bool clear,
   ) {
     return TCOD_Error.fromValue(
       _TCOD_console_printn_frame(
@@ -4949,12 +4960,12 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Int,
-            ffi.Int,
+            ffi.Size,
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<TCOD_ColorRGB>,
             ffi.Pointer<TCOD_ColorRGB>,
             ffi.UnsignedInt,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_console_printn_frame');
@@ -4971,7 +4982,7 @@ class TcodBindings {
           ffi.Pointer<TCOD_ColorRGB>,
           ffi.Pointer<TCOD_ColorRGB>,
           int,
-          int,
+          bool,
         )
       >();
 
@@ -4985,7 +4996,7 @@ class TcodBindings {
     TCOD_bkgnd_flag_t flag,
     TCOD_alignment_t alignment,
     ffi.Pointer<ffi.Char> fmt,
-    int args,
+    ffi.Pointer<__va_list_tag> args,
   ) {
     return TCOD_Error.fromValue(
       _TCOD_console_vprintf(
@@ -5014,7 +5025,7 @@ class TcodBindings {
             ffi.UnsignedInt,
             ffi.UnsignedInt,
             ffi.Pointer<ffi.Char>,
-            ffi.Int,
+            ffi.Pointer<__va_list_tag>,
           )
         >
       >('TCOD_console_vprintf');
@@ -5029,7 +5040,7 @@ class TcodBindings {
           int,
           int,
           ffi.Pointer<ffi.Char>,
-          int,
+          ffi.Pointer<__va_list_tag>,
         )
       >();
 
@@ -5045,7 +5056,7 @@ class TcodBindings {
     TCOD_bkgnd_flag_t flag,
     TCOD_alignment_t alignment,
     ffi.Pointer<ffi.Char> fmt,
-    int args,
+    ffi.Pointer<__va_list_tag> args,
   ) {
     return _TCOD_console_vprintf_rect(
       console,
@@ -5076,7 +5087,7 @@ class TcodBindings {
             ffi.UnsignedInt,
             ffi.UnsignedInt,
             ffi.Pointer<ffi.Char>,
-            ffi.Int,
+            ffi.Pointer<__va_list_tag>,
           )
         >
       >('TCOD_console_vprintf_rect');
@@ -5093,7 +5104,7 @@ class TcodBindings {
           int,
           int,
           ffi.Pointer<ffi.Char>,
-          int,
+          ffi.Pointer<__va_list_tag>,
         )
       >();
 
@@ -5161,7 +5172,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_Console> console,
     TCOD_PrintParamsRGB params,
     ffi.Pointer<ffi.Char> fmt,
-    int args,
+    ffi.Pointer<__va_list_tag> args,
   ) {
     return _TCOD_vprintf_rgb(console, params, fmt, args);
   }
@@ -5173,7 +5184,7 @@ class TcodBindings {
             ffi.Pointer<TCOD_Console>,
             TCOD_PrintParamsRGB,
             ffi.Pointer<ffi.Char>,
-            ffi.Int,
+            ffi.Pointer<__va_list_tag>,
           )
         >
       >('TCOD_vprintf_rgb');
@@ -5183,7 +5194,7 @@ class TcodBindings {
           ffi.Pointer<TCOD_Console>,
           TCOD_PrintParamsRGB,
           ffi.Pointer<ffi.Char>,
-          int,
+          ffi.Pointer<__va_list_tag>,
         )
       >();
 
@@ -5206,7 +5217,7 @@ class TcodBindings {
       >();
 
   /// Update a console from a REXPaint ``.xp`` file.
-  int TCOD_console_load_xp(
+  bool TCOD_console_load_xp(
     ffi.Pointer<TCOD_Console> con,
     ffi.Pointer<ffi.Char> filename,
   ) {
@@ -5216,16 +5227,16 @@ class TcodBindings {
   late final _TCOD_console_load_xpPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_console_load_xp');
   late final _TCOD_console_load_xp =
       _TCOD_console_load_xpPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
       >();
 
   /// Save a console as a REXPaint ``.xp`` file.
-  int TCOD_console_save_xp(
+  bool TCOD_console_save_xp(
     ffi.Pointer<TCOD_Console> con,
     ffi.Pointer<ffi.Char> filename,
     int compress_level,
@@ -5236,7 +5247,7 @@ class TcodBindings {
   late final _TCOD_console_save_xpPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<TCOD_Console>,
             ffi.Pointer<ffi.Char>,
             ffi.Int,
@@ -5245,7 +5256,7 @@ class TcodBindings {
       >('TCOD_console_save_xp');
   late final _TCOD_console_save_xp =
       _TCOD_console_save_xpPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>, int)
+        bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>, int)
       >();
 
   /// Return a list of consoles from a REXPaint file.
@@ -5263,7 +5274,7 @@ class TcodBindings {
       >();
 
   /// Save a list of consoles to a REXPaint file.
-  int TCOD_console_list_save_xp(
+  bool TCOD_console_list_save_xp(
     TCOD_list_t console_list,
     ffi.Pointer<ffi.Char> filename,
     int compress_level,
@@ -5274,12 +5285,12 @@ class TcodBindings {
   late final _TCOD_console_list_save_xpPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(TCOD_list_t, ffi.Pointer<ffi.Char>, ffi.Int)
+          ffi.Bool Function(TCOD_list_t, ffi.Pointer<ffi.Char>, ffi.Int)
         >
       >('TCOD_console_list_save_xp');
   late final _TCOD_console_list_save_xp =
       _TCOD_console_list_save_xpPtr.asFunction<
-        int Function(TCOD_list_t, ffi.Pointer<ffi.Char>, int)
+        bool Function(TCOD_list_t, ffi.Pointer<ffi.Char>, int)
       >();
 
   /// Load an array of consoles from a REXPaint file in memory.
@@ -5454,8 +5465,8 @@ class TcodBindings {
   /// Set all cell values on `map` to the given parameters.
   void TCOD_map_clear(
     ffi.Pointer<TCOD_Map> map,
-    int transparent,
-    int walkable,
+    bool transparent,
+    bool walkable,
   ) {
     return _TCOD_map_clear(map, transparent, walkable);
   }
@@ -5463,12 +5474,12 @@ class TcodBindings {
   late final _TCOD_map_clearPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Void Function(ffi.Pointer<TCOD_Map>, ffi.Uint8, ffi.Uint8)
+          ffi.Void Function(ffi.Pointer<TCOD_Map>, ffi.Bool, ffi.Bool)
         >
       >('TCOD_map_clear');
   late final _TCOD_map_clear =
       _TCOD_map_clearPtr.asFunction<
-        void Function(ffi.Pointer<TCOD_Map>, int, int)
+        void Function(ffi.Pointer<TCOD_Map>, bool, bool)
       >();
 
   /// Clone map data from `source` to `dest`.
@@ -5495,8 +5506,8 @@ class TcodBindings {
     ffi.Pointer<TCOD_Map> map,
     int x,
     int y,
-    int is_transparent,
-    int is_walkable,
+    bool is_transparent,
+    bool is_walkable,
   ) {
     return _TCOD_map_set_properties(map, x, y, is_transparent, is_walkable);
   }
@@ -5508,14 +5519,14 @@ class TcodBindings {
             ffi.Pointer<TCOD_Map>,
             ffi.Int,
             ffi.Int,
-            ffi.Uint8,
-            ffi.Uint8,
+            ffi.Bool,
+            ffi.Bool,
           )
         >
       >('TCOD_map_set_properties');
   late final _TCOD_map_set_properties =
       _TCOD_map_set_propertiesPtr.asFunction<
-        void Function(ffi.Pointer<TCOD_Map>, int, int, int, int)
+        void Function(ffi.Pointer<TCOD_Map>, int, int, bool, bool)
       >();
 
   /// Free a TCOD_Map object.
@@ -5536,7 +5547,7 @@ class TcodBindings {
     int pov_x,
     int pov_y,
     int max_radius,
-    int light_walls,
+    bool light_walls,
     TCOD_fov_algorithm_t algo,
   ) {
     return TCOD_Error.fromValue(
@@ -5559,78 +5570,78 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Int,
-            ffi.Uint8,
+            ffi.Bool,
             ffi.UnsignedInt,
           )
         >
       >('TCOD_map_compute_fov');
   late final _TCOD_map_compute_fov =
       _TCOD_map_compute_fovPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Map>, int, int, int, int, int)
+        int Function(ffi.Pointer<TCOD_Map>, int, int, int, bool, int)
       >();
 
   /// Return true if this cell was touched by the current field-of-view.
-  int TCOD_map_is_in_fov(ffi.Pointer<TCOD_Map> map, int x, int y) {
+  bool TCOD_map_is_in_fov(ffi.Pointer<TCOD_Map> map, int x, int y) {
     return _TCOD_map_is_in_fov(map, x, y);
   }
 
   late final _TCOD_map_is_in_fovPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_Map>, ffi.Int, ffi.Int)
+          ffi.Bool Function(ffi.Pointer<TCOD_Map>, ffi.Int, ffi.Int)
         >
       >('TCOD_map_is_in_fov');
   late final _TCOD_map_is_in_fov =
       _TCOD_map_is_in_fovPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Map>, int, int)
+        bool Function(ffi.Pointer<TCOD_Map>, int, int)
       >();
 
   /// Set the fov flag on a specific cell.
-  void TCOD_map_set_in_fov(ffi.Pointer<TCOD_Map> map, int x, int y, int fov) {
+  void TCOD_map_set_in_fov(ffi.Pointer<TCOD_Map> map, int x, int y, bool fov) {
     return _TCOD_map_set_in_fov(map, x, y, fov);
   }
 
   late final _TCOD_map_set_in_fovPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Void Function(ffi.Pointer<TCOD_Map>, ffi.Int, ffi.Int, ffi.Uint8)
+          ffi.Void Function(ffi.Pointer<TCOD_Map>, ffi.Int, ffi.Int, ffi.Bool)
         >
       >('TCOD_map_set_in_fov');
   late final _TCOD_map_set_in_fov =
       _TCOD_map_set_in_fovPtr.asFunction<
-        void Function(ffi.Pointer<TCOD_Map>, int, int, int)
+        void Function(ffi.Pointer<TCOD_Map>, int, int, bool)
       >();
 
   /// Return true if this cell is transparent.
-  int TCOD_map_is_transparent(ffi.Pointer<TCOD_Map> map, int x, int y) {
+  bool TCOD_map_is_transparent(ffi.Pointer<TCOD_Map> map, int x, int y) {
     return _TCOD_map_is_transparent(map, x, y);
   }
 
   late final _TCOD_map_is_transparentPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_Map>, ffi.Int, ffi.Int)
+          ffi.Bool Function(ffi.Pointer<TCOD_Map>, ffi.Int, ffi.Int)
         >
       >('TCOD_map_is_transparent');
   late final _TCOD_map_is_transparent =
       _TCOD_map_is_transparentPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Map>, int, int)
+        bool Function(ffi.Pointer<TCOD_Map>, int, int)
       >();
 
   /// Return true if this cell is walkable.
-  int TCOD_map_is_walkable(ffi.Pointer<TCOD_Map> map, int x, int y) {
+  bool TCOD_map_is_walkable(ffi.Pointer<TCOD_Map> map, int x, int y) {
     return _TCOD_map_is_walkable(map, x, y);
   }
 
   late final _TCOD_map_is_walkablePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_Map>, ffi.Int, ffi.Int)
+          ffi.Bool Function(ffi.Pointer<TCOD_Map>, ffi.Int, ffi.Int)
         >
       >('TCOD_map_is_walkable');
   late final _TCOD_map_is_walkable =
       _TCOD_map_is_walkablePtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Map>, int, int)
+        bool Function(ffi.Pointer<TCOD_Map>, int, int)
       >();
 
   /// Return the width of `map`.
@@ -6231,7 +6242,7 @@ class TcodBindings {
         int Function(ffi.Pointer<TCOD_heightmap_t>, double, double)
       >();
 
-  int TCOD_heightmap_has_land_on_border(
+  bool TCOD_heightmap_has_land_on_border(
     ffi.Pointer<TCOD_heightmap_t> hm,
     double waterLevel,
   ) {
@@ -6241,12 +6252,12 @@ class TcodBindings {
   late final _TCOD_heightmap_has_land_on_borderPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_heightmap_t>, ffi.Float)
+          ffi.Bool Function(ffi.Pointer<TCOD_heightmap_t>, ffi.Float)
         >
       >('TCOD_heightmap_has_land_on_border');
   late final _TCOD_heightmap_has_land_on_border =
       _TCOD_heightmap_has_land_on_borderPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_heightmap_t>, double)
+        bool Function(ffi.Pointer<TCOD_heightmap_t>, double)
       >();
 
   void TCOD_heightmap_get_minmax(
@@ -6955,7 +6966,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_lex_t>, ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_lex_set_data_file(
+  bool TCOD_lex_set_data_file(
     ffi.Pointer<TCOD_lex_t> lex,
     ffi.Pointer<ffi.Char> filename,
   ) {
@@ -6965,12 +6976,12 @@ class TcodBindings {
   late final _TCOD_lex_set_data_filePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_lex_t>, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(ffi.Pointer<TCOD_lex_t>, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_lex_set_data_file');
   late final _TCOD_lex_set_data_file =
       _TCOD_lex_set_data_filePtr.asFunction<
-        int Function(ffi.Pointer<TCOD_lex_t>, ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<TCOD_lex_t>, ffi.Pointer<ffi.Char>)
       >();
 
   int TCOD_lex_parse(ffi.Pointer<TCOD_lex_t> lex) {
@@ -7018,20 +7029,20 @@ class TcodBindings {
         int Function(ffi.Pointer<TCOD_lex_t>, ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_lex_expect_token_type(ffi.Pointer<TCOD_lex_t> lex, int token_type) {
+  bool TCOD_lex_expect_token_type(ffi.Pointer<TCOD_lex_t> lex, int token_type) {
     return _TCOD_lex_expect_token_type(lex, token_type);
   }
 
   late final _TCOD_lex_expect_token_typePtr =
       _lookup<
-        ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<TCOD_lex_t>, ffi.Int)>
+        ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<TCOD_lex_t>, ffi.Int)>
       >('TCOD_lex_expect_token_type');
   late final _TCOD_lex_expect_token_type =
       _TCOD_lex_expect_token_typePtr.asFunction<
-        int Function(ffi.Pointer<TCOD_lex_t>, int)
+        bool Function(ffi.Pointer<TCOD_lex_t>, int)
       >();
 
-  int TCOD_lex_expect_token_value(
+  bool TCOD_lex_expect_token_value(
     ffi.Pointer<TCOD_lex_t> lex,
     int token_type,
     ffi.Pointer<ffi.Char> token_value,
@@ -7042,7 +7053,7 @@ class TcodBindings {
   late final _TCOD_lex_expect_token_valuePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<TCOD_lex_t>,
             ffi.Int,
             ffi.Pointer<ffi.Char>,
@@ -7051,7 +7062,7 @@ class TcodBindings {
       >('TCOD_lex_expect_token_value');
   late final _TCOD_lex_expect_token_value =
       _TCOD_lex_expect_token_valuePtr.asFunction<
-        int Function(ffi.Pointer<TCOD_lex_t>, int, ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<TCOD_lex_t>, int, ffi.Pointer<ffi.Char>)
       >();
 
   void TCOD_lex_savepoint(
@@ -7490,16 +7501,16 @@ class TcodBindings {
         int Function(ffi.Pointer<TCOD_Random>, ffi.Pointer<ffi.Char>)
       >();
 
-  void TCOD_mouse_show_cursor(int visible) {
+  void TCOD_mouse_show_cursor(bool visible) {
     return _TCOD_mouse_show_cursor(visible);
   }
 
   late final _TCOD_mouse_show_cursorPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Uint8)>>(
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Bool)>>(
         'TCOD_mouse_show_cursor',
       );
   late final _TCOD_mouse_show_cursor =
-      _TCOD_mouse_show_cursorPtr.asFunction<void Function(int)>();
+      _TCOD_mouse_show_cursorPtr.asFunction<void Function(bool)>();
 
   TCOD_mouse_t TCOD_mouse_get_status() {
     return _TCOD_mouse_get_status();
@@ -7512,16 +7523,16 @@ class TcodBindings {
   late final _TCOD_mouse_get_status =
       _TCOD_mouse_get_statusPtr.asFunction<TCOD_mouse_t Function()>();
 
-  int TCOD_mouse_is_cursor_visible() {
+  bool TCOD_mouse_is_cursor_visible() {
     return _TCOD_mouse_is_cursor_visible();
   }
 
   late final _TCOD_mouse_is_cursor_visiblePtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function()>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function()>>(
         'TCOD_mouse_is_cursor_visible',
       );
   late final _TCOD_mouse_is_cursor_visible =
-      _TCOD_mouse_is_cursor_visiblePtr.asFunction<int Function()>();
+      _TCOD_mouse_is_cursor_visiblePtr.asFunction<bool Function()>();
 
   void TCOD_mouse_move(int x, int y) {
     return _TCOD_mouse_move(x, y);
@@ -7534,16 +7545,16 @@ class TcodBindings {
   late final _TCOD_mouse_move =
       _TCOD_mouse_movePtr.asFunction<void Function(int, int)>();
 
-  void TCOD_mouse_includes_touch(int enable) {
+  void TCOD_mouse_includes_touch(bool enable) {
     return _TCOD_mouse_includes_touch(enable);
   }
 
   late final _TCOD_mouse_includes_touchPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Uint8)>>(
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Bool)>>(
         'TCOD_mouse_includes_touch',
       );
   late final _TCOD_mouse_includes_touch =
-      _TCOD_mouse_includes_touchPtr.asFunction<void Function(int)>();
+      _TCOD_mouse_includes_touchPtr.asFunction<void Function(bool)>();
 
   /// parse a file with syllable sets
   void TCOD_namegen_parse(
@@ -7567,7 +7578,7 @@ class TcodBindings {
   /// generate a name
   ffi.Pointer<ffi.Char> TCOD_namegen_generate(
     ffi.Pointer<ffi.Char> name,
-    int allocate,
+    bool allocate,
   ) {
     return _TCOD_namegen_generate(name, allocate);
   }
@@ -7575,19 +7586,19 @@ class TcodBindings {
   late final _TCOD_namegen_generatePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>, ffi.Uint8)
+          ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>, ffi.Bool)
         >
       >('TCOD_namegen_generate');
   late final _TCOD_namegen_generate =
       _TCOD_namegen_generatePtr.asFunction<
-        ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>, int)
+        ffi.Pointer<ffi.Char> Function(ffi.Pointer<ffi.Char>, bool)
       >();
 
   /// generate a name using a custom generation rule
   ffi.Pointer<ffi.Char> TCOD_namegen_generate_custom(
     ffi.Pointer<ffi.Char> name,
     ffi.Pointer<ffi.Char> rule,
-    int allocate,
+    bool allocate,
   ) {
     return _TCOD_namegen_generate_custom(name, rule, allocate);
   }
@@ -7598,7 +7609,7 @@ class TcodBindings {
           ffi.Pointer<ffi.Char> Function(
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<ffi.Char>,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_namegen_generate_custom');
@@ -7607,7 +7618,7 @@ class TcodBindings {
         ffi.Pointer<ffi.Char> Function(
           ffi.Pointer<ffi.Char>,
           ffi.Pointer<ffi.Char>,
-          int,
+          bool,
         )
       >();
 
@@ -7655,7 +7666,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_ParserStruct> def,
     ffi.Pointer<ffi.Char> name,
     TCOD_value_type_t type,
-    int mandatory,
+    bool mandatory,
   ) {
     return _TCOD_struct_add_property(def, name, type.value, mandatory);
   }
@@ -7667,7 +7678,7 @@ class TcodBindings {
             ffi.Pointer<TCOD_ParserStruct>,
             ffi.Pointer<ffi.Char>,
             ffi.UnsignedInt,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_struct_add_property');
@@ -7677,7 +7688,7 @@ class TcodBindings {
           ffi.Pointer<TCOD_ParserStruct>,
           ffi.Pointer<ffi.Char>,
           int,
-          int,
+          bool,
         )
       >();
 
@@ -7685,7 +7696,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_ParserStruct> def,
     ffi.Pointer<ffi.Char> name,
     TCOD_value_type_t type,
-    int mandatory,
+    bool mandatory,
   ) {
     return _TCOD_struct_add_list_property(def, name, type.value, mandatory);
   }
@@ -7697,7 +7708,7 @@ class TcodBindings {
             ffi.Pointer<TCOD_ParserStruct>,
             ffi.Pointer<ffi.Char>,
             ffi.UnsignedInt,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_struct_add_list_property');
@@ -7707,7 +7718,7 @@ class TcodBindings {
           ffi.Pointer<TCOD_ParserStruct>,
           ffi.Pointer<ffi.Char>,
           int,
-          int,
+          bool,
         )
       >();
 
@@ -7715,7 +7726,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_ParserStruct> def,
     ffi.Pointer<ffi.Char> name,
     ffi.Pointer<ffi.Pointer<ffi.Char>> value_list,
-    int mandatory,
+    bool mandatory,
   ) {
     return _TCOD_struct_add_value_list(def, name, value_list, mandatory);
   }
@@ -7727,7 +7738,7 @@ class TcodBindings {
             ffi.Pointer<TCOD_ParserStruct>,
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<ffi.Pointer<ffi.Char>>,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_struct_add_value_list');
@@ -7737,7 +7748,7 @@ class TcodBindings {
           ffi.Pointer<TCOD_ParserStruct>,
           ffi.Pointer<ffi.Char>,
           ffi.Pointer<ffi.Pointer<ffi.Char>>,
-          int,
+          bool,
         )
       >();
 
@@ -7746,7 +7757,7 @@ class TcodBindings {
     ffi.Pointer<ffi.Char> name,
     ffi.Pointer<ffi.Pointer<ffi.Char>> value_list,
     int size,
-    int mandatory,
+    bool mandatory,
   ) {
     return _TCOD_struct_add_value_list_sized(
       def,
@@ -7765,7 +7776,7 @@ class TcodBindings {
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<ffi.Pointer<ffi.Char>>,
             ffi.Int,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_struct_add_value_list_sized');
@@ -7776,7 +7787,7 @@ class TcodBindings {
           ffi.Pointer<ffi.Char>,
           ffi.Pointer<ffi.Pointer<ffi.Char>>,
           int,
-          int,
+          bool,
         )
       >();
 
@@ -7825,7 +7836,7 @@ class TcodBindings {
         )
       >();
 
-  int TCOD_struct_is_mandatory(
+  bool TCOD_struct_is_mandatory(
     ffi.Pointer<TCOD_ParserStruct> def,
     ffi.Pointer<ffi.Char> propname,
   ) {
@@ -7835,7 +7846,7 @@ class TcodBindings {
   late final _TCOD_struct_is_mandatoryPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<TCOD_ParserStruct>,
             ffi.Pointer<ffi.Char>,
           )
@@ -7843,7 +7854,7 @@ class TcodBindings {
       >('TCOD_struct_is_mandatory');
   late final _TCOD_struct_is_mandatory =
       _TCOD_struct_is_mandatoryPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_ParserStruct>, ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<TCOD_ParserStruct>, ffi.Pointer<ffi.Char>)
       >();
 
   TCOD_value_type_t TCOD_struct_get_type(
@@ -7978,7 +7989,7 @@ class TcodBindings {
       _TCOD_parser_errorPtr.asFunction<void Function(ffi.Pointer<ffi.Char>)>();
 
   /// default parser listener
-  int TCOD_parser_has_property(
+  bool TCOD_parser_has_property(
     ffi.Pointer<TCOD_Parser> parser,
     ffi.Pointer<ffi.Char> name,
   ) {
@@ -7988,15 +7999,15 @@ class TcodBindings {
   late final _TCOD_parser_has_propertyPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_Parser>, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(ffi.Pointer<TCOD_Parser>, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_parser_has_property');
   late final _TCOD_parser_has_property =
       _TCOD_parser_has_propertyPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Parser>, ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<TCOD_Parser>, ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_parser_get_bool_property(
+  bool TCOD_parser_get_bool_property(
     ffi.Pointer<TCOD_Parser> parser,
     ffi.Pointer<ffi.Char> name,
   ) {
@@ -8006,12 +8017,12 @@ class TcodBindings {
   late final _TCOD_parser_get_bool_propertyPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_Parser>, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(ffi.Pointer<TCOD_Parser>, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_parser_get_bool_property');
   late final _TCOD_parser_get_bool_property =
       _TCOD_parser_get_bool_propertyPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Parser>, ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<TCOD_Parser>, ffi.Pointer<ffi.Char>)
       >();
 
   int TCOD_parser_get_char_property(
@@ -8305,7 +8316,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_Parser> parser,
     ffi.Pointer<TCOD_ParserStruct> def,
     ffi.Pointer<ffi.Char> propname,
-    int list,
+    bool list,
   ) {
     return _TCOD_parse_property_value(parser, def, propname, list);
   }
@@ -8317,7 +8328,7 @@ class TcodBindings {
             ffi.Pointer<TCOD_Parser>,
             ffi.Pointer<TCOD_ParserStruct>,
             ffi.Pointer<ffi.Char>,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_parse_property_value');
@@ -8327,7 +8338,7 @@ class TcodBindings {
           ffi.Pointer<TCOD_Parser>,
           ffi.Pointer<TCOD_ParserStruct>,
           ffi.Pointer<ffi.Char>,
-          int,
+          bool,
         )
       >();
 
@@ -8388,26 +8399,26 @@ class TcodBindings {
         )
       >();
 
-  int TCOD_path_compute(TCOD_path_t path, int ox, int oy, int dx, int dy) {
+  bool TCOD_path_compute(TCOD_path_t path, int ox, int oy, int dx, int dy) {
     return _TCOD_path_compute(path, ox, oy, dx, dy);
   }
 
   late final _TCOD_path_computePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(TCOD_path_t, ffi.Int, ffi.Int, ffi.Int, ffi.Int)
+          ffi.Bool Function(TCOD_path_t, ffi.Int, ffi.Int, ffi.Int, ffi.Int)
         >
       >('TCOD_path_compute');
   late final _TCOD_path_compute =
       _TCOD_path_computePtr.asFunction<
-        int Function(TCOD_path_t, int, int, int, int)
+        bool Function(TCOD_path_t, int, int, int, int)
       >();
 
-  int TCOD_path_walk(
+  bool TCOD_path_walk(
     TCOD_path_t path,
     ffi.Pointer<ffi.Int> x,
     ffi.Pointer<ffi.Int> y,
-    int recalculate_when_needed,
+    bool recalculate_when_needed,
   ) {
     return _TCOD_path_walk(path, x, y, recalculate_when_needed);
   }
@@ -8415,34 +8426,34 @@ class TcodBindings {
   late final _TCOD_path_walkPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             TCOD_path_t,
             ffi.Pointer<ffi.Int>,
             ffi.Pointer<ffi.Int>,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_path_walk');
   late final _TCOD_path_walk =
       _TCOD_path_walkPtr.asFunction<
-        int Function(
+        bool Function(
           TCOD_path_t,
           ffi.Pointer<ffi.Int>,
           ffi.Pointer<ffi.Int>,
-          int,
+          bool,
         )
       >();
 
-  int TCOD_path_is_empty(TCOD_path_t path) {
+  bool TCOD_path_is_empty(TCOD_path_t path) {
     return _TCOD_path_is_empty(path);
   }
 
   late final _TCOD_path_is_emptyPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(TCOD_path_t)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(TCOD_path_t)>>(
         'TCOD_path_is_empty',
       );
   late final _TCOD_path_is_empty =
-      _TCOD_path_is_emptyPtr.asFunction<int Function(TCOD_path_t)>();
+      _TCOD_path_is_emptyPtr.asFunction<bool Function(TCOD_path_t)>();
 
   int TCOD_path_size(TCOD_path_t path) {
     return _TCOD_path_size(path);
@@ -8648,7 +8659,7 @@ class TcodBindings {
         double Function(ffi.Pointer<TCOD_Dijkstra>, int, int)
       >();
 
-  int TCOD_dijkstra_path_set(
+  bool TCOD_dijkstra_path_set(
     ffi.Pointer<TCOD_Dijkstra> dijkstra,
     int x,
     int y,
@@ -8659,25 +8670,25 @@ class TcodBindings {
   late final _TCOD_dijkstra_path_setPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(ffi.Pointer<TCOD_Dijkstra>, ffi.Int, ffi.Int)
+          ffi.Bool Function(ffi.Pointer<TCOD_Dijkstra>, ffi.Int, ffi.Int)
         >
       >('TCOD_dijkstra_path_set');
   late final _TCOD_dijkstra_path_set =
       _TCOD_dijkstra_path_setPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Dijkstra>, int, int)
+        bool Function(ffi.Pointer<TCOD_Dijkstra>, int, int)
       >();
 
-  int TCOD_dijkstra_is_empty(ffi.Pointer<TCOD_Dijkstra> path) {
+  bool TCOD_dijkstra_is_empty(ffi.Pointer<TCOD_Dijkstra> path) {
     return _TCOD_dijkstra_is_empty(path);
   }
 
   late final _TCOD_dijkstra_is_emptyPtr =
       _lookup<
-        ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<TCOD_Dijkstra>)>
+        ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<TCOD_Dijkstra>)>
       >('TCOD_dijkstra_is_empty');
   late final _TCOD_dijkstra_is_empty =
       _TCOD_dijkstra_is_emptyPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Dijkstra>)
+        bool Function(ffi.Pointer<TCOD_Dijkstra>)
       >();
 
   int TCOD_dijkstra_size(ffi.Pointer<TCOD_Dijkstra> path) {
@@ -8736,7 +8747,7 @@ class TcodBindings {
         )
       >();
 
-  int TCOD_dijkstra_path_walk(
+  bool TCOD_dijkstra_path_walk(
     ffi.Pointer<TCOD_Dijkstra> dijkstra,
     ffi.Pointer<ffi.Int> x,
     ffi.Pointer<ffi.Int> y,
@@ -8747,7 +8758,7 @@ class TcodBindings {
   late final _TCOD_dijkstra_path_walkPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<TCOD_Dijkstra>,
             ffi.Pointer<ffi.Int>,
             ffi.Pointer<ffi.Int>,
@@ -8756,7 +8767,7 @@ class TcodBindings {
       >('TCOD_dijkstra_path_walk');
   late final _TCOD_dijkstra_path_walk =
       _TCOD_dijkstra_path_walkPtr.asFunction<
-        int Function(
+        bool Function(
           ffi.Pointer<TCOD_Dijkstra>,
           ffi.Pointer<ffi.Int>,
           ffi.Pointer<ffi.Int>,
@@ -8782,7 +8793,7 @@ class TcodBindings {
 
   late final _TCOD_heap_initPtr =
       _lookup<
-        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<TCOD_Heap>, ffi.Int)>
+        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<TCOD_Heap>, ffi.Size)>
       >('TCOD_heap_init');
   late final _TCOD_heap_init =
       _TCOD_heap_initPtr.asFunction<
@@ -8867,7 +8878,7 @@ class TcodBindings {
 
   ffi.Pointer<TCOD_Pathfinder> TCOD_pf_new(
     int ndim,
-    ffi.Pointer<ffi.Int> shape,
+    ffi.Pointer<ffi.Size> shape,
   ) {
     return _TCOD_pf_new(ndim, shape);
   }
@@ -8875,12 +8886,12 @@ class TcodBindings {
   late final _TCOD_pf_newPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Pointer<TCOD_Pathfinder> Function(ffi.Int, ffi.Pointer<ffi.Int>)
+          ffi.Pointer<TCOD_Pathfinder> Function(ffi.Int, ffi.Pointer<ffi.Size>)
         >
       >('TCOD_pf_new');
   late final _TCOD_pf_new =
       _TCOD_pf_newPtr.asFunction<
-        ffi.Pointer<TCOD_Pathfinder> Function(int, ffi.Pointer<ffi.Int>)
+        ffi.Pointer<TCOD_Pathfinder> Function(int, ffi.Pointer<ffi.Size>)
       >();
 
   void TCOD_pf_delete(ffi.Pointer<TCOD_Pathfinder> path) {
@@ -8900,7 +8911,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_Pathfinder> path,
     ffi.Pointer<ffi.Void> data,
     int int_type,
-    ffi.Pointer<ffi.Int> strides,
+    ffi.Pointer<ffi.Size> strides,
   ) {
     return _TCOD_pf_set_distance_pointer(path, data, int_type, strides);
   }
@@ -8912,7 +8923,7 @@ class TcodBindings {
             ffi.Pointer<TCOD_Pathfinder>,
             ffi.Pointer<ffi.Void>,
             ffi.Int,
-            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.Size>,
           )
         >
       >('TCOD_pf_set_distance_pointer');
@@ -8922,7 +8933,7 @@ class TcodBindings {
           ffi.Pointer<TCOD_Pathfinder>,
           ffi.Pointer<ffi.Void>,
           int,
-          ffi.Pointer<ffi.Int>,
+          ffi.Pointer<ffi.Size>,
         )
       >();
 
@@ -8930,7 +8941,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_Pathfinder> path,
     ffi.Pointer<ffi.Void> data,
     int int_type,
-    ffi.Pointer<ffi.Int> strides,
+    ffi.Pointer<ffi.Size> strides,
     int cardinal,
     int diagonal,
   ) {
@@ -8951,7 +8962,7 @@ class TcodBindings {
             ffi.Pointer<TCOD_Pathfinder>,
             ffi.Pointer<ffi.Void>,
             ffi.Int,
-            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.Size>,
             ffi.Int,
             ffi.Int,
           )
@@ -8963,7 +8974,7 @@ class TcodBindings {
           ffi.Pointer<TCOD_Pathfinder>,
           ffi.Pointer<ffi.Void>,
           int,
-          ffi.Pointer<ffi.Int>,
+          ffi.Pointer<ffi.Size>,
           int,
           int,
         )
@@ -8973,7 +8984,7 @@ class TcodBindings {
     ffi.Pointer<TCOD_Pathfinder> path,
     ffi.Pointer<ffi.Void> data,
     int int_type,
-    ffi.Pointer<ffi.Int> strides,
+    ffi.Pointer<ffi.Size> strides,
   ) {
     return _TCOD_pf_set_traversal_pointer(path, data, int_type, strides);
   }
@@ -8985,7 +8996,7 @@ class TcodBindings {
             ffi.Pointer<TCOD_Pathfinder>,
             ffi.Pointer<ffi.Void>,
             ffi.Int,
-            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.Size>,
           )
         >
       >('TCOD_pf_set_traversal_pointer');
@@ -8995,7 +9006,7 @@ class TcodBindings {
           ffi.Pointer<TCOD_Pathfinder>,
           ffi.Pointer<ffi.Void>,
           int,
-          ffi.Pointer<ffi.Int>,
+          ffi.Pointer<ffi.Size>,
         )
       >();
 
@@ -9338,56 +9349,56 @@ class TcodBindings {
       _TCOD_sys_shutdownPtr.asFunction<void Function()>();
 
   /// filesystem stuff
-  int TCOD_sys_create_directory(ffi.Pointer<ffi.Char> path) {
+  bool TCOD_sys_create_directory(ffi.Pointer<ffi.Char> path) {
     return _TCOD_sys_create_directory(path);
   }
 
   late final _TCOD_sys_create_directoryPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<ffi.Char>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<ffi.Char>)>>(
         'TCOD_sys_create_directory',
       );
   late final _TCOD_sys_create_directory =
       _TCOD_sys_create_directoryPtr.asFunction<
-        int Function(ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_sys_delete_file(ffi.Pointer<ffi.Char> path) {
+  bool TCOD_sys_delete_file(ffi.Pointer<ffi.Char> path) {
     return _TCOD_sys_delete_file(path);
   }
 
   late final _TCOD_sys_delete_filePtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<ffi.Char>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<ffi.Char>)>>(
         'TCOD_sys_delete_file',
       );
   late final _TCOD_sys_delete_file =
       _TCOD_sys_delete_filePtr.asFunction<
-        int Function(ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_sys_delete_directory(ffi.Pointer<ffi.Char> path) {
+  bool TCOD_sys_delete_directory(ffi.Pointer<ffi.Char> path) {
     return _TCOD_sys_delete_directory(path);
   }
 
   late final _TCOD_sys_delete_directoryPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<ffi.Char>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<ffi.Char>)>>(
         'TCOD_sys_delete_directory',
       );
   late final _TCOD_sys_delete_directory =
       _TCOD_sys_delete_directoryPtr.asFunction<
-        int Function(ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_sys_is_directory(ffi.Pointer<ffi.Char> path) {
+  bool TCOD_sys_is_directory(ffi.Pointer<ffi.Char> path) {
     return _TCOD_sys_is_directory(path);
   }
 
   late final _TCOD_sys_is_directoryPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<ffi.Char>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<ffi.Char>)>>(
         'TCOD_sys_is_directory',
       );
   late final _TCOD_sys_is_directory =
       _TCOD_sys_is_directoryPtr.asFunction<
-        int Function(ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<ffi.Char>)
       >();
 
   TCOD_list_t TCOD_sys_get_directory_content(
@@ -9408,23 +9419,23 @@ class TcodBindings {
         TCOD_list_t Function(ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_sys_file_exists(ffi.Pointer<ffi.Char> filename) {
+  bool TCOD_sys_file_exists(ffi.Pointer<ffi.Char> filename) {
     return _TCOD_sys_file_exists(filename);
   }
 
   late final _TCOD_sys_file_existsPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<ffi.Char>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<ffi.Char>)>>(
         'TCOD_sys_file_exists',
       );
   late final _TCOD_sys_file_exists =
       _TCOD_sys_file_existsPtr.asFunction<
-        int Function(ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<ffi.Char>)
       >();
 
-  int TCOD_sys_read_file(
+  bool TCOD_sys_read_file(
     ffi.Pointer<ffi.Char> filename,
     ffi.Pointer<ffi.Pointer<ffi.UnsignedChar>> buf,
-    ffi.Pointer<ffi.Int> size,
+    ffi.Pointer<ffi.Size> size,
   ) {
     return _TCOD_sys_read_file(filename, buf, size);
   }
@@ -9432,23 +9443,23 @@ class TcodBindings {
   late final _TCOD_sys_read_filePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<ffi.Pointer<ffi.UnsignedChar>>,
-            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.Size>,
           )
         >
       >('TCOD_sys_read_file');
   late final _TCOD_sys_read_file =
       _TCOD_sys_read_filePtr.asFunction<
-        int Function(
+        bool Function(
           ffi.Pointer<ffi.Char>,
           ffi.Pointer<ffi.Pointer<ffi.UnsignedChar>>,
-          ffi.Pointer<ffi.Int>,
+          ffi.Pointer<ffi.Size>,
         )
       >();
 
-  int TCOD_sys_write_file(
+  bool TCOD_sys_write_file(
     ffi.Pointer<ffi.Char> filename,
     ffi.Pointer<ffi.UnsignedChar> buf,
     int size,
@@ -9459,7 +9470,7 @@ class TcodBindings {
   late final _TCOD_sys_write_filePtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Uint8 Function(
+          ffi.Bool Function(
             ffi.Pointer<ffi.Char>,
             ffi.Pointer<ffi.UnsignedChar>,
             ffi.Uint32,
@@ -9468,7 +9479,7 @@ class TcodBindings {
       >('TCOD_sys_write_file');
   late final _TCOD_sys_write_file =
       _TCOD_sys_write_filePtr.asFunction<
-        int Function(ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.UnsignedChar>, int)
+        bool Function(ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.UnsignedChar>, int)
       >();
 
   /// threads
@@ -9948,7 +9959,7 @@ class TcodBindings {
     int eventMask,
     ffi.Pointer<TCOD_key_t> key,
     ffi.Pointer<TCOD_mouse_t> mouse,
-    int flush,
+    bool flush,
   ) {
     return TCOD_event_t.fromValue(
       _TCOD_sys_wait_for_event(eventMask, key, mouse, flush),
@@ -9962,7 +9973,7 @@ class TcodBindings {
             ffi.Int,
             ffi.Pointer<TCOD_key_t>,
             ffi.Pointer<TCOD_mouse_t>,
-            ffi.Uint8,
+            ffi.Bool,
           )
         >
       >('TCOD_sys_wait_for_event');
@@ -9972,7 +9983,7 @@ class TcodBindings {
           int,
           ffi.Pointer<TCOD_key_t>,
           ffi.Pointer<TCOD_mouse_t>,
-          int,
+          bool,
         )
       >();
 
@@ -10002,17 +10013,17 @@ class TcodBindings {
       >();
 
   /// clipboard
-  int TCOD_sys_clipboard_set(ffi.Pointer<ffi.Char> value) {
+  bool TCOD_sys_clipboard_set(ffi.Pointer<ffi.Char> value) {
     return _TCOD_sys_clipboard_set(value);
   }
 
   late final _TCOD_sys_clipboard_setPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<ffi.Char>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<ffi.Char>)>>(
         'TCOD_sys_clipboard_set',
       );
   late final _TCOD_sys_clipboard_set =
       _TCOD_sys_clipboard_setPtr.asFunction<
-        int Function(ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<ffi.Char>)
       >();
 
   ffi.Pointer<ffi.Char> TCOD_sys_clipboard_get() {
@@ -10330,16 +10341,16 @@ class TcodBindings {
         void Function(TCOD_text_t, TCOD_color_t, TCOD_color_t, double)
       >();
 
-  int TCOD_text_update(TCOD_text_t txt, TCOD_key_t key) {
+  bool TCOD_text_update(TCOD_text_t txt, TCOD_key_t key) {
     return _TCOD_text_update(txt, key);
   }
 
   late final _TCOD_text_updatePtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(TCOD_text_t, TCOD_key_t)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(TCOD_text_t, TCOD_key_t)>>(
         'TCOD_text_update',
       );
   late final _TCOD_text_update =
-      _TCOD_text_updatePtr.asFunction<int Function(TCOD_text_t, TCOD_key_t)>();
+      _TCOD_text_updatePtr.asFunction<bool Function(TCOD_text_t, TCOD_key_t)>();
 
   void TCOD_text_render(TCOD_text_t txt, TCOD_console_t con) {
     return _TCOD_text_render(txt, con);
@@ -10711,16 +10722,16 @@ class TcodBindings {
       _TCOD_zip_skip_bytesPtr.asFunction<void Function(TCOD_zip_t, int)>();
 
   /// color module
-  int TCOD_color_equals_wrapper(int c1, int c2) {
+  bool TCOD_color_equals_wrapper(int c1, int c2) {
     return _TCOD_color_equals_wrapper(c1, c2);
   }
 
   late final _TCOD_color_equals_wrapperPtr =
-      _lookup<ffi.NativeFunction<ffi.Uint8 Function(colornum_t, colornum_t)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(colornum_t, colornum_t)>>(
         'TCOD_color_equals_wrapper',
       );
   late final _TCOD_color_equals_wrapper =
-      _TCOD_color_equals_wrapperPtr.asFunction<int Function(int, int)>();
+      _TCOD_color_equals_wrapperPtr.asFunction<bool Function(int, int)>();
 
   int TCOD_color_add_wrapper(int c1, int c2) {
     return _TCOD_color_add_wrapper(c1, c2);
@@ -11064,7 +11075,7 @@ class TcodBindings {
         void Function(int, int, int)
       >();
 
-  int TCOD_console_check_for_keypress_wrapper(
+  bool TCOD_console_check_for_keypress_wrapper(
     ffi.Pointer<TCOD_key_t> holder,
     int flags,
   ) {
@@ -11073,29 +11084,27 @@ class TcodBindings {
 
   late final _TCOD_console_check_for_keypress_wrapperPtr =
       _lookup<
-        ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<TCOD_key_t>, ffi.Int)>
+        ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<TCOD_key_t>, ffi.Int)>
       >('TCOD_console_check_for_keypress_wrapper');
   late final _TCOD_console_check_for_keypress_wrapper =
       _TCOD_console_check_for_keypress_wrapperPtr.asFunction<
-        int Function(ffi.Pointer<TCOD_key_t>, int)
+        bool Function(ffi.Pointer<TCOD_key_t>, int)
       >();
 
   void TCOD_console_wait_for_keypress_wrapper(
     ffi.Pointer<TCOD_key_t> holder,
-    int flush,
+    bool flush,
   ) {
     return _TCOD_console_wait_for_keypress_wrapper(holder, flush);
   }
 
   late final _TCOD_console_wait_for_keypress_wrapperPtr =
       _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(ffi.Pointer<TCOD_key_t>, ffi.Uint8)
-        >
+        ffi.NativeFunction<ffi.Void Function(ffi.Pointer<TCOD_key_t>, ffi.Bool)>
       >('TCOD_console_wait_for_keypress_wrapper');
   late final _TCOD_console_wait_for_keypress_wrapper =
       _TCOD_console_wait_for_keypress_wrapperPtr.asFunction<
-        void Function(ffi.Pointer<TCOD_key_t>, int)
+        void Function(ffi.Pointer<TCOD_key_t>, bool)
       >();
 
   void TCOD_console_fill_background(
@@ -11233,7 +11242,7 @@ class TcodBindings {
     int y,
     int w,
     int h,
-    int empty,
+    bool empty,
     TCOD_bkgnd_flag_t flag,
     ffi.Pointer<ffi.Char> fmt,
   ) {
@@ -11258,7 +11267,7 @@ class TcodBindings {
             ffi.Int,
             ffi.Int,
             ffi.Int,
-            ffi.Uint8,
+            ffi.Bool,
             ffi.UnsignedInt,
             ffi.Pointer<ffi.Char>,
           )
@@ -11272,7 +11281,7 @@ class TcodBindings {
           int,
           int,
           int,
-          int,
+          bool,
           int,
           ffi.Pointer<ffi.Char>,
         )
@@ -11287,8 +11296,8 @@ class TcodBindings {
     TCOD_bkgnd_flag_t flag,
     TCOD_alignment_t align,
     ffi.Pointer<ffi.Char> msg,
-    int can_split,
-    int count_only,
+    bool can_split,
+    bool count_only,
   ) {
     return _TCOD_console_print_return_string(
       con,
@@ -11316,8 +11325,8 @@ class TcodBindings {
             ffi.UnsignedInt,
             ffi.UnsignedInt,
             ffi.Pointer<ffi.Char>,
-            ffi.Uint8,
-            ffi.Uint8,
+            ffi.Bool,
+            ffi.Bool,
           )
         >
       >('TCOD_console_print_return_string');
@@ -11332,8 +11341,8 @@ class TcodBindings {
           int,
           int,
           ffi.Pointer<ffi.Char>,
-          int,
-          int,
+          bool,
+          bool,
         )
       >();
 
@@ -11559,8 +11568,8 @@ class TcodBindings {
       >();
 }
 
-typedef TCOD_line_listener_tFunction = ffi.Uint8 Function(ffi.Int x, ffi.Int y);
-typedef DartTCOD_line_listener_tFunction = int Function(int x, int y);
+typedef TCOD_line_listener_tFunction = ffi.Bool Function(ffi.Int x, ffi.Int y);
+typedef DartTCOD_line_listener_tFunction = bool Function(int x, int y);
 
 /// A callback to be passed to TCOD_line
 typedef TCOD_line_listener_t =
@@ -11731,17 +11740,17 @@ final class TCOD_bsp_t extends ffi.Struct {
   external int level;
 
   /// horizontal splitting ?
-  @ffi.Uint8()
-  external int horizontal;
+  @ffi.Bool()
+  external bool horizontal;
 }
 
 typedef TCOD_bsp_callback_tFunction =
-    ffi.Uint8 Function(
+    ffi.Bool Function(
       ffi.Pointer<TCOD_bsp_t> node,
       ffi.Pointer<ffi.Void> userData,
     );
 typedef DartTCOD_bsp_callback_tFunction =
-    int Function(ffi.Pointer<TCOD_bsp_t> node, ffi.Pointer<ffi.Void> userData);
+    bool Function(ffi.Pointer<TCOD_bsp_t> node, ffi.Pointer<ffi.Void> userData);
 typedef TCOD_bsp_callback_t =
     ffi.Pointer<ffi.NativeFunction<TCOD_bsp_callback_tFunction>>;
 
@@ -11938,8 +11947,8 @@ final class TCOD_Console extends ffi.Struct {
   external TCOD_color_t back;
 
   /// True if a key color is being used.
-  @ffi.Uint8()
-  external int has_key_color;
+  @ffi.Bool()
+  external bool has_key_color;
 
   /// The current key color for this console.
   external TCOD_color_t key_color;
@@ -12123,36 +12132,36 @@ final class TCOD_key_t extends ffi.Struct {
   external ffi.Array<ffi.Char> text;
 
   /// True if is this key was pressed. False if it was released.
-  @ffi.Uint8()
-  external int pressed;
+  @ffi.Bool()
+  external bool pressed;
 
   /// True if left alt was held during this event.
-  @ffi.Uint8()
-  external int lalt;
+  @ffi.Bool()
+  external bool lalt;
 
   /// True if left control was held during this event.
-  @ffi.Uint8()
-  external int lctrl;
+  @ffi.Bool()
+  external bool lctrl;
 
   /// True if the left meta key was held during this event.
-  @ffi.Uint8()
-  external int lmeta;
+  @ffi.Bool()
+  external bool lmeta;
 
   /// True if right alt was held during this event.
-  @ffi.Uint8()
-  external int ralt;
+  @ffi.Bool()
+  external bool ralt;
 
   /// True if right control was held during this event.
-  @ffi.Uint8()
-  external int rctrl;
+  @ffi.Bool()
+  external bool rctrl;
 
   /// True if the right meta key was held during this event.
-  @ffi.Uint8()
-  external int rmeta;
+  @ffi.Bool()
+  external bool rmeta;
 
   /// True if shift was held during this event.
-  @ffi.Uint8()
-  external int shift;
+  @ffi.Bool()
+  external bool shift;
 }
 
 /// Non-standard special character codes.
@@ -12448,12 +12457,12 @@ final class TCOD_ViewportOptions extends ffi.Struct {
 
   /// If true then the aspect ratio will be kept square when the console is
   /// scaled. The view will be letter-boxed.
-  @ffi.Uint8()
-  external int keep_aspect;
+  @ffi.Bool()
+  external bool keep_aspect;
 
   /// If true then console scaling will be fixed to integer increments.
-  @ffi.Uint8()
-  external int integer_scaling;
+  @ffi.Bool()
+  external bool integer_scaling;
 
   /// The color to clear the screen with before rendering the console.
   external TCOD_ColorRGBA clear_color;
@@ -12501,38 +12510,38 @@ final class TCOD_mouse_t extends ffi.Struct {
   external int dcy;
 
   /// True when the Left mouse button is held.
-  @ffi.Uint8()
-  external int lbutton;
+  @ffi.Bool()
+  external bool lbutton;
 
   /// True when the right mouse button is held.
-  @ffi.Uint8()
-  external int rbutton;
+  @ffi.Bool()
+  external bool rbutton;
 
   /// True when the middle mouse button is held.
-  @ffi.Uint8()
-  external int mbutton;
+  @ffi.Bool()
+  external bool mbutton;
 
   /// True when the left mouse button has just been released.
-  @ffi.Uint8()
-  external int lbutton_pressed;
+  @ffi.Bool()
+  external bool lbutton_pressed;
 
   /// True when the right mouse button has just been released.
-  @ffi.Uint8()
-  external int rbutton_pressed;
+  @ffi.Bool()
+  external bool rbutton_pressed;
 
   /// True when the middle mouse button has just been released.
-  @ffi.Uint8()
-  external int mbutton_pressed;
+  @ffi.Bool()
+  external bool mbutton_pressed;
 
   /// True when the mouse wheel was rolled up. Multiple scroll events per frame
   /// are lost.
-  @ffi.Uint8()
-  external int wheel_up;
+  @ffi.Bool()
+  external bool wheel_up;
 
   /// True when the mouse wheel was rolled down. Multiple scroll events per
   /// frame are lost.
-  @ffi.Uint8()
-  external int wheel_down;
+  @ffi.Bool()
+  external bool wheel_down;
 }
 
 /// Info needed to convert between mouse pixel and tile coordinates. Internal
@@ -14707,8 +14716,8 @@ final class TCOD_ContextParams extends ffi.Struct {
 
   /// If this is false then `window_x`/`window_y` parameters of zero are assumed
   /// to be undefined and will be changed to `SDL_WINDOWPOS_UNDEFINED`.
-  @ffi.Uint8()
-  external int window_xy_defined;
+  @ffi.Bool()
+  external bool window_xy_defined;
 
   /// A console to be used as a reference for the desired window size. This can
   /// set as an alternative to the columns and rows attributes.
@@ -14730,8 +14739,8 @@ final class TCOD_mipmap_ extends ffi.Struct {
 
   external ffi.Pointer<TCOD_ColorRGB> buf;
 
-  @ffi.Uint8()
-  external int dirty;
+  @ffi.Bool()
+  external bool dirty;
 }
 
 final class TCOD_Image extends ffi.Struct {
@@ -14742,8 +14751,8 @@ final class TCOD_Image extends ffi.Struct {
 
   external TCOD_ColorRGB key_color;
 
-  @ffi.Uint8()
-  external int has_key_color;
+  @ffi.Bool()
+  external bool has_key_color;
 }
 
 typedef TCOD_image_t = ffi.Pointer<TCOD_Image>;
@@ -14799,6 +14808,18 @@ enum TCOD_colctrl_t {
   }
 }
 
+final class __va_list_tag extends ffi.Struct {
+  @ffi.UnsignedInt()
+  external int gp_offset;
+
+  @ffi.UnsignedInt()
+  external int fp_offset;
+
+  external ffi.Pointer<ffi.Void> overflow_arg_area;
+
+  external ffi.Pointer<ffi.Void> reg_save_area;
+}
+
 /// Information about a string to be printed
 final class TCOD_PrintParamsRGB extends ffi.Struct {
   /// The starting X coordinate, the left-most position being 0.
@@ -14839,14 +14860,14 @@ final class TCOD_PrintParamsRGB extends ffi.Struct {
 
 /// @{
 final class TCOD_MapCell extends ffi.Struct {
-  @ffi.Uint8()
-  external int transparent;
+  @ffi.Bool()
+  external bool transparent;
 
-  @ffi.Uint8()
-  external int walkable;
+  @ffi.Bool()
+  external bool walkable;
 
-  @ffi.Uint8()
-  external int fov;
+  @ffi.Bool()
+  external bool fov;
 }
 
 /// Private map struct.
@@ -15042,16 +15063,16 @@ final class TCOD_lex_t extends ffi.Struct {
 
   external ffi.Pointer<ffi.Char> stringDelim;
 
-  @ffi.Uint8()
-  external int javadoc_read;
+  @ffi.Bool()
+  external bool javadoc_read;
 
   /// True if `buf` is owned by this object.
-  @ffi.Uint8()
-  external int allocBuf;
+  @ffi.Bool()
+  external bool allocBuf;
 
   /// is this object a savepoint (no free in destructor)
-  @ffi.Uint8()
-  external int is_savepoint;
+  @ffi.Bool()
+  external bool is_savepoint;
 }
 
 enum TCOD_LogLevel {
@@ -15207,8 +15228,8 @@ enum TCOD_value_type_t {
 
 /// generic value
 final class TCOD_value_t extends ffi.Union {
-  @ffi.Uint8()
-  external int b;
+  @ffi.Bool()
+  external bool b;
 
   @ffi.Char()
   external int c;
@@ -15252,7 +15273,7 @@ final class TCOD_ParserStruct extends ffi.Struct {
 final class TCOD_parser_listener_t extends ffi.Struct {
   external ffi.Pointer<
     ffi.NativeFunction<
-      ffi.Uint8 Function(
+      ffi.Bool Function(
         ffi.Pointer<TCOD_ParserStruct> str,
         ffi.Pointer<ffi.Char> name,
       )
@@ -15261,13 +15282,13 @@ final class TCOD_parser_listener_t extends ffi.Struct {
   new_struct;
 
   external ffi.Pointer<
-    ffi.NativeFunction<ffi.Uint8 Function(ffi.Pointer<ffi.Char> name)>
+    ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<ffi.Char> name)>
   >
   new_flag;
 
   external ffi.Pointer<
     ffi.NativeFunction<
-      ffi.Uint8 Function(
+      ffi.Bool Function(
         ffi.Pointer<ffi.Char> propname,
         ffi.UnsignedInt type,
         TCOD_value_t value,
@@ -15278,7 +15299,7 @@ final class TCOD_parser_listener_t extends ffi.Struct {
 
   external ffi.Pointer<
     ffi.NativeFunction<
-      ffi.Uint8 Function(
+      ffi.Bool Function(
         ffi.Pointer<TCOD_ParserStruct> str,
         ffi.Pointer<ffi.Char> name,
       )
@@ -15316,8 +15337,8 @@ final class TCOD_Parser extends ffi.Struct {
   external ffi.Array<TCOD_parser_custom_t> customs;
 
   /// True if a fatal error has occurred.
-  @ffi.Uint8()
-  external int fatal;
+  @ffi.Bool()
+  external bool fatal;
 
   /// List of properties if default listener is used.
   external TCOD_list_t props;
@@ -15392,15 +15413,15 @@ final class TCOD_Heap extends ffi.Struct {
   external int capacity;
 
   /// The full size of each node in bytes.
-  @ffi.Int()
+  @ffi.Size()
   external int node_size;
 
   /// The size of a nodes user data section in bytes.
-  @ffi.Int()
+  @ffi.Size()
   external int data_size;
 
   /// The offset of the user data section.
-  @ffi.Int()
+  @ffi.Size()
   external int data_offset;
 
   /// Should be -4.
@@ -15416,10 +15437,10 @@ final class TCOD_ArrayData extends ffi.Struct {
   external int int_type;
 
   @ffi.Array.multi([5])
-  external ffi.Array<ffi.Int> shape;
+  external ffi.Array<ffi.Size> shape;
 
   @ffi.Array.multi([5])
-  external ffi.Array<ffi.Int> strides;
+  external ffi.Array<ffi.Size> strides;
 
   external ffi.Pointer<ffi.UnsignedChar> data;
 }
@@ -15439,16 +15460,16 @@ final class TCOD_Pathfinder extends ffi.Struct {
   external int ndim;
 
   @ffi.Array.multi([4])
-  external ffi.Array<ffi.Int> shape;
+  external ffi.Array<ffi.Size> shape;
 
-  @ffi.Uint8()
-  external int owns_distance;
+  @ffi.Bool()
+  external bool owns_distance;
 
-  @ffi.Uint8()
-  external int owns_graph;
+  @ffi.Bool()
+  external bool owns_graph;
 
-  @ffi.Uint8()
-  external int owns_traversal;
+  @ffi.Bool()
+  external bool owns_traversal;
 
   external TCOD_ArrayData distance;
 

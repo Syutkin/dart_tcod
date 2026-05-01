@@ -555,17 +555,17 @@ Dart status summary:
 | `tcod.path.NodeCostArray.__new__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.path.NodeCostArray.__repr__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.path.path2d` | function | not implemented |  |
-| `tcod.path.Pathfinder` | class | not implemented |  |
-| `tcod.path.Pathfinder.add_root` | method | not implemented |  |
-| `tcod.path.Pathfinder.clear` | method | not implemented |  |
-| `tcod.path.Pathfinder.distance` | property | not implemented |  |
-| `tcod.path.Pathfinder.path_from` | method | not implemented |  |
-| `tcod.path.Pathfinder.path_to` | method | not implemented |  |
-| `tcod.path.Pathfinder.rebuild_frontier` | method | not implemented |  |
-| `tcod.path.Pathfinder.resolve` | method | not implemented |  |
-| `tcod.path.Pathfinder.traversal` | property | not implemented |  |
-| `tcod.path.SimpleGraph` | class | not implemented |  |
-| `tcod.path.SimpleGraph.ndim` | property | not implemented |  |
+| `tcod.path.Pathfinder` | class | partial | `TcodPathfinder.create2d(...)`; 2D grid-only v1. |
+| `tcod.path.Pathfinder.add_root` | method | partial | `TcodPathfinder.addRoot(...)`. |
+| `tcod.path.Pathfinder.clear` | method | partial | `TcodPathfinder.clear()`. |
+| `tcod.path.Pathfinder.distance` | property | partial | `TcodPathfinder.distanceAt(...)`; no public raw array view. |
+| `tcod.path.Pathfinder.path_from` | method | partial | `TcodPathfinder.pathFrom(...)`. |
+| `tcod.path.Pathfinder.path_to` | method | partial | `TcodPathfinder.pathTo(...)`. |
+| `tcod.path.Pathfinder.rebuild_frontier` | method | partial | `TcodPathfinder.rebuildFrontier()`. |
+| `tcod.path.Pathfinder.resolve` | method | partial | `TcodPathfinder.resolve()`. |
+| `tcod.path.Pathfinder.traversal` | property | partial | Internal Dart-owned traversal buffer; no public raw array view. |
+| `tcod.path.SimpleGraph` | class | partial | `TcodPathfinder.create2d(...)` accepts a flat 2D cost grid. |
+| `tcod.path.SimpleGraph.ndim` | property | partial | Fixed to 2D for `TcodPathfinder` v1. |
 | `tcod.path.SimpleGraph.set_heuristic` | method | not implemented |  |
 | `tcod.path.SimpleGraph.shape` | property | not implemented |  |
 

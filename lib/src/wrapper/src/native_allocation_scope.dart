@@ -88,6 +88,9 @@ final class NativeAllocationScope {
     if (T == ffi.Int) {
       return ffi.sizeOf<ffi.Int>();
     }
+    if (T == ffi.Size) {
+      return ffi.sizeOf<ffi.Size>();
+    }
     if (T == ffi.Double) {
       return ffi.sizeOf<ffi.Double>();
     }

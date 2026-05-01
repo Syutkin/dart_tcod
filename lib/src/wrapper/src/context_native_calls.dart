@@ -61,7 +61,7 @@ final class TcodContextNativeCalls {
         ..argv = argvPointer
         ..cli_output = ffi.nullptr
         ..cli_userdata = ffi.nullptr
-        ..window_xy_defined = windowXyDefined ? 1 : 0
+        ..window_xy_defined = windowXyDefined
         ..console = consolePointer;
 
       callAndRequireSuccess(

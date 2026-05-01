@@ -262,7 +262,7 @@ final class TcodImageNativeCalls {
       operation: 'check image pixel transparency',
       nativeSymbol: 'TCOD_image_is_pixel_transparent',
     );
-    return _bindingsLibrary.TCOD_image_is_pixel_transparent(image, x, y) != 0;
+    return _bindingsLibrary.TCOD_image_is_pixel_transparent(image, x, y);
   }
 
   void blit(

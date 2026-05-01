@@ -77,7 +77,7 @@ typedef _ImageBlitRectNative =
       ffi.UnsignedInt,
     );
 typedef _ImageTransparentNative =
-    ffi.Uint8 Function(ffi.Pointer<bindings.TCOD_Image>, ffi.Int, ffi.Int);
+    ffi.Bool Function(ffi.Pointer<bindings.TCOD_Image>, ffi.Int, ffi.Int);
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
 typedef _ClearErrorNative = ffi.Void Function();
 
@@ -163,7 +163,7 @@ void main() {
           'TCOD_image_is_pixel_transparent' =>
             ffi.Pointer.fromFunction<_ImageTransparentNative>(
               _fakeImageTransparent,
-              0,
+              false,
             ).cast<T>(),
           'TCOD_image_blit' => ffi.Pointer.fromFunction<_ImageBlitNative>(
             _fakeImageBlit,
@@ -340,12 +340,12 @@ void _fakeImagePutPixel(
   bindings.TCOD_color_t color,
 ) {}
 
-int _fakeImageTransparent(
+bool _fakeImageTransparent(
   ffi.Pointer<bindings.TCOD_Image> image,
   int x,
   int y,
 ) {
-  return 1;
+  return true;
 }
 
 void _fakeImageBlit(

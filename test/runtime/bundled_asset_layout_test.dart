@@ -4,33 +4,32 @@ import 'package:test/test.dart';
 
 void main() {
   group('BundledAssetResolver', () {
-    test('resolves a vendored bundled asset from the current directory first', () {
-      final vendoredPackage = VendoredPackage.linuxX64;
-      final expectedPath = '/workspace/${vendoredPackage.bundledLibraryPath}';
-      final existingPaths = <String>{
-        expectedPath,
-      };
-      final resolver = BundledAssetResolver(
-        currentDirectoryPath: '/workspace',
-        executableDirectoryPath: '/sdk/bin',
-        fileExists: existingPaths.contains,
-      );
+    test(
+      'resolves a vendored bundled asset from the current directory first',
+      () {
+        final vendoredPackage = VendoredPackage.linuxX64;
+        final expectedPath = '/workspace/${vendoredPackage.bundledLibraryPath}';
+        final existingPaths = <String>{expectedPath};
+        final resolver = BundledAssetResolver(
+          currentDirectoryPath: '/workspace',
+          executableDirectoryPath: '/sdk/bin',
+          fileExists: existingPaths.contains,
+        );
 
-      expect(
-        resolver.resolve(
-          DesktopPlatform.linux,
-          architecture: DesktopArchitecture.x64,
-        ),
-        expectedPath,
-      );
-    });
+        expect(
+          resolver.resolve(
+            DesktopPlatform.linux,
+            architecture: DesktopArchitecture.x64,
+          ),
+          expectedPath,
+        );
+      },
+    );
 
     test('falls back to the executable directory when needed', () {
       final vendoredPackage = VendoredPackage.macosX64;
       final expectedPath = '/sdk/bin/${vendoredPackage.bundledLibraryPath}';
-      final existingPaths = <String>{
-        expectedPath,
-      };
+      final existingPaths = <String>{expectedPath};
       final resolver = BundledAssetResolver(
         currentDirectoryPath: '/workspace',
         executableDirectoryPath: '/sdk/bin',
@@ -81,9 +80,7 @@ void main() {
     test('selects the x64 macOS package on Intel', () {
       final vendoredPackage = VendoredPackage.macosX64;
       final expectedPath = '/workspace/${vendoredPackage.bundledLibraryPath}';
-      final existingPaths = <String>{
-        expectedPath,
-      };
+      final existingPaths = <String>{expectedPath};
       final resolver = BundledAssetResolver(
         currentDirectoryPath: '/workspace',
         executableDirectoryPath: '/sdk/bin',
@@ -102,9 +99,7 @@ void main() {
     test('selects the arm64 macOS package on Apple Silicon', () {
       final vendoredPackage = VendoredPackage.macosArm64;
       final expectedPath = '/workspace/${vendoredPackage.bundledLibraryPath}';
-      final existingPaths = <String>{
-        expectedPath,
-      };
+      final existingPaths = <String>{expectedPath};
       final resolver = BundledAssetResolver(
         currentDirectoryPath: '/workspace',
         executableDirectoryPath: '/sdk/bin',
@@ -120,20 +115,23 @@ void main() {
       );
     });
 
-    test('does not vend a Linux binary for unsupported desktop architectures', () {
-      final resolver = BundledAssetResolver(
-        currentDirectoryPath: '/workspace',
-        executableDirectoryPath: '/sdk/bin',
-        fileExists: (_) => true,
-      );
+    test(
+      'does not vend a Linux binary for unsupported desktop architectures',
+      () {
+        final resolver = BundledAssetResolver(
+          currentDirectoryPath: '/workspace',
+          executableDirectoryPath: '/sdk/bin',
+          fileExists: (_) => true,
+        );
 
-      expect(
-        resolver.resolve(
-          DesktopPlatform.linux,
-          architecture: DesktopArchitecture.arm64,
-        ),
-        isNull,
-      );
-    });
+        expect(
+          resolver.resolve(
+            DesktopPlatform.linux,
+            architecture: DesktopArchitecture.arm64,
+          ),
+          isNull,
+        );
+      },
+    );
   });
 }

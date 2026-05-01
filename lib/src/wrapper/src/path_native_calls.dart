@@ -63,13 +63,12 @@ final class TcodPathNativeCalls {
       nativeSymbol: 'TCOD_path_compute',
     );
     return _bindingsLibrary.TCOD_path_compute(
-          path,
-          originX,
-          originY,
-          destinationX,
-          destinationY,
-        ) !=
-        0;
+      path,
+      originX,
+      originY,
+      destinationX,
+      destinationY,
+    );
   }
 
   bool pathIsEmpty(ffi.Pointer<bindings.TCOD_Path> path) {
@@ -78,7 +77,7 @@ final class TcodPathNativeCalls {
       operation: 'query path empty state',
       nativeSymbol: 'TCOD_path_is_empty',
     );
-    return _bindingsLibrary.TCOD_path_is_empty(path) != 0;
+    return _bindingsLibrary.TCOD_path_is_empty(path);
   }
 
   int pathSize(ffi.Pointer<bindings.TCOD_Path> path) {
@@ -148,9 +147,9 @@ final class TcodPathNativeCalls {
         path,
         x,
         y,
-        _nativeBool(recalculateWhenNeeded),
+        recalculateWhenNeeded,
       );
-      if (walked == 0) {
+      if (!walked) {
         return null;
       }
       return (x: x.value, y: y.value);
@@ -166,5 +165,3 @@ final class TcodPathNativeCalls {
     _bindingsLibrary.TCOD_path_reverse(path);
   }
 }
-
-int _nativeBool(bool value) => value ? 1 : 0;

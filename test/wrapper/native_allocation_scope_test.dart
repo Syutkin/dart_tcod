@@ -29,8 +29,8 @@ void main() {
         final pointer = scope.allocate<bindings.TCOD_ViewportOptions>();
 
         expect(pointer.ref.tcod_version, 0);
-        expect(pointer.ref.keep_aspect, 0);
-        expect(pointer.ref.integer_scaling, 0);
+        expect(pointer.ref.keep_aspect, isFalse);
+        expect(pointer.ref.integer_scaling, isFalse);
         expect(pointer.ref.clear_color.r, 0);
         expect(pointer.ref.clear_color.g, 0);
         expect(pointer.ref.clear_color.b, 0);
@@ -40,8 +40,8 @@ void main() {
 
         pointer.ref
           ..tcod_version = 3
-          ..keep_aspect = 1
-          ..integer_scaling = 1
+          ..keep_aspect = true
+          ..integer_scaling = true
           ..clear_color.r = 10
           ..clear_color.g = 20
           ..clear_color.b = 30
@@ -50,8 +50,8 @@ void main() {
           ..align_y = 0.75;
 
         expect(pointer.ref.tcod_version, 3);
-        expect(pointer.ref.keep_aspect, 1);
-        expect(pointer.ref.integer_scaling, 1);
+        expect(pointer.ref.keep_aspect, isTrue);
+        expect(pointer.ref.integer_scaling, isTrue);
         expect(pointer.ref.clear_color.r, 10);
         expect(pointer.ref.clear_color.g, 20);
         expect(pointer.ref.clear_color.b, 30);

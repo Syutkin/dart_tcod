@@ -10,8 +10,12 @@ typedef EnvironmentReader = String? Function(String name);
 typedef PlatformResolver = DesktopPlatform? Function();
 typedef ArchitectureResolver = DesktopArchitecture? Function();
 typedef CurrentDirectoryResolver = String Function();
+typedef ExecutablePathResolver = String Function();
 typedef BundledLibraryResolver =
-    String? Function(DesktopPlatform platform, DesktopArchitecture? architecture);
+    String? Function(
+      DesktopPlatform platform,
+      DesktopArchitecture? architecture,
+    );
 
 const String environmentLibraryPath = 'DART_TCOD_LIB_PATH';
 
@@ -27,10 +31,7 @@ const Map<DesktopPlatform, List<String>> _defaultLibraryNames =
         'libtcod.1.dylib',
         'libtcod.2.dylib',
       ],
-      DesktopPlatform.windows: <String>[
-        'libtcod.dll',
-        'tcod.dll',
-      ],
+      DesktopPlatform.windows: <String>['libtcod.dll', 'tcod.dll'],
     };
 
 final class RuntimeLoader {
@@ -41,13 +42,16 @@ final class RuntimeLoader {
     required ArchitectureResolver detectArchitecture,
     required BundledLibraryResolver resolveBundledLibrary,
     CurrentDirectoryResolver? resolveCurrentDirectory,
-  })  : _openDynamicLibrary = openDynamicLibrary,
-        _readEnvironment = readEnvironment,
-        _detectPlatform = detectPlatform,
-        _detectArchitecture = detectArchitecture,
-        _resolveBundledLibrary = resolveBundledLibrary,
-        _resolveCurrentDirectory =
-            resolveCurrentDirectory ?? _systemCurrentDirectoryPath;
+    ExecutablePathResolver? resolveExecutablePath,
+  }) : _openDynamicLibrary = openDynamicLibrary,
+       _readEnvironment = readEnvironment,
+       _detectPlatform = detectPlatform,
+       _detectArchitecture = detectArchitecture,
+       _resolveBundledLibrary = resolveBundledLibrary,
+       _resolveCurrentDirectory =
+           resolveCurrentDirectory ?? _systemCurrentDirectoryPath,
+       _resolveExecutablePath =
+           resolveExecutablePath ?? _systemResolvedExecutablePath;
 
   factory RuntimeLoader.system() {
     return RuntimeLoader(
@@ -66,9 +70,12 @@ final class RuntimeLoader {
         return null;
       },
       detectArchitecture: () => switch (Abi.current()) {
-        Abi.linuxX64 || Abi.macosX64 || Abi.windowsX64 => DesktopArchitecture.x64,
-        Abi.macosArm64 || Abi.windowsArm64 || Abi.linuxArm64 =>
-          DesktopArchitecture.arm64,
+        Abi.linuxX64 ||
+        Abi.macosX64 ||
+        Abi.windowsX64 => DesktopArchitecture.x64,
+        Abi.macosArm64 ||
+        Abi.windowsArm64 ||
+        Abi.linuxArm64 => DesktopArchitecture.arm64,
         _ => null,
       },
       resolveBundledLibrary: (platform, architecture) =>
@@ -77,6 +84,7 @@ final class RuntimeLoader {
             architecture: architecture,
           ),
       resolveCurrentDirectory: _systemCurrentDirectoryPath,
+      resolveExecutablePath: _systemResolvedExecutablePath,
     );
   }
 
@@ -86,6 +94,7 @@ final class RuntimeLoader {
   final ArchitectureResolver _detectArchitecture;
   final BundledLibraryResolver _resolveBundledLibrary;
   final CurrentDirectoryResolver _resolveCurrentDirectory;
+  final ExecutablePathResolver _resolveExecutablePath;
 
   DynamicLibrary load({String? libraryPath}) {
     final platform = _detectPlatform();
@@ -98,7 +107,10 @@ final class RuntimeLoader {
 
     final explicitPath = _normalizePath(libraryPath);
     if (explicitPath != null) {
-      return _openSingle(explicitPath, attemptedSources: <String>[explicitPath]);
+      return _openSingle(
+        explicitPath,
+        attemptedSources: <String>[explicitPath],
+      );
     }
 
     final environmentPath = _normalizePath(
@@ -107,14 +119,20 @@ final class RuntimeLoader {
     if (environmentPath != null) {
       return _openSingle(
         environmentPath,
-        attemptedSources: <String>[
-          '$environmentLibraryPath=$environmentPath',
-        ],
+        attemptedSources: <String>['$environmentLibraryPath=$environmentPath'],
       );
     }
 
     final defaultLibraryNames = _defaultLibraryNames[platform]!;
     final currentDirectoryCandidates = _currentDirectoryCandidates(
+      platform,
+      defaultLibraryNames,
+    );
+    final executableDirectoryCandidates = _executableDirectoryCandidates(
+      platform,
+      defaultLibraryNames,
+    );
+    final executableSiblingLibCandidates = _executableSiblingLibCandidates(
       platform,
       defaultLibraryNames,
     );
@@ -124,6 +142,8 @@ final class RuntimeLoader {
     return _openFirstAvailable(
       <String>[
         ...currentDirectoryCandidates,
+        ...executableDirectoryCandidates,
+        ...executableSiblingLibCandidates,
         if (bundledLibraryPath case final String bundledPath) bundledPath,
         ...defaultLibraryNames,
       ],
@@ -179,10 +199,61 @@ final class RuntimeLoader {
       return const <String>[];
     }
 
+    return _libraryCandidatesInDirectory(
+      platform,
+      currentDirectoryPath,
+      libraryNames,
+    );
+  }
+
+  List<String> _executableDirectoryCandidates(
+    DesktopPlatform platform,
+    List<String> libraryNames,
+  ) {
+    final executablePath = _normalizePath(_resolveExecutablePath());
+    if (executablePath == null) {
+      return const <String>[];
+    }
+
+    return _libraryCandidatesInDirectory(
+      platform,
+      File(executablePath).parent.path,
+      libraryNames,
+    );
+  }
+
+  List<String> _executableSiblingLibCandidates(
+    DesktopPlatform platform,
+    List<String> libraryNames,
+  ) {
+    final executablePath = _normalizePath(_resolveExecutablePath());
+    if (executablePath == null) {
+      return const <String>[];
+    }
+
+    final executableDirectoryPath = File(executablePath).parent.path;
+    final siblingLibraryDirectoryPath = _joinDirectoryPath(
+      executableDirectoryPath,
+      '..${platform == DesktopPlatform.windows ? r'\lib' : '/lib'}',
+      windows: platform == DesktopPlatform.windows,
+    );
+
+    return _libraryCandidatesInDirectory(
+      platform,
+      siblingLibraryDirectoryPath,
+      libraryNames,
+    );
+  }
+
+  List<String> _libraryCandidatesInDirectory(
+    DesktopPlatform platform,
+    String directoryPath,
+    List<String> libraryNames,
+  ) {
     return List<String>.generate(
       libraryNames.length,
       (index) => _joinLibraryCandidatePath(
-        currentDirectoryPath,
+        directoryPath,
         libraryNames[index],
         windows: platform == DesktopPlatform.windows,
       ),
@@ -204,6 +275,26 @@ final class RuntimeLoader {
 }
 
 String _systemCurrentDirectoryPath() => Directory.current.path;
+
+String _systemResolvedExecutablePath() => Platform.resolvedExecutable;
+
+String _joinDirectoryPath(
+  String baseDirectoryPath,
+  String relativeDirectoryPath, {
+  required bool windows,
+}) {
+  if (windows) {
+    final normalizedBase = baseDirectoryPath.replaceAll('/', r'\');
+    if (normalizedBase.endsWith(r'\')) {
+      return '$normalizedBase$relativeDirectoryPath';
+    }
+    return '$normalizedBase\\$relativeDirectoryPath';
+  }
+
+  return Directory(
+    baseDirectoryPath,
+  ).uri.resolve(relativeDirectoryPath).toFilePath();
+}
 
 String _joinLibraryCandidatePath(
   String directoryPath,

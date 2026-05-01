@@ -25,11 +25,13 @@ const Map<DesktopPlatform, List<String>> _defaultLibraryNames =
         'libtcod.so',
         'libtcod.so.1',
         'libtcod.so.2',
+        vendoredUnixLibraryName,
       ],
       DesktopPlatform.macos: <String>[
         'libtcod.dylib',
         'libtcod.1.dylib',
         'libtcod.2.dylib',
+        vendoredMacosLibraryName,
       ],
       DesktopPlatform.windows: <String>['libtcod.dll', 'tcod.dll'],
     };
@@ -139,14 +141,15 @@ final class RuntimeLoader {
     final bundledLibraryPath = _normalizePath(
       _resolveBundledLibrary(platform, architecture),
     );
+    final candidates = _deduplicateCandidates(<String>[
+      ...currentDirectoryCandidates,
+      ...executableDirectoryCandidates,
+      ...executableSiblingLibCandidates,
+      if (bundledLibraryPath case final String bundledPath) bundledPath,
+      ...defaultLibraryNames,
+    ]);
     return _openFirstAvailable(
-      <String>[
-        ...currentDirectoryCandidates,
-        ...executableDirectoryCandidates,
-        ...executableSiblingLibCandidates,
-        if (bundledLibraryPath case final String bundledPath) bundledPath,
-        ...defaultLibraryNames,
-      ],
+      candidates,
       failureMessage:
           'Failed to load libtcod from the current working directory, bundled assets, or default ${platform.displayName} library names.',
     );
@@ -259,6 +262,14 @@ final class RuntimeLoader {
       ),
       growable: false,
     );
+  }
+
+  List<String> _deduplicateCandidates(List<String> candidates) {
+    final seen = <String>{};
+    return <String>[
+      for (final candidate in candidates)
+        if (seen.add(candidate)) candidate,
+    ];
   }
 
   String? _normalizePath(String? value) {

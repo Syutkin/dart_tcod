@@ -72,6 +72,7 @@ void main() {
         '/cwd/libtcod.so',
         '/cwd/libtcod.so.1',
         '/cwd/libtcod.so.2',
+        '/cwd/libtcod.so.2.2.2',
       ];
       final loader = RuntimeLoader(
         openDynamicLibrary: (path) {
@@ -97,6 +98,7 @@ void main() {
           '/cwd/libtcod.so',
           '/cwd/libtcod.so.1',
           '/cwd/libtcod.so.2',
+          '/cwd/libtcod.so.2.2.2',
           '/bundled/libtcod.so',
         ]),
       );
@@ -108,6 +110,7 @@ void main() {
         '/cwd/libtcod.so',
         '/cwd/libtcod.so.1',
         '/cwd/libtcod.so.2',
+        '/cwd/libtcod.so.2.2.2',
       ];
       final loader = RuntimeLoader(
         openDynamicLibrary: (path) {
@@ -133,6 +136,7 @@ void main() {
           '/cwd/libtcod.so',
           '/cwd/libtcod.so.1',
           '/cwd/libtcod.so.2',
+          '/cwd/libtcod.so.2.2.2',
           '/workspace/build/bundle/bin/libtcod.so',
         ]),
       );
@@ -146,9 +150,11 @@ void main() {
           '/cwd/libtcod.so',
           '/cwd/libtcod.so.1',
           '/cwd/libtcod.so.2',
+          '/cwd/libtcod.so.2.2.2',
           '/workspace/build/bundle/bin/libtcod.so',
           '/workspace/build/bundle/bin/libtcod.so.1',
           '/workspace/build/bundle/bin/libtcod.so.2',
+          '/workspace/build/bundle/bin/libtcod.so.2.2.2',
         ];
         final loader = RuntimeLoader(
           openDynamicLibrary: (path) {
@@ -174,9 +180,11 @@ void main() {
             '/cwd/libtcod.so',
             '/cwd/libtcod.so.1',
             '/cwd/libtcod.so.2',
+            '/cwd/libtcod.so.2.2.2',
             '/workspace/build/bundle/bin/libtcod.so',
             '/workspace/build/bundle/bin/libtcod.so.1',
             '/workspace/build/bundle/bin/libtcod.so.2',
+            '/workspace/build/bundle/bin/libtcod.so.2.2.2',
             '/workspace/build/bundle/lib/libtcod.so',
           ]),
         );
@@ -261,6 +269,7 @@ void main() {
                     'libtcod.so',
                     'libtcod.so.1',
                     'libtcod.so.2',
+                    'libtcod.so.2.2.2',
                   ]),
                 )
                 .having(
@@ -273,7 +282,12 @@ void main() {
 
         expect(
           openedPaths,
-          equals(<String>['libtcod.so', 'libtcod.so.1', 'libtcod.so.2']),
+          equals(<String>[
+            'libtcod.so',
+            'libtcod.so.1',
+            'libtcod.so.2',
+            'libtcod.so.2.2.2',
+          ]),
         );
       },
     );
@@ -305,6 +319,7 @@ void main() {
                 'libtcod.dylib',
                 'libtcod.1.dylib',
                 'libtcod.2.dylib',
+                'libtcod.2.2.2.dylib',
               ]),
             ),
           ),
@@ -316,6 +331,7 @@ void main() {
             'libtcod.dylib',
             'libtcod.1.dylib',
             'libtcod.2.dylib',
+            'libtcod.2.2.2.dylib',
           ]),
         );
       },
@@ -378,9 +394,11 @@ void main() {
               '/workspace/app/libtcod.so',
               '/workspace/app/libtcod.so.1',
               '/workspace/app/libtcod.so.2',
+              '/workspace/app/libtcod.so.2.2.2',
               'libtcod.so',
               'libtcod.so.1',
               'libtcod.so.2',
+              'libtcod.so.2.2.2',
             ]),
           ),
         ),
@@ -392,11 +410,57 @@ void main() {
           '/workspace/app/libtcod.so',
           '/workspace/app/libtcod.so.1',
           '/workspace/app/libtcod.so.2',
+          '/workspace/app/libtcod.so.2.2.2',
           'libtcod.so',
           'libtcod.so.1',
           'libtcod.so.2',
+          'libtcod.so.2.2.2',
         ]),
       );
+    });
+
+    test('deduplicates exact candidates while preserving first-seen order', () {
+      final openedPaths = <String>[];
+      final loader = RuntimeLoader(
+        openDynamicLibrary: (path) {
+          openedPaths.add(path);
+          throw StateError('cannot open $path');
+        },
+        readEnvironment: (_) => null,
+        detectPlatform: () => DesktopPlatform.linux,
+        detectArchitecture: () => DesktopArchitecture.x64,
+        resolveBundledLibrary: (_, _) => null,
+        resolveCurrentDirectory: () => '/workspace/build/bundle/bin',
+        resolveExecutablePath: () => '/workspace/build/bundle/bin/main',
+      );
+
+      const expectedCandidates = <String>[
+        '/workspace/build/bundle/bin/libtcod.so',
+        '/workspace/build/bundle/bin/libtcod.so.1',
+        '/workspace/build/bundle/bin/libtcod.so.2',
+        '/workspace/build/bundle/bin/libtcod.so.2.2.2',
+        '/workspace/build/bundle/lib/libtcod.so',
+        '/workspace/build/bundle/lib/libtcod.so.1',
+        '/workspace/build/bundle/lib/libtcod.so.2',
+        '/workspace/build/bundle/lib/libtcod.so.2.2.2',
+        'libtcod.so',
+        'libtcod.so.1',
+        'libtcod.so.2',
+        'libtcod.so.2.2.2',
+      ];
+
+      expect(
+        loader.load,
+        throwsA(
+          isA<TcodLoadException>().having(
+            (error) => error.attemptedSources,
+            'attemptedSources',
+            equals(expectedCandidates),
+          ),
+        ),
+      );
+
+      expect(openedPaths, equals(expectedCandidates));
     });
   });
 }

@@ -168,6 +168,21 @@ void placeEntities(
   }
 }
 
+void placeLightEmitters(RectangularRoom room, GameMap dungeon, TcodRandom rng) {
+  if (rng.nextInt(1, 100) > 35) {
+    return;
+  }
+
+  final x = rng.nextInt(room.x1 + 1, room.x2 - 1);
+  final y = rng.nextInt(room.y1 + 1, room.y2 - 1);
+
+  if (dungeon.entities.any((entity) => entity.x == x && entity.y == y)) {
+    return;
+  }
+
+  entity_factories.createMagicTorch(rng).spawn(dungeon, x, y);
+}
+
 /// Return an L-shaped tunnel between these two points.
 Iterable<({int x, int y})> tunnelBetween(
   ({int x, int y}) start,
@@ -236,6 +251,7 @@ GameMap generateDungeon({
     centerOfLastRoom = newRoom.center;
 
     placeEntities(newRoom, dungeon, engine.gameWorld.currentFloor, rng);
+    placeLightEmitters(newRoom, dungeon, rng);
 
     // Finally, append the new room to the list.
     rooms.add(newRoom);

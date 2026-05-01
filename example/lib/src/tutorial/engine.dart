@@ -27,7 +27,21 @@ final class Engine {
   }
 
   void updateFov() {
-    gameMap.computeFov(player.x, player.y, radius: 8);
+    gameMap.computeFov(
+      player.x,
+      player.y,
+      radius: 14,
+      lights: [
+        for (final emitter in gameMap.lightEmitters) emitter.lightSource,
+        LightSource(
+          x: player.x,
+          y: player.y,
+          radius: 8,
+          intensity: 1,
+          color: TcodColor(r: 255, g: 220, b: 160),
+        ),
+      ],
+    );
   }
 
   void render(TcodConsole console) {

@@ -186,3 +186,49 @@ final class Item extends Entity {
     );
   }
 }
+
+final class LightEmitter extends Entity {
+  LightEmitter({
+    required this.radius,
+    required this.intensity,
+    required this.lightColor,
+    super.gameMap,
+    super.x,
+    super.y,
+    super.char = '*',
+    super.color = const TcodColor(r: 255, g: 191, b: 63),
+    super.name = '<Unnamed>',
+    super.blocksMovement = false,
+    super.renderOrder = RenderOrder.item,
+  });
+
+  final int radius;
+  final double intensity;
+  final TcodColor lightColor;
+
+  LightSource get lightSource {
+    return LightSource(
+      x: x,
+      y: y,
+      radius: radius,
+      intensity: intensity,
+      color: lightColor,
+    );
+  }
+
+  @override
+  LightEmitter copy() {
+    return LightEmitter(
+      radius: radius,
+      intensity: intensity,
+      lightColor: lightColor,
+      x: x,
+      y: y,
+      char: char,
+      color: color,
+      name: name,
+      blocksMovement: blocksMovement,
+      renderOrder: renderOrder,
+    );
+  }
+}

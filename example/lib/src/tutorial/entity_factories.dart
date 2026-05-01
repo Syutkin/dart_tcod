@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dart_tcod/dart_tcod.dart';
 
 import 'components/ai.dart';
@@ -97,3 +99,59 @@ final chainMail = Item(
   color: const TcodColor(r: 139, g: 69, b: 19),
   name: 'Chain Mail',
 );
+
+final torch = LightEmitter(
+  radius: 7,
+  intensity: 0.85,
+  lightColor: const TcodColor(r: 255, g: 140, b: 45),
+  char: '*',
+  color: const TcodColor(r: 255, g: 191, b: 63),
+  name: 'Torch',
+);
+
+final magicTorch = LightEmitter(
+  radius: 7,
+  intensity: 0.6,
+  lightColor: const TcodColor(r: 180, g: 80, b: 255),
+  char: '*',
+  color: const TcodColor(r: 180, g: 80, b: 255),
+  name: 'Magic Torch',
+);
+
+LightEmitter createMagicTorch(TcodRandom rng) {
+  final lightColor = _randomMagicTorchLightColor(rng);
+
+  return LightEmitter(
+    radius: magicTorch.radius,
+    intensity: rng.nextDouble(0.4, 0.75),
+    lightColor: lightColor,
+    char: magicTorch.char,
+    color: lightColor,
+    name: magicTorch.name,
+  );
+}
+
+TcodColor _randomMagicTorchLightColor(TcodRandom rng) {
+  final red = rng.nextInt(0, 255);
+  final blue = rng.nextInt(0, 255);
+  final dominantRed = rng.nextInt(180, 255);
+  final dominantBlue = rng.nextInt(180, 255);
+
+  return switch (rng.nextInt(0, 2)) {
+    0 => TcodColor(
+      r: dominantRed,
+      g: rng.nextInt(35, 95),
+      b: rng.nextInt(60, 170),
+    ),
+    1 => TcodColor(
+      r: rng.nextInt(60, 170),
+      g: rng.nextInt(35, 105),
+      b: dominantBlue,
+    ),
+    _ => TcodColor(
+      r: math.max(red, 140),
+      g: rng.nextInt(30, 90),
+      b: math.max(blue, 140),
+    ),
+  };
+}

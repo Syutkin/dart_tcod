@@ -129,6 +129,7 @@ Map<String, Object?> _entityToJson(Entity entity) {
   return switch (entity) {
     Actor actor => _actorToJson(actor, type: _actorType(actor)),
     Item item => _itemToJson(item),
+    LightEmitter emitter => _lightEmitterToJson(emitter),
     _ => throw StateError(
       'Can not serialize entity type ${entity.runtimeType}.',
     ),
@@ -139,6 +140,7 @@ Entity _entityFromJson(Map<String, Object?> json) {
   return switch (json['kind']) {
     'actor' => _actorFromJson(json),
     'item' => _itemFromJson(json),
+    'lightEmitter' => _lightEmitterFromJson(json),
     final kind => throw FormatException('Unknown entity kind: $kind.'),
   };
 }
@@ -209,6 +211,36 @@ Item _itemFromJson(Map<String, Object?> json) {
   };
   _applyEntityState(item, json);
   return item;
+}
+
+Map<String, Object?> _lightEmitterToJson(LightEmitter emitter) {
+  return {
+    'kind': 'lightEmitter',
+    'type': _lightEmitterType(emitter),
+    ..._entityStateToJson(emitter),
+    'radius': emitter.radius,
+    'intensity': emitter.intensity,
+    'lightColor': _colorToJson(emitter.lightColor),
+  };
+}
+
+LightEmitter _lightEmitterFromJson(Map<String, Object?> json) {
+  final emitter = switch (json['type']) {
+    'torch' || 'magicTorch' => LightEmitter(
+      radius: json['radius'] as int,
+      intensity: (json['intensity'] as num).toDouble(),
+      lightColor: _colorFromJson(_asMap(json['lightColor'])),
+    ),
+    final type => throw FormatException('Unknown light emitter type: $type.'),
+  };
+  _applyEntityState(emitter, json);
+  return emitter;
+}
+
+String _lightEmitterType(LightEmitter emitter) {
+  return emitter.name == entity_factories.magicTorch.name
+      ? 'magicTorch'
+      : 'torch';
 }
 
 void _restoreInventory(Actor actor, Map<String, Object?> json) {

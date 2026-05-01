@@ -20,7 +20,7 @@ final class GameMap implements EntityParent {
        entities = <Entity>{},
        visible = List.generate(width, (_) => List.filled(height, false)),
        explored = List.generate(width, (_) => List.filled(height, false)),
-       light = List.generate(width, (_) => List.filled(height, 0)),
+       light = List.generate(width, (_) => List.filled(height, _noLight)),
        downstairsLocation = (x: 0, y: 0) {
     for (final entity in entities) {
       entity.place(entity.x, entity.y, gameMap: this);
@@ -34,7 +34,7 @@ final class GameMap implements EntityParent {
   final Set<Entity> entities;
   final List<List<bool>> visible;
   final List<List<bool>> explored;
-  final List<List<double>> light;
+  final List<List<TcodColor>> light;
   ({int x, int y}) downstairsLocation;
 
   @override
@@ -51,6 +51,14 @@ final class GameMap implements EntityParent {
   Iterable<Item> get items sync* {
     for (final entity in entities) {
       if (entity is Item) {
+        yield entity;
+      }
+    }
+  }
+
+  Iterable<LightEmitter> get lightEmitters sync* {
+    for (final entity in entities) {
+      if (entity is LightEmitter) {
         yield entity;
       }
     }
@@ -86,12 +94,21 @@ final class GameMap implements EntityParent {
     tiles[x][y] = tile;
   }
 
-  void computeFov(int originX, int originY, {int radius = 8}) {
+  void computeFov(
+    int originX,
+    int originY, {
+    int radius = 8,
+    Iterable<LightSource> lights = const [],
+  }) {
     final fovMap = TcodMap.create(width: width, height: height);
     try {
+      final red = List.generate(width, (_) => List.filled(height, 0.0));
+      final green = List.generate(width, (_) => List.filled(height, 0.0));
+      final blue = List.generate(width, (_) => List.filled(height, 0.0));
+
       for (var x = 0; x < width; x++) {
         for (var y = 0; y < height; y++) {
-          light[x][y] = 0;
+          light[x][y] = _noLight;
           final tile = tiles[x][y];
           fovMap.setProperties(
             x,
@@ -110,16 +127,59 @@ final class GameMap implements EntityParent {
 
       for (var x = 0; x < width; x++) {
         for (var y = 0; y < height; y++) {
-          final isVisible = visibleFov[x][y];
+          visible[x][y] = false;
+        }
+      }
+
+      for (final source in lights) {
+        // Ignore lights hidden from the player, otherwise a torch behind a
+        // wall can make the far side of that wall visible.
+        // TODO: Improve this so lights do not abruptly disappear when the
+        // source leaves the player's FOV.
+        if (!visibleFov[source.x][source.y]) {
+          continue;
+        }
+
+        final lightFov = fovMap.computeVisibleFov(
+          source.x,
+          source.y,
+          maxRadius: source.radius,
+        );
+
+        for (var x = 0; x < width; x++) {
+          for (var y = 0; y < height; y++) {
+            if (!lightFov[x][y]) {
+              continue;
+            }
+
+            final amount =
+                _lightIntensity(
+                  originX: source.x,
+                  originY: source.y,
+                  x: x,
+                  y: y,
+                  radius: source.radius,
+                ) *
+                source.intensity;
+            red[x][y] += source.color.r / 255 * amount;
+            green[x][y] += source.color.g / 255 * amount;
+            blue[x][y] += source.color.b / 255 * amount;
+          }
+        }
+      }
+
+      for (var x = 0; x < width; x++) {
+        for (var y = 0; y < height; y++) {
+          final tileLight = TcodColor(
+            r: (red[x][y] * 255).round().clamp(0, 255),
+            g: (green[x][y] * 255).round().clamp(0, 255),
+            b: (blue[x][y] * 255).round().clamp(0, 255),
+          );
+          light[x][y] = tileLight;
+
+          final isVisible = visibleFov[x][y] && _isLit(tileLight);
           visible[x][y] = isVisible;
           if (isVisible) {
-            light[x][y] = _lightIntensity(
-              originX: originX,
-              originY: originY,
-              x: x,
-              y: y,
-              radius: radius,
-            );
             explored[x][y] = true;
           }
         }
@@ -134,10 +194,10 @@ final class GameMap implements EntityParent {
       width,
       (x) => List.generate(height, (y) {
         if (visible[x][y]) {
-          return _lerpTile(tiles[x][y].dark, tiles[x][y].light, light[x][y]);
+          return _applyLight(tiles[x][y].tile, _visibleLightAt(x, y));
         }
         if (explored[x][y]) {
-          return tiles[x][y].dark;
+          return _applyLight(tiles[x][y].tile, _memoryLight);
         }
         return tile_types.shroud;
       }),
@@ -145,8 +205,8 @@ final class GameMap implements EntityParent {
   }
 
   void render(TcodConsole console) {
-    // Visible tiles are blended by light intensity, explored tiles use the
-    // dark layer, and unexplored tiles are hidden by the shroud.
+    // Visible tiles are shaded by light intensity, explored tiles use a dim
+    // memory layer, and unexplored tiles are hidden by the shroud.
     console.tilesRgb.fillRect(0, 0, width, height, renderedTiles);
     final entitiesSortedForRendering = entities.toList()
       ..sort((a, b) => a.renderOrder.index.compareTo(b.renderOrder.index));
@@ -157,11 +217,34 @@ final class GameMap implements EntityParent {
           entity.x,
           entity.y,
           entity.char,
-          foreground: entity.color,
+          foreground: _multiplyColor(
+            entity.color,
+            _visibleLightAt(entity.x, entity.y),
+          ),
         );
       }
     }
   }
+
+  TcodColor _visibleLightAt(int x, int y) {
+    return _maxColor(light[x][y], _visibleAmbientLight);
+  }
+}
+
+final class LightSource {
+  const LightSource({
+    required this.x,
+    required this.y,
+    required this.radius,
+    required this.intensity,
+    required this.color,
+  });
+
+  final int x;
+  final int y;
+  final int radius;
+  final double intensity;
+  final TcodColor color;
 }
 
 double _lightIntensity({
@@ -184,23 +267,34 @@ double _lightIntensity({
   return (1 - distance / radius).clamp(0, 1).toDouble();
 }
 
-TcodConsoleTile _lerpTile(
-  TcodConsoleTile dark,
-  TcodConsoleTile light,
-  double amount,
-) {
-  return light.copyWith(
-    foreground: _lerpColor(dark.foreground, light.foreground, amount),
-    background: _lerpColor(dark.background, light.background, amount),
+const _noLight = TcodColor(r: 0, g: 0, b: 0);
+const _memoryLight = TcodColor(r: 36, g: 36, b: 36);
+const _visibleAmbientLight = TcodColor(r: 72, g: 72, b: 72);
+
+TcodConsoleTile _applyLight(TcodConsoleTile tile, TcodColor light) {
+  return tile.copyWith(
+    foreground: _multiplyColor(tile.foreground, light),
+    background: _multiplyColor(tile.background, light),
   );
 }
 
-TcodColor _lerpColor(TcodColor dark, TcodColor light, double amount) {
-  final clamped = amount.clamp(0, 1);
+TcodColor _multiplyColor(TcodColor color, TcodColor light) {
   return TcodColor(
-    r: (dark.r + (light.r - dark.r) * clamped).round(),
-    g: (dark.g + (light.g - dark.g) * clamped).round(),
-    b: (dark.b + (light.b - dark.b) * clamped).round(),
+    r: (color.r * light.r / 255).round().clamp(0, 255),
+    g: (color.g * light.g / 255).round().clamp(0, 255),
+    b: (color.b * light.b / 255).round().clamp(0, 255),
+  );
+}
+
+bool _isLit(TcodColor light) {
+  return light.r > 0 || light.g > 0 || light.b > 0;
+}
+
+TcodColor _maxColor(TcodColor a, TcodColor b) {
+  return TcodColor(
+    r: math.max(a.r, b.r),
+    g: math.max(a.g, b.g),
+    b: math.max(a.b, b.b),
   );
 }
 

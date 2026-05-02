@@ -13,7 +13,7 @@ void main() {
 
       pathfinder.addRoot(0, 0);
 
-      _expectPathOrSkipKnownNativeBug(pathfinder.pathTo(3, 3), <TcodPathPoint>[
+      expect(pathfinder.pathTo(3, 3), <TcodPathPoint>[
         (x: 0, y: 0),
         (x: 1, y: 1),
         (x: 2, y: 2),
@@ -30,13 +30,27 @@ void main() {
 
       pathfinder.addRoot(0, 0);
 
-      _expectPathOrSkipKnownNativeBug(pathfinder.pathTo(2, 0), <TcodPathPoint>[
+      expect(pathfinder.pathTo(2, 0), <TcodPathPoint>[
         (x: 0, y: 0),
         (x: 0, y: 1),
         (x: 1, y: 2),
         (x: 2, y: 1),
         (x: 2, y: 0),
       ]);
+    });
+
+    test('treats costs greater than one as weighted but passable', () {
+      final costs = List<int>.filled(25, 1);
+      costs[12] = 11;
+      final pathfinder = _createOrSkip(width: 5, height: 5, costs: costs);
+      addTearDown(pathfinder.dispose);
+
+      pathfinder.addRoot(0, 2);
+
+      final path = pathfinder.pathTo(4, 2);
+      expect(path.first, (x: 0, y: 2));
+      expect(path.last, (x: 4, y: 2));
+      expect(path, isNot(contains((x: 2, y: 2))));
     });
 
     test('supports 4-way movement when diagonal cost is zero', () {
@@ -51,7 +65,6 @@ void main() {
       pathfinder.addRoot(0, 0);
 
       final path = pathfinder.pathTo(2, 2);
-      _skipKnownNativeBugIfNeeded(path, (x: 2, y: 2));
       expect(path.first, (x: 0, y: 0));
       expect(path.last, (x: 2, y: 2));
       expect(path.length, 5);
@@ -73,26 +86,6 @@ void main() {
       expect(pathfinder.pathTo(4, 4), <TcodPathPoint>[(x: 4, y: 4)]);
     });
   });
-}
-
-void _expectPathOrSkipKnownNativeBug(
-  List<TcodPathPoint> actual,
-  List<TcodPathPoint> expected,
-) {
-  _skipKnownNativeBugIfNeeded(actual, expected.last);
-  expect(actual, expected);
-}
-
-void _skipKnownNativeBugIfNeeded(
-  List<TcodPathPoint> actual,
-  TcodPathPoint destination,
-) {
-  if (actual.length != 1 || actual.single != destination) {
-    return;
-  }
-  markTestSkipped(
-    'Loaded native libtcod does not include the local TCOD_pf_* patch.',
-  );
 }
 
 TcodPathfinder _createOrSkip({

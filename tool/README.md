@@ -15,3 +15,8 @@ Current tooling:
 - `tool/generate_tileset_charmaps.dart`: reproducible entrypoint for
   regenerating `lib/src/tileset/src/tcod_tileset_charmap.dart` from the
   upstream `libtcod/src/libtcod/tileset.h` header.
+- `tool/build_libtcod.dart`: reproducible local CMake/Ninja build for the
+  SDL-enabled `libtcod` runtime, using the checked-out `SDL/` sources. It
+  copies `libtcod` to `tcod/libtcod-2.2.2-x64-linux/lib/` by default, disables
+  embedded RPATH/RUNPATH, and expects `libSDL3.so.0` to be resolved by the
+  system dynamic loader unless `--copy-sdl` is passed explicitly.

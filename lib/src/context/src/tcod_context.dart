@@ -227,7 +227,8 @@ TcodContextEvent? _unsupportedWaitForNativeEvent({Duration? timeout}) {
 bindings.TCOD_renderer_t _mapRendererType(TcodRendererType renderer) {
   return switch (renderer) {
     TcodRendererType.glsl => bindings.TCOD_renderer_t.TCOD_RENDERER_GLSL,
-    TcodRendererType.sdl2 => bindings.TCOD_renderer_t.TCOD_RENDERER_SDL2,
+    // Despite the name this renderer uses SDL3
+    TcodRendererType.sdl => bindings.TCOD_renderer_t.TCOD_RENDERER_SDL2,
     TcodRendererType.xterm => bindings.TCOD_renderer_t.TCOD_RENDERER_XTERM,
   };
 }

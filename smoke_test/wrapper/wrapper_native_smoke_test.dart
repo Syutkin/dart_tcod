@@ -40,7 +40,7 @@ void main() {
               columns: _consoleColumns,
               rows: _consoleRows,
               windowTitle: _windowTitle,
-              renderer: TcodRendererType.sdl2,
+              renderer: TcodRendererType.sdl,
             ),
             tileset: tileset,
           );

@@ -8,7 +8,7 @@ final class TcodContextOptions {
     required this.rows,
     this.windowTitle = 'dart_tcod',
     this.vsync = true,
-    this.renderer = TcodRendererType.sdl2,
+    this.renderer = TcodRendererType.sdl,
     this.windowPosition,
     this.pixelSize,
   }) {

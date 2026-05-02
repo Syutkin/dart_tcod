@@ -10,7 +10,7 @@ void main() {
       expect(options.rows, 25);
       expect(options.windowTitle, 'dart_tcod');
       expect(options.vsync, isTrue);
-      expect(options.renderer, TcodRendererType.sdl2);
+      expect(options.renderer, TcodRendererType.sdl);
       expect(options.windowPosition, isNull);
       expect(options.pixelSize, isNull);
     });
@@ -78,7 +78,7 @@ void main() {
         columns: 80,
         rows: 25,
         windowTitle: 'Equal',
-        renderer: TcodRendererType.sdl2,
+        renderer: TcodRendererType.sdl,
         windowPosition: (x: 1, y: 2),
         pixelSize: (width: 640, height: 480),
       );
@@ -86,7 +86,7 @@ void main() {
         columns: 80,
         rows: 25,
         windowTitle: 'Equal',
-        renderer: TcodRendererType.sdl2,
+        renderer: TcodRendererType.sdl,
         windowPosition: (x: 1, y: 2),
         pixelSize: (width: 640, height: 480),
       );
@@ -136,7 +136,7 @@ void main() {
         TcodRendererType.values,
         equals(<TcodRendererType>[
           TcodRendererType.glsl,
-          TcodRendererType.sdl2,
+          TcodRendererType.sdl,
           TcodRendererType.xterm,
         ]),
       );

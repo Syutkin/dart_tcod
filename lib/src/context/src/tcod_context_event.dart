@@ -25,6 +25,83 @@ final class TcodQuitEvent extends TcodContextEvent {
   String toString() => 'TcodQuitEvent(timestamp: $timestamp)';
 }
 
+/// Supported window event kinds surfaced by the safe context event API.
+enum TcodWindowEventType {
+  shown,
+  hidden,
+  exposed,
+  moved,
+  resized,
+  minimized,
+  maximized,
+  restored,
+  mouseEnter,
+  mouseLeave,
+  focusGained,
+  focusLost,
+  closeRequested,
+}
+
+/// Immutable window event surfaced from the SDL event queue.
+final class TcodWindowEvent extends TcodContextEvent {
+  /// Create a window event from the SDL event queue.
+  const TcodWindowEvent({
+    required super.timestamp,
+    required this.kind,
+    required this.type,
+    required this.windowId,
+    required this.data1,
+    required this.data2,
+  });
+
+  final TcodWindowEventType kind;
+  final int type;
+  final int windowId;
+  final int data1;
+  final int data2;
+
+  bool get isShown => kind == TcodWindowEventType.shown;
+  bool get isHidden => kind == TcodWindowEventType.hidden;
+  bool get isExposed => kind == TcodWindowEventType.exposed;
+  bool get isMoved => kind == TcodWindowEventType.moved;
+  bool get isResized => kind == TcodWindowEventType.resized;
+  bool get isMinimized => kind == TcodWindowEventType.minimized;
+  bool get isMaximized => kind == TcodWindowEventType.maximized;
+  bool get isRestored => kind == TcodWindowEventType.restored;
+  bool get isMouseEnter => kind == TcodWindowEventType.mouseEnter;
+  bool get isMouseLeave => kind == TcodWindowEventType.mouseLeave;
+  bool get isFocusGained => kind == TcodWindowEventType.focusGained;
+  bool get isFocusLost => kind == TcodWindowEventType.focusLost;
+  bool get isCloseRequested => kind == TcodWindowEventType.closeRequested;
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodWindowEvent &&
+        other.timestamp == timestamp &&
+        other.kind == kind &&
+        other.type == type &&
+        other.windowId == windowId &&
+        other.data1 == data1 &&
+        other.data2 == data2;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(timestamp, kind, type, windowId, data1, data2);
+
+  @override
+  String toString() {
+    return 'TcodWindowEvent('
+        'timestamp: $timestamp, '
+        'kind: $kind, '
+        'type: $type, '
+        'windowId: $windowId, '
+        'data1: $data1, '
+        'data2: $data2'
+        ')';
+  }
+}
+
 /// Immutable keyboard event surfaced from the SDL event queue.
 final class TcodKeyboardEvent extends TcodContextEvent {
   /// Create a keyboard event from the SDL event queue.

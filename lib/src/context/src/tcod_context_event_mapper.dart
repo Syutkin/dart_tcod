@@ -18,6 +18,58 @@ TcodContextEvent? mapContextEventFromSdl(
     bindings.SDL_EventType.SDL_EVENT_QUIT => TcodQuitEvent(
       timestamp: _timestampFromMicros(event.ref.quit.timestamp),
     ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_SHOWN => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.shown,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_HIDDEN => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.hidden,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_EXPOSED => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.exposed,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_MOVED => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.moved,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_RESIZED => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.resized,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_MINIMIZED => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.minimized,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_MAXIMIZED => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.maximized,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_RESTORED => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.restored,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_MOUSE_ENTER => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.mouseEnter,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_MOUSE_LEAVE => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.mouseLeave,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_FOCUS_GAINED => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.focusGained,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.focusLost,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_WINDOW_CLOSE_REQUESTED => _mapWindowEvent(
+      event.ref.window,
+      TcodWindowEventType.closeRequested,
+    ),
     bindings.SDL_EventType.SDL_EVENT_KEY_DOWN => _mapKeyboardEvent(
       event.ref.key,
       isDown: true,
@@ -42,6 +94,20 @@ TcodContextEvent? mapContextEventFromSdl(
     ),
     _ => null,
   };
+}
+
+TcodWindowEvent _mapWindowEvent(
+  bindings.SDL_WindowEvent event,
+  TcodWindowEventType kind,
+) {
+  return TcodWindowEvent(
+    timestamp: _timestampFromMicros(event.timestamp),
+    kind: kind,
+    type: event.typeAsInt,
+    windowId: event.windowID,
+    data1: event.data1,
+    data2: event.data2,
+  );
 }
 
 TcodKeyboardEvent _mapKeyboardEvent(

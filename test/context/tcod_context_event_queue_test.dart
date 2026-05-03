@@ -111,6 +111,39 @@ void main() {
       ]);
     });
 
+    test('poll maps window events without coordinate conversion', () {
+      _pollQueue.add(
+        _writeWindowEvent(
+          timestamp: 252,
+          type: bindings.SDL_EventType.SDL_EVENT_WINDOW_RESIZED,
+          data1: 100,
+          data2: 50,
+        ),
+      );
+      final nativeCalls = TcodContextEventNativeCalls(_fakeBindings);
+      final context = ffi.Pointer<bindings.TCOD_Context>.fromAddress(0xC12);
+
+      final event = internal.pollContextEventFromNative(
+        nativeCalls: nativeCalls,
+        context: context,
+      );
+
+      expect(
+        event,
+        const TcodWindowEvent(
+          timestamp: Duration(microseconds: 252),
+          kind: TcodWindowEventType.resized,
+          type: 518,
+          windowId: 901,
+          data1: 100,
+          data2: 50,
+        ),
+      );
+      expect((event! as TcodWindowEvent).isResized, isTrue);
+      expect(_capturedConvertContext, isNull);
+      expect(_capturedConvertedEventTypes, isEmpty);
+    });
+
     test('poll skips deferred events, logs them, and keeps scanning', () {
       final loggedMessages = <String>[];
       internal.debugSetContextEventLogCallbackForTest(loggedMessages.add);
@@ -440,6 +473,22 @@ _EventWriter _writeMouseButtonEvent({
     event.ref.button.y = 20.0;
     event.ref.button.down =
         type == bindings.SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN ? 1 : 0;
+  };
+}
+
+_EventWriter _writeWindowEvent({
+  required int timestamp,
+  required bindings.SDL_EventType type,
+  int data1 = 0,
+  int data2 = 0,
+}) {
+  return (event) {
+    event.ref.type = type.value;
+    event.ref.window.typeAsInt = type.value;
+    event.ref.window.timestamp = timestamp;
+    event.ref.window.windowID = 901;
+    event.ref.window.data1 = data1;
+    event.ref.window.data2 = data2;
   };
 }
 

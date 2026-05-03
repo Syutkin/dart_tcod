@@ -11,6 +11,14 @@ void main() {
   group('TcodContextEvent exports', () {
     test('event types are available from the public package entrypoint', () {
       const quit = TcodQuitEvent(timestamp: Duration(microseconds: 1));
+      const window = TcodWindowEvent(
+        timestamp: Duration(microseconds: 6),
+        kind: TcodWindowEventType.moved,
+        type: 517,
+        windowId: 42,
+        data1: 80,
+        data2: 25,
+      );
       const key = TcodKeyboardEvent(
         timestamp: Duration(microseconds: 2),
         isDown: true,
@@ -48,6 +56,7 @@ void main() {
       );
 
       expect(quit, isA<TcodContextEvent>());
+      expect(window, isA<TcodContextEvent>());
       expect(key, isA<TcodContextEvent>());
       expect(motion, isA<TcodContextEvent>());
       expect(button, isA<TcodContextEvent>());
@@ -81,6 +90,33 @@ void main() {
       expect(first.toString(), contains('TcodMouseWheelEvent'));
       expect(first.toString(), contains('integerDeltaY: -2'));
     });
+
+    test('window event values expose helpers and readable output', () {
+      const first = TcodWindowEvent(
+        timestamp: Duration(microseconds: 65),
+        kind: TcodWindowEventType.resized,
+        type: 518,
+        windowId: 123,
+        data1: 100,
+        data2: 50,
+      );
+      const second = TcodWindowEvent(
+        timestamp: Duration(microseconds: 65),
+        kind: TcodWindowEventType.resized,
+        type: 518,
+        windowId: 123,
+        data1: 100,
+        data2: 50,
+      );
+
+      expect(first, second);
+      expect(first.hashCode, second.hashCode);
+      expect(first.isResized, isTrue);
+      expect(first.isMoved, isFalse);
+      expect(first.toString(), contains('TcodWindowEvent'));
+      expect(first.toString(), contains('windowId: 123'));
+      expect(first.toString(), contains('data2: 50'));
+    });
   });
 
   group('mapContextEventFromSdl', () {
@@ -97,6 +133,87 @@ void main() {
         mapped,
         const TcodQuitEvent(timestamp: Duration(microseconds: 101)),
       );
+    });
+
+    test('maps supported SDL window events', () {
+      for (final entry in _supportedWindowEventTypes.entries) {
+        final event = pkg_ffi.calloc<bindings.SDL_Event>();
+        addTearDown(() => pkg_ffi.calloc.free(event));
+        event.ref.type = entry.key.value;
+        event.ref.window.typeAsInt = entry.key.value;
+        event.ref.window.timestamp = 1515;
+        event.ref.window.windowID = 77;
+        event.ref.window.data1 = 12;
+        event.ref.window.data2 = 34;
+
+        final mapped = internal.mapContextEventFromSdl(event);
+
+        expect(
+          mapped,
+          TcodWindowEvent(
+            timestamp: const Duration(microseconds: 1515),
+            kind: entry.value,
+            type: entry.key.value,
+            windowId: 77,
+            data1: 12,
+            data2: 34,
+          ),
+          reason: entry.key.name,
+        );
+        expect((mapped! as TcodWindowEvent).kind, entry.value);
+      }
+    });
+
+    test('maps SDL window moved and resized payload data', () {
+      final moved = pkg_ffi.calloc<bindings.SDL_Event>();
+      final resized = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() {
+        pkg_ffi.calloc
+          ..free(moved)
+          ..free(resized);
+      });
+      moved.ref.type = bindings.SDL_EventType.SDL_EVENT_WINDOW_MOVED.value;
+      moved.ref.window.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_WINDOW_MOVED.value;
+      moved.ref.window.timestamp = 1616;
+      moved.ref.window.windowID = 88;
+      moved.ref.window.data1 = 320;
+      moved.ref.window.data2 = 240;
+      resized.ref.type = bindings.SDL_EventType.SDL_EVENT_WINDOW_RESIZED.value;
+      resized.ref.window.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_WINDOW_RESIZED.value;
+      resized.ref.window.timestamp = 1717;
+      resized.ref.window.windowID = 99;
+      resized.ref.window.data1 = 800;
+      resized.ref.window.data2 = 600;
+
+      final mappedMoved = internal.mapContextEventFromSdl(moved);
+      final mappedResized = internal.mapContextEventFromSdl(resized);
+
+      expect(
+        mappedMoved,
+        const TcodWindowEvent(
+          timestamp: Duration(microseconds: 1616),
+          kind: TcodWindowEventType.moved,
+          type: 517,
+          windowId: 88,
+          data1: 320,
+          data2: 240,
+        ),
+      );
+      expect((mappedMoved! as TcodWindowEvent).isMoved, isTrue);
+      expect(
+        mappedResized,
+        const TcodWindowEvent(
+          timestamp: Duration(microseconds: 1717),
+          kind: TcodWindowEventType.resized,
+          type: 518,
+          windowId: 99,
+          data1: 800,
+          data2: 600,
+        ),
+      );
+      expect((mappedResized! as TcodWindowEvent).isResized, isTrue);
     });
 
     test('maps SDL key down events', () {
@@ -288,6 +405,20 @@ void main() {
       expect(mapped, isNull);
     });
 
+    test('returns null for unsupported SDL window event types', () {
+      final event = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() => pkg_ffi.calloc.free(event));
+      event.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED.value;
+      event.ref.window.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED.value;
+      event.ref.window.timestamp = 707;
+
+      final mapped = internal.mapContextEventFromSdl(event);
+
+      expect(mapped, isNull);
+    });
+
     test('rejects a null SDL_Event pointer', () {
       expect(
         () => internal.mapContextEventFromSdl(ffi.nullptr),
@@ -296,3 +427,28 @@ void main() {
     });
   });
 }
+
+final Map<bindings.SDL_EventType, TcodWindowEventType>
+_supportedWindowEventTypes = {
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_SHOWN: TcodWindowEventType.shown,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_HIDDEN: TcodWindowEventType.hidden,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_EXPOSED: TcodWindowEventType.exposed,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_MOVED: TcodWindowEventType.moved,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_RESIZED: TcodWindowEventType.resized,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_MINIMIZED:
+      TcodWindowEventType.minimized,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_MAXIMIZED:
+      TcodWindowEventType.maximized,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_RESTORED:
+      TcodWindowEventType.restored,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_MOUSE_ENTER:
+      TcodWindowEventType.mouseEnter,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_MOUSE_LEAVE:
+      TcodWindowEventType.mouseLeave,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_FOCUS_GAINED:
+      TcodWindowEventType.focusGained,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_FOCUS_LOST:
+      TcodWindowEventType.focusLost,
+  bindings.SDL_EventType.SDL_EVENT_WINDOW_CLOSE_REQUESTED:
+      TcodWindowEventType.closeRequested,
+};

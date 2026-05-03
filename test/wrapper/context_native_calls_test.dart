@@ -80,7 +80,6 @@ void main() {
       expect(_capturedParams!.windowXyDefined, isTrue);
       expect(_capturedParams!.pixelWidth, 320);
       expect(_capturedParams!.pixelHeight, 240);
-      expect(_capturedParams!.tcodVersion, 0);
       expect(_capturedParams!.argc, 2);
       expect(_capturedParams!.consoleAddress, consolePointer.address);
       expect(_capturedParams!.tilesetAddress, tilesetPointer.address);
@@ -269,7 +268,6 @@ int _fakeContextNew(
   ffi.Pointer<ffi.Pointer<bindings.TCOD_Context>> out,
 ) {
   _capturedParams = _CapturedContextParams(
-    tcodVersion: params.ref.tcod_version,
     windowX: params.ref.window_x,
     windowY: params.ref.window_y,
     pixelWidth: params.ref.pixel_width,
@@ -356,7 +354,6 @@ void _resetFakeState() {
 
 final class _CapturedContextParams {
   const _CapturedContextParams({
-    required this.tcodVersion,
     required this.windowX,
     required this.windowY,
     required this.pixelWidth,
@@ -376,7 +373,6 @@ final class _CapturedContextParams {
     required this.consoleAddress,
   });
 
-  final int tcodVersion;
   final int windowX;
   final int windowY;
   final int pixelWidth;

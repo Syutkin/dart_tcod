@@ -45,7 +45,6 @@ final class TcodContextNativeCalls {
       final tilesetPointer = tileset ?? ffi.nullptr;
 
       params.ref
-        ..tcod_version = 0
         ..window_x = windowX
         ..window_y = windowY
         ..pixel_width = pixelWidth

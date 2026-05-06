@@ -45,19 +45,28 @@ final class Engine {
   }
 
   void render(TcodConsole console) {
+    final uiTop = console.height - 5;
+    final namesY = uiTop - 1;
     gameMap.render(console);
-    messageLog.render(console, x: 21, y: 45, width: 40, height: 5);
+    messageLog.render(
+      console,
+      x: 21,
+      y: uiTop,
+      width: console.width - 21,
+      height: 5,
+    );
     renderBar(
       console,
       currentValue: player.fighter.hp,
       maximumValue: player.fighter.maxHp,
       totalWidth: 20,
+      y: uiTop,
     );
     renderDungeonLevel(
       console,
       dungeonLevel: gameWorld.currentFloor,
-      location: (x: 0, y: 47),
+      location: (x: 0, y: uiTop + 2),
     );
-    renderNamesAtMouseLocation(console, x: 21, y: 44, engine: this);
+    renderNamesAtMouseLocation(console, x: 21, y: namesY, engine: this);
   }
 }

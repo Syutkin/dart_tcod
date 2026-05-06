@@ -12,6 +12,9 @@ const int screenWidth = 80;
 const int screenHeight = 50;
 const String tilesetRelativePath = '../data/dejavu10x10_gs_tc.png';
 const String menuBackgroundRelativePath = '../data/menu_background.png';
+const TcodViewportOptions viewportOptions = TcodViewportOptions(
+  integerScaling: true,
+);
 
 void main() {
   TcodTileset? tileset;
@@ -56,21 +59,27 @@ void main() {
       ),
       tileset: tileset,
     );
-    rootConsole = TcodConsole.create(width: screenWidth, height: screenHeight);
+    rootConsole = _createRootConsole(context);
     rng = TcodRandom.create();
     menuBackground = TcodImage.load(menuBackgroundPath);
     handler = MainMenu(backgroundImage: menuBackground, rng: rng);
 
     while (true) {
-      rootConsole.clear();
-      handler!.onRender(rootConsole);
-      context.present(rootConsole);
+      final console = rootConsole!;
+      console.clear();
+      handler!.onRender(console);
+      context.present(console, viewport: viewportOptions);
 
       final event = context.waitForEvent();
       if (event == null) {
         continue;
       }
       if (_toggleFullscreen(context, event)) {
+        rootConsole = _resizeRootConsoleIfNeeded(context, console);
+        continue;
+      }
+      if (event is TcodWindowEvent && event.isResized) {
+        rootConsole = _resizeRootConsoleIfNeeded(context, console);
         continue;
       }
       try {
@@ -114,6 +123,35 @@ void main() {
     tileset?.dispose();
     rng?.dispose();
   }
+}
+
+TcodConsole _createRootConsole(TcodContext context) {
+  final size = _rootConsoleSize(context);
+  return TcodConsole.create(width: size.columns, height: size.rows);
+}
+
+TcodConsole _resizeRootConsoleIfNeeded(
+  TcodContext context,
+  TcodConsole current,
+) {
+  final size = _rootConsoleSize(context);
+  if (current.width == size.columns && current.height == size.rows) {
+    return current;
+  }
+
+  final resized = TcodConsole.create(width: size.columns, height: size.rows);
+  current.dispose();
+  return resized;
+}
+
+({int columns, int rows}) _rootConsoleSize(TcodContext context) {
+  final recommended = context.recommendedConsoleSize();
+  return (
+    columns: recommended.columns < screenWidth
+        ? screenWidth
+        : recommended.columns,
+    rows: recommended.rows < screenHeight ? screenHeight : recommended.rows,
+  );
 }
 
 bool _toggleFullscreen(TcodContext context, TcodContextEvent event) {

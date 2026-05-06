@@ -65,9 +65,6 @@ const cursorYKeys = <TcodScancode, int>{
   TcodScancode.pageDown: 10,
 };
 
-const tilePixelWidth = 10;
-const tilePixelHeight = 10;
-
 const modifierKeys = <TcodScancode>{
   TcodScancode.lShift,
   TcodScancode.rShift,
@@ -295,17 +292,17 @@ abstract base class EventHandler extends BaseEventHandler {
   }
 
   ({int x, int y})? eventTileLocation(TcodContextEvent event) {
-    final ({double x, double y})? pixelLocation = switch (event) {
+    final ({double x, double y})? tileLocation = switch (event) {
       TcodMouseMotionEvent(x: final x, y: final y) => (x: x, y: y),
       TcodMouseButtonEvent(x: final x, y: final y) => (x: x, y: y),
       _ => null,
     };
-    if (pixelLocation == null) {
+    if (tileLocation == null) {
       return null;
     }
 
-    final tileX = pixelLocation.x ~/ tilePixelWidth;
-    final tileY = pixelLocation.y ~/ tilePixelHeight;
+    final tileX = tileLocation.x.floor();
+    final tileY = tileLocation.y.floor();
     if (!engine.gameMap.inBounds(tileX, tileY)) {
       return null;
     }

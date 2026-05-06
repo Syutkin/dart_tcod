@@ -25,12 +25,13 @@ void renderBar(
   required int currentValue,
   required int maximumValue,
   required int totalWidth,
+  required int y,
 }) {
   final barWidth = (currentValue / maximumValue * totalWidth).floor();
 
   console.drawRect(
     0,
-    45,
+    y,
     totalWidth,
     1,
     codePoint: 1,
@@ -40,7 +41,7 @@ void renderBar(
   if (barWidth > 0) {
     console.drawRect(
       0,
-      45,
+      y,
       barWidth,
       1,
       codePoint: 1,
@@ -50,7 +51,7 @@ void renderBar(
 
   console.print(
     1,
-    45,
+    y,
     'HP: $currentValue/$maximumValue',
     foreground: color.barText,
   );

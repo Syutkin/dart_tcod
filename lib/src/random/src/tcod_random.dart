@@ -173,6 +173,7 @@ TcodRandom _createTcodRandom({
       return callNativeRandomDouble(nativeRandom, min, max);
     },
   );
+  random.registerNativeFinalizer(nativeRandom, deleteNativeRandom);
   return random;
 }
 

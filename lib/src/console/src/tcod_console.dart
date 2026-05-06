@@ -634,7 +634,7 @@ TcodConsole _createTcodConsole({
   _requirePositiveDimension(height, 'height');
 
   final nativeConsole = createNativeConsole(width: width, height: height);
-  return TcodConsole._(
+  final console = TcodConsole._(
     width,
     height,
     nativeConsole,
@@ -808,6 +808,8 @@ TcodConsole _createTcodConsole({
           keyColor: keyColor,
         )),
   );
+  console.registerNativeFinalizer(nativeConsole, deleteNativeConsole);
+  return console;
 }
 
 ffi.Pointer<bindings.TCOD_Console> nativeConsoleHandleForContext(

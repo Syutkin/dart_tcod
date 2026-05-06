@@ -199,7 +199,7 @@ TcodPath _createTcodPath({
   final nativeMap = nativeMapHandleForOperation(map, operation: 'create path');
   final nativePath = createNativePath(nativeMap, diagonalCost: diagonalCost);
 
-  return TcodPath._(
+  final path = TcodPath._(
     map,
     nativePath,
     deleteNativePath,
@@ -226,6 +226,8 @@ TcodPath _createTcodPath({
         ),
     reverseNativePath ?? (() => nativeCalls!.reversePath(nativePath)),
   );
+  path.registerNativeFinalizer(nativePath, deleteNativePath);
+  return path;
 }
 
 bool _noopComputeNativePath(

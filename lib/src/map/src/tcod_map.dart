@@ -255,7 +255,7 @@ TcodMap _createTcodMap({
   requirePositiveTcodMapDimension(height, 'height');
 
   final nativeMap = createNativeMap(width: width, height: height);
-  return TcodMap._(
+  final map = TcodMap._(
     width,
     height,
     nativeMap,
@@ -297,6 +297,8 @@ TcodMap _createTcodMap({
         ((x, y) => nativeCalls!.isTransparent(nativeMap, x, y)),
     isNativeWalkable ?? ((x, y) => nativeCalls!.isWalkable(nativeMap, x, y)),
   );
+  map.registerNativeFinalizer(nativeMap, deleteNativeMap);
+  return map;
 }
 
 ffi.Pointer<bindings.TCOD_Map> nativeMapHandleForOperation(

@@ -297,7 +297,7 @@ TcodContext _createTcodContext({
         context: nativeContext,
         resizable: resizable,
       );
-  return TcodContext._(
+  final context = TcodContext._(
     options,
     nativeContext,
     deleteNativeContext,
@@ -310,6 +310,8 @@ TcodContext _createTcodContext({
     getResizableCallback,
     setResizableCallback,
   );
+  context.registerNativeFinalizer(nativeContext, deleteNativeContext);
+  return context;
 }
 
 ffi.Pointer<bindings.TCOD_Context> nativeContextHandleForContext(

@@ -323,6 +323,12 @@ TcodPathfinder _createTcodPathfinder({
       computeNativePathfinder ?? (() => nativeCalls!.compute(nativePathfinder)),
     );
     pathfinder._initializeDistanceAndTraversal();
+    pathfinder.registerNativeFinalizer(nativePathfinder, (pointer) {
+      deleteNativePathfinder(pointer);
+      pkg_ffi.calloc.free(costBuffer.cast<ffi.Void>());
+      pkg_ffi.calloc.free(distanceBuffer.cast<ffi.Void>());
+      pkg_ffi.calloc.free(traversalBuffer.cast<ffi.Void>());
+    });
     return pathfinder;
   } catch (_) {
     deleteNativePathfinder(nativePathfinder);

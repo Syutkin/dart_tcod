@@ -112,7 +112,7 @@ TcodTileset _loadTcodTileset({
     rows: rows,
     charmap: nativeCharmap,
   );
-  return TcodTileset._(
+  final tileset = TcodTileset._(
     path,
     columns,
     rows,
@@ -120,6 +120,8 @@ TcodTileset _loadTcodTileset({
     nativeTileset,
     deleteNativeTileset,
   );
+  tileset.registerNativeFinalizer(nativeTileset, deleteNativeTileset);
+  return tileset;
 }
 
 ffi.Pointer<bindings.TCOD_Tileset> nativeTilesetHandleForContext(

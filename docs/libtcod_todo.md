@@ -146,6 +146,9 @@ Status: in progress. The generation pipeline exists and a broad generated bindin
 Status: in progress. The lifecycle, temporary-allocation, and native-error
 foundations exist, but the first functional wrappers are still pending.
 
+Ownership note: finalizers are best-effort leak fallback only. Public wrapper
+users should still call `dispose()` for deterministic native cleanup.
+
 ### Completed
 
 - [x] P4-01 Reserve the internal `wrapper/` namespace.
@@ -155,6 +158,7 @@ foundations exist, but the first functional wrappers are still pending.
 - [x] P4-05 Add a small internal allocation helper layer for common native struct patterns.
 - [x] P4-06 Define native error extraction helpers using the generated raw bindings.
 - [x] P4-07 Add unit tests for disposal, double-dispose, and use-after-dispose rules.
+- [x] P4-08 Add `Finalizer` fallback strategy only after explicit disposal rules are covered by tests.
 - [x] P4-09 Introduce small immutable value types such as `TcodColor`.
 
 ### Next
@@ -163,7 +167,6 @@ No immediate Phase 4 tasks remain before the first functional wrapper slice.
 
 ### Later
 
-- [ ] P4-08 Add `Finalizer` fallback strategy only after explicit disposal rules are covered by tests.
 - [ ] P4-10 Document wrapper ownership rules for future public API types.
 
 ### Exit Criteria

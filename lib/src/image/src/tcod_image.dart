@@ -520,7 +520,7 @@ TcodImage _createTcodImageFromPointer({
   NativeImageBlitCallback? blitNativeImage,
   NativeImageBlitRectCallback? blitNativeImageRect,
 }) {
-  return TcodImage._(
+  final image = TcodImage._(
     nativeImage,
     deleteNativeImage,
     getNativeSize ?? nativeCalls!.size,
@@ -541,6 +541,8 @@ TcodImage _createTcodImageFromPointer({
     blitNativeImage ?? nativeCalls!.blit,
     blitNativeImageRect ?? nativeCalls!.blitRect,
   );
+  image.registerNativeFinalizer(nativeImage, deleteNativeImage);
+  return image;
 }
 
 ffi.Pointer<bindings.TCOD_Image> nativeImageHandleForOperation(

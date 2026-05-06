@@ -52,6 +52,7 @@ void main() {
         columns: screenWidth,
         rows: screenHeight,
         windowTitle: 'Yet Another Roguelike Tutorial',
+        resizable: true,
       ),
       tileset: tileset,
     );
@@ -67,6 +68,9 @@ void main() {
 
       final event = context.waitForEvent();
       if (event == null) {
+        continue;
+      }
+      if (_toggleFullscreen(context, event)) {
         continue;
       }
       try {
@@ -110,6 +114,19 @@ void main() {
     tileset?.dispose();
     rng?.dispose();
   }
+}
+
+bool _toggleFullscreen(TcodContext context, TcodContextEvent event) {
+  if (event is! TcodKeyboardEvent || !event.isDown || !event.hasAlt) {
+    return false;
+  }
+  if (event.scancodeValue != TcodScancode.returnKey &&
+      event.scancodeValue != TcodScancode.keypadEnter) {
+    return false;
+  }
+
+  context.setFullscreen(!context.isFullscreen);
+  return true;
 }
 
 void _saveLiveGame(BaseEventHandler? handler) {

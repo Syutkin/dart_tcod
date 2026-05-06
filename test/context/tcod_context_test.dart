@@ -153,6 +153,103 @@ void main() {
       expect(captured!.tileset, isNull);
     });
 
+    test('create mapping enables resizable window flag when requested', () {
+      _CapturedCreateArgs? captured;
+
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25, resizable: true),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) {
+              captured = _CapturedCreateArgs(
+                columns: columns,
+                rows: rows,
+                rendererType: rendererType,
+                vsync: vsync,
+                sdlWindowFlags: sdlWindowFlags,
+                windowTitle: windowTitle,
+                argv: argv,
+                windowX: windowX,
+                windowY: windowY,
+                windowXyDefined: windowXyDefined,
+                pixelWidth: pixelWidth,
+                pixelHeight: pixelHeight,
+                console: console,
+                tileset: tileset,
+              );
+              return ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x814);
+            },
+        deleteNativeContext: (_) {},
+      );
+
+      expect(context.options.resizable, isTrue);
+      expect(captured!.sdlWindowFlags, bindings.SDL_WINDOW_RESIZABLE);
+    });
+
+    test('create mapping enables fullscreen and resizable flags together', () {
+      _CapturedCreateArgs? captured;
+
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25, fullscreen: true),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) {
+              captured = _CapturedCreateArgs(
+                columns: columns,
+                rows: rows,
+                rendererType: rendererType,
+                vsync: vsync,
+                sdlWindowFlags: sdlWindowFlags,
+                windowTitle: windowTitle,
+                argv: argv,
+                windowX: windowX,
+                windowY: windowY,
+                windowXyDefined: windowXyDefined,
+                pixelWidth: pixelWidth,
+                pixelHeight: pixelHeight,
+                console: console,
+                tileset: tileset,
+              );
+              return ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x815);
+            },
+        deleteNativeContext: (_) {},
+      );
+
+      expect(context.options.fullscreen, isTrue);
+      expect(
+        captured!.sdlWindowFlags,
+        bindings.SDL_WINDOW_FULLSCREEN | bindings.SDL_WINDOW_RESIZABLE,
+      );
+    });
+
     test('create mapping forwards an explicit tileset pointer', () {
       _CapturedCreateArgs? captured;
       final tileset = internal_tileset.loadTcodTilesetForTest(
@@ -613,6 +710,45 @@ void main() {
       );
     });
 
+    test('window state methods route through injected callbacks', () {
+      final setFullscreenValues = <bool>[];
+      final setResizableValues = <bool>[];
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x816),
+        deleteNativeContext: (_) {},
+        getNativeFullscreen: () => true,
+        setNativeFullscreen: setFullscreenValues.add,
+        getNativeResizable: () => false,
+        setNativeResizable: setResizableValues.add,
+      );
+
+      expect(context.isFullscreen, isTrue);
+      expect(context.isResizable, isFalse);
+
+      context.setFullscreen(false);
+      context.setResizable(true);
+
+      expect(setFullscreenValues, equals(<bool>[false]));
+      expect(setResizableValues, equals(<bool>[true]));
+    });
+
     test('queue methods reject disposed contexts', () {
       final context = internal.createTcodContextForTest(
         options: TcodContextOptions(columns: 80, rows: 25),
@@ -648,6 +784,16 @@ void main() {
       );
       expect(
         () => context.waitForEvent(timeout: Duration.zero),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(() => context.isFullscreen, throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => context.setFullscreen(true),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(() => context.isResizable, throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => context.setResizable(true),
         throwsA(isA<TcodDisposedException>()),
       );
     });

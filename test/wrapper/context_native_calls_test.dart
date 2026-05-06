@@ -19,6 +19,14 @@ typedef _ContextPresentNative =
       ffi.Pointer<bindings.TCOD_Console>,
       ffi.Pointer<bindings.TCOD_ViewportOptions>,
     );
+typedef _ContextGetSdlWindowNative =
+    ffi.Pointer<bindings.SDL_Window> Function(
+      ffi.Pointer<bindings.TCOD_Context>,
+    );
+typedef _SdlGetWindowFlagsNative =
+    bindings.SDL_WindowFlags Function(ffi.Pointer<bindings.SDL_Window>);
+typedef _SdlSetWindowFlagNative =
+    ffi.Int Function(ffi.Pointer<bindings.SDL_Window>, ffi.Int);
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
 typedef _ClearErrorNative = ffi.Void Function();
 
@@ -33,6 +41,13 @@ String? _nextContextNewErrorMessage;
 String? _nextContextPresentErrorMessage;
 ({int contextAddress, int consoleAddress, int viewportAddress})?
 _capturedPresentArgs;
+ffi.Pointer<bindings.SDL_Window> _sdlWindowPointer = ffi.nullptr;
+int _sdlWindowFlags = 0;
+ffi.Pointer<bindings.TCOD_Context>? _capturedGetSdlWindowContext;
+({int windowAddress, int enabled})? _capturedSetFullscreenArgs;
+({int windowAddress, int enabled})? _capturedSetResizableArgs;
+int _sdlSetFullscreenResult = 1;
+int _sdlSetResizableResult = 1;
 
 void main() {
   setUp(_resetFakeState);
@@ -237,6 +252,114 @@ void main() {
         ),
       );
     });
+
+    test('fullscreen getter reads SDL window flags', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x506,
+      );
+      _sdlWindowPointer = ffi.Pointer<bindings.SDL_Window>.fromAddress(0x706);
+      _sdlWindowFlags = bindings.SDL_WINDOW_FULLSCREEN;
+
+      final fullscreen = calls.isWindowFullscreen(contextPointer);
+
+      expect(fullscreen, isTrue);
+      expect(_capturedGetSdlWindowContext?.address, contextPointer.address);
+    });
+
+    test('resizable getter reads SDL window flags', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x507,
+      );
+      _sdlWindowPointer = ffi.Pointer<bindings.SDL_Window>.fromAddress(0x707);
+      _sdlWindowFlags = bindings.SDL_WINDOW_RESIZABLE;
+
+      final resizable = calls.isWindowResizable(contextPointer);
+
+      expect(resizable, isTrue);
+      expect(_capturedGetSdlWindowContext?.address, contextPointer.address);
+    });
+
+    test('fullscreen setter routes to SDL_SetWindowFullscreen', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x508,
+      );
+      _sdlWindowPointer = ffi.Pointer<bindings.SDL_Window>.fromAddress(0x708);
+
+      calls.setWindowFullscreen(context: contextPointer, fullscreen: true);
+
+      expect(_capturedGetSdlWindowContext?.address, contextPointer.address);
+      expect(_capturedSetFullscreenArgs, (windowAddress: 0x708, enabled: 1));
+    });
+
+    test('resizable setter routes to SDL_SetWindowResizable', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x509,
+      );
+      _sdlWindowPointer = ffi.Pointer<bindings.SDL_Window>.fromAddress(0x709);
+
+      calls.setWindowResizable(context: contextPointer, resizable: false);
+
+      expect(_capturedGetSdlWindowContext?.address, contextPointer.address);
+      expect(_capturedSetResizableArgs, (windowAddress: 0x709, enabled: 0));
+    });
+
+    test('window operations reject contexts without SDL windows', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x50A,
+      );
+      _sdlWindowPointer = ffi.nullptr;
+
+      expect(
+        () => calls.setWindowFullscreen(
+          context: contextPointer,
+          fullscreen: true,
+        ),
+        throwsA(
+          isA<TcodNativeException>().having(
+            (error) => error.toString(),
+            'toString',
+            contains('Context does not have an SDL window.'),
+          ),
+        ),
+      );
+    });
+
+    test(
+      'fullscreen setter converts SDL failures into TcodNativeException',
+      () {
+        final calls = TcodContextNativeCalls(_fakeBindings);
+        final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+          0x50B,
+        );
+        _sdlWindowPointer = ffi.Pointer<bindings.SDL_Window>.fromAddress(0x70B);
+        _sdlSetFullscreenResult = 0;
+
+        expect(
+          () => calls.setWindowFullscreen(
+            context: contextPointer,
+            fullscreen: false,
+          ),
+          throwsA(
+            isA<TcodNativeException>()
+                .having(
+                  (error) => error.operation,
+                  'operation',
+                  'set fullscreen state',
+                )
+                .having(
+                  (error) => error.nativeSymbol,
+                  'nativeSymbol',
+                  'SDL_SetWindowFullscreen',
+                ),
+          ),
+        );
+      },
+    );
   });
 }
 
@@ -253,6 +376,24 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
       _fakeContextPresent,
       -1,
     ).cast<T>(),
+    'TCOD_context_get_sdl_window' =>
+      ffi.Pointer.fromFunction<_ContextGetSdlWindowNative>(
+        _fakeContextGetSdlWindow,
+      ).cast<T>(),
+    'SDL_GetWindowFlags' => ffi.Pointer.fromFunction<_SdlGetWindowFlagsNative>(
+      _fakeSdlGetWindowFlags,
+      0,
+    ).cast<T>(),
+    'SDL_SetWindowFullscreen' =>
+      ffi.Pointer.fromFunction<_SdlSetWindowFlagNative>(
+        _fakeSdlSetWindowFullscreen,
+        0,
+      ).cast<T>(),
+    'SDL_SetWindowResizable' =>
+      ffi.Pointer.fromFunction<_SdlSetWindowFlagNative>(
+        _fakeSdlSetWindowResizable,
+        0,
+      ).cast<T>(),
     'TCOD_get_error' => ffi.Pointer.fromFunction<_GetErrorNative>(
       _fakeGetError,
     ).cast<T>(),
@@ -319,6 +460,36 @@ int _fakeContextPresent(
   return _contextPresentResult.value;
 }
 
+ffi.Pointer<bindings.SDL_Window> _fakeContextGetSdlWindow(
+  ffi.Pointer<bindings.TCOD_Context> context,
+) {
+  _capturedGetSdlWindowContext = context;
+  return _sdlWindowPointer;
+}
+
+int _fakeSdlGetWindowFlags(ffi.Pointer<bindings.SDL_Window> window) {
+  return _sdlWindowFlags;
+}
+
+int _fakeSdlSetWindowFullscreen(
+  ffi.Pointer<bindings.SDL_Window> window,
+  int enabled,
+) {
+  _capturedSetFullscreenArgs = (
+    windowAddress: window.address,
+    enabled: enabled,
+  );
+  return _sdlSetFullscreenResult;
+}
+
+int _fakeSdlSetWindowResizable(
+  ffi.Pointer<bindings.SDL_Window> window,
+  int enabled,
+) {
+  _capturedSetResizableArgs = (windowAddress: window.address, enabled: enabled);
+  return _sdlSetResizableResult;
+}
+
 ffi.Pointer<ffi.Char> _fakeGetError() => _fakeErrorPointer;
 
 void _fakeClearError() {
@@ -350,6 +521,13 @@ void _resetFakeState() {
   _nextContextNewErrorMessage = null;
   _nextContextPresentErrorMessage = null;
   _capturedPresentArgs = null;
+  _sdlWindowPointer = ffi.nullptr;
+  _sdlWindowFlags = 0;
+  _capturedGetSdlWindowContext = null;
+  _capturedSetFullscreenArgs = null;
+  _capturedSetResizableArgs = null;
+  _sdlSetFullscreenResult = 1;
+  _sdlSetResizableResult = 1;
 }
 
 final class _CapturedContextParams {

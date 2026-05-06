@@ -32,6 +32,8 @@ typedef PresentNativeConsoleCallback = void Function(TcodConsole console);
 typedef PollNativeContextEventCallback = TcodContextEvent? Function();
 typedef WaitForNativeContextEventCallback =
     TcodContextEvent? Function({Duration? timeout});
+typedef GetNativeWindowFlagCallback = bool Function();
+typedef SetNativeWindowFlagCallback = void Function(bool enabled);
 
 /// Safe owner for a native libtcod rendering context.
 final class TcodContext extends OwnedNativeResource {
@@ -42,6 +44,10 @@ final class TcodContext extends OwnedNativeResource {
     this._presentNativeConsole,
     this._pollNativeEvent,
     this._waitForNativeEvent,
+    this._getNativeFullscreen,
+    this._setNativeFullscreen,
+    this._getNativeResizable,
+    this._setNativeResizable,
   );
 
   /// Create a new rendering context with the given [options].
@@ -100,6 +106,10 @@ final class TcodContext extends OwnedNativeResource {
   final PresentNativeConsoleCallback _presentNativeConsole;
   final PollNativeContextEventCallback _pollNativeEvent;
   final WaitForNativeContextEventCallback _waitForNativeEvent;
+  final GetNativeWindowFlagCallback _getNativeFullscreen;
+  final SetNativeWindowFlagCallback _setNativeFullscreen;
+  final GetNativeWindowFlagCallback _getNativeResizable;
+  final SetNativeWindowFlagCallback _setNativeResizable;
 
   /// Present [console] to the screen using this rendering context.
   void present(TcodConsole console) {
@@ -119,6 +129,30 @@ final class TcodContext extends OwnedNativeResource {
     return _waitForNativeEvent(timeout: timeout);
   }
 
+  /// Return `true` if this context's SDL window is currently fullscreen.
+  bool get isFullscreen {
+    ensureNotDisposed('isFullscreen');
+    return _getNativeFullscreen();
+  }
+
+  /// Set this context's SDL window fullscreen state.
+  void setFullscreen(bool fullscreen) {
+    ensureNotDisposed('setFullscreen');
+    _setNativeFullscreen(fullscreen);
+  }
+
+  /// Return `true` if this context's SDL window is currently resizable.
+  bool get isResizable {
+    ensureNotDisposed('isResizable');
+    return _getNativeResizable();
+  }
+
+  /// Set whether this context's SDL window can be resized.
+  void setResizable(bool resizable) {
+    ensureNotDisposed('setResizable');
+    _setNativeResizable(resizable);
+  }
+
   @override
   void disposeResource() {
     final nativeContext = _nativeContext;
@@ -135,6 +169,14 @@ TcodContext createTcodContextForTest({
   PollNativeContextEventCallback pollNativeEvent = _noopPollNativeEvent,
   WaitForNativeContextEventCallback waitForNativeEvent =
       _unsupportedWaitForNativeEvent,
+  GetNativeWindowFlagCallback getNativeFullscreen =
+      _unsupportedGetNativeFullscreen,
+  SetNativeWindowFlagCallback setNativeFullscreen =
+      _unsupportedSetNativeFullscreen,
+  GetNativeWindowFlagCallback getNativeResizable =
+      _unsupportedGetNativeResizable,
+  SetNativeWindowFlagCallback setNativeResizable =
+      _unsupportedSetNativeResizable,
   TcodTileset? tileset,
 }) {
   return _createTcodContext(
@@ -145,6 +187,10 @@ TcodContext createTcodContextForTest({
     presentNativeConsole: presentNativeConsole,
     pollNativeEvent: pollNativeEvent,
     waitForNativeEvent: waitForNativeEvent,
+    getNativeFullscreen: getNativeFullscreen,
+    setNativeFullscreen: setNativeFullscreen,
+    getNativeResizable: getNativeResizable,
+    setNativeResizable: setNativeResizable,
   );
 }
 
@@ -158,6 +204,10 @@ TcodContext _createTcodContext({
   PresentNativeConsoleCallback? presentNativeConsole,
   PollNativeContextEventCallback? pollNativeEvent,
   WaitForNativeContextEventCallback? waitForNativeEvent,
+  GetNativeWindowFlagCallback? getNativeFullscreen,
+  SetNativeWindowFlagCallback? setNativeFullscreen,
+  GetNativeWindowFlagCallback? getNativeResizable,
+  SetNativeWindowFlagCallback? setNativeResizable,
 }) {
   final windowPosition = options.windowPosition;
   final pixelSize = options.pixelSize;
@@ -166,7 +216,7 @@ TcodContext _createTcodContext({
     rows: options.rows,
     rendererType: _mapRendererType(options.renderer),
     vsync: options.vsync,
-    sdlWindowFlags: 0,
+    sdlWindowFlags: _sdlWindowFlagsForOptions(options),
     windowTitle: options.windowTitle,
     argv: const <String>[],
     windowX: windowPosition?.x ?? 0,
@@ -198,6 +248,23 @@ TcodContext _createTcodContext({
         context: nativeContext,
         timeout: timeout,
       );
+  final getFullscreenCallback =
+      getNativeFullscreen ??
+      () => nativeCalls!.isWindowFullscreen(nativeContext);
+  final setFullscreenCallback =
+      setNativeFullscreen ??
+      (fullscreen) => nativeCalls!.setWindowFullscreen(
+        context: nativeContext,
+        fullscreen: fullscreen,
+      );
+  final getResizableCallback =
+      getNativeResizable ?? () => nativeCalls!.isWindowResizable(nativeContext);
+  final setResizableCallback =
+      setNativeResizable ??
+      (resizable) => nativeCalls!.setWindowResizable(
+        context: nativeContext,
+        resizable: resizable,
+      );
   return TcodContext._(
     options,
     nativeContext,
@@ -205,6 +272,10 @@ TcodContext _createTcodContext({
     presentCallback,
     pollEventCallback,
     waitForEventCallback,
+    getFullscreenCallback,
+    setFullscreenCallback,
+    getResizableCallback,
+    setResizableCallback,
   );
 }
 
@@ -224,6 +295,22 @@ TcodContextEvent? _unsupportedWaitForNativeEvent({Duration? timeout}) {
   throw StateError('waitForEvent is not configured for this test context.');
 }
 
+bool _unsupportedGetNativeFullscreen() {
+  throw StateError('isFullscreen is not configured for this test context.');
+}
+
+void _unsupportedSetNativeFullscreen(bool fullscreen) {
+  throw StateError('setFullscreen is not configured for this test context.');
+}
+
+bool _unsupportedGetNativeResizable() {
+  throw StateError('isResizable is not configured for this test context.');
+}
+
+void _unsupportedSetNativeResizable(bool resizable) {
+  throw StateError('setResizable is not configured for this test context.');
+}
+
 bindings.TCOD_renderer_t _mapRendererType(TcodRendererType renderer) {
   return switch (renderer) {
     TcodRendererType.glsl => bindings.TCOD_renderer_t.TCOD_RENDERER_GLSL,
@@ -231,4 +318,15 @@ bindings.TCOD_renderer_t _mapRendererType(TcodRendererType renderer) {
     TcodRendererType.sdl => bindings.TCOD_renderer_t.TCOD_RENDERER_SDL2,
     TcodRendererType.xterm => bindings.TCOD_renderer_t.TCOD_RENDERER_XTERM,
   };
+}
+
+int _sdlWindowFlagsForOptions(TcodContextOptions options) {
+  var flags = 0;
+  if (options.resizable || options.fullscreen) {
+    flags |= bindings.SDL_WINDOW_RESIZABLE;
+  }
+  if (options.fullscreen) {
+    flags |= bindings.SDL_WINDOW_FULLSCREEN;
+  }
+  return flags;
 }

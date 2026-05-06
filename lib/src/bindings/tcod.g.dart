@@ -11524,6 +11524,45 @@ class TcodBindings {
   late final _TCOD_sys_get_current_resolution_y =
       _TCOD_sys_get_current_resolution_yPtr.asFunction<int Function()>();
 
+  int SDL_GetWindowFlags(ffi.Pointer<SDL_Window> window) {
+    return _SDL_GetWindowFlags(window);
+  }
+
+  late final _SDL_GetWindowFlagsPtr =
+      _lookup<
+        ffi.NativeFunction<SDL_WindowFlags Function(ffi.Pointer<SDL_Window>)>
+      >('SDL_GetWindowFlags');
+  late final _SDL_GetWindowFlags =
+      _SDL_GetWindowFlagsPtr.asFunction<
+        int Function(ffi.Pointer<SDL_Window>)
+      >();
+
+  int SDL_SetWindowResizable(ffi.Pointer<SDL_Window> window, int resizable) {
+    return _SDL_SetWindowResizable(window, resizable);
+  }
+
+  late final _SDL_SetWindowResizablePtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>, ffi.Int)>
+      >('SDL_SetWindowResizable');
+  late final _SDL_SetWindowResizable =
+      _SDL_SetWindowResizablePtr.asFunction<
+        int Function(ffi.Pointer<SDL_Window>, int)
+      >();
+
+  int SDL_SetWindowFullscreen(ffi.Pointer<SDL_Window> window, int fullscreen) {
+    return _SDL_SetWindowFullscreen(window, fullscreen);
+  }
+
+  late final _SDL_SetWindowFullscreenPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>, ffi.Int)>
+      >('SDL_SetWindowFullscreen');
+  late final _SDL_SetWindowFullscreen =
+      _SDL_SetWindowFullscreenPtr.asFunction<
+        int Function(ffi.Pointer<SDL_Window>, int)
+      >();
+
   void SDL_PumpEvents() {
     return _SDL_PumpEvents();
   }
@@ -15795,6 +15834,7 @@ typedef TCOD_zip_t = ffi.Pointer<TCOD_Zip>;
 /// wrappers to ease other languages integration
 typedef colornum_t = ffi.UnsignedInt;
 typedef Dartcolornum_t = int;
+typedef SDL_WindowFlags = ffi.Uint64;
 
 const int TCOD_FALLBACK_FONT_SIZE = 16;
 
@@ -15861,3 +15901,7 @@ const int TCOD_LEX_MAX_KEYWORDS = 100;
 const int TCOD_LEX_KEYWORD_SIZE = 20;
 
 const int TCOD_PATHFINDER_MAX_DIMENSIONS = 4;
+
+const int SDL_WINDOW_FULLSCREEN = 1;
+
+const int SDL_WINDOW_RESIZABLE = 32;

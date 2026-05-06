@@ -112,6 +112,91 @@ final class TcodContextNativeCalls {
     );
   }
 
+  bool isWindowFullscreen(ffi.Pointer<bindings.TCOD_Context> context) {
+    final flags = _getWindowFlags(
+      context,
+      operation: 'get fullscreen state',
+      nativeSymbol: 'SDL_GetWindowFlags',
+    );
+    return flags & bindings.SDL_WINDOW_FULLSCREEN != 0;
+  }
+
+  void setWindowFullscreen({
+    required ffi.Pointer<bindings.TCOD_Context> context,
+    required bool fullscreen,
+  }) {
+    final window = _sdlWindow(
+      context,
+      operation: 'set fullscreen state',
+      nativeSymbol: 'SDL_SetWindowFullscreen',
+    );
+    callAndRequireTrueResult(
+      _bindingsLibrary,
+      () =>
+          _bindingsLibrary.SDL_SetWindowFullscreen(window, fullscreen ? 1 : 0),
+      operation: 'set fullscreen state',
+      nativeSymbol: 'SDL_SetWindowFullscreen',
+    );
+  }
+
+  bool isWindowResizable(ffi.Pointer<bindings.TCOD_Context> context) {
+    final flags = _getWindowFlags(
+      context,
+      operation: 'get resizable state',
+      nativeSymbol: 'SDL_GetWindowFlags',
+    );
+    return flags & bindings.SDL_WINDOW_RESIZABLE != 0;
+  }
+
+  void setWindowResizable({
+    required ffi.Pointer<bindings.TCOD_Context> context,
+    required bool resizable,
+  }) {
+    final window = _sdlWindow(
+      context,
+      operation: 'set resizable state',
+      nativeSymbol: 'SDL_SetWindowResizable',
+    );
+    callAndRequireTrueResult(
+      _bindingsLibrary,
+      () => _bindingsLibrary.SDL_SetWindowResizable(window, resizable ? 1 : 0),
+      operation: 'set resizable state',
+      nativeSymbol: 'SDL_SetWindowResizable',
+    );
+  }
+
+  int _getWindowFlags(
+    ffi.Pointer<bindings.TCOD_Context> context, {
+    required String operation,
+    required String nativeSymbol,
+  }) {
+    final window = _sdlWindow(
+      context,
+      operation: operation,
+      nativeSymbol: nativeSymbol,
+    );
+    return _bindingsLibrary.SDL_GetWindowFlags(window);
+  }
+
+  ffi.Pointer<bindings.SDL_Window> _sdlWindow(
+    ffi.Pointer<bindings.TCOD_Context> context, {
+    required String operation,
+    required String nativeSymbol,
+  }) {
+    requireNonNullPointer(
+      context,
+      operation: operation,
+      nativeSymbol: 'TCOD_context_get_sdl_window',
+    );
+    return callAndRequirePointer(
+      _bindingsLibrary,
+      () => _bindingsLibrary.TCOD_context_get_sdl_window(context),
+      operation: operation,
+      nativeSymbol: nativeSymbol,
+      fallbackMessage: 'Context does not have an SDL window.',
+    );
+  }
+
   ffi.Pointer<ffi.Pointer<ffi.Char>> _marshalArgv(
     List<String> argv,
     NativeAllocationScope scope,

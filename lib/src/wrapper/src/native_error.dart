@@ -120,6 +120,42 @@ int callAndRequireNonNegativeResult(
   );
 }
 
+void requireTrueResult(
+  bindings.TcodBindings bindingsLibrary,
+  int result, {
+  required String operation,
+  required String nativeSymbol,
+  String? fallbackMessage,
+}) {
+  if (result != 0) {
+    return;
+  }
+
+  throw TcodNativeException(
+    operation: operation,
+    nativeSymbol: nativeSymbol,
+    nativeMessage: readNativeErrorMessage(bindingsLibrary),
+    fallbackMessage: fallbackMessage ?? 'Native SDL call returned false.',
+  );
+}
+
+void callAndRequireTrueResult(
+  bindings.TcodBindings bindingsLibrary,
+  int Function() nativeCall, {
+  required String operation,
+  required String nativeSymbol,
+  String? fallbackMessage,
+}) {
+  clearNativeError(bindingsLibrary);
+  requireTrueResult(
+    bindingsLibrary,
+    nativeCall(),
+    operation: operation,
+    nativeSymbol: nativeSymbol,
+    fallbackMessage: fallbackMessage,
+  );
+}
+
 ffi.Pointer<T> callAndRequirePointer<T extends ffi.NativeType>(
   bindings.TcodBindings bindingsLibrary,
   ffi.Pointer<T> Function() nativeCall, {

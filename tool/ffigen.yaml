@@ -26,6 +26,9 @@ functions:
     - SDL_PumpEvents
     - SDL_WaitEvent
     - SDL_WaitEventTimeout
+    - SDL_GetWindowFlags
+    - SDL_SetWindowFullscreen
+    - SDL_SetWindowResizable
 structs:
   include:
     - TCOD_.*
@@ -49,6 +52,8 @@ enums:
 macros:
   include:
     - TCOD_.*
+    - SDL_WINDOW_FULLSCREEN
+    - SDL_WINDOW_RESIZABLE
     - SDL_EVENT_QUIT
     - SDL_EVENT_KEY_DOWN
     - SDL_EVENT_KEY_UP
@@ -65,5 +70,6 @@ typedefs:
     - SDL_MouseButtonFlags
     - SDL_MouseID
     - SDL_Scancode
+    - SDL_WindowFlags
     - SDL_WindowID
     - colornum_t

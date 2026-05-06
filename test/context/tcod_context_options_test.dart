@@ -13,6 +13,8 @@ void main() {
       expect(options.renderer, TcodRendererType.sdl);
       expect(options.windowPosition, isNull);
       expect(options.pixelSize, isNull);
+      expect(options.resizable, isFalse);
+      expect(options.fullscreen, isFalse);
     });
 
     test('rejects non-positive columns', () {
@@ -62,6 +64,8 @@ void main() {
         renderer: TcodRendererType.glsl,
         windowPosition: (x: 11, y: 22),
         pixelSize: (width: 800, height: 600),
+        resizable: true,
+        fullscreen: true,
       );
 
       expect(options.columns, 100);
@@ -71,6 +75,8 @@ void main() {
       expect(options.renderer, TcodRendererType.glsl);
       expect(options.windowPosition, (x: 11, y: 22));
       expect(options.pixelSize, (width: 800, height: 600));
+      expect(options.resizable, isTrue);
+      expect(options.fullscreen, isTrue);
     });
 
     test('implements value equality and hashCode', () {
@@ -81,6 +87,8 @@ void main() {
         renderer: TcodRendererType.sdl,
         windowPosition: (x: 1, y: 2),
         pixelSize: (width: 640, height: 480),
+        resizable: true,
+        fullscreen: true,
       );
       final second = TcodContextOptions(
         columns: 80,
@@ -89,6 +97,8 @@ void main() {
         renderer: TcodRendererType.sdl,
         windowPosition: (x: 1, y: 2),
         pixelSize: (width: 640, height: 480),
+        resizable: true,
+        fullscreen: true,
       );
 
       expect(first, second);
@@ -112,6 +122,8 @@ void main() {
         renderer: TcodRendererType.xterm,
         windowPosition: (x: 30, y: 40),
         pixelSize: (width: 1280, height: 720),
+        resizable: true,
+        fullscreen: true,
       );
 
       expect(updated.columns, 120);
@@ -121,11 +133,20 @@ void main() {
       expect(updated.renderer, TcodRendererType.xterm);
       expect(updated.windowPosition, (x: 30, y: 40));
       expect(updated.pixelSize, (width: 1280, height: 720));
+      expect(updated.resizable, isTrue);
+      expect(updated.fullscreen, isTrue);
 
-      final cleared = updated.copyWith(windowPosition: null, pixelSize: null);
+      final cleared = updated.copyWith(
+        windowPosition: null,
+        pixelSize: null,
+        resizable: false,
+        fullscreen: false,
+      );
 
       expect(cleared.windowPosition, isNull);
       expect(cleared.pixelSize, isNull);
+      expect(cleared.resizable, isFalse);
+      expect(cleared.fullscreen, isFalse);
     });
 
     test('is available from the public package entrypoint', () {

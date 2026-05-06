@@ -11,6 +11,8 @@ final class TcodContextOptions {
     this.renderer = TcodRendererType.sdl,
     this.windowPosition,
     this.pixelSize,
+    this.resizable = false,
+    this.fullscreen = false,
   }) {
     _requirePositive(columns, 'columns');
     _requirePositive(rows, 'rows');
@@ -25,6 +27,8 @@ final class TcodContextOptions {
   final TcodRendererType renderer;
   final ({int x, int y})? windowPosition;
   final ({int width, int height})? pixelSize;
+  final bool resizable;
+  final bool fullscreen;
 
   /// Return a copy of these options with selected values replaced.
   TcodContextOptions copyWith({
@@ -35,6 +39,8 @@ final class TcodContextOptions {
     TcodRendererType? renderer,
     Object? windowPosition = _unset,
     Object? pixelSize = _unset,
+    bool? resizable,
+    bool? fullscreen,
   }) {
     return TcodContextOptions(
       columns: columns ?? this.columns,
@@ -48,6 +54,8 @@ final class TcodContextOptions {
       pixelSize: identical(pixelSize, _unset)
           ? this.pixelSize
           : pixelSize as ({int width, int height})?,
+      resizable: resizable ?? this.resizable,
+      fullscreen: fullscreen ?? this.fullscreen,
     );
   }
 
@@ -61,7 +69,9 @@ final class TcodContextOptions {
             other.vsync == vsync &&
             other.renderer == renderer &&
             other.windowPosition == windowPosition &&
-            other.pixelSize == pixelSize;
+            other.pixelSize == pixelSize &&
+            other.resizable == resizable &&
+            other.fullscreen == fullscreen;
   }
 
   @override
@@ -73,6 +83,8 @@ final class TcodContextOptions {
     renderer,
     windowPosition,
     pixelSize,
+    resizable,
+    fullscreen,
   );
 
   @override
@@ -84,7 +96,9 @@ final class TcodContextOptions {
         'vsync: $vsync, '
         'renderer: $renderer, '
         'windowPosition: $windowPosition, '
-        'pixelSize: $pixelSize'
+        'pixelSize: $pixelSize, '
+        'resizable: $resizable, '
+        'fullscreen: $fullscreen'
         ')';
   }
 }

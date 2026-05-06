@@ -157,8 +157,8 @@ Inventory rules:
 ### Instance-Style
 
 - [ ] `TcodConsole.setKeyColor(...)` -> `TCOD_console_set_key_color`
-- [ ] `TcodConsole.blit(...)` -> `TCOD_console_blit`
-- [ ] `TcodConsole.blitWithKeyColor(...)` -> `TCOD_console_blit_key_color`
+- [x] `TcodConsole.blit(...)` -> `TCOD_console_blit`
+- [x] `TcodConsole.blitWithKeyColor(...)` -> `TCOD_console_blit_key_color`
 - [ ] `TcodConsole.defaultBackground` -> `TCOD_console_get_default_background`
 - [ ] `TcodConsole.setDefaultBackground(...)` -> `TCOD_console_set_default_background`
 - [ ] `TcodConsole.defaultForeground` -> `TCOD_console_get_default_foreground`

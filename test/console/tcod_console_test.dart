@@ -390,6 +390,7 @@ void main() {
       final calls = <Object>[];
       const foreground = TcodColor(r: 10, g: 20, b: 30);
       const background = TcodColor(r: 40, g: 50, b: 60);
+      const keyColor = TcodColor(r: 70, g: 80, b: 90);
 
       final console = internal.createTcodConsoleForTest(
         width: 80,
@@ -499,6 +500,63 @@ void main() {
               backgroundFlag,
               clear,
             )),
+        blitNativeConsole:
+            (
+              destination, {
+              required sourceX,
+              required sourceY,
+              required width,
+              required height,
+              required destinationX,
+              required destinationY,
+              required foregroundAlpha,
+              required backgroundAlpha,
+            }) => calls.add((
+              'blit',
+              destination.width,
+              destination.height,
+              sourceX,
+              sourceY,
+              width,
+              height,
+              destinationX,
+              destinationY,
+              foregroundAlpha,
+              backgroundAlpha,
+            )),
+        blitKeyColorNativeConsole:
+            (
+              destination, {
+              required sourceX,
+              required sourceY,
+              required width,
+              required height,
+              required destinationX,
+              required destinationY,
+              required foregroundAlpha,
+              required backgroundAlpha,
+              required keyColor,
+            }) => calls.add((
+              'blitWithKeyColor',
+              destination.width,
+              destination.height,
+              sourceX,
+              sourceY,
+              width,
+              height,
+              destinationX,
+              destinationY,
+              foregroundAlpha,
+              backgroundAlpha,
+              keyColor,
+            )),
+      );
+      final destination = internal.createTcodConsoleForTest(
+        width: 40,
+        height: 20,
+        createNativeConsole: ({required int width, required int height}) =>
+            ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x905),
+        deleteNativeConsole: (_) {},
       );
 
       console.clear();
@@ -549,6 +607,25 @@ void main() {
         background: background,
         backgroundFlag: TcodBackgroundFlag.lighten,
         clear: false,
+      );
+      console.blit(
+        destination,
+        sourceX: 2,
+        sourceY: 3,
+        width: 4,
+        height: 5,
+        destinationX: -1,
+        destinationY: 6,
+        foregroundAlpha: 0.75,
+        backgroundAlpha: 0.25,
+      );
+      console.blitWithKeyColor(
+        destination,
+        keyColor: keyColor,
+        sourceX: 10,
+        sourceY: 11,
+        destinationX: 12,
+        destinationY: 13,
       );
 
       expect(
@@ -605,7 +682,127 @@ void main() {
             TcodBackgroundFlag.lighten,
             false,
           ),
+          ('blit', 40, 20, 2, 3, 4, 5, -1, 6, 0.75, 0.25),
+          (
+            'blitWithKeyColor',
+            40,
+            20,
+            10,
+            11,
+            70,
+            14,
+            12,
+            13,
+            1.0,
+            1.0,
+            keyColor,
+          ),
         ]),
+      );
+    });
+
+    test('blit rejects invalid source rect and alpha values', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+      final destination = _createConsoleWithCapturedCalls(calls);
+
+      expect(
+        () => console.blit(destination, sourceX: -1),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'sourceX'),
+        ),
+      );
+      expect(
+        () => console.blit(destination, width: 0),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'width'),
+        ),
+      );
+      expect(
+        () => console.blit(destination, sourceX: 79, width: 2),
+        throwsA(
+          isA<RangeError>().having(
+            (error) => error.name,
+            'name',
+            'sourceX + width - 1',
+          ),
+        ),
+      );
+      expect(
+        () => console.blit(destination, foregroundAlpha: 1.5),
+        throwsA(
+          isA<RangeError>().having(
+            (error) => error.name,
+            'name',
+            'foregroundAlpha',
+          ),
+        ),
+      );
+      expect(
+        () => console.blit(destination, backgroundAlpha: double.nan),
+        throwsA(
+          isA<RangeError>().having(
+            (error) => error.name,
+            'name',
+            'backgroundAlpha',
+          ),
+        ),
+      );
+    });
+
+    test('blitWithKeyColor rejects invalid key colors', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
+      final destination = _createConsoleWithCapturedCalls(calls);
+      final keyColor = color_internal.createUncheckedTcodColorForTest(
+        r: 1,
+        g: 2,
+        b: 300,
+      );
+
+      expect(
+        () => console.blitWithKeyColor(destination, keyColor: keyColor),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'keyColor.b'),
+        ),
+      );
+    });
+
+    test('blit rejects disposed source and destination consoles', () {
+      final source = internal.createTcodConsoleForTest(
+        width: 2,
+        height: 2,
+        createNativeConsole: ({required int width, required int height}) =>
+            ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x906),
+        deleteNativeConsole: (_) {},
+      );
+      final destination = internal.createTcodConsoleForTest(
+        width: 2,
+        height: 2,
+        createNativeConsole: ({required int width, required int height}) =>
+            ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x907),
+        deleteNativeConsole: (_) {},
+      );
+
+      destination.dispose();
+      expect(
+        () => source.blit(destination),
+        throwsA(isA<TcodDisposedException>()),
+      );
+
+      source.dispose();
+      expect(
+        () => source.blitWithKeyColor(
+          internal.createTcodConsoleForTest(
+            width: 2,
+            height: 2,
+            createNativeConsole: ({required int width, required int height}) =>
+                ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x908),
+            deleteNativeConsole: (_) {},
+          ),
+          keyColor: const TcodColor(r: 1, g: 2, b: 3),
+        ),
+        throwsA(isA<TcodDisposedException>()),
       );
     });
 

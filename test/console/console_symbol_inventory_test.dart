@@ -20,6 +20,33 @@ typedef _ConsolePutRgbNative =
       ffi.Pointer<bindings.TCOD_color_t>,
       ffi.UnsignedInt,
     );
+typedef _ConsoleBlitNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Float,
+      ffi.Float,
+    );
+typedef _ConsoleBlitKeyColorNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Float,
+      ffi.Float,
+      ffi.Pointer<bindings.TCOD_color_t>,
+    );
 
 void main() {
   group('P5-03 console symbol inventory', () {
@@ -145,6 +172,64 @@ void main() {
         expect(lookedUpSymbols.where(excludedSymbols.contains), isEmpty);
       },
     );
+
+    test('blit symbols are available for console-to-console copies', () {
+      final lookedUpSymbols = <String>[];
+      final bindingsLibrary = bindings.TcodBindings.fromLookup(
+        <T extends ffi.NativeType>(String symbolName) {
+          lookedUpSymbols.add(symbolName);
+
+          return switch (symbolName) {
+            'TCOD_console_blit' => ffi.Pointer.fromFunction<_ConsoleBlitNative>(
+              _fakeConsoleBlit,
+            ).cast<T>(),
+            'TCOD_console_blit_key_color' =>
+              ffi.Pointer.fromFunction<_ConsoleBlitKeyColorNative>(
+                _fakeConsoleBlitKeyColor,
+              ).cast<T>(),
+            _ => throw UnsupportedError(
+              'Unexpected symbol lookup: $symbolName',
+            ),
+          };
+        },
+      );
+
+      final source = ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x304);
+      final destination = ffi.Pointer<bindings.TCOD_Console>.fromAddress(0x305);
+      final keyColor = _color(1, 2, 3);
+      addTearDown(() => pkg_ffi.calloc.free(keyColor.cast<ffi.Void>()));
+
+      bindingsLibrary.TCOD_console_blit(
+        source,
+        0,
+        1,
+        2,
+        3,
+        destination,
+        4,
+        5,
+        1,
+        0.5,
+      );
+      bindingsLibrary.TCOD_console_blit_key_color(
+        source,
+        6,
+        7,
+        8,
+        9,
+        destination,
+        10,
+        11,
+        0.25,
+        0.75,
+        keyColor,
+      );
+
+      expect(
+        lookedUpSymbols,
+        equals(<String>['TCOD_console_blit', 'TCOD_console_blit_key_color']),
+      );
+    });
   });
 }
 
@@ -164,6 +249,33 @@ void _fakeConsolePutRgb(
   ffi.Pointer<bindings.TCOD_color_t> foreground,
   ffi.Pointer<bindings.TCOD_color_t> background,
   int flag,
+) {}
+
+void _fakeConsoleBlit(
+  ffi.Pointer<bindings.TCOD_Console> source,
+  int sourceX,
+  int sourceY,
+  int width,
+  int height,
+  ffi.Pointer<bindings.TCOD_Console> destination,
+  int destinationX,
+  int destinationY,
+  double foregroundAlpha,
+  double backgroundAlpha,
+) {}
+
+void _fakeConsoleBlitKeyColor(
+  ffi.Pointer<bindings.TCOD_Console> source,
+  int sourceX,
+  int sourceY,
+  int width,
+  int height,
+  ffi.Pointer<bindings.TCOD_Console> destination,
+  int destinationX,
+  int destinationY,
+  double foregroundAlpha,
+  double backgroundAlpha,
+  ffi.Pointer<bindings.TCOD_color_t> keyColor,
 ) {}
 
 ffi.Pointer<bindings.TCOD_color_t> _color(int r, int g, int b) {

@@ -72,6 +72,31 @@ typedef DrawFrameNativeConsoleCallback =
       TcodBackgroundFlag backgroundFlag,
       bool clear,
     });
+typedef BlitNativeConsoleCallback =
+    void Function(
+      TcodConsole destination, {
+      required int sourceX,
+      required int sourceY,
+      required int width,
+      required int height,
+      required int destinationX,
+      required int destinationY,
+      required double foregroundAlpha,
+      required double backgroundAlpha,
+    });
+typedef BlitKeyColorNativeConsoleCallback =
+    void Function(
+      TcodConsole destination, {
+      required int sourceX,
+      required int sourceY,
+      required int width,
+      required int height,
+      required int destinationX,
+      required int destinationY,
+      required double foregroundAlpha,
+      required double backgroundAlpha,
+      required TcodColor keyColor,
+    });
 
 /// Immutable snapshot of one console tile with a glyph and RGB colors.
 final class TcodConsoleTile {
@@ -249,6 +274,8 @@ final class TcodConsole extends OwnedNativeResource {
     this._getHeightRectNativeText,
     this._drawNativeRect,
     this._drawNativeFrame,
+    this._blitNativeConsole,
+    this._blitKeyColorNativeConsole,
   );
 
   /// Create a new console with the given tile [width] and [height].
@@ -279,6 +306,8 @@ final class TcodConsole extends OwnedNativeResource {
   final GetHeightRectNativeConsoleTextCallback _getHeightRectNativeText;
   final DrawRectNativeConsoleCallback _drawNativeRect;
   final DrawFrameNativeConsoleCallback _drawNativeFrame;
+  final BlitNativeConsoleCallback _blitNativeConsole;
+  final BlitKeyColorNativeConsoleCallback _blitKeyColorNativeConsole;
 
   /// Return a mutable 2D view over this console's tile buffer.
   TcodConsoleTilesRgbView get tilesRgb {
@@ -458,6 +487,81 @@ final class TcodConsole extends OwnedNativeResource {
     );
   }
 
+  /// Blit a rectangular region from this console onto [destination].
+  void blit(
+    TcodConsole destination, {
+    int sourceX = 0,
+    int sourceY = 0,
+    int? width,
+    int? height,
+    int destinationX = 0,
+    int destinationY = 0,
+    double foregroundAlpha = 1.0,
+    double backgroundAlpha = 1.0,
+  }) {
+    final region = _validatedBlitRegion(
+      this,
+      destination,
+      sourceX: sourceX,
+      sourceY: sourceY,
+      width: width,
+      height: height,
+      foregroundAlpha: foregroundAlpha,
+      backgroundAlpha: backgroundAlpha,
+      operation: 'blit',
+    );
+    _blitNativeConsole(
+      destination,
+      sourceX: sourceX,
+      sourceY: sourceY,
+      width: region.width,
+      height: region.height,
+      destinationX: destinationX,
+      destinationY: destinationY,
+      foregroundAlpha: foregroundAlpha,
+      backgroundAlpha: backgroundAlpha,
+    );
+  }
+
+  /// Blit from this console while skipping tiles with [keyColor] backgrounds.
+  void blitWithKeyColor(
+    TcodConsole destination, {
+    required TcodColor keyColor,
+    int sourceX = 0,
+    int sourceY = 0,
+    int? width,
+    int? height,
+    int destinationX = 0,
+    int destinationY = 0,
+    double foregroundAlpha = 1.0,
+    double backgroundAlpha = 1.0,
+  }) {
+    requireValidTcodColor(keyColor, 'keyColor');
+    final region = _validatedBlitRegion(
+      this,
+      destination,
+      sourceX: sourceX,
+      sourceY: sourceY,
+      width: width,
+      height: height,
+      foregroundAlpha: foregroundAlpha,
+      backgroundAlpha: backgroundAlpha,
+      operation: 'blitWithKeyColor',
+    );
+    _blitKeyColorNativeConsole(
+      destination,
+      sourceX: sourceX,
+      sourceY: sourceY,
+      width: region.width,
+      height: region.height,
+      destinationX: destinationX,
+      destinationY: destinationY,
+      foregroundAlpha: foregroundAlpha,
+      backgroundAlpha: backgroundAlpha,
+      keyColor: keyColor,
+    );
+  }
+
   @override
   void disposeResource() {
     final nativeConsole = _nativeConsole;
@@ -483,6 +587,9 @@ TcodConsole createTcodConsoleForTest({
       _noopGetHeightRectNativeText,
   DrawRectNativeConsoleCallback drawNativeRect = _noopDrawNativeRect,
   DrawFrameNativeConsoleCallback drawNativeFrame = _noopDrawNativeFrame,
+  BlitNativeConsoleCallback blitNativeConsole = _noopBlitNativeConsole,
+  BlitKeyColorNativeConsoleCallback blitKeyColorNativeConsole =
+      _noopBlitKeyColorNativeConsole,
 }) {
   return _createTcodConsole(
     width: width,
@@ -499,6 +606,8 @@ TcodConsole createTcodConsoleForTest({
     getHeightRectNativeText: getHeightRectNativeText,
     drawNativeRect: drawNativeRect,
     drawNativeFrame: drawNativeFrame,
+    blitNativeConsole: blitNativeConsole,
+    blitKeyColorNativeConsole: blitKeyColorNativeConsole,
   );
 }
 
@@ -518,6 +627,8 @@ TcodConsole _createTcodConsole({
   GetHeightRectNativeConsoleTextCallback? getHeightRectNativeText,
   DrawRectNativeConsoleCallback? drawNativeRect,
   DrawFrameNativeConsoleCallback? drawNativeFrame,
+  BlitNativeConsoleCallback? blitNativeConsole,
+  BlitKeyColorNativeConsoleCallback? blitKeyColorNativeConsole,
 }) {
   _requirePositiveDimension(width, 'width');
   _requirePositiveDimension(height, 'height');
@@ -642,6 +753,60 @@ TcodConsole _createTcodConsole({
           backgroundFlag: backgroundFlag,
           clear: clear,
         )),
+    blitNativeConsole ??
+        ((
+          destination, {
+          required sourceX,
+          required sourceY,
+          required width,
+          required height,
+          required destinationX,
+          required destinationY,
+          required foregroundAlpha,
+          required backgroundAlpha,
+        }) => nativeCalls!.blit(
+          source: nativeConsole,
+          destination: nativeConsoleHandleForOperation(
+            destination,
+            operation: 'blit console destination',
+          ),
+          sourceX: sourceX,
+          sourceY: sourceY,
+          width: width,
+          height: height,
+          destinationX: destinationX,
+          destinationY: destinationY,
+          foregroundAlpha: foregroundAlpha,
+          backgroundAlpha: backgroundAlpha,
+        )),
+    blitKeyColorNativeConsole ??
+        ((
+          destination, {
+          required sourceX,
+          required sourceY,
+          required width,
+          required height,
+          required destinationX,
+          required destinationY,
+          required foregroundAlpha,
+          required backgroundAlpha,
+          required keyColor,
+        }) => nativeCalls!.blitWithKeyColor(
+          source: nativeConsole,
+          destination: nativeConsoleHandleForOperation(
+            destination,
+            operation: 'blit console destination',
+          ),
+          sourceX: sourceX,
+          sourceY: sourceY,
+          width: width,
+          height: height,
+          destinationX: destinationX,
+          destinationY: destinationY,
+          foregroundAlpha: foregroundAlpha,
+          backgroundAlpha: backgroundAlpha,
+          keyColor: keyColor,
+        )),
   );
 }
 
@@ -729,6 +894,64 @@ void _noopDrawNativeFrame(
   bool clear = true,
 }) {}
 
+void _noopBlitNativeConsole(
+  TcodConsole destination, {
+  required int sourceX,
+  required int sourceY,
+  required int width,
+  required int height,
+  required int destinationX,
+  required int destinationY,
+  required double foregroundAlpha,
+  required double backgroundAlpha,
+}) {}
+
+void _noopBlitKeyColorNativeConsole(
+  TcodConsole destination, {
+  required int sourceX,
+  required int sourceY,
+  required int width,
+  required int height,
+  required int destinationX,
+  required int destinationY,
+  required double foregroundAlpha,
+  required double backgroundAlpha,
+  required TcodColor keyColor,
+}) {}
+
+({int width, int height}) _validatedBlitRegion(
+  TcodConsole source,
+  TcodConsole destination, {
+  required int sourceX,
+  required int sourceY,
+  required int? width,
+  required int? height,
+  required double foregroundAlpha,
+  required double backgroundAlpha,
+  required String operation,
+}) {
+  source.ensureNotDisposed(operation);
+  destination.ensureNotDisposed('$operation destination');
+  _requireCoordinate(sourceX, maxExclusive: source.width, name: 'sourceX');
+  _requireCoordinate(sourceY, maxExclusive: source.height, name: 'sourceY');
+
+  final resolvedWidth = width ?? source.width - sourceX;
+  final resolvedHeight = height ?? source.height - sourceY;
+  _requirePositiveDimension(resolvedWidth, 'width');
+  _requirePositiveDimension(resolvedHeight, 'height');
+  _requireBlitRectFits(
+    sourceX: sourceX,
+    sourceY: sourceY,
+    width: resolvedWidth,
+    height: resolvedHeight,
+    maxWidth: source.width,
+    maxHeight: source.height,
+  );
+  _requireAlpha(foregroundAlpha, 'foregroundAlpha');
+  _requireAlpha(backgroundAlpha, 'backgroundAlpha');
+  return (width: resolvedWidth, height: resolvedHeight);
+}
+
 bindings.TCOD_ColorRGBA _writeNativeRgba(
   bindings.TCOD_ColorRGBA color,
   TcodColor value,
@@ -808,6 +1031,38 @@ void _requireRectFits({
   }
   if (y + height > maxHeight) {
     throw RangeError.range(y + height - 1, 0, maxHeight - 1, 'y + height - 1');
+  }
+}
+
+void _requireBlitRectFits({
+  required int sourceX,
+  required int sourceY,
+  required int width,
+  required int height,
+  required int maxWidth,
+  required int maxHeight,
+}) {
+  if (sourceX + width > maxWidth) {
+    throw RangeError.range(
+      sourceX + width - 1,
+      0,
+      maxWidth - 1,
+      'sourceX + width - 1',
+    );
+  }
+  if (sourceY + height > maxHeight) {
+    throw RangeError.range(
+      sourceY + height - 1,
+      0,
+      maxHeight - 1,
+      'sourceY + height - 1',
+    );
+  }
+}
+
+void _requireAlpha(double value, String name) {
+  if (!value.isFinite || value < 0 || value > 1) {
+    throw RangeError.value(value, name, 'Must be finite and in 0.0..1.0.');
   }
 }
 

@@ -84,6 +84,33 @@ typedef _ConsoleDrawFrameRgbNative =
       ffi.UnsignedInt,
       ffi.Int,
     );
+typedef _ConsoleBlitNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Float,
+      ffi.Float,
+    );
+typedef _ConsoleBlitKeyColorNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Float,
+      ffi.Float,
+      ffi.Pointer<bindings.TCOD_color_t>,
+    );
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
 typedef _ClearErrorNative = ffi.Void Function();
 
@@ -152,6 +179,33 @@ _capturedDrawRectArgs;
   bool clear,
 })?
 _capturedDrawFrameArgs;
+({
+  int sourceAddress,
+  int destinationAddress,
+  int sourceX,
+  int sourceY,
+  int width,
+  int height,
+  int destinationX,
+  int destinationY,
+  double foregroundAlpha,
+  double backgroundAlpha,
+})?
+_capturedBlitArgs;
+({
+  int sourceAddress,
+  int destinationAddress,
+  int sourceX,
+  int sourceY,
+  int width,
+  int height,
+  int destinationX,
+  int destinationY,
+  double foregroundAlpha,
+  double backgroundAlpha,
+  TcodColor keyColor,
+})?
+_capturedBlitKeyColorArgs;
 String? _nextConsoleErrorMessage;
 int _nextPrintnResult = bindings.TCOD_Error.TCOD_E_OK.value;
 int _nextPrintnRectResult = 0;
@@ -656,6 +710,120 @@ void main() {
       expect(_capturedDrawFrameArgs, isNotNull);
       expect(_capturedPrintnCalls, isEmpty);
     });
+
+    test('blit routes arguments to TCOD_console_blit', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final sourcePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x812,
+      );
+      final destinationPointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x912,
+      );
+
+      calls.blit(
+        source: sourcePointer,
+        destination: destinationPointer,
+        sourceX: 1,
+        sourceY: 2,
+        width: 3,
+        height: 4,
+        destinationX: -5,
+        destinationY: 6,
+        foregroundAlpha: 0.75,
+        backgroundAlpha: 0.25,
+      );
+
+      expect(_capturedBlitArgs, (
+        sourceAddress: sourcePointer.address,
+        destinationAddress: destinationPointer.address,
+        sourceX: 1,
+        sourceY: 2,
+        width: 3,
+        height: 4,
+        destinationX: -5,
+        destinationY: 6,
+        foregroundAlpha: 0.75,
+        backgroundAlpha: 0.25,
+      ));
+    });
+
+    test('blitWithKeyColor routes arguments and key color', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final sourcePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x813,
+      );
+      final destinationPointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x913,
+      );
+      const keyColor = TcodColor(r: 11, g: 22, b: 33);
+
+      calls.blitWithKeyColor(
+        source: sourcePointer,
+        destination: destinationPointer,
+        sourceX: 7,
+        sourceY: 8,
+        width: 9,
+        height: 10,
+        destinationX: 11,
+        destinationY: -12,
+        foregroundAlpha: 0.5,
+        backgroundAlpha: 1,
+        keyColor: keyColor,
+      );
+
+      expect(_capturedBlitKeyColorArgs, (
+        sourceAddress: sourcePointer.address,
+        destinationAddress: destinationPointer.address,
+        sourceX: 7,
+        sourceY: 8,
+        width: 9,
+        height: 10,
+        destinationX: 11,
+        destinationY: -12,
+        foregroundAlpha: 0.5,
+        backgroundAlpha: 1,
+        keyColor: keyColor,
+      ));
+    });
+
+    test('blit rejects null source and destination pointers', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x814,
+      );
+
+      expect(
+        () => calls.blit(
+          source: ffi.nullptr,
+          destination: consolePointer,
+          sourceX: 0,
+          sourceY: 0,
+          width: 1,
+          height: 1,
+          destinationX: 0,
+          destinationY: 0,
+          foregroundAlpha: 1,
+          backgroundAlpha: 1,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => calls.blitWithKeyColor(
+          source: consolePointer,
+          destination: ffi.nullptr,
+          sourceX: 0,
+          sourceY: 0,
+          width: 1,
+          height: 1,
+          destinationX: 0,
+          destinationY: 0,
+          foregroundAlpha: 1,
+          backgroundAlpha: 1,
+          keyColor: const TcodColor(r: 1, g: 2, b: 3),
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
   });
 }
 
@@ -696,6 +864,13 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
       ffi.Pointer.fromFunction<_ConsoleDrawFrameRgbNative>(
         _fakeConsoleDrawFrameRgb,
         -1,
+      ).cast<T>(),
+    'TCOD_console_blit' => ffi.Pointer.fromFunction<_ConsoleBlitNative>(
+      _fakeConsoleBlit,
+    ).cast<T>(),
+    'TCOD_console_blit_key_color' =>
+      ffi.Pointer.fromFunction<_ConsoleBlitKeyColorNative>(
+        _fakeConsoleBlitKeyColor,
       ).cast<T>(),
     'TCOD_get_error' => ffi.Pointer.fromFunction<_GetErrorNative>(
       _fakeGetError,
@@ -879,6 +1054,60 @@ int _fakeConsoleDrawFrameRgb(
   return _nextDrawFrameResult;
 }
 
+void _fakeConsoleBlit(
+  ffi.Pointer<bindings.TCOD_Console> source,
+  int sourceX,
+  int sourceY,
+  int width,
+  int height,
+  ffi.Pointer<bindings.TCOD_Console> destination,
+  int destinationX,
+  int destinationY,
+  double foregroundAlpha,
+  double backgroundAlpha,
+) {
+  _capturedBlitArgs = (
+    sourceAddress: source.address,
+    destinationAddress: destination.address,
+    sourceX: sourceX,
+    sourceY: sourceY,
+    width: width,
+    height: height,
+    destinationX: destinationX,
+    destinationY: destinationY,
+    foregroundAlpha: foregroundAlpha,
+    backgroundAlpha: backgroundAlpha,
+  );
+}
+
+void _fakeConsoleBlitKeyColor(
+  ffi.Pointer<bindings.TCOD_Console> source,
+  int sourceX,
+  int sourceY,
+  int width,
+  int height,
+  ffi.Pointer<bindings.TCOD_Console> destination,
+  int destinationX,
+  int destinationY,
+  double foregroundAlpha,
+  double backgroundAlpha,
+  ffi.Pointer<bindings.TCOD_color_t> keyColor,
+) {
+  _capturedBlitKeyColorArgs = (
+    sourceAddress: source.address,
+    destinationAddress: destination.address,
+    sourceX: sourceX,
+    sourceY: sourceY,
+    width: width,
+    height: height,
+    destinationX: destinationX,
+    destinationY: destinationY,
+    foregroundAlpha: foregroundAlpha,
+    backgroundAlpha: backgroundAlpha,
+    keyColor: _readColor(keyColor)!,
+  );
+}
+
 TcodColor? _readColor<T extends ffi.NativeType>(ffi.Pointer<T> colorPointer) {
   if (colorPointer == ffi.nullptr) {
     return null;
@@ -920,6 +1149,8 @@ void _resetFakeState() {
   _capturedGetHeightRectArgs = null;
   _capturedDrawRectArgs = null;
   _capturedDrawFrameArgs = null;
+  _capturedBlitArgs = null;
+  _capturedBlitKeyColorArgs = null;
   _nextConsoleErrorMessage = null;
   _nextPrintnResult = bindings.TCOD_Error.TCOD_E_OK.value;
   _nextPrintnRectResult = 0;

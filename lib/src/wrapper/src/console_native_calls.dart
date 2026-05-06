@@ -336,6 +336,82 @@ final class TcodConsoleNativeCalls {
     });
   }
 
+  void blit({
+    required ffi.Pointer<bindings.TCOD_Console> source,
+    required ffi.Pointer<bindings.TCOD_Console> destination,
+    required int sourceX,
+    required int sourceY,
+    required int width,
+    required int height,
+    required int destinationX,
+    required int destinationY,
+    required double foregroundAlpha,
+    required double backgroundAlpha,
+  }) {
+    requireNonNullPointer(
+      source,
+      operation: 'blit console',
+      nativeSymbol: 'TCOD_console_blit',
+    );
+    requireNonNullPointer(
+      destination,
+      operation: 'blit console',
+      nativeSymbol: 'TCOD_console_blit',
+    );
+    _bindingsLibrary.TCOD_console_blit(
+      source,
+      sourceX,
+      sourceY,
+      width,
+      height,
+      destination,
+      destinationX,
+      destinationY,
+      foregroundAlpha,
+      backgroundAlpha,
+    );
+  }
+
+  void blitWithKeyColor({
+    required ffi.Pointer<bindings.TCOD_Console> source,
+    required ffi.Pointer<bindings.TCOD_Console> destination,
+    required int sourceX,
+    required int sourceY,
+    required int width,
+    required int height,
+    required int destinationX,
+    required int destinationY,
+    required double foregroundAlpha,
+    required double backgroundAlpha,
+    required TcodColor keyColor,
+  }) {
+    requireNonNullPointer(
+      source,
+      operation: 'blit console with key color',
+      nativeSymbol: 'TCOD_console_blit_key_color',
+    );
+    requireNonNullPointer(
+      destination,
+      operation: 'blit console with key color',
+      nativeSymbol: 'TCOD_console_blit_key_color',
+    );
+    withNativeAllocationScope((scope) {
+      _bindingsLibrary.TCOD_console_blit_key_color(
+        source,
+        sourceX,
+        sourceY,
+        width,
+        height,
+        destination,
+        destinationX,
+        destinationY,
+        foregroundAlpha,
+        backgroundAlpha,
+        _toNativeColorPointer(scope, keyColor, argumentName: 'keyColor'),
+      );
+    });
+  }
+
   void _putRgb({
     required ffi.Pointer<bindings.TCOD_Console> console,
     required int x,

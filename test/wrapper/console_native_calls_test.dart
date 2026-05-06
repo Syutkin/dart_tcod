@@ -173,6 +173,7 @@ _capturedDrawRectArgs;
   int width,
   int height,
   bool decorationWasNull,
+  List<int>? decoration,
   TcodColor? foreground,
   TcodColor? background,
   int flag,
@@ -680,6 +681,7 @@ void main() {
           width: 12,
           height: 8,
           decorationWasNull: true,
+          decoration: null,
           foreground: foreground,
           background: background,
           flag: TcodBackgroundFlag.lighten.value,
@@ -689,8 +691,8 @@ void main() {
         expect(_capturedPrintnCalls.single, (
           x: 8,
           y: 3,
-          n: 7,
-          text: ' Title ',
+          n: 5,
+          text: 'Title',
           foreground: foreground,
           background: background,
           flag: TcodBackgroundFlag.lighten.value,
@@ -699,25 +701,118 @@ void main() {
       },
     );
 
-    test('drawFrame skips title printing when title is blank', () {
+    test('drawFrame routes custom decoration to draw_frame_rgb', () {
       final calls = TcodConsoleNativeCalls(_fakeBindings);
       final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
         0x811,
       );
+      final decoration = TcodFrameDecoration(
+        topLeft: 48,
+        top: 49,
+        topRight: 50,
+        left: 51,
+        fill: 52,
+        right: 53,
+        bottomLeft: 54,
+        bottom: 55,
+        bottomRight: 56,
+      );
 
-      calls.drawFrame(consolePointer, 1, 1, 10, 6, title: '   ');
+      calls.drawFrame(consolePointer, 1, 2, 3, 4, decoration: decoration);
+
+      expect(_capturedDrawFrameArgs, isNotNull);
+      expect(_capturedDrawFrameArgs!.x, 1);
+      expect(_capturedDrawFrameArgs!.y, 2);
+      expect(_capturedDrawFrameArgs!.width, 3);
+      expect(_capturedDrawFrameArgs!.height, 4);
+      expect(_capturedDrawFrameArgs!.decorationWasNull, isFalse);
+      expect(_capturedDrawFrameArgs!.decoration, <int>[
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+      ]);
+      expect(_capturedDrawFrameArgs!.foreground, isNull);
+      expect(_capturedDrawFrameArgs!.background, isNull);
+      expect(_capturedDrawFrameArgs!.flag, TcodBackgroundFlag.set.value);
+      expect(_capturedDrawFrameArgs!.clear, isTrue);
+    });
+
+    test('drawFrame skips title printing when title is empty', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x812,
+      );
+
+      calls.drawFrame(consolePointer, 1, 1, 10, 6, title: '');
 
       expect(_capturedDrawFrameArgs, isNotNull);
       expect(_capturedPrintnCalls, isEmpty);
     });
 
+    test(
+      'drawFrame preserves title whitespace and truncates by frame width',
+      () {
+        final calls = TcodConsoleNativeCalls(_fakeBindings);
+        final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+          0x813,
+        );
+
+        calls.drawFrame(consolePointer, 1, 1, 12, 6, title: '  Title  ');
+
+        expect(_capturedPrintnCalls.single, (
+          x: 7,
+          y: 1,
+          n: 9,
+          text: '  Title  ',
+          foreground: null,
+          background: null,
+          flag: TcodBackgroundFlag.set.value,
+          alignment: TcodTextAlignment.center.value,
+        ));
+
+        _resetFakeState();
+        calls.drawFrame(consolePointer, 1, 1, 9, 6, title: 'LongTitle');
+
+        expect(_capturedPrintnCalls.single, (
+          x: 5,
+          y: 1,
+          n: 7,
+          text: 'LongTit',
+          foreground: null,
+          background: null,
+          flag: TcodBackgroundFlag.set.value,
+          alignment: TcodTextAlignment.center.value,
+        ));
+
+        _resetFakeState();
+        calls.drawFrame(consolePointer, 1, 1, 10, 6, title: '   ');
+
+        expect(_capturedPrintnCalls.single, (
+          x: 6,
+          y: 1,
+          n: 3,
+          text: '   ',
+          foreground: null,
+          background: null,
+          flag: TcodBackgroundFlag.set.value,
+          alignment: TcodTextAlignment.center.value,
+        ));
+      },
+    );
+
     test('blit routes arguments to TCOD_console_blit', () {
       final calls = TcodConsoleNativeCalls(_fakeBindings);
       final sourcePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
-        0x812,
+        0x814,
       );
       final destinationPointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
-        0x912,
+        0x914,
       );
 
       calls.blit(
@@ -1043,6 +1138,9 @@ int _fakeConsoleDrawFrameRgb(
     width: width,
     height: height,
     decorationWasNull: decoration == ffi.nullptr,
+    decoration: decoration == ffi.nullptr
+        ? null
+        : List<int>.generate(9, (index) => decoration[index]),
     foreground: _readColor(foreground),
     background: _readColor(background),
     flag: flag,

@@ -22,6 +22,7 @@ void main() {
       expect(console.width, 80);
       expect(console.height, 25);
       expect(console.tilesRgb, isA<TcodConsoleTilesRgbView>());
+      expect(TcodFrameDecoration.singlePipe, isA<TcodFrameDecoration>());
       expect(
         const TcodConsoleTile(
           codePoint: 64,
@@ -483,6 +484,7 @@ void main() {
               y,
               width,
               height, {
+              decoration,
               title,
               foreground,
               background,
@@ -494,6 +496,7 @@ void main() {
               y,
               width,
               height,
+              decoration,
               title,
               foreground,
               background,
@@ -588,6 +591,17 @@ void main() {
         7,
       );
       expect(console.getHeightRect(13, 14, 0, 3, 'height'), 5);
+      final decoration = TcodFrameDecoration(
+        topLeft: 48,
+        top: 49,
+        topRight: 50,
+        left: 51,
+        fill: 52,
+        right: 53,
+        bottomLeft: 54,
+        bottom: 55,
+        bottomRight: 56,
+      );
       console.drawRect(
         15,
         16,
@@ -602,6 +616,7 @@ void main() {
         18,
         5,
         6,
+        decoration: decoration,
         title: 'UI',
         foreground: foreground,
         background: background,
@@ -676,6 +691,7 @@ void main() {
             18,
             5,
             6,
+            decoration,
             'UI',
             foreground,
             background,
@@ -1183,6 +1199,85 @@ void main() {
 
       expect(calls, isEmpty);
     });
+
+    test('TcodFrameDecoration validates and exposes native order', () {
+      final decoration = TcodFrameDecoration(
+        topLeft: 0,
+        top: 1,
+        topRight: 2,
+        left: 3,
+        fill: 4,
+        right: 5,
+        bottomLeft: 6,
+        bottom: 7,
+        bottomRight: 8,
+      );
+
+      expect(decoration.codePoints, <int>[0, 1, 2, 3, 4, 5, 6, 7, 8]);
+      expect(TcodFrameDecoration.singlePipe.codePoints, <int>[
+        0x250C,
+        0x2500,
+        0x2510,
+        0x2502,
+        0x20,
+        0x2502,
+        0x2514,
+        0x2500,
+        0x2518,
+      ]);
+      expect(TcodFrameDecoration.doublePipe.codePoints, <int>[
+        0x2554,
+        0x2550,
+        0x2557,
+        0x2551,
+        0x20,
+        0x2551,
+        0x255A,
+        0x2550,
+        0x255D,
+      ]);
+      expect(TcodFrameDecoration.fromString('012345678').codePoints, <int>[
+        48,
+        49,
+        50,
+        51,
+        52,
+        53,
+        54,
+        55,
+        56,
+      ]);
+      expect(
+        TcodFrameDecoration.fromString('╔═╗║ ║╚═╝').codePoints,
+        TcodFrameDecoration.doublePipe.codePoints,
+      );
+      expect(
+        () => TcodFrameDecoration(
+          topLeft: -1,
+          top: 1,
+          topRight: 2,
+          left: 3,
+          fill: 4,
+          right: 5,
+          bottomLeft: 6,
+          bottom: 7,
+          bottomRight: 8,
+        ),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'codePoint'),
+        ),
+      );
+      expect(
+        () => TcodFrameDecoration.fromString('short'),
+        throwsA(
+          isA<ArgumentError>().having(
+            (error) => error.name,
+            'name',
+            'decoration',
+          ),
+        ),
+      );
+    });
   });
 }
 
@@ -1277,6 +1372,7 @@ TcodConsole _createConsoleWithCapturedCalls(List<Object> calls) {
           y,
           width,
           height, {
+          decoration,
           title,
           foreground,
           background,
@@ -1288,6 +1384,7 @@ TcodConsole _createConsoleWithCapturedCalls(List<Object> calls) {
           y,
           width,
           height,
+          decoration,
           title,
           foreground,
           background,

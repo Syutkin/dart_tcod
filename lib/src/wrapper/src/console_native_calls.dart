@@ -281,6 +281,7 @@ final class TcodConsoleNativeCalls {
     int y,
     int width,
     int height, {
+    TcodFrameDecoration? decoration,
     String? title,
     TcodColor? foreground,
     TcodColor? background,
@@ -293,6 +294,10 @@ final class TcodConsoleNativeCalls {
       nativeSymbol: 'TCOD_console_draw_frame_rgb',
     );
     withNativeAllocationScope((scope) {
+      final decorationPointer = _toNativeFrameDecorationPointer(
+        scope,
+        decoration,
+      );
       callAndRequireSuccess(
         _bindingsLibrary,
         () => _bindingsLibrary.TCOD_console_draw_frame_rgb(
@@ -301,7 +306,7 @@ final class TcodConsoleNativeCalls {
           y,
           width,
           height,
-          ffi.nullptr,
+          decorationPointer,
           _toNativeColorPointer(scope, foreground, argumentName: 'foreground'),
           _toNativeColorPointer(scope, background, argumentName: 'background'),
           backgroundFlag.nativeValue,
@@ -438,17 +443,31 @@ final class TcodConsoleNativeCalls {
   static int _utf8ByteLength(String value) => utf8.encode(value).length;
 
   static String? _frameTitleBanner(String? title, int width) {
-    final normalizedTitle = title?.trim();
-    if (normalizedTitle == null || normalizedTitle.isEmpty || width <= 2) {
+    if (title == null || title.isEmpty || width <= 2) {
       return null;
     }
 
-    final banner = ' $normalizedTitle ';
-    final truncatedBanner = _truncateUtf8ToMaxBytes(banner, width - 2);
-    if (truncatedBanner.trim().isEmpty) {
+    final truncatedBanner = _truncateUtf8ToMaxBytes(title, width - 2);
+    if (truncatedBanner.isEmpty) {
       return null;
     }
     return truncatedBanner;
+  }
+
+  static ffi.Pointer<ffi.Int> _toNativeFrameDecorationPointer(
+    NativeAllocationScope scope,
+    TcodFrameDecoration? decoration,
+  ) {
+    if (decoration == null) {
+      return ffi.nullptr;
+    }
+
+    final codePoints = decoration.codePoints;
+    final pointer = scope.allocateArray<ffi.Int>(codePoints.length);
+    for (var index = 0; index < codePoints.length; index += 1) {
+      pointer[index] = codePoints[index];
+    }
+    return pointer;
   }
 
   static String _truncateUtf8ToMaxBytes(String value, int maxBytes) {

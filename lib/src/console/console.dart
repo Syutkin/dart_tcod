@@ -6,4 +6,4 @@ export 'src/tcod_console.dart'
         TcodConsoleTilesRgbColumnView,
         TcodConsoleTilesRgbView;
 export 'src/tcod_console_options.dart'
-    show TcodBackgroundFlag, TcodTextAlignment;
+    show TcodBackgroundFlag, TcodFrameDecoration, TcodTextAlignment;

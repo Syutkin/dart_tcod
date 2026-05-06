@@ -66,6 +66,7 @@ typedef DrawFrameNativeConsoleCallback =
       int y,
       int width,
       int height, {
+      TcodFrameDecoration? decoration,
       String? title,
       TcodColor? foreground,
       TcodColor? background,
@@ -462,6 +463,7 @@ final class TcodConsole extends OwnedNativeResource {
     int y,
     int width,
     int height, {
+    TcodFrameDecoration? decoration,
     String? title,
     TcodColor? foreground,
     TcodColor? background,
@@ -479,6 +481,7 @@ final class TcodConsole extends OwnedNativeResource {
       y,
       width,
       height,
+      decoration: decoration,
       title: title,
       foreground: foreground,
       background: background,
@@ -736,6 +739,7 @@ TcodConsole _createTcodConsole({
           y,
           width,
           height, {
+          decoration,
           title,
           foreground,
           background,
@@ -747,6 +751,7 @@ TcodConsole _createTcodConsole({
           y,
           width,
           height,
+          decoration: decoration,
           title: title,
           foreground: foreground,
           background: background,
@@ -889,6 +894,7 @@ void _noopDrawNativeFrame(
   int y,
   int width,
   int height, {
+  TcodFrameDecoration? decoration,
   String? title,
   TcodColor? foreground,
   TcodColor? background,

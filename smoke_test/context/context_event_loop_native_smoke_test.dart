@@ -113,9 +113,9 @@ void main() {
           );
           _pushQuitEvent(pushEvent, timestamp: 13);
 
-          final keyboardEvent = context.pollEvent();
-          final mouseEvent = context.waitForEvent(timeout: _eventTimeout);
-          final quitEvent = context.waitForEvent(timeout: _eventTimeout);
+          final keyboardEvent = _pollNonWindowEvent(context);
+          final mouseEvent = _waitNonWindowEvent(context);
+          final quitEvent = _waitNonWindowEvent(context);
 
           expect(
             keyboardEvent,
@@ -164,6 +164,32 @@ void main() {
       });
     },
   );
+}
+
+TcodContextEvent? _pollNonWindowEvent(TcodContext context) {
+  while (true) {
+    final event = context.pollEvent();
+    if (event is! TcodWindowEvent) {
+      return event;
+    }
+  }
+}
+
+TcodContextEvent? _waitNonWindowEvent(TcodContext context) {
+  final stopwatch = Stopwatch()..start();
+  var remaining = _eventTimeout;
+
+  while (true) {
+    final event = context.waitForEvent(timeout: remaining);
+    if (event is! TcodWindowEvent) {
+      return event;
+    }
+
+    remaining = _eventTimeout - stopwatch.elapsed;
+    if (remaining.isNegative) {
+      remaining = Duration.zero;
+    }
+  }
 }
 
 void _pushKeyDownEvent(

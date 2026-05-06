@@ -1,6 +1,7 @@
 import 'dart:ffi' as ffi;
 
 import '../../bindings/tcod.g.dart' as bindings;
+import '../../context/src/tcod_viewport_options.dart';
 import '../../runtime/src/tcod_library.dart';
 import 'native_allocation_scope.dart';
 import 'native_error.dart';
@@ -92,6 +93,7 @@ final class TcodContextNativeCalls {
   void present({
     required ffi.Pointer<bindings.TCOD_Context> context,
     required ffi.Pointer<bindings.TCOD_Console> console,
+    TcodViewportOptions? viewport,
   }) {
     requireNonNullPointer(
       context,
@@ -103,13 +105,45 @@ final class TcodContextNativeCalls {
       operation: 'present context',
       nativeSymbol: 'TCOD_context_present',
     );
-    callAndRequireSuccess(
-      _bindingsLibrary,
-      () =>
-          _bindingsLibrary.TCOD_context_present(context, console, ffi.nullptr),
-      operation: 'present context',
-      nativeSymbol: 'TCOD_context_present',
+    withNativeAllocationScope((scope) {
+      callAndRequireSuccess(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_context_present(
+          context,
+          console,
+          _marshalViewport(viewport, scope),
+        ),
+        operation: 'present context',
+        nativeSymbol: 'TCOD_context_present',
+      );
+    });
+  }
+
+  ({int columns, int rows}) recommendedConsoleSize({
+    required ffi.Pointer<bindings.TCOD_Context> context,
+    required double magnification,
+  }) {
+    requireNonNullPointer(
+      context,
+      operation: 'recommended console size',
+      nativeSymbol: 'TCOD_context_recommended_console_size',
     );
+    return withNativeAllocationScope((scope) {
+      final columns = scope.allocate<ffi.Int>();
+      final rows = scope.allocate<ffi.Int>();
+      callAndRequireSuccess(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_context_recommended_console_size(
+          context,
+          magnification,
+          columns,
+          rows,
+        ),
+        operation: 'recommended console size',
+        nativeSymbol: 'TCOD_context_recommended_console_size',
+      );
+      return (columns: columns.value, rows: rows.value);
+    });
   }
 
   bool isWindowFullscreen(ffi.Pointer<bindings.TCOD_Context> context) {
@@ -195,6 +229,29 @@ final class TcodContextNativeCalls {
       nativeSymbol: nativeSymbol,
       fallbackMessage: 'Context does not have an SDL window.',
     );
+  }
+
+  ffi.Pointer<bindings.TCOD_ViewportOptions> _marshalViewport(
+    TcodViewportOptions? viewport,
+    NativeAllocationScope scope,
+  ) {
+    if (viewport == null) {
+      return ffi.nullptr;
+    }
+
+    final pointer = scope.allocate<bindings.TCOD_ViewportOptions>();
+    pointer.ref
+      ..tcod_version = bindings.TCOD_COMPILEDVERSION
+      ..keep_aspect = viewport.keepAspect
+      ..integer_scaling = viewport.integerScaling
+      ..align_x = viewport.alignX
+      ..align_y = viewport.alignY;
+    pointer.ref.clear_color
+      ..r = viewport.clearColor.r
+      ..g = viewport.clearColor.g
+      ..b = viewport.clearColor.b
+      ..a = 255;
+    return pointer;
   }
 
   ffi.Pointer<ffi.Pointer<ffi.Char>> _marshalArgv(

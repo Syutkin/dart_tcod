@@ -8,6 +8,7 @@ import 'tcod_context_event.dart';
 import 'tcod_context_event_queue.dart';
 import 'tcod_context_options.dart';
 import 'tcod_renderer_type.dart';
+import 'tcod_viewport_options.dart';
 
 typedef CreateNativeContextCallback =
     ffi.Pointer<bindings.TCOD_Context> Function({
@@ -28,7 +29,10 @@ typedef CreateNativeContextCallback =
     });
 typedef DeleteNativeContextCallback =
     void Function(ffi.Pointer<bindings.TCOD_Context> nativeContext);
-typedef PresentNativeConsoleCallback = void Function(TcodConsole console);
+typedef PresentNativeConsoleCallback =
+    void Function(TcodConsole console, {TcodViewportOptions? viewport});
+typedef RecommendedNativeConsoleSizeCallback =
+    ({int columns, int rows}) Function({required double magnification});
 typedef PollNativeContextEventCallback = TcodContextEvent? Function();
 typedef WaitForNativeContextEventCallback =
     TcodContextEvent? Function({Duration? timeout});
@@ -42,6 +46,7 @@ final class TcodContext extends OwnedNativeResource {
     this._nativeContext,
     this._deleteNativeContext,
     this._presentNativeConsole,
+    this._recommendedNativeConsoleSize,
     this._pollNativeEvent,
     this._waitForNativeEvent,
     this._getNativeFullscreen,
@@ -104,6 +109,7 @@ final class TcodContext extends OwnedNativeResource {
   ffi.Pointer<bindings.TCOD_Context> _nativeContext;
   final DeleteNativeContextCallback _deleteNativeContext;
   final PresentNativeConsoleCallback _presentNativeConsole;
+  final RecommendedNativeConsoleSizeCallback _recommendedNativeConsoleSize;
   final PollNativeContextEventCallback _pollNativeEvent;
   final WaitForNativeContextEventCallback _waitForNativeEvent;
   final GetNativeWindowFlagCallback _getNativeFullscreen;
@@ -112,9 +118,24 @@ final class TcodContext extends OwnedNativeResource {
   final SetNativeWindowFlagCallback _setNativeResizable;
 
   /// Present [console] to the screen using this rendering context.
-  void present(TcodConsole console) {
+  void present(TcodConsole console, {TcodViewportOptions? viewport}) {
     ensureNotDisposed('present');
-    _presentNativeConsole(console);
+    _presentNativeConsole(console, viewport: viewport);
+  }
+
+  /// Return the recommended console size for the current context window.
+  ({int columns, int rows}) recommendedConsoleSize({
+    double magnification = 1.0,
+  }) {
+    ensureNotDisposed('recommendedConsoleSize');
+    if (magnification <= 0 || !magnification.isFinite) {
+      throw RangeError.value(
+        magnification,
+        'magnification',
+        'Must be positive and finite.',
+      );
+    }
+    return _recommendedNativeConsoleSize(magnification: magnification);
   }
 
   /// Poll the event queue and return the next context event, if any.
@@ -166,6 +187,8 @@ TcodContext createTcodContextForTest({
   required CreateNativeContextCallback createNativeContext,
   required DeleteNativeContextCallback deleteNativeContext,
   PresentNativeConsoleCallback presentNativeConsole = _noopPresentNativeConsole,
+  RecommendedNativeConsoleSizeCallback recommendedNativeConsoleSize =
+      _unsupportedRecommendedNativeConsoleSize,
   PollNativeContextEventCallback pollNativeEvent = _noopPollNativeEvent,
   WaitForNativeContextEventCallback waitForNativeEvent =
       _unsupportedWaitForNativeEvent,
@@ -185,6 +208,7 @@ TcodContext createTcodContextForTest({
     createNativeContext: createNativeContext,
     deleteNativeContext: deleteNativeContext,
     presentNativeConsole: presentNativeConsole,
+    recommendedNativeConsoleSize: recommendedNativeConsoleSize,
     pollNativeEvent: pollNativeEvent,
     waitForNativeEvent: waitForNativeEvent,
     getNativeFullscreen: getNativeFullscreen,
@@ -202,6 +226,7 @@ TcodContext _createTcodContext({
   required CreateNativeContextCallback createNativeContext,
   required DeleteNativeContextCallback deleteNativeContext,
   PresentNativeConsoleCallback? presentNativeConsole,
+  RecommendedNativeConsoleSizeCallback? recommendedNativeConsoleSize,
   PollNativeContextEventCallback? pollNativeEvent,
   WaitForNativeContextEventCallback? waitForNativeEvent,
   GetNativeWindowFlagCallback? getNativeFullscreen,
@@ -231,9 +256,16 @@ TcodContext _createTcodContext({
   );
   final presentCallback =
       presentNativeConsole ??
-      (console) => nativeCalls!.present(
+      (console, {TcodViewportOptions? viewport}) => nativeCalls!.present(
         context: nativeContext,
         console: nativeConsoleHandleForContext(console, operation: 'present'),
+        viewport: viewport,
+      );
+  final recommendedConsoleSizeCallback =
+      recommendedNativeConsoleSize ??
+      ({required double magnification}) => nativeCalls!.recommendedConsoleSize(
+        context: nativeContext,
+        magnification: magnification,
       );
   final pollEventCallback =
       pollNativeEvent ??
@@ -270,6 +302,7 @@ TcodContext _createTcodContext({
     nativeContext,
     deleteNativeContext,
     presentCallback,
+    recommendedConsoleSizeCallback,
     pollEventCallback,
     waitForEventCallback,
     getFullscreenCallback,
@@ -287,7 +320,18 @@ ffi.Pointer<bindings.TCOD_Context> nativeContextHandleForContext(
   return context._nativeContext;
 }
 
-void _noopPresentNativeConsole(TcodConsole console) {}
+void _noopPresentNativeConsole(
+  TcodConsole console, {
+  TcodViewportOptions? viewport,
+}) {}
+
+({int columns, int rows}) _unsupportedRecommendedNativeConsoleSize({
+  required double magnification,
+}) {
+  throw StateError(
+    'recommendedConsoleSize is not configured for this test context.',
+  );
+}
 
 TcodContextEvent? _noopPollNativeEvent() => null;
 

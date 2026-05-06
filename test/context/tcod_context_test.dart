@@ -433,6 +433,7 @@ void main() {
         deleteNativeConsole: (_) {},
       );
       ffi.Pointer<bindings.TCOD_Console>? presentedConsole;
+      TcodViewportOptions? presentedViewport;
 
       final context = internal.createTcodContextForTest(
         options: TcodContextOptions(columns: 80, rows: 25),
@@ -454,17 +455,20 @@ void main() {
               required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
             }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x806),
         deleteNativeContext: (_) {},
-        presentNativeConsole: (console) {
+        presentNativeConsole: (console, {viewport}) {
           presentedConsole = internal_console.nativeConsoleHandleForContext(
             console,
             operation: 'present',
           );
+          presentedViewport = viewport;
         },
       );
 
-      context.present(console);
+      const viewport = TcodViewportOptions(integerScaling: true);
+      context.present(console, viewport: viewport);
 
       expect(presentedConsole?.address, 0x805);
+      expect(presentedViewport, viewport);
     });
 
     test('present propagates native failures unchanged', () {
@@ -495,7 +499,7 @@ void main() {
               required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
             }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x808),
         deleteNativeContext: (_) {},
-        presentNativeConsole: (_) {
+        presentNativeConsole: (_, {viewport}) {
           throw TcodNativeException(
             operation: 'present context',
             nativeSymbol: 'TCOD_context_present',
@@ -524,6 +528,69 @@ void main() {
                 'Presentation failed.',
               ),
         ),
+      );
+    });
+
+    test('recommendedConsoleSize routes through the injected callback', () {
+      double? capturedMagnification;
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x816),
+        deleteNativeContext: (_) {},
+        recommendedNativeConsoleSize: ({required magnification}) {
+          capturedMagnification = magnification;
+          return (columns: 120, rows: 67);
+        },
+      );
+
+      final size = context.recommendedConsoleSize(magnification: 2);
+
+      expect(size, (columns: 120, rows: 67));
+      expect(capturedMagnification, 2);
+    });
+
+    test('recommendedConsoleSize rejects invalid magnification', () {
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x817),
+        deleteNativeContext: (_) {},
+      );
+
+      expect(
+        () => context.recommendedConsoleSize(magnification: 0),
+        throwsRangeError,
       );
     });
 
@@ -794,6 +861,10 @@ void main() {
       expect(() => context.isResizable, throwsA(isA<TcodDisposedException>()));
       expect(
         () => context.setResizable(true),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => context.recommendedConsoleSize(),
         throwsA(isA<TcodDisposedException>()),
       );
     });

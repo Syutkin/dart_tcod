@@ -19,6 +19,13 @@ typedef _ContextPresentNative =
       ffi.Pointer<bindings.TCOD_Console>,
       ffi.Pointer<bindings.TCOD_ViewportOptions>,
     );
+typedef _ContextRecommendedConsoleSizeNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Context>,
+      ffi.Float,
+      ffi.Pointer<ffi.Int>,
+      ffi.Pointer<ffi.Int>,
+    );
 typedef _ContextGetSdlWindowNative =
     ffi.Pointer<bindings.SDL_Window> Function(
       ffi.Pointer<bindings.TCOD_Context>,
@@ -41,6 +48,12 @@ String? _nextContextNewErrorMessage;
 String? _nextContextPresentErrorMessage;
 ({int contextAddress, int consoleAddress, int viewportAddress})?
 _capturedPresentArgs;
+_CapturedViewportOptions? _capturedViewportOptions;
+({int contextAddress, double magnification})? _capturedRecommendedSizeArgs;
+({int columns, int rows}) _recommendedConsoleSize = (columns: 0, rows: 0);
+bindings.TCOD_Error _recommendedConsoleSizeResult =
+    bindings.TCOD_Error.TCOD_E_OK;
+String? _nextRecommendedConsoleSizeErrorMessage;
 ffi.Pointer<bindings.SDL_Window> _sdlWindowPointer = ffi.nullptr;
 int _sdlWindowFlags = 0;
 ffi.Pointer<bindings.TCOD_Context>? _capturedGetSdlWindowContext;
@@ -217,6 +230,47 @@ void main() {
         consoleAddress: consolePointer.address,
         viewportAddress: 0,
       ));
+      expect(_capturedViewportOptions, isNull);
+    });
+
+    test('present marshals viewport options when provided', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x516,
+      );
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x616,
+      );
+
+      calls.present(
+        context: contextPointer,
+        console: consolePointer,
+        viewport: const TcodViewportOptions(
+          keepAspect: true,
+          integerScaling: true,
+          clearColor: TcodColor(r: 11, g: 22, b: 33),
+          alignX: 0.25,
+          alignY: 0.75,
+        ),
+      );
+
+      expect(_capturedPresentArgs!.contextAddress, contextPointer.address);
+      expect(_capturedPresentArgs!.consoleAddress, consolePointer.address);
+      expect(_capturedPresentArgs!.viewportAddress, isNot(0));
+      expect(
+        _capturedViewportOptions,
+        const _CapturedViewportOptions(
+          tcodVersion: bindings.TCOD_COMPILEDVERSION,
+          keepAspect: true,
+          integerScaling: true,
+          clearColorR: 11,
+          clearColorG: 22,
+          clearColorB: 33,
+          clearColorA: 255,
+          alignX: 0.25,
+          alignY: 0.75,
+        ),
+      );
     });
 
     test('present converts native errors into TcodNativeException', () {
@@ -248,6 +302,60 @@ void main() {
                 (error) => error.nativeMessage,
                 'nativeMessage',
                 'Could not present frame.',
+              ),
+        ),
+      );
+    });
+
+    test('recommendedConsoleSize forwards magnification and returns size', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x517,
+      );
+      _recommendedConsoleSize = (columns: 123, rows: 45);
+
+      final size = calls.recommendedConsoleSize(
+        context: contextPointer,
+        magnification: 1.5,
+      );
+
+      expect(size, (columns: 123, rows: 45));
+      expect(_capturedRecommendedSizeArgs, (
+        contextAddress: contextPointer.address,
+        magnification: 1.5,
+      ));
+    });
+
+    test('recommendedConsoleSize converts native errors into exception', () {
+      _recommendedConsoleSizeResult =
+          bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT;
+      _nextRecommendedConsoleSizeErrorMessage = 'Unsupported magnification.';
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x518,
+      );
+
+      expect(
+        () => calls.recommendedConsoleSize(
+          context: contextPointer,
+          magnification: 0.5,
+        ),
+        throwsA(
+          isA<TcodNativeException>()
+              .having(
+                (error) => error.operation,
+                'operation',
+                'recommended console size',
+              )
+              .having(
+                (error) => error.nativeSymbol,
+                'nativeSymbol',
+                'TCOD_context_recommended_console_size',
+              )
+              .having(
+                (error) => error.nativeMessage,
+                'nativeMessage',
+                'Unsupported magnification.',
               ),
         ),
       );
@@ -376,6 +484,11 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
       _fakeContextPresent,
       -1,
     ).cast<T>(),
+    'TCOD_context_recommended_console_size' =>
+      ffi.Pointer.fromFunction<_ContextRecommendedConsoleSizeNative>(
+        _fakeContextRecommendedConsoleSize,
+        -1,
+      ).cast<T>(),
     'TCOD_context_get_sdl_window' =>
       ffi.Pointer.fromFunction<_ContextGetSdlWindowNative>(
         _fakeContextGetSdlWindow,
@@ -454,10 +567,41 @@ int _fakeContextPresent(
     consoleAddress: console.address,
     viewportAddress: viewport.address,
   );
+  _capturedViewportOptions = viewport == ffi.nullptr
+      ? null
+      : _CapturedViewportOptions(
+          tcodVersion: viewport.ref.tcod_version,
+          keepAspect: viewport.ref.keep_aspect,
+          integerScaling: viewport.ref.integer_scaling,
+          clearColorR: viewport.ref.clear_color.r,
+          clearColorG: viewport.ref.clear_color.g,
+          clearColorB: viewport.ref.clear_color.b,
+          clearColorA: viewport.ref.clear_color.a,
+          alignX: viewport.ref.align_x,
+          alignY: viewport.ref.align_y,
+        );
   if (_nextContextPresentErrorMessage case final String message) {
     _setFakeErrorMessage(message);
   }
   return _contextPresentResult.value;
+}
+
+int _fakeContextRecommendedConsoleSize(
+  ffi.Pointer<bindings.TCOD_Context> context,
+  double magnification,
+  ffi.Pointer<ffi.Int> columns,
+  ffi.Pointer<ffi.Int> rows,
+) {
+  _capturedRecommendedSizeArgs = (
+    contextAddress: context.address,
+    magnification: magnification,
+  );
+  if (_nextRecommendedConsoleSizeErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  columns.value = _recommendedConsoleSize.columns;
+  rows.value = _recommendedConsoleSize.rows;
+  return _recommendedConsoleSizeResult.value;
 }
 
 ffi.Pointer<bindings.SDL_Window> _fakeContextGetSdlWindow(
@@ -521,6 +665,11 @@ void _resetFakeState() {
   _nextContextNewErrorMessage = null;
   _nextContextPresentErrorMessage = null;
   _capturedPresentArgs = null;
+  _capturedViewportOptions = null;
+  _capturedRecommendedSizeArgs = null;
+  _recommendedConsoleSize = (columns: 0, rows: 0);
+  _recommendedConsoleSizeResult = bindings.TCOD_Error.TCOD_E_OK;
+  _nextRecommendedConsoleSizeErrorMessage = null;
   _sdlWindowPointer = ffi.nullptr;
   _sdlWindowFlags = 0;
   _capturedGetSdlWindowContext = null;
@@ -528,6 +677,73 @@ void _resetFakeState() {
   _capturedSetResizableArgs = null;
   _sdlSetFullscreenResult = 1;
   _sdlSetResizableResult = 1;
+}
+
+final class _CapturedViewportOptions {
+  const _CapturedViewportOptions({
+    required this.tcodVersion,
+    required this.keepAspect,
+    required this.integerScaling,
+    required this.clearColorR,
+    required this.clearColorG,
+    required this.clearColorB,
+    required this.clearColorA,
+    required this.alignX,
+    required this.alignY,
+  });
+
+  final int tcodVersion;
+  final bool keepAspect;
+  final bool integerScaling;
+  final int clearColorR;
+  final int clearColorG;
+  final int clearColorB;
+  final int clearColorA;
+  final double alignX;
+  final double alignY;
+
+  @override
+  bool operator ==(Object other) {
+    return identical(this, other) ||
+        other is _CapturedViewportOptions &&
+            other.tcodVersion == tcodVersion &&
+            other.keepAspect == keepAspect &&
+            other.integerScaling == integerScaling &&
+            other.clearColorR == clearColorR &&
+            other.clearColorG == clearColorG &&
+            other.clearColorB == clearColorB &&
+            other.clearColorA == clearColorA &&
+            other.alignX == alignX &&
+            other.alignY == alignY;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    tcodVersion,
+    keepAspect,
+    integerScaling,
+    clearColorR,
+    clearColorG,
+    clearColorB,
+    clearColorA,
+    alignX,
+    alignY,
+  );
+
+  @override
+  String toString() {
+    return '_CapturedViewportOptions('
+        'tcodVersion: $tcodVersion, '
+        'keepAspect: $keepAspect, '
+        'integerScaling: $integerScaling, '
+        'clearColorR: $clearColorR, '
+        'clearColorG: $clearColorG, '
+        'clearColorB: $clearColorB, '
+        'clearColorA: $clearColorA, '
+        'alignX: $alignX, '
+        'alignY: $alignY'
+        ')';
+  }
 }
 
 final class _CapturedContextParams {

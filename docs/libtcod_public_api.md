@@ -42,6 +42,8 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodColor(...)` -> Dart RGB value type
 - [x] `TcodColor.fromHex(...)` -> Dart packed `0xRRGGBB` conversion
 - [x] `TcodColor.hexValue` -> Dart packed `0xRRGGBB` conversion
+- [x] `TcodRgbaColor(...)` -> Dart RGBA value type
+- [x] `TcodRgbaColor.fromColor(...)` -> Dart RGB-to-RGBA conversion
 - [ ] `TcodColor.fromHsv(...)` -> `TCOD_color_HSV`
 - [ ] `TcodColor.add(...)` -> `TCOD_color_add`
 - [ ] `TcodColor.subtract(...)` -> `TCOD_color_subtract`
@@ -254,21 +256,21 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodTileset.charmap` -> Dart-owned tileset metadata
 - [x] `TcodTileset.dispose()` -> `TCOD_tileset_delete`
 - [x] `TcodTilesetCharmap.tcod` -> generated libtcod tilesheet charmap
-- [ ] `TcodTileset.create(...)` -> `TCOD_tileset_new`
-- [ ] `TcodTileset.tileWidth` -> `TCOD_tileset_get_tile_width_`
-- [ ] `TcodTileset.tileHeight` -> `TCOD_tileset_get_tile_height_`
-- [ ] `TcodTileset.getTileInto(...)` -> `TCOD_tileset_get_tile_`
-- [ ] `TcodTileset.setTile(...)` -> `TCOD_tileset_set_tile_`
-- [ ] `TcodTileset.loadTilesheetFromMemory(...)` -> `TCOD_tileset_load_mem`
-- [ ] `TcodTileset.loadRaw(...)` -> `TCOD_tileset_load_raw`
-- [ ] `TcodTileset.assignTile(...)` -> `TCOD_tileset_assign_tile`
-- [ ] `TcodTileset.getTile(...)` -> `TCOD_tileset_get_tile`
+- [x] `TcodTileset.create(...)` -> `TCOD_tileset_new`
+- [x] `TcodTileset.tileWidth` -> `TCOD_tileset_get_tile_width_`
+- [x] `TcodTileset.tileHeight` -> `TCOD_tileset_get_tile_height_`
+- [x] `TcodTileset.getTileInto(...)` -> `TCOD_tileset_get_tile_`
+- [x] `TcodTileset.setTile(...)` -> `TCOD_tileset_set_tile_`
+- [x] `TcodTileset.loadTilesheetFromMemory(...)` -> `TCOD_tileset_load_mem`
+- [x] `TcodTileset.loadRaw(...)` -> `TCOD_tileset_load_raw`
+- [x] `TcodTileset.assignTile(...)` -> `TCOD_tileset_assign_tile`
+- [x] `TcodTileset.getTile(...)` -> `TCOD_tileset_get_tile_`
 - [ ] `TcodTileset.notifyTileChanged(...)` -> `TCOD_tileset_notify_tile_changed`
 - [ ] `TcodTileset.reserve(...)` -> `TCOD_tileset_reserve`
-- [ ] `TcodTileset.defaultTileset` -> `TCOD_get_default_tileset`
-- [ ] `TcodTileset.setDefaultTileset(...)` -> `TCOD_set_default_tileset`
-- [ ] `TcodTileset.loadFallbackFont(...)` -> `TCOD_tileset_load_fallback_font_`
-- [ ] `TcodTileset.loadTrueType(...)` -> `TCOD_tileset_load_truetype_`
+- [x] `TcodTileset.defaultTileset` -> `TCOD_get_default_tileset`
+- [x] `TcodTileset.setDefaultTileset(...)` -> `TCOD_set_default_tileset`
+- [x] `TcodTileset.loadFallbackFont(...)` -> `TCOD_tileset_load_fallback_font_`
+- [x] `TcodTileset.loadTrueType(...)` -> `TCOD_load_truetype_font_`
 
 ### Platform / Raw
 

@@ -1,4 +1,4 @@
-export '../color/color.dart' show TcodColor;
+export '../color/color.dart' show TcodColor, TcodRgbaColor;
 export 'src/tcod_console.dart'
     show
         TcodConsole,

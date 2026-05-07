@@ -114,6 +114,10 @@ available as `TcodTilesetCharmap.tcod`.
 The returned `TcodTileset` owns a native resource. Keep it alive for any context
 that was created with it, and call `dispose()` when finished.
 
+Tileset pixel APIs use `TcodRgbaColor`, because native tiles are row-major
+`TCOD_ColorRGBA` buffers and alpha controls glyph transparency. `TcodColor`
+remains the RGB value type for console and image colors.
+
 ## Contexts And Consoles
 
 Create a rendering context with `TcodContext.create(...)` and

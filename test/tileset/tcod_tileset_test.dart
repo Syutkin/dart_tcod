@@ -105,6 +105,234 @@ void main() {
       expect(captured!.charmap, equals(<int>[64, 65, 66, 67]));
     });
 
+    test('create configures tile dimensions without source metadata', () {
+      ({int tileWidth, int tileHeight})? captured;
+
+      final tileset = internal.createTcodTilesetForTest(
+        tileWidth: 10,
+        tileHeight: 12,
+        createNativeTileset:
+            ({required int tileWidth, required int tileHeight}) {
+              captured = (tileWidth: tileWidth, tileHeight: tileHeight);
+              return ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA20);
+            },
+        deleteNativeTileset: (_) {},
+      );
+
+      expect(captured, (tileWidth: 10, tileHeight: 12));
+      expect(tileset.tileWidth, 10);
+      expect(tileset.tileHeight, 12);
+      expect(tileset.path, isNull);
+      expect(tileset.columns, isNull);
+      expect(tileset.rows, isNull);
+      expect(tileset.charmap, isNull);
+    });
+
+    test('load preserves native tile dimensions', () {
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'terminal8x8.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[64],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA21),
+        deleteNativeTileset: (_) {},
+        getNativeTileWidth: (_) => 8,
+        getNativeTileHeight: (_) => 10,
+      );
+
+      expect(tileset.tileWidth, 8);
+      expect(tileset.tileHeight, 10);
+    });
+
+    test('tile methods validate and route native callbacks', () {
+      final calls = <String>[];
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'terminal.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[64],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA22),
+        deleteNativeTileset: (_) {},
+        getNativeTileWidth: (_) => 2,
+        getNativeTileHeight: (_) => 2,
+        getNativeTile: (nativeTileset, codePoint, out) {
+          calls.add('get:${nativeTileset.address}:$codePoint:${out.length}');
+          out[0] = const TcodRgbaColor(r: 1, g: 2, b: 3, a: 4);
+          out[1] = const TcodRgbaColor(r: 5, g: 6, b: 7, a: 8);
+          out[2] = const TcodRgbaColor(r: 9, g: 10, b: 11, a: 12);
+          out[3] = const TcodRgbaColor(r: 13, g: 14, b: 15, a: 16);
+          return true;
+        },
+        setNativeTile: (nativeTileset, codePoint, pixels) {
+          calls.add('set:${nativeTileset.address}:$codePoint:${pixels.length}');
+        },
+        assignNativeTile:
+            (nativeTileset, {required int tileId, required int codePoint}) {
+              calls.add('assign:${nativeTileset.address}:$tileId:$codePoint');
+            },
+      );
+
+      final out = List<TcodRgbaColor>.filled(
+        4,
+        const TcodRgbaColor(r: 0, g: 0, b: 0, a: 0),
+      );
+
+      expect(tileset.getTileInto(65, out), isTrue);
+      expect(out.first, const TcodRgbaColor(r: 1, g: 2, b: 3, a: 4));
+      expect(
+        tileset.getTile(65),
+        equals(<TcodRgbaColor>[
+          const TcodRgbaColor(r: 1, g: 2, b: 3, a: 4),
+          const TcodRgbaColor(r: 5, g: 6, b: 7, a: 8),
+          const TcodRgbaColor(r: 9, g: 10, b: 11, a: 12),
+          const TcodRgbaColor(r: 13, g: 14, b: 15, a: 16),
+        ]),
+      );
+      tileset.setTile(66, out);
+      tileset.assignTile(tileId: 3, codePoint: 67);
+
+      expect(calls, <String>[
+        'get:2594:65:4',
+        'get:2594:65:4',
+        'set:2594:66:4',
+        'assign:2594:3:67',
+      ]);
+    });
+
+    test('getTile returns null when native tile is missing', () {
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'terminal.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[64],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA23),
+        deleteNativeTileset: (_) {},
+        getNativeTileWidth: (_) => 1,
+        getNativeTileHeight: (_) => 1,
+        getNativeTile: (_, _, _) => false,
+      );
+
+      expect(tileset.getTile(65), isNull);
+    });
+
+    test('tile methods reject invalid inputs before native callbacks', () {
+      var nativeCalls = 0;
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'terminal.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[64],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA24),
+        deleteNativeTileset: (_) {},
+        getNativeTileWidth: (_) => 2,
+        getNativeTileHeight: (_) => 2,
+        getNativeTile: (_, _, _) {
+          nativeCalls++;
+          return true;
+        },
+        setNativeTile: (_, _, _) {
+          nativeCalls++;
+        },
+        assignNativeTile: (_, {required int tileId, required int codePoint}) {
+          nativeCalls++;
+        },
+      );
+
+      expect(
+        () => tileset.getTileInto(
+          -1,
+          List<TcodRgbaColor>.filled(4, const TcodRgbaColor(r: 0, g: 0, b: 0)),
+        ),
+        throwsA(isA<RangeError>()),
+      );
+      expect(
+        () => tileset.setTile(65, const <TcodRgbaColor>[]),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => tileset.assignTile(tileId: -1, codePoint: 65),
+        throwsA(isA<RangeError>()),
+      );
+      expect(nativeCalls, 0);
+    });
+
+    test('default tileset getter wraps an owned native reference', () {
+      ffi.Pointer<bindings.TCOD_Tileset>? deletedPointer;
+      final tileset = internal.getDefaultTcodTilesetForTest(
+        getDefaultNativeTileset: () =>
+            ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA25),
+        deleteNativeTileset: (nativeTileset) {
+          deletedPointer = nativeTileset;
+        },
+        getNativeTileWidth: (_) => 9,
+        getNativeTileHeight: (_) => 11,
+      );
+
+      expect(tileset.tileWidth, 9);
+      expect(tileset.tileHeight, 11);
+      expect(tileset.path, isNull);
+
+      tileset.dispose();
+      expect(deletedPointer?.address, 0xA25);
+    });
+
+    test('setDefaultTileset borrows a live tileset or clears default', () {
+      final calls = <int>[];
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'terminal.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[64],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA26),
+        deleteNativeTileset: (_) {},
+      );
+
+      internal.setDefaultTcodTilesetForTest(
+        tileset,
+        setDefaultNativeTileset: (nativeTileset) {
+          calls.add(nativeTileset.address);
+        },
+      );
+      internal.setDefaultTcodTilesetForTest(
+        null,
+        setDefaultNativeTileset: (nativeTileset) {
+          calls.add(nativeTileset.address);
+        },
+      );
+
+      expect(calls, <int>[0xA26, 0]);
+    });
+
     test('rejects blank path before native load', () {
       var loadCalls = 0;
 
@@ -269,7 +497,7 @@ void main() {
 
       expect(tileset.charmap, equals(<int>[10, 11, 12]));
       expect(tileset.charmap, isA<UnmodifiableListView<int>>());
-      expect(() => tileset.charmap.add(13), throwsUnsupportedError);
+      expect(() => tileset.charmap!.add(13), throwsUnsupportedError);
       expect(tileset.charmap, equals(<int>[10, 11, 12]));
     });
 

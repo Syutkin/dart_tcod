@@ -109,4 +109,69 @@ void main() {
       expect(color.toString(), 'TcodColor(r: 7, g: 8, b: 9)');
     });
   });
+
+  group('TcodRgbaColor', () {
+    test('is available from the public package entrypoint', () {
+      const color = TcodRgbaColor(r: 1, g: 2, b: 3);
+
+      expect(color.r, 1);
+      expect(color.g, 2);
+      expect(color.b, 3);
+      expect(color.a, 255);
+    });
+
+    test('supports explicit alpha', () {
+      const color = TcodRgbaColor(r: 1, g: 2, b: 3, a: 4);
+
+      expect(color.a, 4);
+    });
+
+    test('creates RGBA values from RGB colors', () {
+      final opaque = TcodRgbaColor.fromColor(
+        const TcodColor(r: 10, g: 20, b: 30),
+      );
+      final translucent = TcodRgbaColor.fromColor(
+        const TcodColor(r: 10, g: 20, b: 30),
+        a: 128,
+      );
+
+      expect(opaque, const TcodRgbaColor(r: 10, g: 20, b: 30));
+      expect(translucent, const TcodRgbaColor(r: 10, g: 20, b: 30, a: 128));
+    });
+
+    test('supports value equality and hashCode', () {
+      const left = TcodRgbaColor(r: 10, g: 20, b: 30, a: 40);
+      const right = TcodRgbaColor(r: 10, g: 20, b: 30, a: 40);
+      const different = TcodRgbaColor(r: 10, g: 20, b: 30, a: 41);
+
+      expect(left, right);
+      expect(left.hashCode, right.hashCode);
+      expect(left, isNot(different));
+    });
+
+    test('constructor asserts when RGBA channels are outside byte range', () {
+      expect(
+        () => TcodRgbaColor(r: -1, g: 2, b: 3),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        () => TcodRgbaColor(r: 1, g: 256, b: 3),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        () => TcodRgbaColor(r: 1, g: 2, b: 3, a: 256),
+        throwsA(isA<AssertionError>()),
+      );
+      expect(
+        () => TcodRgbaColor.fromColor(const TcodColor(r: 1, g: 2, b: 3), a: -1),
+        throwsA(isA<RangeError>()),
+      );
+    });
+
+    test('toString includes RGBA channels', () {
+      const color = TcodRgbaColor(r: 7, g: 8, b: 9, a: 10);
+
+      expect(color.toString(), 'TcodRgbaColor(r: 7, g: 8, b: 9, a: 10)');
+    });
+  });
 }

@@ -197,6 +197,57 @@ can serve this tileset slice with only:
 If a future change needs extra lookups for this slice, then this note and the
 task breakdown should be updated in the same change set.
 
+## Phase 5 Tileset Safe-Core Expansion
+
+The first tileset slice started with file-based PNG load/dispose only. The
+safe-core expansion now owns the remaining public-safe tileset symbols while
+leaving raw/internal observer and SDL surface rendering APIs deferred.
+
+### Additional Owned Symbols
+
+- `TCOD_tileset_new`
+- `TCOD_tileset_get_tile_width_`
+- `TCOD_tileset_get_tile_height_`
+- `TCOD_tileset_get_tile_`
+- `TCOD_tileset_set_tile_`
+- `TCOD_tileset_load_mem`
+- `TCOD_tileset_load_raw`
+- `TCOD_tileset_assign_tile`
+- `TCOD_tileset_load_fallback_font_`
+- `TCOD_load_truetype_font_`
+- `TCOD_get_default_tileset`
+- `TCOD_set_default_tileset`
+
+### Safe Dart Surface
+
+- `TcodRgbaColor` represents `TCOD_ColorRGBA` for tileset pixels. `TcodColor`
+  remains RGB-only for `TCOD_color_t` and `TCOD_ColorRGB` APIs.
+- `TcodTileset.create` creates blank owned tilesets with explicit tile pixel
+  dimensions.
+- `loadTilesheetFromMemory`, `loadRaw`, `loadFallbackFont`, and `loadTrueType`
+  all return owned `TcodTileset` wrappers.
+- `getTile`, `getTileInto`, and `setTile` use copied row-major
+  `List<TcodRgbaColor>` buffers. Raw tile pointers do not escape.
+- `defaultTileset` returns a new owned wrapper for libtcod's retained global
+  reference. `setDefaultTileset` borrows the provided wrapper; callers still own
+  and dispose their wrapper normally.
+
+### Still Deferred
+
+- `TCOD_tileset_observer_new`
+- `TCOD_tileset_observer_delete`
+- `TCOD_tileset_notify_tile_changed`
+- `TCOD_tileset_reserve`
+- `TCOD_tileset_render_to_surface`
+- `TCOD_load_bdf`
+- `TCOD_load_bdf_memory`
+- `TCOD_tileset_load_truetype_`
+
+Observer, reserve, notify, and SDL surface rendering functions remain out of
+the safe public wrapper layer because upstream documents them as internal or
+raw rendering details. `TCOD_tileset_load_truetype_` mutates the global default
+tileset, so the public owned wrapper uses `TCOD_load_truetype_font_` instead.
+
 ## P5-03: Minimal Console Inventory
 
 `P5-03` is an inventory-only step for the first console slice:

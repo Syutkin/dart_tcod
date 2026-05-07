@@ -237,6 +237,54 @@ final class TcodColor {
   String toString() => 'TcodColor(r: $r, g: $g, b: $b)';
 }
 
+/// Immutable RGBA color value used by native pixel APIs.
+final class TcodRgbaColor {
+  /// Create an RGBA color value from 8-bit channels.
+  const TcodRgbaColor({
+    required this.r,
+    required this.g,
+    required this.b,
+    this.a = _maxChannel,
+  }) : assert(r >= _minChannel && r <= _maxChannel),
+       assert(g >= _minChannel && g <= _maxChannel),
+       assert(b >= _minChannel && b <= _maxChannel),
+       assert(a >= _minChannel && a <= _maxChannel);
+
+  const TcodRgbaColor._unchecked({
+    required this.r,
+    required this.g,
+    required this.b,
+    required this.a,
+  });
+
+  /// Create an RGBA color from an RGB [color] and optional alpha [a].
+  factory TcodRgbaColor.fromColor(TcodColor color, {int a = _maxChannel}) {
+    requireValidTcodColor(color, 'color');
+    _requireValidChannel(a, 'a');
+    return TcodRgbaColor._unchecked(r: color.r, g: color.g, b: color.b, a: a);
+  }
+
+  final int r;
+  final int g;
+  final int b;
+  final int a;
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodRgbaColor &&
+        other.r == r &&
+        other.g == g &&
+        other.b == b &&
+        other.a == a;
+  }
+
+  @override
+  int get hashCode => Object.hash(r, g, b, a);
+
+  @override
+  String toString() => 'TcodRgbaColor(r: $r, g: $g, b: $b, a: $a)';
+}
+
 const int _minChannel = 0;
 const int _maxChannel = 255;
 const int _maxHexColor = 0xFFFFFF;
@@ -272,11 +320,25 @@ void requireValidOptionalTcodColor(TcodColor? color, String name) {
   requireValidTcodColor(color, name);
 }
 
+void requireValidTcodRgbaColor(TcodRgbaColor color, String name) {
+  _requireValidChannel(color.r, '$name.r');
+  _requireValidChannel(color.g, '$name.g');
+  _requireValidChannel(color.b, '$name.b');
+  _requireValidChannel(color.a, '$name.a');
+}
+
 TcodColor createUncheckedTcodColorForTest({
   required int r,
   required int g,
   required int b,
 }) => TcodColor._unchecked(r: r, g: g, b: b);
+
+TcodRgbaColor createUncheckedTcodRgbaColorForTest({
+  required int r,
+  required int g,
+  required int b,
+  required int a,
+}) => TcodRgbaColor._unchecked(r: r, g: g, b: b, a: a);
 
 void _requireValidChannel(int value, String name) {
   if (value < _minChannel || value > _maxChannel) {

@@ -199,8 +199,6 @@ place, and the first public context configuration type now exists.
 
 ### Later
 
-- [ ] P5-17 Review whether any essential enums or structs need to be promoted into safe value types.
-
 ### Exit Criteria
 
 - A minimal example renders successfully on all three desktop platforms.

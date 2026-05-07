@@ -13,6 +13,9 @@ Inventory rules:
 - Destructor-only functions are usually omitted because wrapper disposal is
   handled by owned resource types rather than one-to-one public API methods.
 
+Future public wrapper decisions should follow the ownership rules in
+`docs/wrapper_ownership.md`.
+
 ## Runtime / Errors / Strings / Library / Logging
 
 - [x] `TcodException` -> Dart-only exception base

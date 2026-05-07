@@ -70,5 +70,6 @@ git submodule update --init --recursive
 ## Project Docs
 
 - Roadmap: `docs/libtcod_roadmap.md`
+- Wrapper ownership rules: `docs/wrapper_ownership.md`
 - Tutorial example TODO: `docs/example_roguelike_tutorial_todo.md`
 - Codex implementation guide: `.codex`

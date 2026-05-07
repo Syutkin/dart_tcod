@@ -167,7 +167,7 @@ No immediate Phase 4 tasks remain before the first functional wrapper slice.
 
 ### Later
 
-- [ ] P4-10 Document wrapper ownership rules for future public API types.
+- [x] P4-10 Document wrapper ownership rules for future public API types.
 
 ### Exit Criteria
 

@@ -1,3 +1,5 @@
+import '../../wrapper/src/color_native_calls.dart';
+
 /// Immutable RGB color value used by the first public draw API.
 final class TcodColor {
   /// Create an RGB color value from 8-bit [r], [g], and [b] channels.
@@ -14,6 +16,24 @@ final class TcodColor {
 
   /// Create an RGB color from a packed `0xRRGGBB` integer.
   factory TcodColor.fromHex(int value) => _tcodColorFromHex(value);
+
+  /// Create an RGB color from HSV components.
+  factory TcodColor.fromHsv({
+    required double hue,
+    required double saturation,
+    required double value,
+  }) {
+    _requireFinite(hue, 'hue');
+    _requireFinite(saturation, 'saturation');
+    _requireFinite(value, 'value');
+    return TcodColor.fromHex(
+      _colorNativeCalls().fromHsv(
+        hue: hue,
+        saturation: saturation,
+        value: value,
+      ),
+    );
+  }
 
   // libtcod color palette values from libtcod_int.h.
   static const black = TcodColor(r: 0, g: 0, b: 0);
@@ -225,6 +245,138 @@ final class TcodColor {
   /// Return this color as a packed `0xRRGGBB` integer.
   int get hexValue => tcodColorToHex(this);
 
+  /// Return this color's HSV components.
+  ({double hue, double saturation, double value}) get hsvValues {
+    return _colorNativeCalls().hsvValues(hexValue);
+  }
+
+  /// Return this color's hue in degrees.
+  double get hue => _colorNativeCalls().hue(hexValue);
+
+  /// Return this color's saturation.
+  double get saturation => _colorNativeCalls().saturation(hexValue);
+
+  /// Return this color's value.
+  double get value => _colorNativeCalls().value(hexValue);
+
+  /// Return the saturated addition of this color and [other].
+  TcodColor add(TcodColor other) {
+    requireValidTcodColor(other, 'other');
+    return TcodColor.fromHex(_colorNativeCalls().add(hexValue, other.hexValue));
+  }
+
+  /// Return the saturated subtraction of [other] from this color.
+  TcodColor subtract(TcodColor other) {
+    requireValidTcodColor(other, 'other');
+    return TcodColor.fromHex(
+      _colorNativeCalls().subtract(hexValue, other.hexValue),
+    );
+  }
+
+  /// Return this color multiplied channel-wise by [other].
+  TcodColor multiply(TcodColor other) {
+    requireValidTcodColor(other, 'other');
+    return TcodColor.fromHex(
+      _colorNativeCalls().multiply(hexValue, other.hexValue),
+    );
+  }
+
+  /// Return this color multiplied by scalar [value].
+  TcodColor multiplyScalar(double value) {
+    _requireFinite(value, 'value');
+    return TcodColor.fromHex(
+      _colorNativeCalls().multiplyScalar(hexValue, value),
+    );
+  }
+
+  /// Return a linear interpolation from this color to [other].
+  TcodColor lerp(TcodColor other, double coefficient) {
+    requireValidTcodColor(other, 'other');
+    _requireFinite(coefficient, 'coefficient');
+    if (coefficient < 0 || coefficient > 1) {
+      throw RangeError.range(coefficient, 0, 1, 'coefficient');
+    }
+    return TcodColor.fromHex(
+      _colorNativeCalls().lerp(hexValue, other.hexValue, coefficient),
+    );
+  }
+
+  /// Return a new color with HSV components replaced.
+  TcodColor setHsv({
+    required double hue,
+    required double saturation,
+    required double value,
+  }) {
+    _requireFinite(hue, 'hue');
+    _requireFinite(saturation, 'saturation');
+    _requireFinite(value, 'value');
+    return TcodColor.fromHex(
+      _colorNativeCalls().setHsv(
+        hexValue,
+        hue: hue,
+        saturation: saturation,
+        value: value,
+      ),
+    );
+  }
+
+  /// Return a new color with its hue replaced.
+  TcodColor setHue(double hue) {
+    _requireFinite(hue, 'hue');
+    return TcodColor.fromHex(_colorNativeCalls().setHue(hexValue, hue));
+  }
+
+  /// Return a new color with its saturation replaced.
+  TcodColor setSaturation(double saturation) {
+    _requireFinite(saturation, 'saturation');
+    return TcodColor.fromHex(
+      _colorNativeCalls().setSaturation(hexValue, saturation),
+    );
+  }
+
+  /// Return a new color with its value replaced.
+  TcodColor setValue(double value) {
+    _requireFinite(value, 'value');
+    return TcodColor.fromHex(_colorNativeCalls().setValue(hexValue, value));
+  }
+
+  /// Return a new color with hue shifted by [shift] degrees.
+  TcodColor shiftHue(double shift) {
+    _requireFinite(shift, 'shift');
+    return TcodColor.fromHex(_colorNativeCalls().shiftHue(hexValue, shift));
+  }
+
+  /// Return a new color with saturation and value scaled.
+  TcodColor scaleHsv({
+    required double saturationCoefficient,
+    required double valueCoefficient,
+  }) {
+    _requireFinite(saturationCoefficient, 'saturationCoefficient');
+    _requireFinite(valueCoefficient, 'valueCoefficient');
+    return TcodColor.fromHex(
+      _colorNativeCalls().scaleHsv(
+        hexValue,
+        saturationCoefficient: saturationCoefficient,
+        valueCoefficient: valueCoefficient,
+      ),
+    );
+  }
+
+  /// Generate an interpolated gradient from keyed [colors] and [indexes].
+  static List<TcodColor> generateMap({
+    required List<TcodColor> colors,
+    required List<int> indexes,
+  }) {
+    _requireValidColorMapInputs(colors: colors, indexes: indexes);
+    final hexColors = <int>[
+      for (final color in colors) tcodColorToHex(color, name: 'colors'),
+    ];
+    return _colorNativeCalls()
+        .generateMap(colors: hexColors, indexes: indexes)
+        .map(TcodColor.fromHex)
+        .toList(growable: false);
+  }
+
   @override
   bool operator ==(Object other) {
     return other is TcodColor && other.r == r && other.g == g && other.b == b;
@@ -269,6 +421,22 @@ final class TcodRgbaColor {
   final int b;
   final int a;
 
+  /// Return [source] blended onto this destination color.
+  TcodRgbaColor alphaBlend(TcodRgbaColor source) {
+    requireValidTcodRgbaColor(this, 'destination');
+    requireValidTcodRgbaColor(source, 'source');
+    final blended = _colorNativeCalls().alphaBlend(
+      destination: (r: r, g: g, b: b, a: a),
+      source: (r: source.r, g: source.g, b: source.b, a: source.a),
+    );
+    return TcodRgbaColor._unchecked(
+      r: blended.r,
+      g: blended.g,
+      b: blended.b,
+      a: blended.a,
+    );
+  }
+
   @override
   bool operator ==(Object other) {
     return other is TcodRgbaColor &&
@@ -288,6 +456,11 @@ final class TcodRgbaColor {
 const int _minChannel = 0;
 const int _maxChannel = 255;
 const int _maxHexColor = 0xFFFFFF;
+
+TcodColorNativeCalls Function() _colorNativeCallsFactory =
+    TcodColorNativeCalls.forDefaultRuntime;
+
+TcodColorNativeCalls _colorNativeCalls() => _colorNativeCallsFactory();
 
 TcodColor _tcodColorFromHex(int value) {
   if (value < 0 || value > _maxHexColor) {
@@ -344,4 +517,50 @@ void _requireValidChannel(int value, String name) {
   if (value < _minChannel || value > _maxChannel) {
     throw RangeError.range(value, _minChannel, _maxChannel, name);
   }
+}
+
+void _requireFinite(double value, String name) {
+  if (!value.isFinite) {
+    throw ArgumentError.value(value, name, 'must be finite');
+  }
+}
+
+void _requireValidColorMapInputs({
+  required List<TcodColor> colors,
+  required List<int> indexes,
+}) {
+  if (colors.length < 2) {
+    throw RangeError.range(colors.length, 2, null, 'colors.length');
+  }
+  if (colors.length != indexes.length) {
+    throw ArgumentError.value(
+      indexes.length,
+      'indexes.length',
+      'must match colors.length',
+    );
+  }
+  if (indexes.first != 0) {
+    throw RangeError.range(indexes.first, 0, 0, 'indexes.first');
+  }
+  var previous = indexes.first;
+  for (var i = 1; i < indexes.length; i++) {
+    final index = indexes[i];
+    if (index <= previous) {
+      throw RangeError.range(index, previous + 1, null, 'indexes[$i]');
+    }
+    previous = index;
+  }
+  for (var i = 0; i < colors.length; i++) {
+    requireValidTcodColor(colors[i], 'colors[$i]');
+  }
+}
+
+void debugSetTcodColorNativeCallsFactoryForTest(
+  TcodColorNativeCalls Function() factory,
+) {
+  _colorNativeCallsFactory = factory;
+}
+
+void debugResetTcodColorNativeCallsFactoryForTest() {
+  _colorNativeCallsFactory = TcodColorNativeCalls.forDefaultRuntime;
 }

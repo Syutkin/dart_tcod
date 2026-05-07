@@ -44,24 +44,24 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodColor.hexValue` -> Dart packed `0xRRGGBB` conversion
 - [x] `TcodRgbaColor(...)` -> Dart RGBA value type
 - [x] `TcodRgbaColor.fromColor(...)` -> Dart RGB-to-RGBA conversion
-- [ ] `TcodColor.fromHsv(...)` -> `TCOD_color_HSV`
-- [ ] `TcodColor.add(...)` -> `TCOD_color_add`
-- [ ] `TcodColor.subtract(...)` -> `TCOD_color_subtract`
-- [ ] `TcodColor.multiply(...)` -> `TCOD_color_multiply`
-- [ ] `TcodColor.multiplyScalar(...)` -> `TCOD_color_multiply_scalar`
-- [ ] `TcodColor.lerp(...)` -> `TCOD_color_lerp`
-- [ ] `TcodColor.alphaBlend(...)` -> `TCOD_color_alpha_blend`
-- [ ] `TcodColor.hsvValues(...)` -> `TCOD_color_get_HSV`
-- [ ] `TcodColor.setHsv(...)` -> `TCOD_color_set_HSV`
-- [ ] `TcodColor.hue` -> `TCOD_color_get_hue`
-- [ ] `TcodColor.setHue(...)` -> `TCOD_color_set_hue`
-- [ ] `TcodColor.saturation` -> `TCOD_color_get_saturation`
-- [ ] `TcodColor.setSaturation(...)` -> `TCOD_color_set_saturation`
-- [ ] `TcodColor.value` -> `TCOD_color_get_value`
-- [ ] `TcodColor.setValue(...)` -> `TCOD_color_set_value`
-- [ ] `TcodColor.shiftHue(...)` -> `TCOD_color_shift_hue`
-- [ ] `TcodColor.scaleHsv(...)` -> `TCOD_color_scale_HSV`
-- [ ] `TcodColor.generateMap(...)` -> `TCOD_color_gen_map`
+- [x] `TcodColor.fromHsv(...)` -> `TCOD_color_HSV`
+- [x] `TcodColor.add(...)` -> `TCOD_color_add`
+- [x] `TcodColor.subtract(...)` -> `TCOD_color_subtract`
+- [x] `TcodColor.multiply(...)` -> `TCOD_color_multiply`
+- [x] `TcodColor.multiplyScalar(...)` -> `TCOD_color_multiply_scalar`
+- [x] `TcodColor.lerp(...)` -> `TCOD_color_lerp`
+- [x] `TcodRgbaColor.alphaBlend(...)` -> `TCOD_color_alpha_blend`
+- [x] `TcodColor.hsvValues(...)` -> `TCOD_color_get_HSV`
+- [x] `TcodColor.setHsv(...)` -> `TCOD_color_set_HSV`
+- [x] `TcodColor.hue` -> `TCOD_color_get_hue`
+- [x] `TcodColor.setHue(...)` -> `TCOD_color_set_hue`
+- [x] `TcodColor.saturation` -> `TCOD_color_get_saturation`
+- [x] `TcodColor.setSaturation(...)` -> `TCOD_color_set_saturation`
+- [x] `TcodColor.value` -> `TCOD_color_get_value`
+- [x] `TcodColor.setValue(...)` -> `TCOD_color_set_value`
+- [x] `TcodColor.shiftHue(...)` -> `TCOD_color_shift_hue`
+- [x] `TcodColor.scaleHsv(...)` -> `TCOD_color_scale_HSV`
+- [x] `TcodColor.generateMap(...)` -> `TCOD_color_gen_map`
 
 ## Context / Events / Renderer
 

@@ -248,6 +248,43 @@ the safe public wrapper layer because upstream documents them as internal or
 raw rendering details. `TCOD_tileset_load_truetype_` mutates the global default
 tileset, so the public owned wrapper uses `TCOD_load_truetype_font_` instead.
 
+## Phase 5 Color Safe-Core Expansion
+
+The color expansion owns the safe public `TCOD_color_*` value APIs while keeping
+both Dart color types immutable and pointer-free.
+
+### Additional Owned Symbols
+
+- `TCOD_color_HSV`
+- `TCOD_color_add`
+- `TCOD_color_subtract`
+- `TCOD_color_multiply`
+- `TCOD_color_multiply_scalar`
+- `TCOD_color_lerp`
+- `TCOD_color_get_HSV`
+- `TCOD_color_set_HSV`
+- `TCOD_color_get_hue`
+- `TCOD_color_set_hue`
+- `TCOD_color_get_saturation`
+- `TCOD_color_set_saturation`
+- `TCOD_color_get_value`
+- `TCOD_color_set_value`
+- `TCOD_color_shift_hue`
+- `TCOD_color_scale_HSV`
+- `TCOD_color_gen_map`
+- `TCOD_color_alpha_blend`
+
+### Safe Dart Surface
+
+- `TcodColor` remains the RGB value type for `TCOD_color_t` and
+  `TCOD_ColorRGB`.
+- Native pointer-mutating HSV helpers are exposed as non-mutating Dart methods
+  that return new `TcodColor` values.
+- `TcodRgbaColor.alphaBlend` owns `TCOD_color_alpha_blend`, because the native
+  function operates on `TCOD_ColorRGBA`, not `TCOD_color_t`.
+- `TcodColor.generateMap` returns only the initialized gradient range from
+  index `0` through the final key index.
+
 ## P5-03: Minimal Console Inventory
 
 `P5-03` is an inventory-only step for the first console slice:

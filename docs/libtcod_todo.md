@@ -160,14 +160,13 @@ users should still call `dispose()` for deterministic native cleanup.
 - [x] P4-07 Add unit tests for disposal, double-dispose, and use-after-dispose rules.
 - [x] P4-08 Add `Finalizer` fallback strategy only after explicit disposal rules are covered by tests.
 - [x] P4-09 Introduce small immutable value types such as `TcodColor`.
+- [x] P4-10 Document wrapper ownership rules for future public API types.
 
 ### Next
 
 No immediate Phase 4 tasks remain before the first functional wrapper slice.
 
 ### Later
-
-- [x] P4-10 Document wrapper ownership rules for future public API types.
 
 ### Exit Criteria
 
@@ -194,12 +193,12 @@ place, and the first public context configuration type now exists.
 - [x] P5-15 Update the example to render real content instead of only loading the library.
 - [x] P5-13 Add parameter validation tests for the first wrapper methods.
 - [x] P5-14 Add guarded integration smoke tests for creating and disposing context, console, and tileset.
+- [x] P5-16 Add documentation for the first public rendering slice.
 
 ### Next
 
 ### Later
 
-- [ ] P5-16 Add documentation for the first public rendering slice.
 - [ ] P5-17 Review whether any essential enums or structs need to be promoted into safe value types.
 
 ### Exit Criteria

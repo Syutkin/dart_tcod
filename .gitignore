@@ -11,3 +11,7 @@ coverage/
 
 # Tutorial save files
 *.sav
+
+# LLM features
+.agents/
+skills-lock.json

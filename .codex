@@ -9,7 +9,12 @@ Before implementing any feature, read these sources in this order:
 1. `docs/libtcod_roadmap.md`
 2. `docs/libtcod_todo.md`
 3. This `.codex` file
-4. Official upstream documentation:
+4. Local upstream sources:
+   - `libtcod/src/`
+   - `libtcod/src/libtcod.h`
+   - `libtcod/src/libtcod/libtcod.h`
+   - `libtcod/src/libtcod/`
+5. External documentation, only when local sources are insufficient or ambiguous:
    - `libtcod` repository: <https://github.com/libtcod/libtcod>
    - `libtcod` docs: <https://libtcod.readthedocs.io/en/latest/>
    - `libtcod` context API: <https://libtcod.readthedocs.io/en/stable/api/context.html>
@@ -22,9 +27,11 @@ Before implementing any feature, read these sources in this order:
 
 If the roadmap and implementation diverge, preserve the roadmap order unless the user explicitly changes it.
 
-Use `docs/libtcod_roadmap.md` as the strategic source of truth and `docs/libtcod_todo.md` as the execution tracker. If milestone scope changes, update the roadmap first and the TODO second.
+Use `docs/libtcod_roadmap.md` as the strategic source of truth and `docs/libtcod_todo.md` as the execution tracker.
 
 The repository-root `libtcod/` directory is a pinned git submodule. Treat its checked-out commit as intentional project state, and do not retarget or update that submodule unless the user explicitly asks for it.
+
+Do not make network access part of normal implementation work. Prefer the local `libtcod/` checkout and checked-in project docs. Use online documentation only when local sources are insufficient or ambiguous.
 
 ## Required Workflow
 
@@ -41,12 +48,8 @@ The repository-root `libtcod/` directory is a pinned git submodule. Treat its ch
 
 ## Commit Message Rules
 
-- Always use a lowercase type prefix in commit messages.
-- Preferred prefixes include: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
-- Do not suggest or create commit messages without one of these prefixes.
-- Choose the prefix by the primary purpose of the staged change set, not by incidental edits.
-- If the change set primarily affects the tutorial example under `example/`,
-  use the `example:` prefix instead of the standard type prefixes.
+- Commit messages must use lowercase prefixes: `feat:`, `fix:`, `docs:`, `test:`, `refactor:`, `chore:`.
+- Use `example:` for changes primarily affecting `example/`.
 
 ## Public API Rules
 
@@ -111,7 +114,7 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 ## FFI Generation Rules
 
 - Use `ffigen` to generate raw bindings from controlled C headers only.
-- Pin the input headers to the selected supported `libtcod` 2.2.x surface.
+- Treat the pinned `libtcod/` submodule as the selected supported `libtcod` 2.2.x surface.
 - Read headers from the local upstream `libtcod/` checkout, not from system includes.
 - The `libtcod/` checkout is expected to come from the repository submodule, not from an ad hoc local clone.
 - Default header roots:
@@ -122,6 +125,7 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 - Generate only the subset required by the current milestone.
 - Keep generation reproducible through checked-in config or script under `tool/`.
 - Do not manually edit generated output except where generation tooling explicitly expects it.
+- Generated bindings are implementation details and must not define the public Dart API shape.
 
 ## Native Asset Rules
 
@@ -133,14 +137,17 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 - Treat the extracted upstream release packages under `tcod/` as the source of truth for bundled runtime binaries.
 - Treat the pinned `libtcod/` submodule as the source of truth for headers and local documentation inputs.
 - Resolve bundled runtime libraries directly from the extracted package directories under `tcod/`, not from a normalized repacked vendor tree.
+- Do not replace, normalize, or regenerate the extracted packages under `tcod/` unless the user explicitly asks for it.
 
 ## Testing Rules
 
 - Add unit tests for all loader logic, lifecycle rules, and argument validation.
 - Add branch coverage for Linux, macOS, and Windows loader behavior.
 - Add native-enabled integration tests only for features already implemented.
-- Guard integration tests when the native library or runtime environment is unavailable.
+- Guard native-enabled integration tests when the native library, graphics backend, or runtime environment is unavailable.
 - Do not skip tests silently; document why a test is guarded or deferred.
+- Do not require a graphical display for normal unit tests.
+- Run `dart format`, `dart analyze`, and relevant tests before considering a slice complete.
 - Organize tests to mirror the main package structure under `lib/src/`.
 - Place subsystem tests in matching directories under `test/` rather than keeping unrelated test files flat at the root.
 - Rename test files to match the primary source type or module they cover when practical.
@@ -151,6 +158,7 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 - Roadmap updates are required when milestone scope changes.
 - TODO updates are required when implementation status changes.
 - Examples must compile against the public API and demonstrate real supported behavior.
+- Do not update examples to use APIs that are not implemented yet.
 - Avoid stale “planned” language inside API docs for already shipped features.
 - Newly implemented public wrapper API members that map to an upstream `libtcod`
   method, type, enum, list, or other documented concept must include a Dart
@@ -183,6 +191,7 @@ Stop and ask the user before proceeding if:
 - desktop parity would be broken by a platform-specific change
 - a requested feature depends on deferred roadmap work and would skip prerequisites
 - repository state contains conflicting user edits in the same files or subsystem
+- a requested wrapper appears to require deprecated upstream API
 
 ## Preferred Next Steps
 

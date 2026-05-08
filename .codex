@@ -10,15 +10,11 @@ Before implementing any feature, read these sources in this order:
 2. `docs/libtcod_todo.md`
 3. This `.codex` file
 4. Local upstream sources:
-   - `libtcod/src/`
    - `libtcod/src/libtcod.h`
    - `libtcod/src/libtcod/libtcod.h`
    - `libtcod/src/libtcod/`
 5. External documentation, only when local sources are insufficient or ambiguous:
-   - `libtcod` repository: <https://github.com/libtcod/libtcod>
    - `libtcod` docs: <https://libtcod.readthedocs.io/en/latest/>
-   - `libtcod` context API: <https://libtcod.readthedocs.io/en/stable/api/context.html>
-   - `libtcod` console API: <https://libtcod.readthedocs.io/en/latest/core/console.html>
    - Dart hooks/native assets: <https://dart.dev/tools/hooks>
    - Dart `@Native` asset binding: <https://api.dart.dev/dart-ffi/Native-class.html>
    - Dart C interop guide: <https://dart.dev/interop/c-interop>
@@ -31,7 +27,11 @@ Use `docs/libtcod_roadmap.md` as the strategic source of truth and `docs/libtcod
 
 The repository-root `libtcod/` directory is a pinned git submodule. Treat its checked-out commit as intentional project state, and do not retarget or update that submodule unless the user explicitly asks for it.
 
-Do not make network access part of normal implementation work. Prefer the local `libtcod/` checkout and checked-in project docs. Use online documentation only when local sources are insufficient or ambiguous.
+When reading local upstream sources, start from the umbrella headers and then open only the specific headers needed for the current milestone.
+
+Do not scan the entire `libtcod/` submodule by default. Avoid unrelated upstream directories, examples, tests, build files, packaging files, generated files, and deprecated code unless they are needed to resolve an ambiguity.
+
+Do not make network access part of normal implementation work. Prefer local headers and checked-in project docs. Use online documentation only when local sources are insufficient or ambiguous.
 
 ## Required Workflow
 

@@ -46,7 +46,7 @@ No later Phase 0 tasks.
 
 ## Phase 1: Desktop Runtime Loader
 
-Status: partially complete. The desktop-aware loader exists and now supports implicit wrapper-driven loading, but diagnostics and edge-case behavior still need polishing as native usage expands.
+Status: completed.
 
 ### Completed
 
@@ -67,14 +67,15 @@ Status: partially complete. The desktop-aware loader exists and now supports imp
 - [x] P1-15 Support implicit wrapper-driven runtime loading and current-working-directory fallback.
 - [x] P1-16 Tighten failure diagnostics so bundled-path and system-fallback attempts remain easy to distinguish after raw symbol lookups begin.
 - [x] P1-17 Add tests for transitive native dependency failure messaging where practical.
+- [x] P1-18 Add loader smoke coverage against real vendored binaries in guarded native-enabled tests.
 
 ### Next
 
-No immediate Phase 1 tasks remain before native smoke coverage.
+No open Phase 1 tasks.
 
 ### Later
 
-- [ ] P1-18 Add loader smoke coverage against real vendored binaries in guarded native-enabled tests.
+No later Phase 1 tasks.
 
 ### Exit Criteria
 

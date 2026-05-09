@@ -99,5 +99,3 @@ completion status, update the tracking docs in the same change set:
 - Execution TODO: `docs/libtcod_todo.md`
 - First rendering slice: `docs/rendering.md`
 - Wrapper ownership rules: `docs/wrapper_ownership.md`
-- Tutorial example TODO: `docs/example_roguelike_tutorial_todo.md`
-- Codex implementation guide: `.codex`

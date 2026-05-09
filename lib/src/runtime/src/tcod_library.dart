@@ -54,6 +54,10 @@ bindings.TcodBindings tcodBindingsForLibrary(TcodLibrary library) {
   return library._bindings;
 }
 
+String debugTcodLibrarySourceDescriptionForTest(TcodLibrary library) {
+  return library._sourceDescription;
+}
+
 TcodLibrary? _defaultLibrary;
 bindings.TcodBindings? _defaultBindings;
 TcodLibrary Function() _defaultLibraryLoader = _loadSystemDefaultLibrary;

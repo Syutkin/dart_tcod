@@ -37,8 +37,8 @@ void main() {
         final library = internal_runtime.loadDefaultTcodLibrary();
 
         expect(
-          library,
-          isA<internal_runtime.TcodLibrary>(),
+          internal_runtime.debugTcodLibrarySourceDescriptionForTest(library),
+          'bundled asset: ${environment.host.packagedLibraryPath}',
           reason: environment.host.packagedLibraryPath,
         );
       });

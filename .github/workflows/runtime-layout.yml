@@ -111,6 +111,9 @@ jobs:
       - name: Run native smoke tests
         if: runner.os != 'Windows'
         run: dart run tool/run_smoke_tests.dart
+        env:
+          SDL_AUDIODRIVER: dummy
+          SDL_VIDEODRIVER: dummy
 
       - name: Run native smoke tests
         if: runner.os == 'Windows'

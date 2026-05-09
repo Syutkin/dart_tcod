@@ -15,7 +15,7 @@ This checklist is the execution tracker derived from `docs/libtcod_roadmap.md`.
 
 ## Phase 0: Project Foundation
 
-Status: in progress. Foundation structure is in place, but the execution tracker and maintenance habits are still being tightened.
+Status: completed.
 
 ### Completed
 
@@ -27,15 +27,16 @@ Status: in progress. Foundation structure is in place, but the execution tracker
 - [x] P0-06 Replace placeholder example and test intent with package smoke coverage.
 - [x] P0-07 Add a detailed execution TODO derived from the roadmap.
 - [x] P0-08 Keep roadmap and TODO cross-referenced and in sync after each implementation slice.
+- [x] P0-09 Add a short contributor-facing note describing how roadmap/TODO updates should be done in practice.
+- [x] P0-10 Review file and namespace conventions once the first safe wrapper slice lands.
 
 ### Next
 
-No immediate Phase 0 tasks remain before contributor maintenance notes.
+No open Phase 0 tasks.
 
 ### Later
 
-- [ ] P0-09 Add a short contributor-facing note describing how roadmap/TODO updates should be done in practice.
-- [ ] P0-10 Review file and namespace conventions once the first safe wrapper slice lands.
+No later Phase 0 tasks.
 
 ### Exit Criteria
 

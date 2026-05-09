@@ -67,9 +67,36 @@ or after an existing clone:
 git submodule update --init --recursive
 ```
 
+## File and Namespace Conventions
+
+- `lib/dart_tcod.dart` is the public package entrypoint and should export only
+  safe Dart APIs.
+- `lib/src/<domain>/<domain>.dart` files are internal domain barrels used to
+  group safe wrapper APIs before they are selectively re-exported publicly.
+- `lib/src/<domain>/src/` contains implementation files for that domain.
+- `lib/src/wrapper/` contains shared internal wrapper infrastructure and
+  native-call helper layers.
+- `lib/src/bindings/tcod.g.dart` is generated raw FFI and must stay internal.
+- Tests should mirror the package structure with focused directories under
+  `test/`, such as `test/context/`, `test/console/`, and `test/wrapper/`.
+
+## Roadmap and TODO Updates
+
+When an implementation slice changes scope, phase ordering, public behavior, or
+completion status, update the tracking docs in the same change set:
+
+- Update `docs/libtcod_roadmap.md` first when phase scope, architecture,
+  dependencies, or done criteria change.
+- Update `docs/libtcod_todo.md` for task checkoffs, next/later ordering, and
+  phase status text.
+- Keep phase headings and numbers identical between the roadmap and TODO.
+- Do not check off a TODO item until its code, docs, and relevant tests or
+  manual verification are complete.
+
 ## Project Docs
 
 - Roadmap: `docs/libtcod_roadmap.md`
+- Execution TODO: `docs/libtcod_todo.md`
 - First rendering slice: `docs/rendering.md`
 - Wrapper ownership rules: `docs/wrapper_ownership.md`
 - Tutorial example TODO: `docs/example_roguelike_tutorial_todo.md`

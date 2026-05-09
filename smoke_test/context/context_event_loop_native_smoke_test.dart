@@ -54,7 +54,9 @@ void main() {
             .asFunction<_SdlGetWindowId>();
 
         internal_runtime.debugSetDefaultTcodLibraryLoaderForTest(
-          () => internal_runtime.createTcodLibraryForTest(dynamicLibrary),
+          () => internal_runtime.TcodLibrary.load(
+            libraryPath: environment.host.packagedLibraryPath,
+          ),
         );
         internal_event_queue.debugSetContextEventLogCallbackForTest((_) {});
 

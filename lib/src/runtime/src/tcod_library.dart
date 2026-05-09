@@ -1,4 +1,5 @@
 import 'dart:ffi';
+import 'dart:io';
 
 import '../../bindings/tcod.g.dart' as bindings;
 import 'runtime_loader.dart';
@@ -8,12 +9,15 @@ import 'tcod_exception.dart';
 final class TcodLibrary {
   TcodLibrary._(
     this._library, {
+    List<DynamicLibrary> symbolFallbackLibraries = const <DynamicLibrary>[],
     required String source,
     required String sourceDescription,
-  }) : _source = source,
+  }) : _symbolFallbackLibraries = symbolFallbackLibraries,
+       _source = source,
        _sourceDescription = sourceDescription;
 
   final DynamicLibrary _library;
+  final List<DynamicLibrary> _symbolFallbackLibraries;
   final String _source;
   final String _sourceDescription;
   late final bindings.TcodBindings _bindings = bindings.TcodBindings.fromLookup(
@@ -26,22 +30,34 @@ final class TcodLibrary {
     final result = loader.loadWithDiagnostics(libraryPath: libraryPath);
     return TcodLibrary._(
       result.library,
+      symbolFallbackLibraries: _windowsSymbolFallbackLibraries(result.source),
       source: result.source,
       sourceDescription: result.sourceDescription,
     );
   }
 
   Pointer<T> _lookupSymbol<T extends NativeType>(String symbolName) {
+    Object? lastError;
     try {
       return _library.lookup<T>(symbolName);
     } on Object catch (error) {
-      throw TcodLoadException(
-        'Failed to resolve native libtcod symbol "$symbolName" from $_sourceDescription.',
-        attemptedSources: <String>[_source],
-        attemptedSourceDescriptions: <String>[_sourceDescription],
-        cause: error,
-      );
+      lastError = error;
     }
+
+    for (final library in _symbolFallbackLibraries) {
+      try {
+        return library.lookup<T>(symbolName);
+      } on Object catch (error) {
+        lastError = error;
+      }
+    }
+
+    throw TcodLoadException(
+      'Failed to resolve native libtcod symbol "$symbolName" from $_sourceDescription.',
+      attemptedSources: <String>[_source],
+      attemptedSourceDescriptions: <String>[_sourceDescription],
+      cause: lastError,
+    );
   }
 
   @override
@@ -78,9 +94,13 @@ bindings.TcodBindings tcodDefaultBindings() {
   return _defaultBindings ??= tcodBindingsForLibrary(loadDefaultTcodLibrary());
 }
 
-TcodLibrary createTcodLibraryForTest(DynamicLibrary library) {
+TcodLibrary createTcodLibraryForTest(
+  DynamicLibrary library, {
+  List<DynamicLibrary> symbolFallbackLibraries = const <DynamicLibrary>[],
+}) {
   return TcodLibrary._(
     library,
+    symbolFallbackLibraries: symbolFallbackLibraries,
     source: 'test library',
     sourceDescription: 'test library',
   );
@@ -111,3 +131,17 @@ void debugResetDefaultTcodRuntimeForTest() {
 }
 
 TcodLibrary _loadSystemDefaultLibrary() => TcodLibrary.load();
+
+List<DynamicLibrary> _windowsSymbolFallbackLibraries(String librarySource) {
+  if (!Platform.isWindows) {
+    return const <DynamicLibrary>[];
+  }
+
+  final sourceFile = File(librarySource);
+  final sdlLibrary = File.fromUri(sourceFile.parent.uri.resolve('SDL3.dll'));
+  if (!sdlLibrary.existsSync()) {
+    return const <DynamicLibrary>[];
+  }
+
+  return <DynamicLibrary>[DynamicLibrary.open(sdlLibrary.path)];
+}

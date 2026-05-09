@@ -2,10 +2,16 @@
 
 This checklist is the execution tracker derived from `docs/libtcod_roadmap.md`.
 
-- Roadmap: strategic source of truth for scope and ordering.
-- TODO: operational tracker for small, checkable implementation steps.
-- Rule: when scope changes, update the roadmap first, then this file.
-- Rule: when a task is finished, check it off in this file in the same change set.
+- Roadmap: `docs/libtcod_roadmap.md` is the strategic source of truth for
+  phase scope, architecture, dependencies, and done criteria.
+- TODO: this file is the operational tracker for task status, next/later
+  ordering, and completed implementation slices.
+- Rule: roadmap phase headings and numbers must match TODO phase headings and
+  numbers.
+- Rule: when scope or status changes, update the roadmap first, then this file
+  in the same change set.
+- Rule: when a task is finished, check it off here and update affected status
+  text in the same change set as the implementation slice.
 
 ## Phase 0: Project Foundation
 
@@ -19,11 +25,12 @@ Status: in progress. Foundation structure is in place, but the execution tracker
 - [x] P0-04 Add repository-local Codex instructions in `.codex`.
 - [x] P0-05 Reserve `tool/` for generation and maintenance scripts.
 - [x] P0-06 Replace placeholder example and test intent with package smoke coverage.
+- [x] P0-07 Add a detailed execution TODO derived from the roadmap.
+- [x] P0-08 Keep roadmap and TODO cross-referenced and in sync after each implementation slice.
 
 ### Next
 
-- [x] P0-07 Add a detailed execution TODO derived from the roadmap.
-- [ ] P0-08 Keep roadmap and TODO cross-referenced and in sync after each implementation slice.
+No immediate Phase 0 tasks remain before contributor maintenance notes.
 
 ### Later
 

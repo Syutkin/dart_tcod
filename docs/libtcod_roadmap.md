@@ -8,6 +8,13 @@ The roadmap is intentionally phased. Each phase is small enough to implement, re
 
 Day-to-day execution tracking lives in `docs/libtcod_todo.md`. Keep the TODO aligned with this roadmap, but keep this file focused on phase scope and architecture.
 
+## Roadmap/TODO Sync
+
+- This roadmap owns phase scope, architecture, dependencies, and done criteria.
+- `docs/libtcod_todo.md` owns task status, next/later ordering, and completed implementation slices.
+- Every implementation slice must update both files when scope or status changes.
+- Phase headings and numbers must stay consistent between both files.
+
 Primary initial target:
 
 - Dart Native desktop on Linux, macOS, and Windows.
@@ -48,8 +55,11 @@ Phase 0  Project foundation
             -> Phase 8  RNG
             -> Phase 9  Map / FOV
             -> Phase 10 Pathfinding
-            -> Phase 11 BSP / Noise / Heightmap / Image
-          -> Phase 12 Examples, CI, packaging, release management
+            -> Phase 11 Image
+            -> Phase 12 BSP
+            -> Phase 13 Noise
+            -> Phase 14 Heightmap
+          -> Phase 15 Examples, CI, packaging, release management
 ```
 
 ## Not In Early Milestones
@@ -527,7 +537,118 @@ Add the Image subsystem as the first Phase 11 slice while keeping BSP, Noise, an
 - `TcodImage` is released with its own tests, docs, smoke coverage, and wrapper conventions.
 - BSP, Noise, and Heightmap remain deferred until their own subsystem-specific phases.
 
-## Phase 12: Examples, CI, Packaging, and Release Management
+## Phase 12: BSP
+
+### Goal
+
+Expose BSP partitioning through a focused safe wrapper after the raw subset,
+wrapper shape, and test plan are ready.
+
+### User-visible outcome
+
+- Consumers can create, split, and traverse `TcodBsp` values without touching
+  raw pointers.
+
+### Raw/native work
+
+- Bind the selected BSP allocation, split, traversal, and destruction calls.
+- Keep the raw BSP surface internal.
+
+### Safe Dart API
+
+- Add `TcodBsp` with owned native lifecycle and disposal safety.
+- Keep traversal APIs narrow and Dart-friendly.
+
+### Test strategy
+
+- Unit tests for construction, splitting, traversal, and disposal.
+- Guarded native smoke coverage for representative BSP workflows.
+
+### Risks
+
+- Native traversal callbacks can complicate safe Dart interop if exposed too
+  broadly.
+
+### Done criteria
+
+- `TcodBsp` is available without exposing raw pointers.
+- BSP behavior has focused wrapper tests and guarded native coverage.
+
+## Phase 13: Noise
+
+### Goal
+
+Expose procedural noise generation through an owned wrapper with deterministic
+coverage where upstream behavior supports it.
+
+### User-visible outcome
+
+- Consumers can construct and sample `TcodNoise` values from Dart.
+
+### Raw/native work
+
+- Bind the selected noise creation, sampling, and destruction calls.
+- Keep implementation details and raw pointers internal.
+
+### Safe Dart API
+
+- Add `TcodNoise` with owned native lifecycle and disposal safety.
+- Keep sampling methods typed and close to `libtcod` semantics.
+
+### Test strategy
+
+- Unit tests for construction, sampling, and disposal.
+- Guarded deterministic native smoke coverage for representative noise
+  workflows.
+
+### Risks
+
+- Native noise configuration can grow a broad API surface if every variant is
+  exposed at once.
+
+### Done criteria
+
+- `TcodNoise` is available without exposing raw pointers.
+- Noise behavior has focused wrapper tests and guarded native coverage.
+
+## Phase 14: Heightmap
+
+### Goal
+
+Expose heightmap generation and transformation through a focused safe wrapper.
+
+### User-visible outcome
+
+- Consumers can create, mutate, transform, and query `TcodHeightmap` values
+  from Dart.
+
+### Raw/native work
+
+- Bind the selected heightmap construction, cell access, transform, and
+  destruction calls.
+- Keep raw heightmap operations internal.
+
+### Safe Dart API
+
+- Add `TcodHeightmap` with owned native lifecycle and disposal safety.
+- Provide focused cell access and transform methods.
+
+### Test strategy
+
+- Unit tests for construction, cell access, transforms, and disposal.
+- Guarded native smoke coverage for representative heightmap workflows.
+
+### Risks
+
+- Heightmap APIs include many operations; first slices should avoid exposing
+  broad convenience surfaces.
+
+### Done criteria
+
+- `TcodHeightmap` is available without exposing raw pointers.
+- Heightmap behavior has focused wrapper tests and guarded native coverage.
+
+## Phase 15: Examples, CI, Packaging, and Release Management
 
 ### Goal
 
@@ -568,6 +689,8 @@ Every implementation milestone must:
 
 - keep changes bounded to a single coherent slice
 - update docs when public behavior changes
+- keep `docs/libtcod_roadmap.md` and `docs/libtcod_todo.md` synchronized when
+  scope or status changes
 - add or adjust tests before the milestone is considered complete
 - avoid exporting raw bindings publicly unless the roadmap explicitly calls for it
 - preserve terminology and lifecycle rules from earlier phases

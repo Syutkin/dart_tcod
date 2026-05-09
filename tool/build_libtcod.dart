@@ -450,6 +450,10 @@ Future<bool> _check({
 
 Map<String, String> _buildEnvironment() {
   final environment = Map<String, String>.of(Platform.environment);
+  if (Platform.isWindows) {
+    return environment;
+  }
+
   const flag = '-Wno-error=override-init';
   final cflags = environment['CFLAGS'];
   if (cflags == null || cflags.trim().isEmpty) {

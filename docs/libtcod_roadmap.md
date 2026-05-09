@@ -179,6 +179,7 @@ Introduce the packaging foundation for bundled desktop binaries via Dart hooks/n
 - Desktop packaging direction is encoded in repo structure, package
   dependencies, runtime seams, and CI coverage for the supported desktop
   runtime layout.
+- The expected runtime package refresh procedure under `tcod/` is documented.
 
 ## Phase 3: Generated Raw FFI Layer
 

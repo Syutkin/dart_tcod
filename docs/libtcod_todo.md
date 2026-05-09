@@ -84,7 +84,7 @@ No later Phase 1 tasks.
 
 ## Phase 2: Hooks/Native-Assets Packaging Foundation
 
-Status: partially complete. The repo has hook scaffolding and a documented bundling direction, but the packaging path is not yet validated end to end.
+Status: completed.
 
 ### Completed
 
@@ -100,14 +100,15 @@ Status: partially complete. The repo has hook scaffolding and a documented bundl
 - [x] P2-10 Add a guarded smoke check that a vendored runtime binary can actually be opened through the packaged path.
 - [x] P2-11 Decide how missing vendored targets should be reported in build and release workflows.
 - [x] P2-12 Add CI coverage for bundled runtime layout validation on Linux, macOS, and Windows.
+- [x] P2-13 Document the expected runtime package refresh procedure under `tcod/`.
 
 ### Next
 
-No immediate Phase 4 tasks remain before the first functional wrapper slice.
+No open Phase 2 tasks.
 
 ### Later
 
-- [ ] P2-13 Document the expected runtime package refresh procedure under `tcod/`.
+No later Phase 2 tasks.
 
 ### Exit Criteria
 

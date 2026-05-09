@@ -34,6 +34,7 @@ Future<void> main(List<String> arguments) async {
       options.buildDirectory.path,
       '-G',
       'Ninja',
+      '-DCMAKE_BUILD_TYPE=Release',
       '-DBUILD_SHARED_LIBS=ON',
       '-DLIBTCOD_SAMPLES=OFF',
       '-DLIBTCOD_TESTS=OFF',

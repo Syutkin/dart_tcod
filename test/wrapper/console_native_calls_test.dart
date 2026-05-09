@@ -82,7 +82,7 @@ typedef _ConsoleDrawFrameRgbNative =
       ffi.Pointer<bindings.TCOD_ColorRGB>,
       ffi.Pointer<bindings.TCOD_ColorRGB>,
       ffi.UnsignedInt,
-      ffi.Int,
+      ffi.Bool,
     );
 typedef _ConsoleBlitNative =
     ffi.Void Function(
@@ -1130,7 +1130,7 @@ int _fakeConsoleDrawFrameRgb(
   ffi.Pointer<bindings.TCOD_ColorRGB> foreground,
   ffi.Pointer<bindings.TCOD_ColorRGB> background,
   int flag,
-  int clear,
+  bool clear,
 ) {
   _capturedDrawFrameArgs = (
     x: x,
@@ -1144,7 +1144,7 @@ int _fakeConsoleDrawFrameRgb(
     foreground: _readColor(foreground),
     background: _readColor(background),
     flag: flag,
-    clear: clear != 0,
+    clear: clear,
   );
   if (_nextConsoleErrorMessage case final String message) {
     _setFakeErrorMessage(message);

@@ -54,6 +54,9 @@ jobs:
           restore-keys: |
             ${{ runner.os }}-${{ matrix.triplet }}-vcpkg-
 
+      - name: Prepare vcpkg binary cache
+        run: cmake -E make_directory .dart_tool/vcpkg-binary-cache
+
       - name: Set up Dart
         uses: dart-lang/setup-dart@v1
         with:

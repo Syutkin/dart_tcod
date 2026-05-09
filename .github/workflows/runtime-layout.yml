@@ -126,6 +126,7 @@ jobs:
         run: |
           dumpbin /dependents (Join-Path $env:DART_TCOD_PACKAGE_BIN "libtcod.dll")
           dumpbin /dependents (Join-Path $env:DART_TCOD_PACKAGE_BIN "SDL3.dll")
+          dumpbin /exports (Join-Path $env:DART_TCOD_PACKAGE_BIN "SDL3.dll") | Select-String "SDL_(PushEvent|PeepEvents|PollEvent|WaitEvent|WaitEventTimeout)"
 
       - name: Run unit tests with coverage
         if: runner.os != 'Windows'

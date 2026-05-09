@@ -170,10 +170,15 @@ Introduce the packaging foundation for bundled desktop binaries via Dart hooks/n
 
 - Hook script compiles and does not break `dart test` or `dart run`.
 - Loader unit tests can inject bundled-asset paths independent of real binaries.
+- CI validates bundled-runtime layout on Linux, macOS, and Windows by building
+  the native runtime, generating unit-test coverage, and running native smoke
+  tests against the packaged `tcod/` layout.
 
 ### Done criteria
 
-- Desktop packaging direction is encoded in repo structure, package dependencies, and runtime seams.
+- Desktop packaging direction is encoded in repo structure, package
+  dependencies, runtime seams, and CI coverage for the supported desktop
+  runtime layout.
 
 ## Phase 3: Generated Raw FFI Layer
 

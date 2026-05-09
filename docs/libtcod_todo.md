@@ -99,6 +99,7 @@ Status: partially complete. The repo has hook scaffolding and a documented bundl
 - [x] P2-09 Validate that the hook emits the expected code assets for the current extracted package layout.
 - [x] P2-10 Add a guarded smoke check that a vendored runtime binary can actually be opened through the packaged path.
 - [x] P2-11 Decide how missing vendored targets should be reported in build and release workflows.
+- [x] P2-12 Add CI coverage for bundled runtime layout validation on Linux, macOS, and Windows.
 
 ### Next
 
@@ -106,7 +107,6 @@ No immediate Phase 4 tasks remain before the first functional wrapper slice.
 
 ### Later
 
-- [ ] P2-12 Add CI coverage for bundled runtime layout validation on Linux, macOS, and Windows.
 - [ ] P2-13 Document the expected runtime package refresh procedure under `tcod/`.
 
 ### Exit Criteria

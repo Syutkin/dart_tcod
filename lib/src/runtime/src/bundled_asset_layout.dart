@@ -1,10 +1,11 @@
 import 'dart:io';
 
+import '../../bindings/tcod.g.dart' as bindings;
 import 'runtime_platform.dart';
 
 const String bundledAssetsRootDirectory = 'tcod';
 const String bundledAssetName = 'libtcod';
-const String vendoredLibtcodVersion = '2.2.2';
+const String vendoredLibtcodVersion = bindings.TCOD_STRVERSION;
 const String vendoredUnixLibraryName =
     '$bundledAssetName.so.$vendoredLibtcodVersion';
 const String vendoredMacosLibraryName =

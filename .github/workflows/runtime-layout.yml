@@ -98,15 +98,23 @@ jobs:
             Get-ChildItem -Path $env:DART_TCOD_VCPKG_BIN -Filter *.dll | Select-Object -ExpandProperty FullName
           }
 
+      - name: Inspect Windows runtime dependencies
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          dumpbin /dependents (Join-Path $env:DART_TCOD_PACKAGE_BIN "libtcod.dll")
+          dumpbin /dependents (Join-Path $env:DART_TCOD_PACKAGE_BIN "SDL3.dll")
+
       - name: Run unit tests with coverage
         if: runner.os != 'Windows'
         run: dart run tool/run_tests_with_coverage.dart
 
-      - name: Run unit tests with coverage
+      - name: Run unit tests with coverage on windows
         if: runner.os == 'Windows'
-        run: dart run tool/run_tests_with_coverage.dart
-        env:
-          PATH: ${{ env.DART_TCOD_PACKAGE_BIN }};${{ env.DART_TCOD_VCPKG_BIN }};${{ env.PATH }}
+        shell: pwsh
+        run: |
+          $env:Path = "$env:DART_TCOD_PACKAGE_BIN;$env:DART_TCOD_VCPKG_BIN;$env:Path"
+          dart run tool/run_tests_with_coverage.dart
 
       - name: Run native smoke tests
         if: runner.os != 'Windows'
@@ -115,8 +123,9 @@ jobs:
           SDL_AUDIODRIVER: dummy
           SDL_VIDEODRIVER: dummy
 
-      - name: Run native smoke tests
+      - name: Run native smoke tests on windows
         if: runner.os == 'Windows'
-        run: dart run tool/run_smoke_tests.dart
-        env:
-          PATH: ${{ env.DART_TCOD_PACKAGE_BIN }};${{ env.DART_TCOD_VCPKG_BIN }};${{ env.PATH }}
+        shell: pwsh
+        run: |
+          $env:Path = "$env:DART_TCOD_PACKAGE_BIN;$env:DART_TCOD_VCPKG_BIN;$env:Path"
+          dart run tool/run_smoke_tests.dart

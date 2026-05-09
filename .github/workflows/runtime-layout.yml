@@ -44,7 +44,7 @@ jobs:
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
-          sudo apt-get install -y build-essential cmake ninja-build pkg-config autoconf autoconf-archive automake
+          sudo apt-get install -y build-essential cmake ninja-build pkg-config autoconf autoconf-archive automake libtool libtool-bin libltdl-dev
 
       - name: Install macOS build dependencies
         if: runner.os == 'macOS'
@@ -84,11 +84,36 @@ jobs:
           if ($null -eq $packageBin) {
             throw "Missing packaged Windows runtime bin directory under tcod\."
           }
+          "DART_TCOD_VCPKG_BIN=$vcpkgBin" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
+          "DART_TCOD_PACKAGE_BIN=$($packageBin.FullName)" | Out-File -FilePath $env:GITHUB_ENV -Encoding utf8 -Append
           $vcpkgBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           $packageBin.FullName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      - name: List Windows runtime DLLs
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path $env:DART_TCOD_PACKAGE_BIN -Filter *.dll | Select-Object -ExpandProperty FullName
+          if (Test-Path $env:DART_TCOD_VCPKG_BIN) {
+            Get-ChildItem -Path $env:DART_TCOD_VCPKG_BIN -Filter *.dll | Select-Object -ExpandProperty FullName
+          }
+
       - name: Run unit tests with coverage
+        if: runner.os != 'Windows'
         run: dart run tool/run_tests_with_coverage.dart
 
+      - name: Run unit tests with coverage
+        if: runner.os == 'Windows'
+        run: dart run tool/run_tests_with_coverage.dart
+        env:
+          PATH: ${{ env.DART_TCOD_PACKAGE_BIN }};${{ env.DART_TCOD_VCPKG_BIN }};${{ env.PATH }}
+
       - name: Run native smoke tests
+        if: runner.os != 'Windows'
         run: dart run tool/run_smoke_tests.dart
+
+      - name: Run native smoke tests
+        if: runner.os == 'Windows'
+        run: dart run tool/run_smoke_tests.dart
+        env:
+          PATH: ${{ env.DART_TCOD_PACKAGE_BIN }};${{ env.DART_TCOD_VCPKG_BIN }};${{ env.PATH }}

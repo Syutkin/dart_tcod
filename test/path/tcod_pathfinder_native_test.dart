@@ -3,8 +3,31 @@ import 'package:test/test.dart';
 
 void main() {
   group('TcodPathfinder native smoke', () {
+    late final TcodLoadException? loadException;
+
+    setUpAll(() {
+      try {
+        final pathfinder = TcodPathfinder.create2d(
+          width: 1,
+          height: 1,
+          costs: <int>[1],
+        );
+        pathfinder.dispose();
+        loadException = null;
+      } on TcodLoadException catch (error) {
+        loadException = error;
+      }
+    });
+
+    setUp(() {
+      final error = loadException;
+      if (error != null) {
+        markTestSkipped('Native libtcod is unavailable: $error');
+      }
+    });
+
     test('computes diagonal paths on an open grid', () {
-      final pathfinder = _createOrSkip(
+      final pathfinder = TcodPathfinder.create2d(
         width: 5,
         height: 5,
         costs: List<int>.filled(25, 1),
@@ -25,7 +48,11 @@ void main() {
       final costs = List<int>.filled(25, 1);
       costs[1] = 0;
       costs[6] = 0;
-      final pathfinder = _createOrSkip(width: 5, height: 5, costs: costs);
+      final pathfinder = TcodPathfinder.create2d(
+        width: 5,
+        height: 5,
+        costs: costs,
+      );
       addTearDown(pathfinder.dispose);
 
       pathfinder.addRoot(0, 0);
@@ -42,7 +69,11 @@ void main() {
     test('treats costs greater than one as weighted but passable', () {
       final costs = List<int>.filled(25, 1);
       costs[12] = 11;
-      final pathfinder = _createOrSkip(width: 5, height: 5, costs: costs);
+      final pathfinder = TcodPathfinder.create2d(
+        width: 5,
+        height: 5,
+        costs: costs,
+      );
       addTearDown(pathfinder.dispose);
 
       pathfinder.addRoot(0, 2);
@@ -54,7 +85,7 @@ void main() {
     });
 
     test('supports 4-way movement when diagonal cost is zero', () {
-      final pathfinder = _createOrSkip(
+      final pathfinder = TcodPathfinder.create2d(
         width: 5,
         height: 5,
         costs: List<int>.filled(25, 1),
@@ -78,7 +109,11 @@ void main() {
     test('returns the target itself when unreachable', () {
       final costs = List<int>.filled(25, 0);
       costs[0] = 1;
-      final pathfinder = _createOrSkip(width: 5, height: 5, costs: costs);
+      final pathfinder = TcodPathfinder.create2d(
+        width: 5,
+        height: 5,
+        costs: costs,
+      );
       addTearDown(pathfinder.dispose);
 
       pathfinder.addRoot(0, 0);
@@ -86,25 +121,4 @@ void main() {
       expect(pathfinder.pathTo(4, 4), <TcodPathPoint>[(x: 4, y: 4)]);
     });
   });
-}
-
-TcodPathfinder _createOrSkip({
-  required int width,
-  required int height,
-  required List<int> costs,
-  int cardinalCost = 2,
-  int diagonalCost = 3,
-}) {
-  try {
-    return TcodPathfinder.create2d(
-      width: width,
-      height: height,
-      costs: costs,
-      cardinalCost: cardinalCost,
-      diagonalCost: diagonalCost,
-    );
-  } on TcodLoadException catch (error) {
-    markTestSkipped('Native libtcod is unavailable: $error');
-  }
-  throw StateError('markTestSkipped did not abort the test.');
 }

@@ -273,7 +273,10 @@ final class RuntimeLoader {
 
     return _libraryCandidatesInDirectory(
       platform,
-      File(executablePath).parent.path,
+      _parentDirectoryPath(
+        executablePath,
+        windows: platform == DesktopPlatform.windows,
+      ),
       libraryNames,
     );
   }
@@ -287,7 +290,10 @@ final class RuntimeLoader {
       return const <String>[];
     }
 
-    final executableDirectoryPath = File(executablePath).parent.path;
+    final executableDirectoryPath = _parentDirectoryPath(
+      executablePath,
+      windows: platform == DesktopPlatform.windows,
+    );
     final siblingLibraryDirectoryPath = _joinDirectoryPath(
       executableDirectoryPath,
       '..${platform == DesktopPlatform.windows ? r'\lib' : '/lib'}',
@@ -383,9 +389,10 @@ String _joinDirectoryPath(
     return '$normalizedBase\\$relativeDirectoryPath';
   }
 
-  return Directory(
+  return Uri.directory(
     baseDirectoryPath,
-  ).uri.resolve(relativeDirectoryPath).toFilePath();
+    windows: false,
+  ).resolve(relativeDirectoryPath).toFilePath(windows: false);
 }
 
 String _joinLibraryCandidatePath(
@@ -401,6 +408,18 @@ String _joinLibraryCandidatePath(
     return '$normalizedDirectory\\$libraryName';
   }
 
-  final currentDirectoryUri = Directory(directoryPath).uri;
-  return currentDirectoryUri.resolve(libraryName).toFilePath();
+  return Uri.directory(
+    directoryPath,
+    windows: false,
+  ).resolve(libraryName).toFilePath(windows: false);
+}
+
+String _parentDirectoryPath(String path, {required bool windows}) {
+  final separator = windows ? r'\' : '/';
+  final normalizedPath = windows ? path.replaceAll('/', r'\') : path;
+  final lastSeparator = normalizedPath.lastIndexOf(separator);
+  if (lastSeparator <= 0) {
+    return '';
+  }
+  return normalizedPath.substring(0, lastSeparator);
 }

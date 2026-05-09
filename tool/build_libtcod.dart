@@ -552,7 +552,7 @@ void _printUsage() {
   stdout.writeln('Build the local libtcod shared library.');
   stdout.writeln('');
   stdout.writeln(
-    'Usage: dart run tool/build_libtcod.dart [options] [-- extra-cmake-args]',
+    'Usage: dart tool/build_libtcod.dart [options] [-- extra-cmake-args]',
   );
   stdout.writeln('');
   stdout.writeln('Options:');

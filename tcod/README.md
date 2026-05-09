@@ -34,11 +34,15 @@ dart pub get
 Build each supported runtime target on a matching host:
 
 ```sh
-dart run tool/build_libtcod.dart --target linux-x64
-dart run tool/build_libtcod.dart --target macos-x64
-dart run tool/build_libtcod.dart --target macos-arm64
-dart run tool/build_libtcod.dart --target windows-x64
+dart tool/build_libtcod.dart --target linux-x64
+dart tool/build_libtcod.dart --target macos-x64
+dart tool/build_libtcod.dart --target macos-arm64
+dart tool/build_libtcod.dart --target windows-x64
 ```
+
+Use direct `dart tool/build_libtcod.dart` invocation for this bootstrap step.
+`dart run tool/build_libtcod.dart` runs package build hooks first, and the
+build hook intentionally fails when the packaged runtime binary is missing.
 
 The build copies the native runtime into the canonical package layout:
 

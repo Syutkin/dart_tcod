@@ -63,7 +63,7 @@ jobs:
         run: dart pub get
 
       - name: Build bundled libtcod runtime
-        run: dart run tool/build_libtcod.dart --target ${{ matrix.target }}
+        run: dart tool/build_libtcod.dart --target ${{ matrix.target }}
 
       - name: Expose Unix native dependencies
         if: runner.os != 'Windows'

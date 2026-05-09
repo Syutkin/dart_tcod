@@ -29,11 +29,30 @@ jobs:
             target: windows-x64
             triplet: x64-windows
 
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.dart_tool/vcpkg-binary-cache
+
     steps:
       - name: Checkout sources
         uses: actions/checkout@v4
         with:
           submodules: recursive
+
+      - name: Cache Dart packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-dart-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-dart-
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: .dart_tool/vcpkg-binary-cache
+          key: ${{ runner.os }}-${{ matrix.triplet }}-vcpkg-${{ hashFiles('libtcod/vcpkg.json', 'libtcod/vcpkg/builtin-baseline.json') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.triplet }}-vcpkg-
 
       - name: Set up Dart
         uses: dart-lang/setup-dart@v1

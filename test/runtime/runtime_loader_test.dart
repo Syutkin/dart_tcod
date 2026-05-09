@@ -104,6 +104,58 @@ void main() {
       );
     });
 
+    test(
+      'labels bundled asset and system fallback attempts distinctly on failure',
+      () {
+        final loader = RuntimeLoader(
+          openDynamicLibrary: (path) => throw StateError('cannot open $path'),
+          readEnvironment: (_) => null,
+          detectPlatform: () => DesktopPlatform.linux,
+          detectArchitecture: () => DesktopArchitecture.x64,
+          resolveBundledLibrary: (_, _) => '/bundled/libtcod.so',
+          resolveCurrentDirectory: () => '',
+          resolveExecutablePath: () => '',
+        );
+
+        expect(
+          loader.load,
+          throwsA(
+            isA<TcodLoadException>()
+                .having(
+                  (error) => error.attemptedSources,
+                  'attemptedSources',
+                  equals(<String>[
+                    '/bundled/libtcod.so',
+                    'libtcod.so',
+                    'libtcod.so.1',
+                    'libtcod.so.2',
+                    'libtcod.so.2.2.2',
+                  ]),
+                )
+                .having(
+                  (error) => error.attemptedSourceDescriptions,
+                  'attemptedSourceDescriptions',
+                  equals(<String>[
+                    'bundled asset: /bundled/libtcod.so',
+                    'system fallback: libtcod.so',
+                    'system fallback: libtcod.so.1',
+                    'system fallback: libtcod.so.2',
+                    'system fallback: libtcod.so.2.2.2',
+                  ]),
+                )
+                .having(
+                  (error) => error.toString(),
+                  'toString',
+                  allOf(
+                    contains('bundled asset: /bundled/libtcod.so'),
+                    contains('system fallback: libtcod.so'),
+                  ),
+                ),
+          ),
+        );
+      },
+    );
+
     test('executable directory candidates win when cwd candidates fail', () {
       final openedPaths = <String>[];
       const cwdCandidates = <String>[
@@ -462,5 +514,37 @@ void main() {
 
       expect(openedPaths, equals(expectedCandidates));
     });
+
+    test(
+      'labels current and executable directory attempts distinctly on failure',
+      () {
+        final loader = RuntimeLoader(
+          openDynamicLibrary: (path) => throw StateError('cannot open $path'),
+          readEnvironment: (_) => null,
+          detectPlatform: () => DesktopPlatform.linux,
+          detectArchitecture: () => DesktopArchitecture.x64,
+          resolveBundledLibrary: (_, _) => null,
+          resolveCurrentDirectory: () => '/cwd',
+          resolveExecutablePath: () => '/workspace/bin/main',
+        );
+
+        expect(
+          loader.load,
+          throwsA(
+            isA<TcodLoadException>().having(
+              (error) => error.toString(),
+              'toString',
+              allOf(
+                contains('current working directory: /cwd/libtcod.so'),
+                contains('executable directory: /workspace/bin/libtcod.so'),
+                contains(
+                  'executable sibling lib directory: /workspace/lib/libtcod.so',
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
   });
 }

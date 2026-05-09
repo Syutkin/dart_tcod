@@ -1,5 +1,6 @@
 import 'dart:ffi';
 
+import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/runtime/src/tcod_library.dart'
     as internal_runtime;
 import 'package:test/test.dart';
@@ -24,6 +25,40 @@ void main() {
 
       expect(loadCalls, 1);
       expect(identical(first, second), isTrue);
+    });
+
+    test('wraps missing symbol lookup with loaded source diagnostics', () {
+      final library = internal_runtime.createTcodLibraryForTestWithSource(
+        DynamicLibrary.process(),
+        source: '/bundled/libtcod.so',
+        sourceDescription: 'bundled asset: /bundled/libtcod.so',
+      );
+      final bindings = internal_runtime.tcodBindingsForLibrary(library);
+
+      expect(
+        () => bindings.TCOD_strdup(Pointer<Char>.fromAddress(0)),
+        throwsA(
+          isA<TcodLoadException>()
+              .having(
+                (error) => error.message,
+                'message',
+                allOf(
+                  contains('TCOD_strdup'),
+                  contains('bundled asset: /bundled/libtcod.so'),
+                ),
+              )
+              .having(
+                (error) => error.attemptedSources,
+                'attemptedSources',
+                equals(<String>['/bundled/libtcod.so']),
+              )
+              .having(
+                (error) => error.attemptedSourceDescriptions,
+                'attemptedSourceDescriptions',
+                equals(<String>['bundled asset: /bundled/libtcod.so']),
+              ),
+        ),
+      );
     });
   });
 }

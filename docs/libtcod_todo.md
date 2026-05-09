@@ -65,10 +65,10 @@ Status: partially complete. The desktop-aware loader exists and now supports imp
 - [x] P1-13 Add loader unit tests for Linux, macOS, and Windows fallback branches.
 - [x] P1-14 Add unsupported-platform error coverage.
 - [x] P1-15 Support implicit wrapper-driven runtime loading and current-working-directory fallback.
+- [x] P1-16 Tighten failure diagnostics so bundled-path and system-fallback attempts remain easy to distinguish after raw symbol lookups begin.
 
 ### Next
 
-- [ ] P1-16 Tighten failure diagnostics so bundled-path and system-fallback attempts remain easy to distinguish after raw symbol lookups begin.
 - [ ] P1-17 Add tests for transitive native dependency failure messaging where practical.
 
 ### Later

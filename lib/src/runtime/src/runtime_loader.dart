@@ -99,6 +99,10 @@ final class RuntimeLoader {
   final ExecutablePathResolver _resolveExecutablePath;
 
   DynamicLibrary load({String? libraryPath}) {
+    return loadWithDiagnostics(libraryPath: libraryPath).library;
+  }
+
+  RuntimeLoadResult loadWithDiagnostics({String? libraryPath}) {
     final platform = _detectPlatform();
     if (platform == null) {
       throw const TcodLoadException(
@@ -110,8 +114,11 @@ final class RuntimeLoader {
     final explicitPath = _normalizePath(libraryPath);
     if (explicitPath != null) {
       return _openSingle(
-        explicitPath,
-        attemptedSources: <String>[explicitPath],
+        _LoadCandidate(
+          openPath: explicitPath,
+          source: explicitPath,
+          description: 'explicit path: $explicitPath',
+        ),
       );
     }
 
@@ -120,8 +127,12 @@ final class RuntimeLoader {
     );
     if (environmentPath != null) {
       return _openSingle(
-        environmentPath,
-        attemptedSources: <String>['$environmentLibraryPath=$environmentPath'],
+        _LoadCandidate(
+          openPath: environmentPath,
+          source: '$environmentLibraryPath=$environmentPath',
+          description:
+              'environment override $environmentLibraryPath: $environmentPath',
+        ),
       );
     }
 
@@ -141,12 +152,37 @@ final class RuntimeLoader {
     final bundledLibraryPath = _normalizePath(
       _resolveBundledLibrary(platform, architecture),
     );
-    final candidates = _deduplicateCandidates(<String>[
-      ...currentDirectoryCandidates,
-      ...executableDirectoryCandidates,
-      ...executableSiblingLibCandidates,
-      if (bundledLibraryPath case final String bundledPath) bundledPath,
-      ...defaultLibraryNames,
+    final candidates = _deduplicateCandidates(<_LoadCandidate>[
+      for (final candidate in currentDirectoryCandidates)
+        _LoadCandidate(
+          openPath: candidate,
+          source: candidate,
+          description: 'current working directory: $candidate',
+        ),
+      for (final candidate in executableDirectoryCandidates)
+        _LoadCandidate(
+          openPath: candidate,
+          source: candidate,
+          description: 'executable directory: $candidate',
+        ),
+      for (final candidate in executableSiblingLibCandidates)
+        _LoadCandidate(
+          openPath: candidate,
+          source: candidate,
+          description: 'executable sibling lib directory: $candidate',
+        ),
+      if (bundledLibraryPath case final String bundledPath)
+        _LoadCandidate(
+          openPath: bundledPath,
+          source: bundledPath,
+          description: 'bundled asset: $bundledPath',
+        ),
+      for (final candidate in defaultLibraryNames)
+        _LoadCandidate(
+          openPath: candidate,
+          source: candidate,
+          description: 'system fallback: $candidate',
+        ),
     ]);
     return _openFirstAvailable(
       candidates,
@@ -155,32 +191,40 @@ final class RuntimeLoader {
     );
   }
 
-  DynamicLibrary _openSingle(
-    String candidate, {
-    required List<String> attemptedSources,
-  }) {
+  RuntimeLoadResult _openSingle(_LoadCandidate candidate) {
     try {
-      return _openDynamicLibrary(candidate);
+      return RuntimeLoadResult(
+        library: _openDynamicLibrary(candidate.openPath),
+        source: candidate.source,
+        sourceDescription: candidate.description,
+      );
     } on Object catch (error) {
       throw TcodLoadException(
         'Failed to load libtcod.',
-        attemptedSources: attemptedSources,
+        attemptedSources: <String>[candidate.source],
+        attemptedSourceDescriptions: <String>[candidate.description],
         cause: error,
       );
     }
   }
 
-  DynamicLibrary _openFirstAvailable(
-    List<String> candidates, {
+  RuntimeLoadResult _openFirstAvailable(
+    List<_LoadCandidate> candidates, {
     required String failureMessage,
   }) {
     final attemptedSources = <String>[];
+    final attemptedSourceDescriptions = <String>[];
     Object? lastError;
 
     for (final candidate in candidates) {
-      attemptedSources.add(candidate);
+      attemptedSources.add(candidate.source);
+      attemptedSourceDescriptions.add(candidate.description);
       try {
-        return _openDynamicLibrary(candidate);
+        return RuntimeLoadResult(
+          library: _openDynamicLibrary(candidate.openPath),
+          source: candidate.source,
+          sourceDescription: candidate.description,
+        );
       } on Object catch (error) {
         lastError = error;
       }
@@ -189,6 +233,7 @@ final class RuntimeLoader {
     throw TcodLoadException(
       failureMessage,
       attemptedSources: attemptedSources,
+      attemptedSourceDescriptions: attemptedSourceDescriptions,
       cause: lastError,
     );
   }
@@ -264,11 +309,11 @@ final class RuntimeLoader {
     );
   }
 
-  List<String> _deduplicateCandidates(List<String> candidates) {
+  List<_LoadCandidate> _deduplicateCandidates(List<_LoadCandidate> candidates) {
     final seen = <String>{};
-    return <String>[
+    return <_LoadCandidate>[
       for (final candidate in candidates)
-        if (seen.add(candidate)) candidate,
+        if (seen.add(candidate.openPath)) candidate,
     ];
   }
 
@@ -283,6 +328,30 @@ final class RuntimeLoader {
     }
     return trimmed;
   }
+}
+
+final class RuntimeLoadResult {
+  const RuntimeLoadResult({
+    required this.library,
+    required this.source,
+    required this.sourceDescription,
+  });
+
+  final DynamicLibrary library;
+  final String source;
+  final String sourceDescription;
+}
+
+final class _LoadCandidate {
+  const _LoadCandidate({
+    required this.openPath,
+    required this.source,
+    required this.description,
+  });
+
+  final String openPath;
+  final String source;
+  final String description;
 }
 
 String _systemCurrentDirectoryPath() => Directory.current.path;

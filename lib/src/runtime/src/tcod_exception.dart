@@ -29,13 +29,26 @@ class TcodException implements Exception {
 /// Exception thrown when the native `libtcod` library could not be loaded.
 final class TcodLoadException extends TcodException {
   /// Create an exception describing a native library load failure.
-  const TcodLoadException(super.message, {super.cause, super.attemptedSources});
+  const TcodLoadException(
+    super.message, {
+    super.cause,
+    super.attemptedSources,
+    this.attemptedSourceDescriptions = const <String>[],
+  });
+
+  /// Human-readable descriptions for [attemptedSources].
+  ///
+  /// These descriptions include the loader stage that produced each attempted
+  /// source, such as a bundled asset or system fallback name.
+  final List<String> attemptedSourceDescriptions;
 
   @override
   String toString() {
     final buffer = StringBuffer('TcodLoadException: $message');
 
-    if (attemptedSources.isNotEmpty) {
+    if (attemptedSourceDescriptions.isNotEmpty) {
+      buffer.write(' Attempted: ${attemptedSourceDescriptions.join(', ')}.');
+    } else if (attemptedSources.isNotEmpty) {
       buffer.write(' Attempted: ${attemptedSources.join(', ')}.');
     }
     if (cause != null) {

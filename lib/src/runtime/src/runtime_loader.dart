@@ -203,6 +203,9 @@ final class RuntimeLoader {
         'Failed to load libtcod.',
         attemptedSources: <String>[candidate.source],
         attemptedSourceDescriptions: <String>[candidate.description],
+        attemptedFailureDescriptions: <String>[
+          _formatAttemptFailure(candidate, error),
+        ],
         cause: error,
       );
     }
@@ -214,6 +217,7 @@ final class RuntimeLoader {
   }) {
     final attemptedSources = <String>[];
     final attemptedSourceDescriptions = <String>[];
+    final attemptedFailureDescriptions = <String>[];
     Object? lastError;
 
     for (final candidate in candidates) {
@@ -227,6 +231,9 @@ final class RuntimeLoader {
         );
       } on Object catch (error) {
         lastError = error;
+        attemptedFailureDescriptions.add(
+          _formatAttemptFailure(candidate, error),
+        );
       }
     }
 
@@ -234,6 +241,7 @@ final class RuntimeLoader {
       failureMessage,
       attemptedSources: attemptedSources,
       attemptedSourceDescriptions: attemptedSourceDescriptions,
+      attemptedFailureDescriptions: attemptedFailureDescriptions,
       cause: lastError,
     );
   }
@@ -352,6 +360,10 @@ final class _LoadCandidate {
   final String openPath;
   final String source;
   final String description;
+}
+
+String _formatAttemptFailure(_LoadCandidate candidate, Object error) {
+  return '${candidate.description} -> $error';
 }
 
 String _systemCurrentDirectoryPath() => Directory.current.path;

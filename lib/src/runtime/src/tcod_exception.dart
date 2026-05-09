@@ -34,6 +34,7 @@ final class TcodLoadException extends TcodException {
     super.cause,
     super.attemptedSources,
     this.attemptedSourceDescriptions = const <String>[],
+    this.attemptedFailureDescriptions = const <String>[],
   });
 
   /// Human-readable descriptions for [attemptedSources].
@@ -41,6 +42,12 @@ final class TcodLoadException extends TcodException {
   /// These descriptions include the loader stage that produced each attempted
   /// source, such as a bundled asset or system fallback name.
   final List<String> attemptedSourceDescriptions;
+
+  /// Human-readable failure details for each failed source attempt.
+  ///
+  /// These descriptions preserve OS loader messages for earlier attempts even
+  /// when a later fallback attempt produces the final [cause].
+  final List<String> attemptedFailureDescriptions;
 
   @override
   String toString() {
@@ -50,6 +57,9 @@ final class TcodLoadException extends TcodException {
       buffer.write(' Attempted: ${attemptedSourceDescriptions.join(', ')}.');
     } else if (attemptedSources.isNotEmpty) {
       buffer.write(' Attempted: ${attemptedSources.join(', ')}.');
+    }
+    if (attemptedFailureDescriptions.isNotEmpty) {
+      buffer.write(' Failures: ${attemptedFailureDescriptions.join(' | ')}.');
     }
     if (cause != null) {
       buffer.write(' Cause: $cause.');

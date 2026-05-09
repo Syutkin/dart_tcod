@@ -294,6 +294,49 @@ void main() {
     });
 
     test(
+      'preserves transitive dependency message for explicit path failures',
+      () {
+        final loader = RuntimeLoader(
+          openDynamicLibrary: (_) => throw StateError(
+            'libSDL3.so: cannot open shared object file: No such file or directory',
+          ),
+          readEnvironment: (_) => null,
+          detectPlatform: () => DesktopPlatform.linux,
+          detectArchitecture: () => DesktopArchitecture.x64,
+          resolveBundledLibrary: (_, _) => null,
+          resolveExecutablePath: () => '',
+        );
+
+        expect(
+          () => loader.load(libraryPath: '/app/libtcod.so'),
+          throwsA(
+            isA<TcodLoadException>()
+                .having(
+                  (error) => error.attemptedSources,
+                  'attemptedSources',
+                  equals(<String>['/app/libtcod.so']),
+                )
+                .having(
+                  (error) => error.attemptedFailureDescriptions,
+                  'attemptedFailureDescriptions',
+                  contains(
+                    contains('libSDL3.so: cannot open shared object file'),
+                  ),
+                )
+                .having(
+                  (error) => error.toString(),
+                  'toString',
+                  allOf(
+                    contains('explicit path: /app/libtcod.so'),
+                    contains('libSDL3.so'),
+                  ),
+                ),
+          ),
+        );
+      },
+    );
+
+    test(
       'includes attempted Linux default names when default resolution fails',
       () {
         final openedPaths = <String>[];
@@ -345,6 +388,65 @@ void main() {
     );
 
     test(
+      'preserves bundled transitive dependency failure after fallback attempts',
+      () {
+        final loader = RuntimeLoader(
+          openDynamicLibrary: (path) {
+            if (path == '/bundled/libtcod.so') {
+              throw StateError(
+                'libSDL3.so: cannot open shared object file: No such file or directory',
+              );
+            }
+            throw StateError('cannot open $path');
+          },
+          readEnvironment: (_) => null,
+          detectPlatform: () => DesktopPlatform.linux,
+          detectArchitecture: () => DesktopArchitecture.x64,
+          resolveBundledLibrary: (_, _) => '/bundled/libtcod.so',
+          resolveCurrentDirectory: () => '',
+          resolveExecutablePath: () => '',
+        );
+
+        expect(
+          loader.load,
+          throwsA(
+            isA<TcodLoadException>()
+                .having(
+                  (error) => error.attemptedSources,
+                  'attemptedSources',
+                  equals(<String>[
+                    '/bundled/libtcod.so',
+                    'libtcod.so',
+                    'libtcod.so.1',
+                    'libtcod.so.2',
+                    'libtcod.so.2.2.2',
+                  ]),
+                )
+                .having(
+                  (error) => error.attemptedSourceDescriptions,
+                  'attemptedSourceDescriptions',
+                  contains('bundled asset: /bundled/libtcod.so'),
+                )
+                .having(
+                  (error) => error.attemptedSourceDescriptions,
+                  'attemptedSourceDescriptions',
+                  contains('system fallback: libtcod.so'),
+                )
+                .having(
+                  (error) => error.toString(),
+                  'toString',
+                  allOf(
+                    contains('bundled asset: /bundled/libtcod.so'),
+                    contains('system fallback: libtcod.so'),
+                    contains('libSDL3.so'),
+                  ),
+                ),
+          ),
+        );
+      },
+    );
+
+    test(
       'includes attempted macOS default names when default resolution fails',
       () {
         final openedPaths = <String>[];
@@ -385,6 +487,43 @@ void main() {
             'libtcod.2.dylib',
             'libtcod.2.2.2.dylib',
           ]),
+        );
+      },
+    );
+
+    test(
+      'preserves transitive dependency message for system fallback failures',
+      () {
+        final loader = RuntimeLoader(
+          openDynamicLibrary: (path) => throw StateError(
+            path == 'tcod.dll' ? 'SDL3.dll was not found' : 'cannot open $path',
+          ),
+          readEnvironment: (_) => null,
+          detectPlatform: () => DesktopPlatform.windows,
+          detectArchitecture: () => DesktopArchitecture.x64,
+          resolveBundledLibrary: (_, _) => null,
+          resolveCurrentDirectory: () => '',
+          resolveExecutablePath: () => '',
+        );
+
+        expect(
+          loader.load,
+          throwsA(
+            isA<TcodLoadException>()
+                .having(
+                  (error) => error.attemptedSources,
+                  'attemptedSources',
+                  equals(<String>['libtcod.dll', 'tcod.dll']),
+                )
+                .having(
+                  (error) => error.toString(),
+                  'toString',
+                  allOf(
+                    contains('system fallback: tcod.dll'),
+                    contains('SDL3.dll was not found'),
+                  ),
+                ),
+          ),
         );
       },
     );

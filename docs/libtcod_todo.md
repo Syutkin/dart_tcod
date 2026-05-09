@@ -66,10 +66,11 @@ Status: partially complete. The desktop-aware loader exists and now supports imp
 - [x] P1-14 Add unsupported-platform error coverage.
 - [x] P1-15 Support implicit wrapper-driven runtime loading and current-working-directory fallback.
 - [x] P1-16 Tighten failure diagnostics so bundled-path and system-fallback attempts remain easy to distinguish after raw symbol lookups begin.
+- [x] P1-17 Add tests for transitive native dependency failure messaging where practical.
 
 ### Next
 
-- [ ] P1-17 Add tests for transitive native dependency failure messaging where practical.
+No immediate Phase 1 tasks remain before native smoke coverage.
 
 ### Later
 

@@ -58,6 +58,12 @@ String debugTcodLibrarySourceDescriptionForTest(TcodLibrary library) {
   return library._sourceDescription;
 }
 
+void debugLookupMissingTcodSymbolForTest(TcodLibrary library) {
+  library._lookupSymbol<NativeFunction<Void Function()>>(
+    'dart_tcod_missing_symbol_for_test',
+  );
+}
+
 TcodLibrary? _defaultLibrary;
 bindings.TcodBindings? _defaultBindings;
 TcodLibrary Function() _defaultLibraryLoader = _loadSystemDefaultLibrary;

@@ -33,17 +33,16 @@ void main() {
         source: '/bundled/libtcod.so',
         sourceDescription: 'bundled asset: /bundled/libtcod.so',
       );
-      final bindings = internal_runtime.tcodBindingsForLibrary(library);
 
       expect(
-        () => bindings.TCOD_strdup(Pointer<Char>.fromAddress(0)),
+        () => internal_runtime.debugLookupMissingTcodSymbolForTest(library),
         throwsA(
           isA<TcodLoadException>()
               .having(
                 (error) => error.message,
                 'message',
                 allOf(
-                  contains('TCOD_strdup'),
+                  contains('dart_tcod_missing_symbol_for_test'),
                   contains('bundled asset: /bundled/libtcod.so'),
                 ),
               )

@@ -6,6 +6,7 @@ import 'package:dart_tcod/src/context/src/tcod_context.dart'
     as internal_context;
 import 'package:dart_tcod/src/context/src/tcod_context_event_queue.dart'
     as internal_event_queue;
+import 'package:dart_tcod/src/runtime/src/runtime_platform.dart';
 import 'package:dart_tcod/src/runtime/src/tcod_library.dart'
     as internal_runtime;
 import 'package:ffi/ffi.dart' as pkg_ffi;
@@ -42,10 +43,11 @@ void main() {
         final dynamicLibrary = ffi.DynamicLibrary.open(
           environment.host.packagedLibraryPath,
         );
-        final pushEvent = dynamicLibrary
+        final sdlLibrary = _openSdlLibrary(environment.host, dynamicLibrary);
+        final pushEvent = sdlLibrary
             .lookup<ffi.NativeFunction<_SdlPushEventNative>>('SDL_PushEvent')
             .asFunction<_SdlPushEvent>();
-        final getWindowId = dynamicLibrary
+        final getWindowId = sdlLibrary
             .lookup<ffi.NativeFunction<_SdlGetWindowIdNative>>(
               'SDL_GetWindowID',
             )
@@ -164,6 +166,20 @@ void main() {
       });
     },
   );
+}
+
+ffi.DynamicLibrary _openSdlLibrary(
+  SmokeHost host,
+  ffi.DynamicLibrary libtcodLibrary,
+) {
+  if (host.platform != DesktopPlatform.windows) {
+    return libtcodLibrary;
+  }
+
+  final sdlLibraryPath = host.packagedLibraryUri
+      .resolve('SDL3.dll')
+      .toFilePath(windows: true);
+  return ffi.DynamicLibrary.open(sdlLibraryPath);
 }
 
 TcodContextEvent? _pollNonWindowEvent(TcodContext context) {

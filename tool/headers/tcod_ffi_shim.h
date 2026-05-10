@@ -8,7 +8,6 @@
 #define bool uint8_t
 
 #include "../../libtcod/src/libtcod/libtcod.h"
-#include "../../libtcod/src/libtcod/wrappers.h"
 
 #undef bool
 

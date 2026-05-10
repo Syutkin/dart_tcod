@@ -136,7 +136,7 @@ Status: in progress. The generation pipeline exists and a broad generated bindin
 ### Next
 
 - [x] P3-10 Remove the standalone generated-bindings test and validate raw bindings only indirectly through wrapper and native integration coverage.
-- [ ] P3-11 Audit the current `ffigen` config against the broad generated surface and remove accidental inclusions.
+- [x] P3-11 Audit the current `ffigen` config against the broad generated surface and remove accidental inclusions.
 - [ ] P3-12 Decide whether the broad generated file should be split by subsystem before wrapper work begins.
 - [ ] P3-13 Add a documented regeneration command to contributor-facing docs if the current script name or usage is not obvious enough.
 

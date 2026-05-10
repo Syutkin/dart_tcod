@@ -20,7 +20,6 @@ compiler-opts:
 ignore-source-errors: true
 functions:
   include:
-    - dart_tcod_.*
     - TCOD_.*
     - SDL_PollEvent
     - SDL_PumpEvents
@@ -72,4 +71,3 @@ typedefs:
     - SDL_Scancode
     - SDL_WindowFlags
     - SDL_WindowID
-    - colornum_t

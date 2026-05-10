@@ -20,3 +20,16 @@ Current tooling:
   upstream checkout. By default it builds the current host target and copies the
   runtime into `tcod/<target-package>/<lib-or-bin>/`; pass `--target` to select
   `linux-x64`, `macos-x64`, `macos-arm64`, or `windows-x64`.
+
+## Regenerating Raw Bindings
+
+After changing `tool/ffigen.yaml`, either shim header, or the pinned upstream
+headers used by generation, regenerate the internal raw bindings with:
+
+```bash
+dart run tool/generate_raw_bindings.dart
+```
+
+This updates `lib/src/bindings/tcod.g.dart`. Keep that file internal-only and
+validate regenerated symbols through the focused wrapper and symbol-inventory
+tests.

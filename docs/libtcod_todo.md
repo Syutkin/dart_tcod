@@ -121,6 +121,11 @@ No later Phase 2 tasks.
 
 Status: in progress. The generation pipeline exists and a broad generated bindings file is checked in, but the generated surface still needs stabilization and milestone-based curation.
 
+Binding split decision: keep `lib/src/bindings/tcod.g.dart` as a single
+internal generated file for now. One `TcodBindings` class keeps runtime lookup,
+shared raw types, and wrapper tests simple, while the subsystem symbol
+inventory tests provide review boundaries.
+
 ### Completed
 
 - [x] P3-01 Add `ffigen` to `dev_dependencies`.
@@ -137,8 +142,8 @@ Status: in progress. The generation pipeline exists and a broad generated bindin
 
 - [x] P3-10 Remove the standalone generated-bindings test and validate raw bindings only indirectly through wrapper and native integration coverage.
 - [x] P3-11 Audit the current `ffigen` config against the broad generated surface and remove accidental inclusions.
-- [ ] P3-12 Decide whether the broad generated file should be split by subsystem before wrapper work begins.
-- [ ] P3-13 Add a documented regeneration command to contributor-facing docs if the current script name or usage is not obvious enough.
+- [x] P3-12 Decide whether the broad generated file should be split by subsystem before wrapper work begins.
+- [x] P3-13 Add a documented regeneration command to contributor-facing docs if the current script name or usage is not obvious enough.
 
 ### Later
 

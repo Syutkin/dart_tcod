@@ -15,3 +15,6 @@ coverage/
 # LLM features
 .agents/
 skills-lock.json
+
+# vscode
+*.code-workspace

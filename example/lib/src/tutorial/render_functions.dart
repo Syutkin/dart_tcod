@@ -65,6 +65,39 @@ void renderDungeonLevel(
   console.print(location.x, location.y, 'Dungeon level: $dungeonLevel');
 }
 
+void renderPlayerPortrait(
+  TcodConsole console, {
+  required int x,
+  required int y,
+}) {
+  console.drawSemigraphics(x, y, const [
+    [
+      TcodColor(r: 25, g: 20, b: 18),
+      TcodColor(r: 238, g: 188, b: 120),
+      TcodColor(r: 238, g: 188, b: 120),
+      TcodColor(r: 62, g: 78, b: 142),
+    ],
+    [
+      TcodColor(r: 238, g: 188, b: 120),
+      TcodColor(r: 255, g: 248, b: 220),
+      TcodColor(r: 190, g: 48, b: 48),
+      TcodColor(r: 44, g: 58, b: 118),
+    ],
+    [
+      TcodColor(r: 238, g: 188, b: 120),
+      TcodColor(r: 255, g: 248, b: 220),
+      TcodColor(r: 190, g: 48, b: 48),
+      TcodColor(r: 44, g: 58, b: 118),
+    ],
+    [
+      TcodColor(r: 25, g: 20, b: 18),
+      TcodColor(r: 238, g: 188, b: 120),
+      TcodColor(r: 238, g: 188, b: 120),
+      TcodColor(r: 62, g: 78, b: 142),
+    ],
+  ]);
+}
+
 void renderNamesAtMouseLocation(
   TcodConsole console, {
   required int x,

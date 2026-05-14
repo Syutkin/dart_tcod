@@ -67,6 +67,7 @@ final class Engine {
       dungeonLevel: gameWorld.currentFloor,
       location: (x: 0, y: uiTop + 2),
     );
+    renderPlayerPortrait(console, x: 0, y: uiTop + 3);
     renderNamesAtMouseLocation(console, x: 21, y: namesY, engine: this);
   }
 }

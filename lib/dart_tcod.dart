@@ -40,7 +40,8 @@ export 'src/console/console.dart'
         TcodTextAlignment;
 export 'src/image/image.dart' show TcodImage;
 export 'src/map/map.dart' show TcodFovAlgorithm, TcodMap;
-export 'src/path/path.dart' show TcodPath, TcodPathfinder, TcodPathPoint;
+export 'src/path/path.dart'
+    show TcodDijkstra, TcodPath, TcodPathfinder, TcodPathPoint;
 export 'src/random/random.dart'
     show
         TcodRandom,

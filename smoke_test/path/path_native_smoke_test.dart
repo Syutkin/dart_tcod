@@ -111,6 +111,65 @@ void main() {
           map.dispose();
         }
       });
+
+      test('dijkstra computes distances and walks a selected path', () {
+        _configureNativeRuntime();
+
+        final map = _createMapFromRows(const <String>['.....']);
+        final dijkstra = TcodDijkstra.create(
+          map,
+          diagonalCost: _discouragedDiagonalCost,
+        );
+
+        try {
+          dijkstra.compute(0, 0);
+
+          expect(dijkstra.distanceTo(0, 0), closeTo(0, 0.000001));
+          expect(dijkstra.distanceTo(4, 0), closeTo(4, 0.000001));
+          expect(dijkstra.setPath(4, 0), isTrue);
+          expect(dijkstra.size, 4);
+          expect(dijkstra.isEmpty, isFalse);
+          expect(_dijkstraPathPoints(dijkstra), <TcodPathPoint>[
+            (x: 1, y: 0),
+            (x: 2, y: 0),
+            (x: 3, y: 0),
+            (x: 4, y: 0),
+          ]);
+
+          expect(_dijkstraWalkPoints(dijkstra), <TcodPathPoint>[
+            (x: 1, y: 0),
+            (x: 2, y: 0),
+            (x: 3, y: 0),
+            (x: 4, y: 0),
+          ]);
+          expect(dijkstra.isEmpty, isTrue);
+        } finally {
+          dijkstra.dispose();
+          map.dispose();
+        }
+      });
+
+      test('dijkstra reports unreachable targets', () {
+        _configureNativeRuntime();
+
+        final map = _createMapFromRows(const <String>['...', '###', '...']);
+        final dijkstra = TcodDijkstra.create(
+          map,
+          diagonalCost: _discouragedDiagonalCost,
+        );
+
+        try {
+          dijkstra.compute(0, 0);
+
+          expect(dijkstra.distanceTo(2, 2), isNull);
+          expect(dijkstra.setPath(2, 2), isFalse);
+          expect(dijkstra.size, 0);
+          expect(dijkstra.isEmpty, isTrue);
+        } finally {
+          dijkstra.dispose();
+          map.dispose();
+        }
+      });
     },
   );
 }
@@ -161,6 +220,25 @@ List<TcodPathPoint> _walkPoints(TcodPath path) {
   final points = <TcodPathPoint>[];
   while (true) {
     final point = path.walk();
+    if (point == null) {
+      return points;
+    }
+    points.add(point);
+  }
+}
+
+List<TcodPathPoint> _dijkstraPathPoints(TcodDijkstra dijkstra) {
+  return List<TcodPathPoint>.generate(
+    dijkstra.size,
+    dijkstra.get,
+    growable: false,
+  );
+}
+
+List<TcodPathPoint> _dijkstraWalkPoints(TcodDijkstra dijkstra) {
+  final points = <TcodPathPoint>[];
+  while (true) {
+    final point = dijkstra.walk();
     if (point == null) {
       return points;
     }

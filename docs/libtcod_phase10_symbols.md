@@ -67,19 +67,16 @@ minimal Pathfinding inventory.
 
 - `TCOD_path_new_using_function`
 - `TCOD_path_func_t`
-- `TCOD_dijkstra_new`
 - `TCOD_dijkstra_new_using_function`
-- `TCOD_dijkstra_compute`
-- `TCOD_dijkstra_get_distance`
-- `TCOD_dijkstra_path_set`
-- `TCOD_dijkstra_is_empty`
-- `TCOD_dijkstra_size`
-- `TCOD_dijkstra_reverse`
-- `TCOD_dijkstra_get`
-- `TCOD_dijkstra_path_walk`
-- `TCOD_dijkstra_delete`
 - `TCOD_pf_*`
 - `TCOD_frontier_*`
+
+Map-backed Dijkstra symbols were added after the first A* slice:
+`TCOD_dijkstra_new`, `TCOD_dijkstra_compute`,
+`TCOD_dijkstra_get_distance`, `TCOD_dijkstra_path_set`,
+`TCOD_dijkstra_is_empty`, `TCOD_dijkstra_size`,
+`TCOD_dijkstra_reverse`, `TCOD_dijkstra_get`,
+`TCOD_dijkstra_path_walk`, and `TCOD_dijkstra_delete`.
 
 ### Boundaries With Neighbor Tasks
 

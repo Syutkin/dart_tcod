@@ -19,7 +19,7 @@ Checklist:
 - [x] Add `TcodPathfinder.computeStep(...)` mapped to `TCOD_pf_compute_step`.
 - [x] Reassess callback-based APIs (`P10-06`): no-go for the public API in
   this phase; use map-backed `TcodPath` or Dart-owned `TcodPathfinder` grids.
-- [ ] Consider `TcodDijkstra` later as a neighboring pathfinding API, not as
+- [x] Consider `TcodDijkstra` later as a neighboring pathfinding API, not as
   part of the immediate `TcodPathfinder` follow-up.
 
 ### Context Helpers

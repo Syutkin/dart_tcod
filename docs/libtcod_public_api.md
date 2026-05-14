@@ -373,16 +373,17 @@ column-major and should be accessed as `tiles[x][y]`.
 
 ### Dijkstra
 
-- [ ] `TcodDijkstra.create(...)` -> `TCOD_dijkstra_new`
+- [x] `TcodDijkstra.create(...)` -> `TCOD_dijkstra_new`
 - [ ] `TcodDijkstra.createFromCallback(...)` -> `TCOD_dijkstra_new_using_function`
-- [ ] `TcodDijkstra.compute(...)` -> `TCOD_dijkstra_compute`
-- [ ] `TcodDijkstra.get(...)` -> `TCOD_dijkstra_get`
-- [ ] `TcodDijkstra.distanceTo(...)` -> `TCOD_dijkstra_get_distance`
-- [ ] `TcodDijkstra.isEmpty` -> `TCOD_dijkstra_is_empty`
-- [ ] `TcodDijkstra.size` -> `TCOD_dijkstra_size`
-- [ ] `TcodDijkstra.setPath(...)` -> `TCOD_dijkstra_path_set`
-- [ ] `TcodDijkstra.walk(...)` -> `TCOD_dijkstra_path_walk`
-- [ ] `TcodDijkstra.reverse()` -> `TCOD_dijkstra_reverse`
+- [x] `TcodDijkstra.compute(...)` -> `TCOD_dijkstra_compute`
+- [x] `TcodDijkstra.get(...)` -> `TCOD_dijkstra_get`
+- [x] `TcodDijkstra.distanceTo(...)` -> `TCOD_dijkstra_get_distance`
+- [x] `TcodDijkstra.isEmpty` -> `TCOD_dijkstra_is_empty`
+- [x] `TcodDijkstra.size` -> `TCOD_dijkstra_size`
+- [x] `TcodDijkstra.setPath(...)` -> `TCOD_dijkstra_path_set`
+- [x] `TcodDijkstra.walk(...)` -> `TCOD_dijkstra_path_walk`
+- [x] `TcodDijkstra.reverse()` -> `TCOD_dijkstra_reverse`
+- [x] `TcodDijkstra.dispose()` -> `TCOD_dijkstra_delete`
 
 ### Pathfinder / Frontier Low-Level
 
@@ -396,9 +397,9 @@ column-major and should be accessed as `tiles[x][y]`.
 - [x] `TcodPathfinder.pathFrom(...)` -> Dart-owned traversal buffer
 - [x] `TcodPathfinder.pathTo(...)` -> Dart-owned traversal buffer
 - [x] `TcodPathfinder.dispose()` -> `TCOD_pf_delete`
-- [ ] `TcodPathfinder.setDistancePointer(...)` -> intentionally not public
-- [ ] `TcodPathfinder.setGraph2dPointer(...)` -> intentionally not public
-- [ ] `TcodPathfinder.setTraversalPointer(...)` -> intentionally not public
+- [x] `TcodPathfinder.setDistancePointer(...)` -> intentionally not public
+- [x] `TcodPathfinder.setGraph2dPointer(...)` -> intentionally not public
+- [x] `TcodPathfinder.setTraversalPointer(...)` -> intentionally not public
 - [ ] `TcodFrontier.create(...)` -> `TCOD_frontier_new`
 - [ ] `TcodFrontier.clear()` -> `TCOD_frontier_clear`
 - [ ] `TcodFrontier.pop(...)` -> `TCOD_frontier_pop`

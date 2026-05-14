@@ -20,9 +20,9 @@ Total modern Python API entries listed here: 853.
 
 Dart status summary:
 
-- `implemented`: 151
-- `partial`: 86
-- `not implemented`: 494
+- `implemented`: 152
+- `partial`: 88
+- `not implemented`: 491
 - `not applicable`: 122
 
 ## tcod.bsp
@@ -544,9 +544,9 @@ Dart status summary:
 | `tcod.path.CustomGraph.ndim` | property | not implemented |  |
 | `tcod.path.CustomGraph.set_heuristic` | method | not implemented |  |
 | `tcod.path.CustomGraph.shape` | property | not implemented |  |
-| `tcod.path.Dijkstra` | class | not implemented |  |
-| `tcod.path.Dijkstra.get_path` | method | not implemented |  |
-| `tcod.path.Dijkstra.set_goal` | method | not implemented |  |
+| `tcod.path.Dijkstra` | class | implemented | TcodDijkstra.create(...) |
+| `tcod.path.Dijkstra.get_path` | method | partial | Use TcodDijkstra.setPath(...), get(...), size, and walk(). |
+| `tcod.path.Dijkstra.set_goal` | method | partial | Use TcodDijkstra.compute(rootX, rootY), then setPath(...) for a target. |
 | `tcod.path.dijkstra2d` | function | not implemented |  |
 | `tcod.path.EdgeCostCallback` | type alias | not implemented |  |
 | `tcod.path.hillclimb2d` | function | not implemented |  |

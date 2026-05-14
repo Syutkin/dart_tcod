@@ -108,6 +108,45 @@ final class TcodConsoleNativeCalls {
     );
   }
 
+  int getChar(ffi.Pointer<bindings.TCOD_Console> console, int x, int y) {
+    requireNonNullPointer(
+      console,
+      operation: 'get console char',
+      nativeSymbol: 'TCOD_console_get_char',
+    );
+    return _bindingsLibrary.TCOD_console_get_char(console, x, y);
+  }
+
+  TcodColor getForeground(
+    ffi.Pointer<bindings.TCOD_Console> console,
+    int x,
+    int y,
+  ) {
+    requireNonNullPointer(
+      console,
+      operation: 'get console foreground',
+      nativeSymbol: 'TCOD_console_get_char_foreground',
+    );
+    return _fromNativeColor(
+      _bindingsLibrary.TCOD_console_get_char_foreground(console, x, y),
+    );
+  }
+
+  TcodColor getBackground(
+    ffi.Pointer<bindings.TCOD_Console> console,
+    int x,
+    int y,
+  ) {
+    requireNonNullPointer(
+      console,
+      operation: 'get console background',
+      nativeSymbol: 'TCOD_console_get_char_background',
+    );
+    return _fromNativeColor(
+      _bindingsLibrary.TCOD_console_get_char_background(console, x, y),
+    );
+  }
+
   void putCharEx(
     ffi.Pointer<bindings.TCOD_Console> console,
     int x,
@@ -341,6 +380,73 @@ final class TcodConsoleNativeCalls {
     });
   }
 
+  void rect(
+    ffi.Pointer<bindings.TCOD_Console> console,
+    int x,
+    int y,
+    int width,
+    int height, {
+    bool clear = true,
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    requireNonNullPointer(
+      console,
+      operation: 'draw console legacy rect',
+      nativeSymbol: 'TCOD_console_rect',
+    );
+    _bindingsLibrary.TCOD_console_rect(
+      console,
+      x,
+      y,
+      width,
+      height,
+      clear,
+      backgroundFlag.nativeValue,
+    );
+  }
+
+  void hLine(
+    ffi.Pointer<bindings.TCOD_Console> console,
+    int x,
+    int y,
+    int length, {
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    requireNonNullPointer(
+      console,
+      operation: 'draw console horizontal line',
+      nativeSymbol: 'TCOD_console_hline',
+    );
+    _bindingsLibrary.TCOD_console_hline(
+      console,
+      x,
+      y,
+      length,
+      backgroundFlag.nativeValue,
+    );
+  }
+
+  void vLine(
+    ffi.Pointer<bindings.TCOD_Console> console,
+    int x,
+    int y,
+    int length, {
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    requireNonNullPointer(
+      console,
+      operation: 'draw console vertical line',
+      nativeSymbol: 'TCOD_console_vline',
+    );
+    _bindingsLibrary.TCOD_console_vline(
+      console,
+      x,
+      y,
+      length,
+      backgroundFlag.nativeValue,
+    );
+  }
+
   void blit({
     required ffi.Pointer<bindings.TCOD_Console> source,
     required ffi.Pointer<bindings.TCOD_Console> destination,
@@ -415,6 +521,10 @@ final class TcodConsoleNativeCalls {
         _toNativeColorPointer(scope, keyColor, argumentName: 'keyColor'),
       );
     });
+  }
+
+  static TcodColor _fromNativeColor(bindings.TCOD_ColorRGB color) {
+    return TcodColor(r: color.r, g: color.g, b: color.b);
   }
 
   void _putRgb({

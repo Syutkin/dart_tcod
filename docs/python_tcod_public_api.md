@@ -20,9 +20,9 @@ Total modern Python API entries listed here: 853.
 
 Dart status summary:
 
-- `implemented`: 148
+- `implemented`: 151
 - `partial`: 86
-- `not implemented`: 497
+- `not implemented`: 494
 - `not applicable`: 122
 
 ## tcod.bsp
@@ -64,9 +64,9 @@ Dart status summary:
 | `tcod.console.Console.__repr__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.console.Console.__setstate__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.console.Console.__str__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
-| `tcod.console.Console.bg` | property | partial | Use TcodConsole.setBackground(...) or tilesRgb. |
+| `tcod.console.Console.bg` | property | partial | Use TcodConsole.getBackground(...), setBackground(...), or tilesRgb. |
 | `tcod.console.Console.blit` | method | implemented | TcodConsole.blit(...) |
-| `tcod.console.Console.ch` | property | partial | Use TcodConsole.setChar(...) or tilesRgb. |
+| `tcod.console.Console.ch` | property | partial | Use TcodConsole.getChar(...), setChar(...), or tilesRgb. |
 | `tcod.console.Console.clear` | method | implemented | TcodConsole.clear() |
 | `tcod.console.Console.close` | method | implemented | TcodConsole.dispose() |
 | `tcod.console.Console.console_c` | property | not implemented |  |
@@ -74,19 +74,19 @@ Dart status summary:
 | `tcod.console.Console.draw_rect` | method | implemented | TcodConsole.drawRect(...) |
 | `tcod.console.Console.draw_semigraphics` | method | not implemented |  |
 | `tcod.console.Console.DTYPE` | constant | not implemented |  |
-| `tcod.console.Console.fg` | property | partial | Use TcodConsole.setForeground(...) or tilesRgb. |
+| `tcod.console.Console.fg` | property | partial | Use TcodConsole.getForeground(...), setForeground(...), or tilesRgb. |
 | `tcod.console.Console.get_height_rect` | method | implemented | TcodConsole.getHeightRect(...) |
 | `tcod.console.Console.height` | property | implemented | TcodConsole.height |
-| `tcod.console.Console.hline` | method | not implemented |  |
+| `tcod.console.Console.hline` | method | implemented | TcodConsole.hLine(...) |
 | `tcod.console.Console.print` | method | implemented | TcodConsole.print(...) |
 | `tcod.console.Console.print_` | method | partial | Covered by TcodConsole.print(...). |
 | `tcod.console.Console.print_frame` | method | implemented | TcodConsole.drawFrame(...) |
 | `tcod.console.Console.print_rect` | method | implemented | TcodConsole.printRect(...) |
 | `tcod.console.Console.put_char` | method | implemented | TcodConsole.putCharEx(...) / setChar(...) |
-| `tcod.console.Console.rect` | method | not implemented |  |
+| `tcod.console.Console.rect` | method | implemented | TcodConsole.rect(...) |
 | `tcod.console.Console.rgb` | property | partial | Use TcodConsole.tilesRgb. |
 | `tcod.console.Console.rgba` | property | partial | Dart exposes RGB tiles without alpha as TcodConsole.tilesRgb. |
-| `tcod.console.Console.vline` | method | not implemented |  |
+| `tcod.console.Console.vline` | method | implemented | TcodConsole.vLine(...) |
 | `tcod.console.Console.width` | property | implemented | TcodConsole.width |
 | `tcod.console.get_height_rect` | function | implemented | TcodConsole.getHeightRect(...) |
 | `tcod.console.load_xp` | function | not implemented |  |

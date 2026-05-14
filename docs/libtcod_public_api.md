@@ -197,13 +197,13 @@ also follow `docs/libtcod_phase7_convenience_review.md`.
 - [ ] `TcodConsole.setBackgroundFlag(...)` -> `TCOD_console_set_background_flag`
 - [ ] `TcodConsole.alignment` -> `TCOD_console_get_alignment`
 - [ ] `TcodConsole.setAlignment(...)` -> `TCOD_console_set_alignment`
-- [ ] `TcodConsole.getChar(...)` -> `TCOD_console_get_char`
-- [ ] `TcodConsole.getForeground(...)` -> `TCOD_console_get_char_foreground`
-- [ ] `TcodConsole.getBackground(...)` -> `TCOD_console_get_char_background`
+- [x] `TcodConsole.getChar(...)` -> `TCOD_console_get_char`
+- [x] `TcodConsole.getForeground(...)` -> `TCOD_console_get_char_foreground`
+- [x] `TcodConsole.getBackground(...)` -> `TCOD_console_get_char_background`
 - [ ] `TcodConsole.resize(...)` -> `TCOD_console_resize_`
-- [ ] `TcodConsole.rect(...)` -> `TCOD_console_rect`
-- [ ] `TcodConsole.hLine(...)` -> `TCOD_console_hline`
-- [ ] `TcodConsole.vLine(...)` -> `TCOD_console_vline`
+- [x] `TcodConsole.rect(...)` -> `TCOD_console_rect`
+- [x] `TcodConsole.hLine(...)` -> `TCOD_console_hline`
+- [x] `TcodConsole.vLine(...)` -> `TCOD_console_vline`
 - [ ] `TcodConsole.putChar(...)` -> `TCOD_console_put_char`
 - [ ] `TcodConsole.put(...)` -> `TCOD_console_put_rgb`
 - [ ] `TcodConsole.printFrame(...)` -> `TCOD_console_print_frame`

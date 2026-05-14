@@ -17,6 +17,8 @@ typedef SetNativeConsoleCharCallback =
     void Function(int x, int y, int codePoint);
 typedef SetNativeConsoleColorCallback =
     void Function(int x, int y, TcodColor color);
+typedef GetNativeConsoleCharCallback = int Function(int x, int y);
+typedef GetNativeConsoleColorCallback = TcodColor Function(int x, int y);
 typedef PutNativeConsoleCharExCallback =
     void Function(
       int x,
@@ -58,6 +60,22 @@ typedef DrawRectNativeConsoleCallback =
       int codePoint,
       TcodColor? foreground,
       TcodColor? background,
+      TcodBackgroundFlag backgroundFlag,
+    });
+typedef RectNativeConsoleCallback =
+    void Function(
+      int x,
+      int y,
+      int width,
+      int height, {
+      bool clear,
+      TcodBackgroundFlag backgroundFlag,
+    });
+typedef LineNativeConsoleCallback =
+    void Function(
+      int x,
+      int y,
+      int length, {
       TcodBackgroundFlag backgroundFlag,
     });
 typedef DrawFrameNativeConsoleCallback =
@@ -269,11 +287,17 @@ final class TcodConsole extends OwnedNativeResource {
     this._setNativeChar,
     this._setNativeForeground,
     this._setNativeBackground,
+    this._getNativeChar,
+    this._getNativeForeground,
+    this._getNativeBackground,
     this._putNativeCharEx,
     this._printNativeText,
     this._printRectNativeText,
     this._getHeightRectNativeText,
     this._drawNativeRect,
+    this._rectNativeConsole,
+    this._hLineNativeConsole,
+    this._vLineNativeConsole,
     this._drawNativeFrame,
     this._blitNativeConsole,
     this._blitKeyColorNativeConsole,
@@ -301,11 +325,17 @@ final class TcodConsole extends OwnedNativeResource {
   final SetNativeConsoleCharCallback _setNativeChar;
   final SetNativeConsoleColorCallback _setNativeForeground;
   final SetNativeConsoleColorCallback _setNativeBackground;
+  final GetNativeConsoleCharCallback _getNativeChar;
+  final GetNativeConsoleColorCallback _getNativeForeground;
+  final GetNativeConsoleColorCallback _getNativeBackground;
   final PutNativeConsoleCharExCallback _putNativeCharEx;
   final PrintNativeConsoleTextCallback _printNativeText;
   final PrintRectNativeConsoleTextCallback _printRectNativeText;
   final GetHeightRectNativeConsoleTextCallback _getHeightRectNativeText;
   final DrawRectNativeConsoleCallback _drawNativeRect;
+  final RectNativeConsoleCallback _rectNativeConsole;
+  final LineNativeConsoleCallback _hLineNativeConsole;
+  final LineNativeConsoleCallback _vLineNativeConsole;
   final DrawFrameNativeConsoleCallback _drawNativeFrame;
   final BlitNativeConsoleCallback _blitNativeConsole;
   final BlitKeyColorNativeConsoleCallback _blitKeyColorNativeConsole;
@@ -344,6 +374,27 @@ final class TcodConsole extends OwnedNativeResource {
     _requireCoordinates(width: width, height: height, x: x, y: y);
     requireValidTcodColor(color, 'color');
     _setNativeBackground(x, y, color);
+  }
+
+  /// Return the character code at tile [x], [y].
+  int getChar(int x, int y) {
+    ensureNotDisposed('getChar');
+    _requireCoordinates(width: width, height: height, x: x, y: y);
+    return _getNativeChar(x, y);
+  }
+
+  /// Return the foreground color at tile [x], [y].
+  TcodColor getForeground(int x, int y) {
+    ensureNotDisposed('getForeground');
+    _requireCoordinates(width: width, height: height, x: x, y: y);
+    return _getNativeForeground(x, y);
+  }
+
+  /// Return the background color at tile [x], [y].
+  TcodColor getBackground(int x, int y) {
+    ensureNotDisposed('getBackground');
+    _requireCoordinates(width: width, height: height, x: x, y: y);
+    return _getNativeBackground(x, y);
   }
 
   /// Draw [codePoint] at [x], [y] with explicit [foreground] and [background].
@@ -455,6 +506,68 @@ final class TcodConsole extends OwnedNativeResource {
       background: background,
       backgroundFlag: backgroundFlag,
     );
+  }
+
+  /// Draw a rectangle using the console's default colors.
+  ///
+  /// This is a thin wrapper over libtcod's legacy default-state drawing API.
+  /// Prefer [drawRect] when explicit colors are needed.
+  void rect(
+    int x,
+    int y,
+    int width,
+    int height, {
+    bool clear = true,
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    ensureNotDisposed('rect');
+    _requireCoordinates(width: this.width, height: this.height, x: x, y: y);
+    _requirePositiveDimension(width, 'width');
+    _requirePositiveDimension(height, 'height');
+    _requireRectWithinConsole(
+      x: x,
+      y: y,
+      width: width,
+      height: height,
+      maxWidth: this.width,
+      maxHeight: this.height,
+    );
+    _rectNativeConsole(
+      x,
+      y,
+      width,
+      height,
+      clear: clear,
+      backgroundFlag: backgroundFlag,
+    );
+  }
+
+  /// Draw a horizontal line using the console's default colors.
+  void hLine(
+    int x,
+    int y,
+    int length, {
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    ensureNotDisposed('hLine');
+    _requireCoordinates(width: width, height: height, x: x, y: y);
+    _requirePositiveDimension(length, 'length');
+    _requireHorizontalLineFits(x: x, length: length, maxWidth: width);
+    _hLineNativeConsole(x, y, length, backgroundFlag: backgroundFlag);
+  }
+
+  /// Draw a vertical line using the console's default colors.
+  void vLine(
+    int x,
+    int y,
+    int length, {
+    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+  }) {
+    ensureNotDisposed('vLine');
+    _requireCoordinates(width: width, height: height, x: x, y: y);
+    _requirePositiveDimension(length, 'length');
+    _requireVerticalLineFits(y: y, length: length, maxHeight: height);
+    _vLineNativeConsole(x, y, length, backgroundFlag: backgroundFlag);
   }
 
   /// Draw a decorated frame on this console.
@@ -582,6 +695,9 @@ TcodConsole createTcodConsoleForTest({
   SetNativeConsoleCharCallback setNativeChar = _noopSetNativeChar,
   SetNativeConsoleColorCallback setNativeForeground = _noopSetNativeForeground,
   SetNativeConsoleColorCallback setNativeBackground = _noopSetNativeBackground,
+  GetNativeConsoleCharCallback getNativeChar = _noopGetNativeChar,
+  GetNativeConsoleColorCallback getNativeForeground = _noopGetNativeForeground,
+  GetNativeConsoleColorCallback getNativeBackground = _noopGetNativeBackground,
   PutNativeConsoleCharExCallback putNativeCharEx = _noopPutNativeCharEx,
   PrintNativeConsoleTextCallback printNativeText = _noopPrintNativeText,
   PrintRectNativeConsoleTextCallback printRectNativeText =
@@ -589,6 +705,9 @@ TcodConsole createTcodConsoleForTest({
   GetHeightRectNativeConsoleTextCallback getHeightRectNativeText =
       _noopGetHeightRectNativeText,
   DrawRectNativeConsoleCallback drawNativeRect = _noopDrawNativeRect,
+  RectNativeConsoleCallback rectNativeConsole = _noopRectNativeConsole,
+  LineNativeConsoleCallback hLineNativeConsole = _noopLineNativeConsole,
+  LineNativeConsoleCallback vLineNativeConsole = _noopLineNativeConsole,
   DrawFrameNativeConsoleCallback drawNativeFrame = _noopDrawNativeFrame,
   BlitNativeConsoleCallback blitNativeConsole = _noopBlitNativeConsole,
   BlitKeyColorNativeConsoleCallback blitKeyColorNativeConsole =
@@ -603,11 +722,17 @@ TcodConsole createTcodConsoleForTest({
     setNativeChar: setNativeChar,
     setNativeForeground: setNativeForeground,
     setNativeBackground: setNativeBackground,
+    getNativeChar: getNativeChar,
+    getNativeForeground: getNativeForeground,
+    getNativeBackground: getNativeBackground,
     putNativeCharEx: putNativeCharEx,
     printNativeText: printNativeText,
     printRectNativeText: printRectNativeText,
     getHeightRectNativeText: getHeightRectNativeText,
     drawNativeRect: drawNativeRect,
+    rectNativeConsole: rectNativeConsole,
+    hLineNativeConsole: hLineNativeConsole,
+    vLineNativeConsole: vLineNativeConsole,
     drawNativeFrame: drawNativeFrame,
     blitNativeConsole: blitNativeConsole,
     blitKeyColorNativeConsole: blitKeyColorNativeConsole,
@@ -624,11 +749,17 @@ TcodConsole _createTcodConsole({
   SetNativeConsoleCharCallback? setNativeChar,
   SetNativeConsoleColorCallback? setNativeForeground,
   SetNativeConsoleColorCallback? setNativeBackground,
+  GetNativeConsoleCharCallback? getNativeChar,
+  GetNativeConsoleColorCallback? getNativeForeground,
+  GetNativeConsoleColorCallback? getNativeBackground,
   PutNativeConsoleCharExCallback? putNativeCharEx,
   PrintNativeConsoleTextCallback? printNativeText,
   PrintRectNativeConsoleTextCallback? printRectNativeText,
   GetHeightRectNativeConsoleTextCallback? getHeightRectNativeText,
   DrawRectNativeConsoleCallback? drawNativeRect,
+  RectNativeConsoleCallback? rectNativeConsole,
+  LineNativeConsoleCallback? hLineNativeConsole,
+  LineNativeConsoleCallback? vLineNativeConsole,
   DrawFrameNativeConsoleCallback? drawNativeFrame,
   BlitNativeConsoleCallback? blitNativeConsole,
   BlitKeyColorNativeConsoleCallback? blitKeyColorNativeConsole,
@@ -652,6 +783,11 @@ TcodConsole _createTcodConsole({
     setNativeBackground ??
         ((x, y, color) =>
             nativeCalls!.setBackground(nativeConsole, x, y, color)),
+    getNativeChar ?? ((x, y) => nativeCalls!.getChar(nativeConsole, x, y)),
+    getNativeForeground ??
+        ((x, y) => nativeCalls!.getForeground(nativeConsole, x, y)),
+    getNativeBackground ??
+        ((x, y) => nativeCalls!.getBackground(nativeConsole, x, y)),
     putNativeCharEx ??
         ((x, y, codePoint, foreground, background) => nativeCalls!.putCharEx(
           nativeConsole,
@@ -733,6 +869,41 @@ TcodConsole _createTcodConsole({
           background: background,
           backgroundFlag: backgroundFlag,
         )),
+    rectNativeConsole ??
+        ((
+          x,
+          y,
+          width,
+          height, {
+          clear = true,
+          backgroundFlag = TcodBackgroundFlag.set,
+        }) => nativeCalls!.rect(
+          nativeConsole,
+          x,
+          y,
+          width,
+          height,
+          clear: clear,
+          backgroundFlag: backgroundFlag,
+        )),
+    hLineNativeConsole ??
+        ((x, y, length, {backgroundFlag = TcodBackgroundFlag.set}) =>
+            nativeCalls!.hLine(
+              nativeConsole,
+              x,
+              y,
+              length,
+              backgroundFlag: backgroundFlag,
+            )),
+    vLineNativeConsole ??
+        ((x, y, length, {backgroundFlag = TcodBackgroundFlag.set}) =>
+            nativeCalls!.vLine(
+              nativeConsole,
+              x,
+              y,
+              length,
+              backgroundFlag: backgroundFlag,
+            )),
     drawNativeFrame ??
         ((
           x,
@@ -840,6 +1011,12 @@ void _noopSetNativeForeground(int x, int y, TcodColor color) {}
 
 void _noopSetNativeBackground(int x, int y, TcodColor color) {}
 
+int _noopGetNativeChar(int x, int y) => 0;
+
+TcodColor _noopGetNativeForeground(int x, int y) => TcodColor.white;
+
+TcodColor _noopGetNativeBackground(int x, int y) => TcodColor.black;
+
 void _noopPutNativeCharEx(
   int x,
   int y,
@@ -886,6 +1063,22 @@ void _noopDrawNativeRect(
   int codePoint = 0,
   TcodColor? foreground,
   TcodColor? background,
+  TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+}) {}
+
+void _noopRectNativeConsole(
+  int x,
+  int y,
+  int width,
+  int height, {
+  bool clear = true,
+  TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
+}) {}
+
+void _noopLineNativeConsole(
+  int x,
+  int y,
+  int length, {
   TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
 }) {}
 
@@ -1065,6 +1258,42 @@ void _requireBlitRectFits({
       maxHeight - 1,
       'sourceY + height - 1',
     );
+  }
+}
+
+void _requireRectWithinConsole({
+  required int x,
+  required int y,
+  required int width,
+  required int height,
+  required int maxWidth,
+  required int maxHeight,
+}) {
+  if (x + width > maxWidth) {
+    throw RangeError.range(x + width - 1, 0, maxWidth - 1, 'x + width - 1');
+  }
+  if (y + height > maxHeight) {
+    throw RangeError.range(y + height - 1, 0, maxHeight - 1, 'y + height - 1');
+  }
+}
+
+void _requireHorizontalLineFits({
+  required int x,
+  required int length,
+  required int maxWidth,
+}) {
+  if (x + length > maxWidth) {
+    throw RangeError.range(x + length - 1, 0, maxWidth - 1, 'x + length - 1');
+  }
+}
+
+void _requireVerticalLineFits({
+  required int y,
+  required int length,
+  required int maxHeight,
+}) {
+  if (y + length > maxHeight) {
+    throw RangeError.range(y + length - 1, 0, maxHeight - 1, 'y + length - 1');
   }
 }
 

@@ -23,6 +23,14 @@ typedef _ConsolePutRgbNative =
       ffi.Pointer<bindings.TCOD_color_t>,
       ffi.UnsignedInt,
     );
+typedef _ConsoleGetCharNative =
+    ffi.Int Function(ffi.Pointer<bindings.TCOD_Console>, ffi.Int, ffi.Int);
+typedef _ConsoleGetCharColorNative =
+    bindings.TCOD_ColorRGB Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+    );
 typedef _ConsolePrintnNative =
     ffi.Int Function(
       ffi.Pointer<bindings.TCOD_Console>,
@@ -84,6 +92,24 @@ typedef _ConsoleDrawFrameRgbNative =
       ffi.UnsignedInt,
       ffi.Bool,
     );
+typedef _ConsoleRectNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Bool,
+      ffi.UnsignedInt,
+    );
+typedef _ConsoleLineNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.UnsignedInt,
+    );
 typedef _ConsoleBlitNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_Console>,
@@ -128,6 +154,9 @@ ffi.Pointer<bindings.TCOD_Console>? _clearedConsole;
   int flag,
 })?
 _capturedPutRgbArgs;
+({int x, int y})? _capturedGetCharArgs;
+({int x, int y})? _capturedGetForegroundArgs;
+({int x, int y})? _capturedGetBackgroundArgs;
 final List<
   ({
     int x,
@@ -180,6 +209,10 @@ _capturedDrawRectArgs;
   bool clear,
 })?
 _capturedDrawFrameArgs;
+({int x, int y, int width, int height, bool clear, int flag})?
+_capturedRectArgs;
+({int x, int y, int length, int flag})? _capturedHLineArgs;
+({int x, int y, int length, int flag})? _capturedVLineArgs;
 ({
   int sourceAddress,
   int destinationAddress,
@@ -213,6 +246,9 @@ int _nextPrintnRectResult = 0;
 int _nextGetHeightRectResult = 0;
 int _nextDrawRectResult = bindings.TCOD_Error.TCOD_E_OK.value;
 int _nextDrawFrameResult = bindings.TCOD_Error.TCOD_E_OK.value;
+int _nextGetCharResult = 0;
+final _nextForegroundColor = ffi.Struct.create<bindings.TCOD_ColorRGB>();
+final _nextBackgroundColor = ffi.Struct.create<bindings.TCOD_ColorRGB>();
 
 void main() {
   setUp(_resetFakeState);
@@ -382,6 +418,36 @@ void main() {
         background: background,
         flag: bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET.value,
       ));
+    });
+
+    test('query helpers route to TCOD_console_get_char functions', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x808,
+      );
+      _nextGetCharResult = 65;
+      _nextForegroundColor
+        ..r = 1
+        ..g = 2
+        ..b = 3;
+      _nextBackgroundColor
+        ..r = 4
+        ..g = 5
+        ..b = 6;
+
+      expect(calls.getChar(consolePointer, 1, 2), 65);
+      expect(
+        calls.getForeground(consolePointer, 3, 4),
+        const TcodColor(r: 1, g: 2, b: 3),
+      );
+      expect(
+        calls.getBackground(consolePointer, 5, 6),
+        const TcodColor(r: 4, g: 5, b: 6),
+      );
+
+      expect(_capturedGetCharArgs, (x: 1, y: 2));
+      expect(_capturedGetForegroundArgs, (x: 3, y: 4));
+      expect(_capturedGetBackgroundArgs, (x: 5, y: 6));
     });
 
     test(
@@ -755,6 +821,58 @@ void main() {
       expect(_capturedPrintnCalls, isEmpty);
     });
 
+    test('legacy rect and line helpers route to TCOD_console functions', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
+        0x814,
+      );
+
+      calls.rect(
+        consolePointer,
+        1,
+        2,
+        3,
+        4,
+        clear: false,
+        backgroundFlag: TcodBackgroundFlag.overlay,
+      );
+      calls.hLine(
+        consolePointer,
+        5,
+        6,
+        7,
+        backgroundFlag: TcodBackgroundFlag.add,
+      );
+      calls.vLine(
+        consolePointer,
+        8,
+        9,
+        10,
+        backgroundFlag: TcodBackgroundFlag.lighten,
+      );
+
+      expect(_capturedRectArgs, (
+        x: 1,
+        y: 2,
+        width: 3,
+        height: 4,
+        clear: false,
+        flag: TcodBackgroundFlag.overlay.value,
+      ));
+      expect(_capturedHLineArgs, (
+        x: 5,
+        y: 6,
+        length: 7,
+        flag: TcodBackgroundFlag.add.value,
+      ));
+      expect(_capturedVLineArgs, (
+        x: 8,
+        y: 9,
+        length: 10,
+        flag: TcodBackgroundFlag.lighten.value,
+      ));
+    });
+
     test(
       'drawFrame preserves title whitespace and truncates by frame width',
       () {
@@ -919,6 +1037,42 @@ void main() {
         throwsA(isA<ArgumentError>()),
       );
     });
+
+    test('query and legacy drawing helpers reject null console pointers', () {
+      final calls = TcodConsoleNativeCalls(_fakeBindings);
+
+      expect(
+        () => calls.getChar(ffi.nullptr, 0, 0),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => calls.getForeground(ffi.nullptr, 0, 0),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => calls.getBackground(ffi.nullptr, 0, 0),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => calls.rect(ffi.nullptr, 0, 0, 1, 1),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => calls.hLine(ffi.nullptr, 0, 0, 1),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => calls.vLine(ffi.nullptr, 0, 0, 1),
+        throwsA(isA<ArgumentError>()),
+      );
+
+      expect(_capturedGetCharArgs, isNull);
+      expect(_capturedGetForegroundArgs, isNull);
+      expect(_capturedGetBackgroundArgs, isNull);
+      expect(_capturedRectArgs, isNull);
+      expect(_capturedHLineArgs, isNull);
+      expect(_capturedVLineArgs, isNull);
+    });
   });
 }
 
@@ -936,6 +1090,18 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     'TCOD_console_put_rgb' => ffi.Pointer.fromFunction<_ConsolePutRgbNative>(
       _fakeConsolePutRgb,
     ).cast<T>(),
+    'TCOD_console_get_char' => ffi.Pointer.fromFunction<_ConsoleGetCharNative>(
+      _fakeConsoleGetChar,
+      -1,
+    ).cast<T>(),
+    'TCOD_console_get_char_foreground' =>
+      ffi.Pointer.fromFunction<_ConsoleGetCharColorNative>(
+        _fakeConsoleGetCharForeground,
+      ).cast<T>(),
+    'TCOD_console_get_char_background' =>
+      ffi.Pointer.fromFunction<_ConsoleGetCharColorNative>(
+        _fakeConsoleGetCharBackground,
+      ).cast<T>(),
     'TCOD_console_printn' => ffi.Pointer.fromFunction<_ConsolePrintnNative>(
       _fakeConsolePrintn,
       -1,
@@ -960,6 +1126,15 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
         _fakeConsoleDrawFrameRgb,
         -1,
       ).cast<T>(),
+    'TCOD_console_rect' => ffi.Pointer.fromFunction<_ConsoleRectNative>(
+      _fakeConsoleRect,
+    ).cast<T>(),
+    'TCOD_console_hline' => ffi.Pointer.fromFunction<_ConsoleLineNative>(
+      _fakeConsoleHLine,
+    ).cast<T>(),
+    'TCOD_console_vline' => ffi.Pointer.fromFunction<_ConsoleLineNative>(
+      _fakeConsoleVLine,
+    ).cast<T>(),
     'TCOD_console_blit' => ffi.Pointer.fromFunction<_ConsoleBlitNative>(
       _fakeConsoleBlit,
     ).cast<T>(),
@@ -1010,6 +1185,33 @@ void _fakeConsolePutRgb(
     background: _readColor(background),
     flag: flag,
   );
+}
+
+int _fakeConsoleGetChar(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+) {
+  _capturedGetCharArgs = (x: x, y: y);
+  return _nextGetCharResult;
+}
+
+bindings.TCOD_ColorRGB _fakeConsoleGetCharForeground(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+) {
+  _capturedGetForegroundArgs = (x: x, y: y);
+  return _nextForegroundColor;
+}
+
+bindings.TCOD_ColorRGB _fakeConsoleGetCharBackground(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+) {
+  _capturedGetBackgroundArgs = (x: x, y: y);
+  return _nextBackgroundColor;
 }
 
 int _fakeConsolePrintn(
@@ -1152,6 +1354,45 @@ int _fakeConsoleDrawFrameRgb(
   return _nextDrawFrameResult;
 }
 
+void _fakeConsoleRect(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+  int width,
+  int height,
+  bool clear,
+  int flag,
+) {
+  _capturedRectArgs = (
+    x: x,
+    y: y,
+    width: width,
+    height: height,
+    clear: clear,
+    flag: flag,
+  );
+}
+
+void _fakeConsoleHLine(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+  int length,
+  int flag,
+) {
+  _capturedHLineArgs = (x: x, y: y, length: length, flag: flag);
+}
+
+void _fakeConsoleVLine(
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+  int length,
+  int flag,
+) {
+  _capturedVLineArgs = (x: x, y: y, length: length, flag: flag);
+}
+
 void _fakeConsoleBlit(
   ffi.Pointer<bindings.TCOD_Console> source,
   int sourceX,
@@ -1242,11 +1483,17 @@ void _resetFakeState() {
   _deletedConsole = null;
   _clearedConsole = null;
   _capturedPutRgbArgs = null;
+  _capturedGetCharArgs = null;
+  _capturedGetForegroundArgs = null;
+  _capturedGetBackgroundArgs = null;
   _capturedPrintnCalls.clear();
   _capturedPrintnRectArgs = null;
   _capturedGetHeightRectArgs = null;
   _capturedDrawRectArgs = null;
   _capturedDrawFrameArgs = null;
+  _capturedRectArgs = null;
+  _capturedHLineArgs = null;
+  _capturedVLineArgs = null;
   _capturedBlitArgs = null;
   _capturedBlitKeyColorArgs = null;
   _nextConsoleErrorMessage = null;
@@ -1255,4 +1502,13 @@ void _resetFakeState() {
   _nextGetHeightRectResult = 0;
   _nextDrawRectResult = bindings.TCOD_Error.TCOD_E_OK.value;
   _nextDrawFrameResult = bindings.TCOD_Error.TCOD_E_OK.value;
+  _nextGetCharResult = 0;
+  _nextForegroundColor
+    ..r = 0
+    ..g = 0
+    ..b = 0;
+  _nextBackgroundColor
+    ..r = 0
+    ..g = 0
+    ..b = 0;
 }

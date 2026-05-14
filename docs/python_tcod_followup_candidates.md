@@ -65,10 +65,10 @@ respect `docs/libtcod_phase7_convenience_review.md`.
 
 Checklist:
 
-- [ ] `TcodConsole.getChar(...)`
-- [ ] `TcodConsole.getForeground(...)`
-- [ ] `TcodConsole.getBackground(...)`
-- [ ] Possibly `TcodConsole.hLine(...)`, `TcodConsole.vLine(...)`, and
+- [x] `TcodConsole.getChar(...)`
+- [x] `TcodConsole.getForeground(...)`
+- [x] `TcodConsole.getBackground(...)`
+- [x] Possibly `TcodConsole.hLine(...)`, `TcodConsole.vLine(...)`, and
   `TcodConsole.rect(...)` if a real workflow needs them.
 
 Avoid adding convenience aliases only because upstream has multiple equivalent

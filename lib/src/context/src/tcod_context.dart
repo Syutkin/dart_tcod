@@ -34,6 +34,14 @@ typedef PresentNativeConsoleCallback =
     void Function(TcodConsole console, {TcodViewportOptions? viewport});
 typedef RecommendedNativeConsoleSizeCallback =
     ({int columns, int rows}) Function({required double magnification});
+typedef GetNativeRendererTypeCallback = TcodRendererType Function();
+typedef ScreenPixelToTileDoubleCallback =
+    ({double x, double y}) Function({required double x, required double y});
+typedef ScreenPixelToTileIntCallback =
+    ({int x, int y}) Function({required int x, required int y});
+typedef SaveNativeScreenshotCallback = void Function(String? path);
+typedef ChangeNativeTilesetCallback =
+    void Function(ffi.Pointer<bindings.TCOD_Tileset> nativeTileset);
 typedef PollNativeContextEventCallback = TcodContextEvent? Function();
 typedef WaitForNativeContextEventCallback =
     TcodContextEvent? Function({Duration? timeout});
@@ -48,6 +56,11 @@ final class TcodContext extends OwnedNativeResource {
     this._deleteNativeContext,
     this._presentNativeConsole,
     this._recommendedNativeConsoleSize,
+    this._getNativeRendererType,
+    this._screenPixelToTileDouble,
+    this._screenPixelToTileInt,
+    this._saveNativeScreenshot,
+    this._changeNativeTileset,
     this._pollNativeEvent,
     this._waitForNativeEvent,
     this._getNativeFullscreen,
@@ -111,6 +124,11 @@ final class TcodContext extends OwnedNativeResource {
   final DeleteNativeContextCallback _deleteNativeContext;
   final PresentNativeConsoleCallback _presentNativeConsole;
   final RecommendedNativeConsoleSizeCallback _recommendedNativeConsoleSize;
+  final GetNativeRendererTypeCallback _getNativeRendererType;
+  final ScreenPixelToTileDoubleCallback _screenPixelToTileDouble;
+  final ScreenPixelToTileIntCallback _screenPixelToTileInt;
+  final SaveNativeScreenshotCallback _saveNativeScreenshot;
+  final ChangeNativeTilesetCallback _changeNativeTileset;
   final PollNativeContextEventCallback _pollNativeEvent;
   final WaitForNativeContextEventCallback _waitForNativeEvent;
   final GetNativeWindowFlagCallback _getNativeFullscreen;
@@ -137,6 +155,44 @@ final class TcodContext extends OwnedNativeResource {
       );
     }
     return _recommendedNativeConsoleSize(magnification: magnification);
+  }
+
+  /// Return the renderer type currently used by this context.
+  TcodRendererType get rendererType {
+    ensureNotDisposed('rendererType');
+    return _getNativeRendererType();
+  }
+
+  /// Convert screen pixel coordinates to fractional tile coordinates.
+  ({double x, double y}) screenPixelToTileDouble(double x, double y) {
+    ensureNotDisposed('screenPixelToTileDouble');
+    _requireFiniteCoordinate(x, 'x');
+    _requireFiniteCoordinate(y, 'y');
+    return _screenPixelToTileDouble(x: x, y: y);
+  }
+
+  /// Convert screen pixel coordinates to integer tile coordinates.
+  ({int x, int y}) screenPixelToTileInt(int x, int y) {
+    ensureNotDisposed('screenPixelToTileInt');
+    return _screenPixelToTileInt(x: x, y: y);
+  }
+
+  /// Save the last presented console to a PNG screenshot.
+  ///
+  /// Passing `null` lets libtcod choose its default screenshot path.
+  void saveScreenshot([String? path]) {
+    ensureNotDisposed('saveScreenshot');
+    _saveNativeScreenshot(path);
+  }
+
+  /// Change the active tileset for this context.
+  void changeTileset(TcodTileset tileset) {
+    ensureNotDisposed('changeTileset');
+    final nativeTileset = nativeTilesetHandleForContext(
+      tileset,
+      operation: 'changeTileset',
+    );
+    _changeNativeTileset(nativeTileset);
   }
 
   /// Poll the event queue and return the next context event, if any.
@@ -225,6 +281,16 @@ TcodContext createTcodContextForTest({
   PresentNativeConsoleCallback presentNativeConsole = _noopPresentNativeConsole,
   RecommendedNativeConsoleSizeCallback recommendedNativeConsoleSize =
       _unsupportedRecommendedNativeConsoleSize,
+  GetNativeRendererTypeCallback getNativeRendererType =
+      _unsupportedGetNativeRendererType,
+  ScreenPixelToTileDoubleCallback screenPixelToTileDouble =
+      _unsupportedScreenPixelToTileDouble,
+  ScreenPixelToTileIntCallback screenPixelToTileInt =
+      _unsupportedScreenPixelToTileInt,
+  SaveNativeScreenshotCallback saveNativeScreenshot =
+      _unsupportedSaveNativeScreenshot,
+  ChangeNativeTilesetCallback changeNativeTileset =
+      _unsupportedChangeNativeTileset,
   PollNativeContextEventCallback pollNativeEvent = _noopPollNativeEvent,
   WaitForNativeContextEventCallback waitForNativeEvent =
       _unsupportedWaitForNativeEvent,
@@ -245,6 +311,11 @@ TcodContext createTcodContextForTest({
     deleteNativeContext: deleteNativeContext,
     presentNativeConsole: presentNativeConsole,
     recommendedNativeConsoleSize: recommendedNativeConsoleSize,
+    getNativeRendererType: getNativeRendererType,
+    screenPixelToTileDouble: screenPixelToTileDouble,
+    screenPixelToTileInt: screenPixelToTileInt,
+    saveNativeScreenshot: saveNativeScreenshot,
+    changeNativeTileset: changeNativeTileset,
     pollNativeEvent: pollNativeEvent,
     waitForNativeEvent: waitForNativeEvent,
     getNativeFullscreen: getNativeFullscreen,
@@ -263,6 +334,11 @@ TcodContext _createTcodContext({
   required DeleteNativeContextCallback deleteNativeContext,
   PresentNativeConsoleCallback? presentNativeConsole,
   RecommendedNativeConsoleSizeCallback? recommendedNativeConsoleSize,
+  GetNativeRendererTypeCallback? getNativeRendererType,
+  ScreenPixelToTileDoubleCallback? screenPixelToTileDouble,
+  ScreenPixelToTileIntCallback? screenPixelToTileInt,
+  SaveNativeScreenshotCallback? saveNativeScreenshot,
+  ChangeNativeTilesetCallback? changeNativeTileset,
   PollNativeContextEventCallback? pollNativeEvent,
   WaitForNativeContextEventCallback? waitForNativeEvent,
   GetNativeWindowFlagCallback? getNativeFullscreen,
@@ -303,6 +379,26 @@ TcodContext _createTcodContext({
         context: nativeContext,
         magnification: magnification,
       );
+  final rendererTypeCallback =
+      getNativeRendererType ??
+      () => _mapNativeRendererType(nativeCalls!.rendererType(nativeContext));
+  final screenPixelToTileDoubleCallback =
+      screenPixelToTileDouble ??
+      ({required double x, required double y}) => nativeCalls!
+          .screenPixelToTileDouble(context: nativeContext, x: x, y: y);
+  final screenPixelToTileIntCallback =
+      screenPixelToTileInt ??
+      ({required int x, required int y}) =>
+          nativeCalls!.screenPixelToTileInt(context: nativeContext, x: x, y: y);
+  final saveScreenshotCallback =
+      saveNativeScreenshot ??
+      (path) => nativeCalls!.saveScreenshot(context: nativeContext, path: path);
+  final changeTilesetCallback =
+      changeNativeTileset ??
+      (nativeTileset) => nativeCalls!.changeTileset(
+        context: nativeContext,
+        tileset: nativeTileset,
+      );
   final pollEventCallback =
       pollNativeEvent ??
       () => pollContextEventFromNative(
@@ -339,6 +435,11 @@ TcodContext _createTcodContext({
     deleteNativeContext,
     presentCallback,
     recommendedConsoleSizeCallback,
+    rendererTypeCallback,
+    screenPixelToTileDoubleCallback,
+    screenPixelToTileIntCallback,
+    saveScreenshotCallback,
+    changeTilesetCallback,
     pollEventCallback,
     waitForEventCallback,
     getFullscreenCallback,
@@ -371,6 +472,38 @@ void _noopPresentNativeConsole(
   );
 }
 
+TcodRendererType _unsupportedGetNativeRendererType() {
+  throw StateError('rendererType is not configured for this test context.');
+}
+
+({double x, double y}) _unsupportedScreenPixelToTileDouble({
+  required double x,
+  required double y,
+}) {
+  throw StateError(
+    'screenPixelToTileDouble is not configured for this test context.',
+  );
+}
+
+({int x, int y}) _unsupportedScreenPixelToTileInt({
+  required int x,
+  required int y,
+}) {
+  throw StateError(
+    'screenPixelToTileInt is not configured for this test context.',
+  );
+}
+
+void _unsupportedSaveNativeScreenshot(String? path) {
+  throw StateError('saveScreenshot is not configured for this test context.');
+}
+
+void _unsupportedChangeNativeTileset(
+  ffi.Pointer<bindings.TCOD_Tileset> nativeTileset,
+) {
+  throw StateError('changeTileset is not configured for this test context.');
+}
+
 TcodContextEvent? _noopPollNativeEvent() => null;
 
 TcodContextEvent? _unsupportedWaitForNativeEvent({Duration? timeout}) {
@@ -400,6 +533,28 @@ bindings.TCOD_renderer_t _mapRendererType(TcodRendererType renderer) {
     TcodRendererType.sdl => bindings.TCOD_renderer_t.TCOD_RENDERER_SDL2,
     TcodRendererType.xterm => bindings.TCOD_renderer_t.TCOD_RENDERER_XTERM,
   };
+}
+
+TcodRendererType _mapNativeRendererType(bindings.TCOD_renderer_t renderer) {
+  return switch (renderer) {
+    bindings.TCOD_renderer_t.TCOD_RENDERER_GLSL ||
+    bindings.TCOD_renderer_t.TCOD_RENDERER_OPENGL2 => TcodRendererType.glsl,
+    bindings.TCOD_renderer_t.TCOD_RENDERER_SDL ||
+    bindings.TCOD_renderer_t.TCOD_RENDERER_SDL2 => TcodRendererType.sdl,
+    bindings.TCOD_renderer_t.TCOD_RENDERER_XTERM => TcodRendererType.xterm,
+    bindings.TCOD_renderer_t.TCOD_RENDERER_OPENGL ||
+    bindings.TCOD_renderer_t.TCOD_NB_RENDERERS => throw ArgumentError.value(
+      renderer,
+      'renderer',
+      'is not supported by TcodRendererType',
+    ),
+  };
+}
+
+void _requireFiniteCoordinate(double value, String name) {
+  if (!value.isFinite) {
+    throw ArgumentError.value(value, name, 'must be finite');
+  }
 }
 
 int _sdlWindowFlagsForOptions(TcodContextOptions options) {

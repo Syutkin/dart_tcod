@@ -88,12 +88,14 @@ also follow `docs/libtcod_phase7_convenience_review.md`.
 - [x] `TcodContext.setFullscreen(...)` -> `SDL_SetWindowFullscreen`
 - [x] `TcodContext.isResizable` -> `SDL_GetWindowFlags`
 - [x] `TcodContext.setResizable(...)` -> `SDL_SetWindowResizable`
-- [ ] `TcodContext.screenPixelToTileDouble(...)` -> `TCOD_context_screen_pixel_to_tile_d`
-- [ ] `TcodContext.screenPixelToTileInt(...)` -> `TCOD_context_screen_pixel_to_tile_i`
+- [x] `TcodContext.screenPixelToTileDouble(...)` -> `TCOD_context_screen_pixel_to_tile_d`
+- [x] `TcodContext.screenPixelToTileInt(...)` -> `TCOD_context_screen_pixel_to_tile_i`
 - [ ] `TcodContext.convertEventCoordinates(...)` -> `TCOD_context_convert_event_coordinates`
-- [ ] `TcodContext.saveScreenshot(...)` -> `TCOD_context_save_screenshot`
-- [ ] `TcodContext.changeTileset(...)` -> `TCOD_context_change_tileset`
-- [ ] `TcodContext.rendererType` -> `TCOD_context_get_renderer_type`
+  (deferred as public API; queued Dart events already expose converted mouse
+  tile coordinates)
+- [x] `TcodContext.saveScreenshot(...)` -> `TCOD_context_save_screenshot`
+- [x] `TcodContext.changeTileset(...)` -> `TCOD_context_change_tileset`
+- [x] `TcodContext.rendererType` -> `TCOD_context_get_renderer_type`
 - [ ] `TcodContext.screenCapture(...)` -> `TCOD_context_screen_capture`
 - [ ] `TcodContext.screenCaptureAlloc(...)` -> `TCOD_context_screen_capture_alloc`
 - [ ] `TcodContext.setMouseTransform(...)` -> `TCOD_context_set_mouse_transform`

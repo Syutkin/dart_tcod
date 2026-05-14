@@ -20,9 +20,9 @@ Total modern Python API entries listed here: 853.
 
 Dart status summary:
 
-- `implemented`: 118
-- `partial`: 91
-- `not implemented`: 522
+- `implemented`: 123
+- `partial`: 90
+- `not implemented`: 518
 - `not applicable`: 122
 
 ## tcod.bsp
@@ -103,16 +103,16 @@ Dart status summary:
 | `tcod.context.Context.__enter__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.context.Context.__exit__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.context.Context.__reduce__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
-| `tcod.context.Context.change_tileset` | method | not implemented |  |
+| `tcod.context.Context.change_tileset` | method | implemented | TcodContext.changeTileset(...) |
 | `tcod.context.Context.close` | method | implemented | TcodContext.dispose() |
 | `tcod.context.Context.convert_event` | method | partial | Mouse coordinate conversion is applied by pollEvent/waitForEvent. |
 | `tcod.context.Context.new_console` | method | partial | Use TcodConsole.create(...) separately. |
-| `tcod.context.Context.pixel_to_subtile` | method | not implemented |  |
-| `tcod.context.Context.pixel_to_tile` | method | not implemented |  |
+| `tcod.context.Context.pixel_to_subtile` | method | implemented | TcodContext.screenPixelToTileDouble(...) |
+| `tcod.context.Context.pixel_to_tile` | method | implemented | TcodContext.screenPixelToTileInt(...) |
 | `tcod.context.Context.present` | method | implemented | TcodContext.present(...) |
 | `tcod.context.Context.recommended_console_size` | method | implemented | TcodContext.recommendedConsoleSize(...) |
-| `tcod.context.Context.renderer_type` | property | partial | Renderer enum exists as TcodRendererType; getter is not implemented. |
-| `tcod.context.Context.save_screenshot` | method | not implemented |  |
+| `tcod.context.Context.renderer_type` | property | implemented | TcodContext.rendererType |
+| `tcod.context.Context.save_screenshot` | method | implemented | TcodContext.saveScreenshot(...) |
 | `tcod.context.Context.sdl_atlas` | property | not implemented |  |
 | `tcod.context.Context.sdl_renderer` | property | not implemented |  |
 | `tcod.context.Context.sdl_window` | property | not implemented |  |

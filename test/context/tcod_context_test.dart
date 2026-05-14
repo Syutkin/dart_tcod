@@ -942,7 +942,133 @@ void main() {
       expect(setResizableValues, equals(<bool>[true]));
     });
 
+    test('context helper methods route through injected callbacks', () {
+      ({double x, double y})? capturedDoubleCoordinates;
+      ({int x, int y})? capturedIntCoordinates;
+      final savedPaths = <String?>[];
+      final changedTilesets = <int>[];
+      final tileset = _createTilesetForContextTest(address: 0xA91);
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x817),
+        deleteNativeContext: (_) {},
+        getNativeRendererType: () => TcodRendererType.xterm,
+        screenPixelToTileDouble: ({required double x, required double y}) {
+          capturedDoubleCoordinates = (x: x, y: y);
+          return (x: x / 8, y: y / 8);
+        },
+        screenPixelToTileInt: ({required int x, required int y}) {
+          capturedIntCoordinates = (x: x, y: y);
+          return (x: x ~/ 8, y: y ~/ 8);
+        },
+        saveNativeScreenshot: savedPaths.add,
+        changeNativeTileset: (nativeTileset) {
+          changedTilesets.add(nativeTileset.address);
+        },
+      );
+
+      expect(context.rendererType, TcodRendererType.xterm);
+      expect(context.screenPixelToTileDouble(24, 32), (x: 3.0, y: 4.0));
+      expect(capturedDoubleCoordinates, (x: 24.0, y: 32.0));
+      expect(context.screenPixelToTileInt(25, 33), (x: 3, y: 4));
+      expect(capturedIntCoordinates, (x: 25, y: 33));
+
+      context.saveScreenshot();
+      context.saveScreenshot('captures/frame.png');
+      context.changeTileset(tileset);
+
+      expect(savedPaths, <String?>[null, 'captures/frame.png']);
+      expect(changedTilesets, <int>[0xA91]);
+    });
+
+    test('screenPixelToTileDouble rejects non-finite coordinates', () {
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x818),
+        deleteNativeContext: (_) {},
+        screenPixelToTileDouble: ({required double x, required double y}) =>
+            (x: x, y: y),
+      );
+
+      expect(
+        () => context.screenPixelToTileDouble(double.nan, 1),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => context.screenPixelToTileDouble(1, double.infinity),
+        throwsA(isA<ArgumentError>()),
+      );
+    });
+
+    test('changeTileset rejects disposed tilesets', () {
+      final tileset = _createTilesetForContextTest(address: 0xA92);
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x819),
+        deleteNativeContext: (_) {},
+        changeNativeTileset: (_) {
+          fail('changeTileset callback should not be reached.');
+        },
+      );
+
+      tileset.dispose();
+
+      expect(
+        () => context.changeTileset(tileset),
+        throwsA(isA<TcodDisposedException>()),
+      );
+    });
+
     test('queue methods reject disposed contexts', () {
+      final tileset = _createTilesetForContextTest(address: 0xA93);
       final context = internal.createTcodContextForTest(
         options: TcodContextOptions(columns: 80, rows: 25),
         createNativeContext:
@@ -994,6 +1120,23 @@ void main() {
         () => context.recommendedConsoleSize(),
         throwsA(isA<TcodDisposedException>()),
       );
+      expect(() => context.rendererType, throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => context.screenPixelToTileDouble(0, 0),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => context.screenPixelToTileInt(0, 0),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => context.saveScreenshot(),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => context.changeTileset(tileset),
+        throwsA(isA<TcodDisposedException>()),
+      );
     });
   });
 }
@@ -1022,6 +1165,23 @@ TcodContext _createContextForEventStreamTest({
         }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x90A),
     deleteNativeContext: (_) {},
     waitForNativeEvent: waitForNativeEvent ?? ({Duration? timeout}) => null,
+  );
+}
+
+TcodTileset _createTilesetForContextTest({required int address}) {
+  return internal_tileset.loadTcodTilesetForTest(
+    path: 'terminal8x8.png',
+    columns: 16,
+    rows: 16,
+    charmap: TcodTilesetCharmap.cp437,
+    loadNativeTileset:
+        ({
+          required String path,
+          required int columns,
+          required int rows,
+          required List<int> charmap,
+        }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(address),
+    deleteNativeTileset: (_) {},
   );
 }
 

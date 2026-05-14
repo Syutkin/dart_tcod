@@ -146,6 +146,116 @@ final class TcodContextNativeCalls {
     });
   }
 
+  bindings.TCOD_renderer_t rendererType(
+    ffi.Pointer<bindings.TCOD_Context> context,
+  ) {
+    requireNonNullPointer(
+      context,
+      operation: 'get context renderer type',
+      nativeSymbol: 'TCOD_context_get_renderer_type',
+    );
+    return bindings.TCOD_renderer_t.fromValue(
+      _bindingsLibrary.TCOD_context_get_renderer_type(context),
+    );
+  }
+
+  ({double x, double y}) screenPixelToTileDouble({
+    required ffi.Pointer<bindings.TCOD_Context> context,
+    required double x,
+    required double y,
+  }) {
+    requireNonNullPointer(
+      context,
+      operation: 'convert screen pixel to tile',
+      nativeSymbol: 'TCOD_context_screen_pixel_to_tile_d',
+    );
+    return withNativeAllocationScope((scope) {
+      final nativeX = scope.allocate<ffi.Double>()..value = x;
+      final nativeY = scope.allocate<ffi.Double>()..value = y;
+      callAndRequireSuccess(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_context_screen_pixel_to_tile_d(
+          context,
+          nativeX,
+          nativeY,
+        ),
+        operation: 'convert screen pixel to tile',
+        nativeSymbol: 'TCOD_context_screen_pixel_to_tile_d',
+      );
+      return (x: nativeX.value, y: nativeY.value);
+    });
+  }
+
+  ({int x, int y}) screenPixelToTileInt({
+    required ffi.Pointer<bindings.TCOD_Context> context,
+    required int x,
+    required int y,
+  }) {
+    requireNonNullPointer(
+      context,
+      operation: 'convert screen pixel to integer tile',
+      nativeSymbol: 'TCOD_context_screen_pixel_to_tile_i',
+    );
+    return withNativeAllocationScope((scope) {
+      final nativeX = scope.allocate<ffi.Int>()..value = x;
+      final nativeY = scope.allocate<ffi.Int>()..value = y;
+      callAndRequireSuccess(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_context_screen_pixel_to_tile_i(
+          context,
+          nativeX,
+          nativeY,
+        ),
+        operation: 'convert screen pixel to integer tile',
+        nativeSymbol: 'TCOD_context_screen_pixel_to_tile_i',
+      );
+      return (x: nativeX.value, y: nativeY.value);
+    });
+  }
+
+  void saveScreenshot({
+    required ffi.Pointer<bindings.TCOD_Context> context,
+    String? path,
+  }) {
+    requireNonNullPointer(
+      context,
+      operation: 'save context screenshot',
+      nativeSymbol: 'TCOD_context_save_screenshot',
+    );
+    withNativeAllocationScope((scope) {
+      final pathPointer = path == null ? ffi.nullptr : scope.allocateUtf8(path);
+      callAndRequireSuccess(
+        _bindingsLibrary,
+        () =>
+            _bindingsLibrary.TCOD_context_save_screenshot(context, pathPointer),
+        operation: 'save context screenshot',
+        nativeSymbol: 'TCOD_context_save_screenshot',
+      );
+    });
+  }
+
+  void changeTileset({
+    required ffi.Pointer<bindings.TCOD_Context> context,
+    required ffi.Pointer<bindings.TCOD_Tileset> tileset,
+  }) {
+    requireNonNullPointer(
+      context,
+      operation: 'change context tileset',
+      nativeSymbol: 'TCOD_context_change_tileset',
+    );
+    requireNonNullPointer(
+      tileset,
+      operation: 'change context tileset',
+      nativeSymbol: 'TCOD_context_change_tileset',
+    );
+    callAndRequireSuccess(
+      _bindingsLibrary,
+      () => _bindingsLibrary.TCOD_context_change_tileset(context, tileset),
+      operation: 'change context tileset',
+      nativeSymbol: 'TCOD_context_change_tileset',
+    );
+  }
+
   bool isWindowFullscreen(ffi.Pointer<bindings.TCOD_Context> context) {
     final flags = _getWindowFlags(
       context,

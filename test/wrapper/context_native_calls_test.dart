@@ -26,6 +26,27 @@ typedef _ContextRecommendedConsoleSizeNative =
       ffi.Pointer<ffi.Int>,
       ffi.Pointer<ffi.Int>,
     );
+typedef _ContextGetRendererTypeNative =
+    ffi.Int Function(ffi.Pointer<bindings.TCOD_Context>);
+typedef _ContextScreenPixelToTileDoubleNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Context>,
+      ffi.Pointer<ffi.Double>,
+      ffi.Pointer<ffi.Double>,
+    );
+typedef _ContextScreenPixelToTileIntNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Context>,
+      ffi.Pointer<ffi.Int>,
+      ffi.Pointer<ffi.Int>,
+    );
+typedef _ContextSaveScreenshotNative =
+    ffi.Int Function(ffi.Pointer<bindings.TCOD_Context>, ffi.Pointer<ffi.Char>);
+typedef _ContextChangeTilesetNative =
+    ffi.Int Function(
+      ffi.Pointer<bindings.TCOD_Context>,
+      ffi.Pointer<bindings.TCOD_Tileset>,
+    );
 typedef _ContextGetSdlWindowNative =
     ffi.Pointer<bindings.SDL_Window> Function(
       ffi.Pointer<bindings.TCOD_Context>,
@@ -54,6 +75,22 @@ _CapturedViewportOptions? _capturedViewportOptions;
 bindings.TCOD_Error _recommendedConsoleSizeResult =
     bindings.TCOD_Error.TCOD_E_OK;
 String? _nextRecommendedConsoleSizeErrorMessage;
+ffi.Pointer<bindings.TCOD_Context>? _capturedRendererTypeContext;
+int _rendererTypeResult = bindings.TCOD_renderer_t.TCOD_RENDERER_SDL2.value;
+({int contextAddress, double x, double y})? _capturedScreenPixelDoubleArgs;
+({double x, double y}) _screenPixelDoubleResult = (x: 0, y: 0);
+bindings.TCOD_Error _screenPixelDoubleError = bindings.TCOD_Error.TCOD_E_OK;
+String? _nextScreenPixelDoubleErrorMessage;
+({int contextAddress, int x, int y})? _capturedScreenPixelIntArgs;
+({int x, int y}) _screenPixelIntResult = (x: 0, y: 0);
+bindings.TCOD_Error _screenPixelIntError = bindings.TCOD_Error.TCOD_E_OK;
+String? _nextScreenPixelIntErrorMessage;
+({int contextAddress, String? path})? _capturedSaveScreenshotArgs;
+bindings.TCOD_Error _saveScreenshotError = bindings.TCOD_Error.TCOD_E_OK;
+String? _nextSaveScreenshotErrorMessage;
+({int contextAddress, int tilesetAddress})? _capturedChangeTilesetArgs;
+bindings.TCOD_Error _changeTilesetError = bindings.TCOD_Error.TCOD_E_OK;
+String? _nextChangeTilesetErrorMessage;
 ffi.Pointer<bindings.SDL_Window> _sdlWindowPointer = ffi.nullptr;
 int _sdlWindowFlags = 0;
 ffi.Pointer<bindings.TCOD_Context>? _capturedGetSdlWindowContext;
@@ -361,6 +398,196 @@ void main() {
       );
     });
 
+    test('rendererType routes to TCOD_context_get_renderer_type', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x519,
+      );
+      _rendererTypeResult = bindings.TCOD_renderer_t.TCOD_RENDERER_XTERM.value;
+
+      final rendererType = calls.rendererType(contextPointer);
+
+      expect(rendererType, bindings.TCOD_renderer_t.TCOD_RENDERER_XTERM);
+      expect(_capturedRendererTypeContext?.address, contextPointer.address);
+    });
+
+    test('screenPixelToTileDouble marshals in-place coordinates', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x51A,
+      );
+      _screenPixelDoubleResult = (x: 3.25, y: 4.5);
+
+      final tile = calls.screenPixelToTileDouble(
+        context: contextPointer,
+        x: 26,
+        y: 36,
+      );
+
+      expect(tile, (x: 3.25, y: 4.5));
+      expect(_capturedScreenPixelDoubleArgs, (
+        contextAddress: contextPointer.address,
+        x: 26,
+        y: 36,
+      ));
+    });
+
+    test('screenPixelToTileInt marshals in-place coordinates', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x51B,
+      );
+      _screenPixelIntResult = (x: 3, y: 4);
+
+      final tile = calls.screenPixelToTileInt(
+        context: contextPointer,
+        x: 26,
+        y: 36,
+      );
+
+      expect(tile, (x: 3, y: 4));
+      expect(_capturedScreenPixelIntArgs, (
+        contextAddress: contextPointer.address,
+        x: 26,
+        y: 36,
+      ));
+    });
+
+    test('saveScreenshot marshals nullable UTF-8 paths', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x51C,
+      );
+
+      calls.saveScreenshot(context: contextPointer);
+      expect(_capturedSaveScreenshotArgs, (
+        contextAddress: contextPointer.address,
+        path: null,
+      ));
+
+      calls.saveScreenshot(context: contextPointer, path: 'captures/frame.png');
+      expect(_capturedSaveScreenshotArgs, (
+        contextAddress: contextPointer.address,
+        path: 'captures/frame.png',
+      ));
+    });
+
+    test('changeTileset routes context and tileset pointers', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x51D,
+      );
+      final tilesetPointer = ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(
+        0x71D,
+      );
+
+      calls.changeTileset(context: contextPointer, tileset: tilesetPointer);
+
+      expect(_capturedChangeTilesetArgs, (
+        contextAddress: contextPointer.address,
+        tilesetAddress: tilesetPointer.address,
+      ));
+    });
+
+    test('context helper methods convert native errors into exceptions', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x51E,
+      );
+      final tilesetPointer = ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(
+        0x71E,
+      );
+
+      _screenPixelDoubleError = bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT;
+      _nextScreenPixelDoubleErrorMessage = 'Could not convert pixels.';
+      expect(
+        () =>
+            calls.screenPixelToTileDouble(context: contextPointer, x: 1, y: 2),
+        throwsA(
+          isA<TcodNativeException>()
+              .having(
+                (error) => error.nativeSymbol,
+                'nativeSymbol',
+                'TCOD_context_screen_pixel_to_tile_d',
+              )
+              .having(
+                (error) => error.nativeMessage,
+                'nativeMessage',
+                'Could not convert pixels.',
+              ),
+        ),
+      );
+
+      _screenPixelIntError = bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT;
+      _nextScreenPixelIntErrorMessage = 'Could not convert integer pixels.';
+      expect(
+        () => calls.screenPixelToTileInt(context: contextPointer, x: 1, y: 2),
+        throwsA(
+          isA<TcodNativeException>().having(
+            (error) => error.nativeSymbol,
+            'nativeSymbol',
+            'TCOD_context_screen_pixel_to_tile_i',
+          ),
+        ),
+      );
+
+      _saveScreenshotError = bindings.TCOD_Error.TCOD_E_ERROR;
+      _nextSaveScreenshotErrorMessage = 'Could not save screenshot.';
+      expect(
+        () => calls.saveScreenshot(context: contextPointer, path: 'frame.png'),
+        throwsA(
+          isA<TcodNativeException>().having(
+            (error) => error.nativeSymbol,
+            'nativeSymbol',
+            'TCOD_context_save_screenshot',
+          ),
+        ),
+      );
+
+      _changeTilesetError = bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT;
+      _nextChangeTilesetErrorMessage = 'Could not change tileset.';
+      expect(
+        () => calls.changeTileset(
+          context: contextPointer,
+          tileset: tilesetPointer,
+        ),
+        throwsA(
+          isA<TcodNativeException>().having(
+            (error) => error.nativeSymbol,
+            'nativeSymbol',
+            'TCOD_context_change_tileset',
+          ),
+        ),
+      );
+    });
+
+    test('context helper methods reject null pointers before FFI calls', () {
+      final calls = TcodContextNativeCalls(_fakeBindings);
+      final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
+        0x51F,
+      );
+
+      expect(
+        () => calls.rendererType(ffi.nullptr),
+        throwsA(
+          isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
+        ),
+      );
+      expect(
+        () => calls.screenPixelToTileDouble(context: ffi.nullptr, x: 1, y: 2),
+        throwsA(
+          isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
+        ),
+      );
+      expect(
+        () =>
+            calls.changeTileset(context: contextPointer, tileset: ffi.nullptr),
+        throwsA(
+          isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
+        ),
+      );
+    });
+
     test('fullscreen getter reads SDL window flags', () {
       final calls = TcodContextNativeCalls(_fakeBindings);
       final contextPointer = ffi.Pointer<bindings.TCOD_Context>.fromAddress(
@@ -489,6 +716,31 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
         _fakeContextRecommendedConsoleSize,
         -1,
       ).cast<T>(),
+    'TCOD_context_get_renderer_type' =>
+      ffi.Pointer.fromFunction<_ContextGetRendererTypeNative>(
+        _fakeContextGetRendererType,
+        0,
+      ).cast<T>(),
+    'TCOD_context_screen_pixel_to_tile_d' =>
+      ffi.Pointer.fromFunction<_ContextScreenPixelToTileDoubleNative>(
+        _fakeContextScreenPixelToTileDouble,
+        -1,
+      ).cast<T>(),
+    'TCOD_context_screen_pixel_to_tile_i' =>
+      ffi.Pointer.fromFunction<_ContextScreenPixelToTileIntNative>(
+        _fakeContextScreenPixelToTileInt,
+        -1,
+      ).cast<T>(),
+    'TCOD_context_save_screenshot' =>
+      ffi.Pointer.fromFunction<_ContextSaveScreenshotNative>(
+        _fakeContextSaveScreenshot,
+        -1,
+      ).cast<T>(),
+    'TCOD_context_change_tileset' =>
+      ffi.Pointer.fromFunction<_ContextChangeTilesetNative>(
+        _fakeContextChangeTileset,
+        -1,
+      ).cast<T>(),
     'TCOD_context_get_sdl_window' =>
       ffi.Pointer.fromFunction<_ContextGetSdlWindowNative>(
         _fakeContextGetSdlWindow,
@@ -604,6 +856,75 @@ int _fakeContextRecommendedConsoleSize(
   return _recommendedConsoleSizeResult.value;
 }
 
+int _fakeContextGetRendererType(ffi.Pointer<bindings.TCOD_Context> context) {
+  _capturedRendererTypeContext = context;
+  return _rendererTypeResult;
+}
+
+int _fakeContextScreenPixelToTileDouble(
+  ffi.Pointer<bindings.TCOD_Context> context,
+  ffi.Pointer<ffi.Double> x,
+  ffi.Pointer<ffi.Double> y,
+) {
+  _capturedScreenPixelDoubleArgs = (
+    contextAddress: context.address,
+    x: x.value,
+    y: y.value,
+  );
+  if (_nextScreenPixelDoubleErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  x.value = _screenPixelDoubleResult.x;
+  y.value = _screenPixelDoubleResult.y;
+  return _screenPixelDoubleError.value;
+}
+
+int _fakeContextScreenPixelToTileInt(
+  ffi.Pointer<bindings.TCOD_Context> context,
+  ffi.Pointer<ffi.Int> x,
+  ffi.Pointer<ffi.Int> y,
+) {
+  _capturedScreenPixelIntArgs = (
+    contextAddress: context.address,
+    x: x.value,
+    y: y.value,
+  );
+  if (_nextScreenPixelIntErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  x.value = _screenPixelIntResult.x;
+  y.value = _screenPixelIntResult.y;
+  return _screenPixelIntError.value;
+}
+
+int _fakeContextSaveScreenshot(
+  ffi.Pointer<bindings.TCOD_Context> context,
+  ffi.Pointer<ffi.Char> path,
+) {
+  _capturedSaveScreenshotArgs = (
+    contextAddress: context.address,
+    path: path == ffi.nullptr ? null : path.cast<pkg_ffi.Utf8>().toDartString(),
+  );
+  if (_nextSaveScreenshotErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  return _saveScreenshotError.value;
+}
+
+int _fakeContextChangeTileset(
+  ffi.Pointer<bindings.TCOD_Context> context,
+  ffi.Pointer<bindings.TCOD_Tileset> tileset,
+) {
+  _capturedChangeTilesetArgs = (
+    contextAddress: context.address,
+    tilesetAddress: tileset.address,
+  );
+  if (_nextChangeTilesetErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  return _changeTilesetError.value;
+}
+
 ffi.Pointer<bindings.SDL_Window> _fakeContextGetSdlWindow(
   ffi.Pointer<bindings.TCOD_Context> context,
 ) {
@@ -670,6 +991,22 @@ void _resetFakeState() {
   _recommendedConsoleSize = (columns: 0, rows: 0);
   _recommendedConsoleSizeResult = bindings.TCOD_Error.TCOD_E_OK;
   _nextRecommendedConsoleSizeErrorMessage = null;
+  _capturedRendererTypeContext = null;
+  _rendererTypeResult = bindings.TCOD_renderer_t.TCOD_RENDERER_SDL2.value;
+  _capturedScreenPixelDoubleArgs = null;
+  _screenPixelDoubleResult = (x: 0, y: 0);
+  _screenPixelDoubleError = bindings.TCOD_Error.TCOD_E_OK;
+  _nextScreenPixelDoubleErrorMessage = null;
+  _capturedScreenPixelIntArgs = null;
+  _screenPixelIntResult = (x: 0, y: 0);
+  _screenPixelIntError = bindings.TCOD_Error.TCOD_E_OK;
+  _nextScreenPixelIntErrorMessage = null;
+  _capturedSaveScreenshotArgs = null;
+  _saveScreenshotError = bindings.TCOD_Error.TCOD_E_OK;
+  _nextSaveScreenshotErrorMessage = null;
+  _capturedChangeTilesetArgs = null;
+  _changeTilesetError = bindings.TCOD_Error.TCOD_E_OK;
+  _nextChangeTilesetErrorMessage = null;
   _sdlWindowPointer = ffi.nullptr;
   _sdlWindowFlags = 0;
   _capturedGetSdlWindowContext = null;

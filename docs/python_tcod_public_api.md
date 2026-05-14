@@ -20,9 +20,9 @@ Total modern Python API entries listed here: 853.
 
 Dart status summary:
 
-- `implemented`: 86
-- `partial`: 62
-- `not implemented`: 583
+- `implemented`: 118
+- `partial`: 91
+- `not implemented`: 522
 - `not applicable`: 122
 
 ## tcod.bsp
@@ -65,7 +65,7 @@ Dart status summary:
 | `tcod.console.Console.__setstate__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.console.Console.__str__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.console.Console.bg` | property | partial | Use TcodConsole.setBackground(...) or tilesRgb. |
-| `tcod.console.Console.blit` | method | not implemented |  |
+| `tcod.console.Console.blit` | method | implemented | TcodConsole.blit(...) |
 | `tcod.console.Console.ch` | property | partial | Use TcodConsole.setChar(...) or tilesRgb. |
 | `tcod.console.Console.clear` | method | implemented | TcodConsole.clear() |
 | `tcod.console.Console.close` | method | implemented | TcodConsole.dispose() |
@@ -110,7 +110,7 @@ Dart status summary:
 | `tcod.context.Context.pixel_to_subtile` | method | not implemented |  |
 | `tcod.context.Context.pixel_to_tile` | method | not implemented |  |
 | `tcod.context.Context.present` | method | implemented | TcodContext.present(...) |
-| `tcod.context.Context.recommended_console_size` | method | not implemented |  |
+| `tcod.context.Context.recommended_console_size` | method | implemented | TcodContext.recommendedConsoleSize(...) |
 | `tcod.context.Context.renderer_type` | property | partial | Renderer enum exists as TcodRendererType; getter is not implemented. |
 | `tcod.context.Context.save_screenshot` | method | not implemented |  |
 | `tcod.context.Context.sdl_atlas` | property | not implemented |  |
@@ -121,7 +121,7 @@ Dart status summary:
 | `tcod.context.RENDERER_OPENGL` | constant | not implemented |  |
 | `tcod.context.RENDERER_OPENGL2` | constant | partial | Closest current option is TcodRendererType.glsl. |
 | `tcod.context.RENDERER_SDL` | constant | not implemented |  |
-| `tcod.context.RENDERER_SDL2` | constant | implemented | TcodRendererType.sdl2 |
+| `tcod.context.RENDERER_SDL2` | constant | implemented | TcodRendererType.sdl |
 | `tcod.context.RENDERER_XTERM` | constant | implemented | TcodRendererType.xterm |
 | `tcod.context.SDL_WINDOW_ALLOW_HIGHDPI` | constant | not implemented |  |
 | `tcod.context.SDL_WINDOW_BORDERLESS` | constant | not implemented |  |
@@ -422,59 +422,59 @@ Dart status summary:
 | `tcod.event.Undefined.timestamp` | property | not implemented |  |
 | `tcod.event.Undefined.timestamp_ns` | property | not implemented |  |
 | `tcod.event.wait` | function | implemented | TcodContext.waitForEvent(...) |
-| `tcod.event.WindowEvent` | class | not implemented |  |
-| `tcod.event.WindowEvent.data` | property | not implemented |  |
-| `tcod.event.WindowEvent.sdl_event` | property | not implemented |  |
-| `tcod.event.WindowEvent.timestamp` | property | not implemented |  |
+| `tcod.event.WindowEvent` | class | implemented | TcodWindowEvent |
+| `tcod.event.WindowEvent.data` | property | implemented | TcodWindowEvent.data1 / data2 |
+| `tcod.event.WindowEvent.sdl_event` | property | not implemented | Raw SDL event is not public. |
+| `tcod.event.WindowEvent.timestamp` | property | implemented | TcodWindowEvent.timestamp |
 | `tcod.event.WindowEvent.timestamp_ns` | property | not implemented |  |
-| `tcod.event.WindowEvent.type` | property | not implemented |  |
-| `tcod.event.WindowEvent.window_id` | property | not implemented |  |
-| `tcod.event.WindowMoved` | class | not implemented |  |
-| `tcod.event.WindowMoved.data` | property | not implemented |  |
-| `tcod.event.WindowMoved.sdl_event` | property | not implemented |  |
-| `tcod.event.WindowMoved.timestamp` | property | not implemented |  |
+| `tcod.event.WindowEvent.type` | property | implemented | TcodWindowEvent.kind / type |
+| `tcod.event.WindowEvent.window_id` | property | implemented | TcodWindowEvent.windowId |
+| `tcod.event.WindowMoved` | class | partial | Covered by TcodWindowEvent.kind == moved. |
+| `tcod.event.WindowMoved.data` | property | partial | Covered by TcodWindowEvent.data1 / data2. |
+| `tcod.event.WindowMoved.sdl_event` | property | not implemented | Raw SDL event is not public. |
+| `tcod.event.WindowMoved.timestamp` | property | partial | Covered by TcodWindowEvent.timestamp. |
 | `tcod.event.WindowMoved.timestamp_ns` | property | not implemented |  |
-| `tcod.event.WindowMoved.type` | property | not implemented |  |
-| `tcod.event.WindowMoved.window_id` | property | not implemented |  |
-| `tcod.event.WindowMoved.x` | property | not implemented |  |
-| `tcod.event.WindowMoved.y` | property | not implemented |  |
-| `tcod.event.WindowResized` | class | not implemented |  |
-| `tcod.event.WindowResized.data` | property | not implemented |  |
-| `tcod.event.WindowResized.height` | property | not implemented |  |
-| `tcod.event.WindowResized.sdl_event` | property | not implemented |  |
-| `tcod.event.WindowResized.timestamp` | property | not implemented |  |
+| `tcod.event.WindowMoved.type` | property | partial | Covered by TcodWindowEvent.kind / type. |
+| `tcod.event.WindowMoved.window_id` | property | partial | Covered by TcodWindowEvent.windowId. |
+| `tcod.event.WindowMoved.x` | property | partial | Covered by TcodWindowEvent.data1. |
+| `tcod.event.WindowMoved.y` | property | partial | Covered by TcodWindowEvent.data2. |
+| `tcod.event.WindowResized` | class | partial | Covered by TcodWindowEvent.kind == resized. |
+| `tcod.event.WindowResized.data` | property | partial | Covered by TcodWindowEvent.data1 / data2. |
+| `tcod.event.WindowResized.height` | property | partial | Covered by TcodWindowEvent.data2. |
+| `tcod.event.WindowResized.sdl_event` | property | not implemented | Raw SDL event is not public. |
+| `tcod.event.WindowResized.timestamp` | property | partial | Covered by TcodWindowEvent.timestamp. |
 | `tcod.event.WindowResized.timestamp_ns` | property | not implemented |  |
-| `tcod.event.WindowResized.type` | property | not implemented |  |
-| `tcod.event.WindowResized.width` | property | not implemented |  |
-| `tcod.event.WindowResized.window_id` | property | not implemented |  |
+| `tcod.event.WindowResized.type` | property | partial | Covered by TcodWindowEvent.kind / type. |
+| `tcod.event.WindowResized.width` | property | partial | Covered by TcodWindowEvent.data1. |
+| `tcod.event.WindowResized.window_id` | property | partial | Covered by TcodWindowEvent.windowId. |
 
 ## tcod.image
 
 | Python API | Kind | Dart status | Dart API / Note |
 | --- | --- | --- | --- |
 | `tcod.image` | module | not applicable | Python module namespace; no direct Dart wrapper. |
-| `tcod.image.Image` | class | not implemented |  |
-| `tcod.image.Image.blit` | method | not implemented |  |
+| `tcod.image.Image` | class | implemented | TcodImage.create(...) / TcodImage.load(...) |
+| `tcod.image.Image.blit` | method | implemented | TcodImage.blit(...) |
 | `tcod.image.Image.blit_2x` | method | not implemented |  |
-| `tcod.image.Image.blit_rect` | method | not implemented |  |
-| `tcod.image.Image.clear` | method | not implemented |  |
+| `tcod.image.Image.blit_rect` | method | implemented | TcodImage.blitRect(...) |
+| `tcod.image.Image.clear` | method | implemented | TcodImage.clear(...) |
 | `tcod.image.Image.from_array` | method | not implemented |  |
-| `tcod.image.Image.from_file` | method | not implemented |  |
-| `tcod.image.Image.get_alpha` | method | not implemented |  |
-| `tcod.image.Image.get_mipmap_pixel` | method | not implemented |  |
-| `tcod.image.Image.get_pixel` | method | not implemented |  |
-| `tcod.image.Image.height` | property | not implemented |  |
-| `tcod.image.Image.hflip` | method | not implemented |  |
-| `tcod.image.Image.invert` | method | not implemented |  |
-| `tcod.image.Image.put_pixel` | method | not implemented |  |
-| `tcod.image.Image.refresh_console` | method | not implemented |  |
-| `tcod.image.Image.rotate90` | method | not implemented |  |
-| `tcod.image.Image.save_as` | method | not implemented |  |
-| `tcod.image.Image.scale` | method | not implemented |  |
-| `tcod.image.Image.set_key_color` | method | not implemented |  |
-| `tcod.image.Image.vflip` | method | not implemented |  |
-| `tcod.image.Image.width` | property | not implemented |  |
-| `tcod.image.load` | function | not implemented |  |
+| `tcod.image.Image.from_file` | method | implemented | TcodImage.load(...) |
+| `tcod.image.Image.get_alpha` | method | implemented | TcodImage.getAlpha(...) |
+| `tcod.image.Image.get_mipmap_pixel` | method | implemented | TcodImage.getMipmapPixel(...) |
+| `tcod.image.Image.get_pixel` | method | implemented | TcodImage.getPixel(...) |
+| `tcod.image.Image.height` | property | implemented | TcodImage.size.height |
+| `tcod.image.Image.hflip` | method | implemented | TcodImage.flipHorizontal() |
+| `tcod.image.Image.invert` | method | implemented | TcodImage.invert() |
+| `tcod.image.Image.put_pixel` | method | implemented | TcodImage.putPixel(...) |
+| `tcod.image.Image.refresh_console` | method | implemented | TcodImage.refreshFromConsole(...) |
+| `tcod.image.Image.rotate90` | method | implemented | TcodImage.rotate90(...) |
+| `tcod.image.Image.save_as` | method | implemented | TcodImage.save(...) |
+| `tcod.image.Image.scale` | method | implemented | TcodImage.scale(...) |
+| `tcod.image.Image.set_key_color` | method | implemented | TcodImage.setKeyColor(...) |
+| `tcod.image.Image.vflip` | method | implemented | TcodImage.flipVertical() |
+| `tcod.image.Image.width` | property | implemented | TcodImage.size.width |
+| `tcod.image.load` | function | implemented | TcodImage.load(...) |
 
 ## tcod.los
 
@@ -488,11 +488,11 @@ Dart status summary:
 | Python API | Kind | Dart status | Dart API / Note |
 | --- | --- | --- | --- |
 | `tcod.map` | module | not applicable | Python module namespace; no direct Dart wrapper. |
-| `tcod.map.compute_fov` | function | implemented | TcodMap.computeFov(...) |
+| `tcod.map.compute_fov` | function | implemented | TcodMap.computeVisibleFov(...) |
 | `tcod.map.Map` | class | implemented | TcodMap.create(...) |
 | `tcod.map.Map.__getstate__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.map.Map.__setstate__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
-| `tcod.map.Map.compute_fov` | method | implemented | TcodMap.computeFov(...) |
+| `tcod.map.Map.compute_fov` | method | implemented | TcodMap.computeVisibleFov(...) / computeFov(...) |
 | `tcod.map.Map.fov` | property | partial | Use TcodMap.isInFov(...) after computeFov(...). |
 | `tcod.map.Map.height` | property | implemented | TcodMap.height |
 | `tcod.map.Map.transparent` | property | partial | Use TcodMap.isTransparent(...) / setProperties(...). |
@@ -536,8 +536,8 @@ Dart status summary:
 | Python API | Kind | Dart status | Dart API / Note |
 | --- | --- | --- | --- |
 | `tcod.path` | module | not applicable | Python module namespace; no direct Dart wrapper. |
-| `tcod.path.AStar` | class | not implemented |  |
-| `tcod.path.AStar.get_path` | method | not implemented |  |
+| `tcod.path.AStar` | class | partial | TcodPath.createFromMap(...) covers map-backed A* paths. |
+| `tcod.path.AStar.get_path` | method | partial | Use TcodPath.compute(...), get(...), size, and walk(...). |
 | `tcod.path.CustomGraph` | class | not implemented |  |
 | `tcod.path.CustomGraph.add_edge` | method | not implemented |  |
 | `tcod.path.CustomGraph.add_edges` | method | not implemented |  |
@@ -601,9 +601,9 @@ Dart status summary:
 | `tcod.tileset` | module | not applicable | Python module namespace; no direct Dart wrapper. |
 | `tcod.tileset.CHARMAP_CP437` | constant | implemented | TcodTilesetCharmap.cp437 |
 | `tcod.tileset.CHARMAP_TCOD` | constant | implemented | TcodTilesetCharmap.tcod |
-| `tcod.tileset.load_bdf` | function | not implemented |  |
+| `tcod.tileset.load_bdf` | function | partial | TcodTileset.loadFallbackFont(...) loads libtcod fallback fonts. |
 | `tcod.tileset.load_tilesheet` | function | implemented | TcodTileset.loadTilesheet(...) |
-| `tcod.tileset.load_truetype_font` | function | not implemented |  |
+| `tcod.tileset.load_truetype_font` | function | implemented | TcodTileset.loadTrueType(...) |
 | `tcod.tileset.procedural_block_elements` | function | not implemented |  |
 | `tcod.tileset.Tileset` | class | implemented | TcodTileset.loadTilesheet(...) |
 | `tcod.tileset.Tileset.__add__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
@@ -617,12 +617,12 @@ Dart status summary:
 | `tcod.tileset.Tileset.__len__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.tileset.Tileset.__or__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.tileset.Tileset.__setitem__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
-| `tcod.tileset.Tileset.get_tile` | method | not implemented |  |
-| `tcod.tileset.Tileset.remap` | method | not implemented |  |
+| `tcod.tileset.Tileset.get_tile` | method | implemented | TcodTileset.getTile(...) / getTileInto(...) |
+| `tcod.tileset.Tileset.remap` | method | partial | TcodTileset.assignTile(...) remaps one tile/codepoint pair. |
 | `tcod.tileset.Tileset.render` | method | not implemented |  |
-| `tcod.tileset.Tileset.tile_height` | property | not implemented |  |
-| `tcod.tileset.Tileset.tile_shape` | property | not implemented |  |
-| `tcod.tileset.Tileset.tile_width` | property | not implemented |  |
+| `tcod.tileset.Tileset.tile_height` | property | implemented | TcodTileset.tileHeight |
+| `tcod.tileset.Tileset.tile_shape` | property | implemented | TcodTileset.tileWidth / tileHeight |
+| `tcod.tileset.Tileset.tile_width` | property | implemented | TcodTileset.tileWidth |
 
 ## tcod.sdl.audio
 

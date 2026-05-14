@@ -14,7 +14,8 @@ Inventory rules:
   handled by owned resource types rather than one-to-one public API methods.
 
 Future public wrapper decisions should follow the ownership rules in
-`docs/wrapper_ownership.md`.
+`docs/wrapper_ownership.md`. Console/text/color convenience decisions should
+also follow `docs/libtcod_phase7_convenience_review.md`.
 
 ## Runtime / Errors / Strings / Library / Logging
 
@@ -79,14 +80,20 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodContext.dispose()` -> `TCOD_context_delete`
 - [x] `TcodContextOptions` -> `TCOD_ContextParams`
 - [x] `TcodContextOptions.copyWith(...)` -> Dart-only value helper
+- [x] `TcodViewportOptions` -> `TCOD_ViewportOptions`
 - [x] `TcodRendererType` -> `TCOD_renderer_t`
+- [x] `TcodContext.recommendedConsoleSize(...)` ->
+  `TCOD_context_recommended_console_size`
+- [x] `TcodContext.isFullscreen` -> `SDL_GetWindowFlags`
+- [x] `TcodContext.setFullscreen(...)` -> `SDL_SetWindowFullscreen`
+- [x] `TcodContext.isResizable` -> `SDL_GetWindowFlags`
+- [x] `TcodContext.setResizable(...)` -> `SDL_SetWindowResizable`
 - [ ] `TcodContext.screenPixelToTileDouble(...)` -> `TCOD_context_screen_pixel_to_tile_d`
 - [ ] `TcodContext.screenPixelToTileInt(...)` -> `TCOD_context_screen_pixel_to_tile_i`
 - [ ] `TcodContext.convertEventCoordinates(...)` -> `TCOD_context_convert_event_coordinates`
 - [ ] `TcodContext.saveScreenshot(...)` -> `TCOD_context_save_screenshot`
 - [ ] `TcodContext.changeTileset(...)` -> `TCOD_context_change_tileset`
 - [ ] `TcodContext.rendererType` -> `TCOD_context_get_renderer_type`
-- [ ] `TcodContext.recommendedConsoleSize(...)` -> `TCOD_context_recommended_console_size`
 - [ ] `TcodContext.screenCapture(...)` -> `TCOD_context_screen_capture`
 - [ ] `TcodContext.screenCaptureAlloc(...)` -> `TCOD_context_screen_capture_alloc`
 - [ ] `TcodContext.setMouseTransform(...)` -> `TCOD_context_set_mouse_transform`
@@ -100,6 +107,8 @@ Future public wrapper decisions should follow the ownership rules in
 
 - [x] `TcodContextEvent` -> `SDL_Event`
 - [x] `TcodQuitEvent` -> `SDL_Event.quit`
+- [x] `TcodWindowEvent` -> `SDL_WindowEvent`
+- [x] `TcodWindowEventType` -> `SDL_EVENT_WINDOW_*`
 - [x] `TcodKeyboardEvent` -> `SDL_KeyboardEvent`
 - [x] `TcodKeyboardEvent.hasModifier(...)` -> `SDL_Keymod` bitmask check
 - [x] `TcodKeyboardEvent.hasShift` -> `SDL_KMOD_SHIFT`
@@ -320,6 +329,8 @@ column-major and should be accessed as `tiles[x][y]`.
 - [x] `TcodMap.copyFrom(...)` -> `TCOD_map_copy`
 - [x] `TcodMap.setProperties(...)` -> `TCOD_map_set_properties`
 - [x] `TcodMap.computeFov(...)` -> `TCOD_map_compute_fov`
+- [x] `TcodMap.computeVisibleFov(...)` -> `TCOD_map_compute_fov`,
+  `TCOD_map_is_in_fov`
 - [x] `TcodMap.isInFov(...)` -> `TCOD_map_is_in_fov`
 - [x] `TcodMap.setInFov(...)` -> `TCOD_map_set_in_fov`
 - [x] `TcodMap.isTransparent(...)` -> `TCOD_map_is_transparent`
@@ -339,6 +350,8 @@ column-major and should be accessed as `tiles[x][y]`.
 - [x] `TcodPath.size` -> `TCOD_path_size`
 - [x] `TcodPath.walk(...)` -> `TCOD_path_walk`
 - [x] `TcodPath.reverse()` -> `TCOD_path_reverse`
+- [x] `TcodPath.dispose()` -> `TCOD_path_delete`
+- [x] `TcodPathPoint` -> Dart-only `(x, y)` value type
 
 ### Dijkstra
 
@@ -364,6 +377,7 @@ column-major and should be accessed as `tiles[x][y]`.
 - [x] `TcodPathfinder.distanceAt(...)` -> Dart-owned distance buffer
 - [x] `TcodPathfinder.pathFrom(...)` -> Dart-owned traversal buffer
 - [x] `TcodPathfinder.pathTo(...)` -> Dart-owned traversal buffer
+- [x] `TcodPathfinder.dispose()` -> `TCOD_pf_delete`
 - [ ] `TcodPathfinder.setDistancePointer(...)` -> intentionally not public
 - [ ] `TcodPathfinder.setGraph2dPointer(...)` -> intentionally not public
 - [ ] `TcodPathfinder.setTraversalPointer(...)` -> intentionally not public

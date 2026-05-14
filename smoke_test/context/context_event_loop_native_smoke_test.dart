@@ -124,11 +124,8 @@ void main() {
           expect(
             keyboardEvent,
             isA<TcodKeyboardEvent>()
-                .having(
-                  (event) => event.timestamp,
-                  'timestamp',
-                  const Duration(microseconds: 11),
-                )
+                .having((event) => event.timestamp, 'timestamp', Duration.zero)
+                .having((event) => event.timestampNs, 'timestampNs', 11)
                 .having((event) => event.isDown, 'isDown', isTrue)
                 .having((event) => event.isRepeat, 'isRepeat', isFalse)
                 .having((event) => event.keycode, 'keycode', 97)
@@ -141,11 +138,8 @@ void main() {
           expect(
             mouseEvent,
             isA<TcodMouseMotionEvent>()
-                .having(
-                  (event) => event.timestamp,
-                  'timestamp',
-                  const Duration(microseconds: 12),
-                )
+                .having((event) => event.timestamp, 'timestamp', Duration.zero)
+                .having((event) => event.timestampNs, 'timestampNs', 12)
                 .having((event) => event.x, 'x', closeTo(3.0, 0.0001))
                 .having((event) => event.y, 'y', closeTo(4.0, 0.0001))
                 .having((event) => event.deltaX, 'deltaX', closeTo(1.0, 0.0001))
@@ -158,7 +152,7 @@ void main() {
           );
           expect(
             quitEvent,
-            const TcodQuitEvent(timestamp: Duration(microseconds: 13)),
+            const TcodQuitEvent(timestamp: Duration.zero, timestampNs: 13),
           );
         } finally {
           console?.dispose();

@@ -149,6 +149,8 @@ The first rendering surface supports direct tile and color writes:
   together.
 - `print(...)`, `printRect(...)`, and `getHeightRect(...)` handle text layout.
 - `drawRect(...)` and `drawFrame(...)` draw simple console shapes.
+- `drawSemigraphics(...)` draws a column-major RGB pixel grid as 2x2 Unicode
+  semigraphic tiles.
 - `tilesRgb` exposes a mutable column-major native tile buffer view as
   `tiles[x][y]`.
 

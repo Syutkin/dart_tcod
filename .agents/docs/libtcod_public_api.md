@@ -195,6 +195,8 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodConsole.drawRect(...)` -> `TCOD_console_draw_rect_rgb`
 - [x] `TcodConsole.drawFrame(...)` -> `TCOD_console_draw_frame_rgb`,
   `TCOD_console_printn`
+- [x] `TcodConsole.drawSemigraphics(...)` -> Dart convenience over
+  `TcodImage.blit2x(...)`
 - [x] `TcodConsole.dispose()` -> `TCOD_console_delete`
 - [x] `TcodConsoleTile` -> `TCOD_ConsoleTile`
 - [x] `TcodConsoleTile.copyWith(...)` -> Dart-only value helper

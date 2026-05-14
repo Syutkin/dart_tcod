@@ -63,7 +63,7 @@ Dart coverage summary:
 | [ ] | [ ] | `tcod.console.Console.console_c` | property |  |
 | [x] | [ ] | `tcod.console.Console.draw_frame` | method | TcodConsole.drawFrame(...) |
 | [x] | [ ] | `tcod.console.Console.draw_rect` | method | TcodConsole.drawRect(...) |
-| [ ] | [ ] | `tcod.console.Console.draw_semigraphics` | method |  |
+| [x] | [ ] | `tcod.console.Console.draw_semigraphics` | method | TcodConsole.drawSemigraphics(...) |
 | [ ] | [ ] | `tcod.console.Console.DTYPE` | constant |  |
 | [ ] | [x] | `tcod.console.Console.fg` | property | Use TcodConsole.getForeground(...), setForeground(...), or tilesRgb. |
 | [x] | [ ] | `tcod.console.Console.get_height_rect` | method | TcodConsole.getHeightRect(...) |

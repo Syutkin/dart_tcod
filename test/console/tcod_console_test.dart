@@ -4,6 +4,9 @@ import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
 import 'package:dart_tcod/src/color/src/tcod_color.dart' as color_internal;
 import 'package:dart_tcod/src/console/src/tcod_console.dart' as internal;
+import 'package:dart_tcod/src/console/src/tcod_console_semigraphics.dart'
+    as semigraphics_internal;
+import 'package:dart_tcod/src/image/src/tcod_image.dart' as image_internal;
 import 'package:ffi/ffi.dart' as pkg_ffi;
 import 'package:test/test.dart';
 
@@ -266,6 +269,178 @@ void main() {
 
       expect(() => tilesRgb.width, throwsA(isA<TcodDisposedException>()));
       expect(() => tilesRgb[0], throwsA(isA<TcodDisposedException>()));
+    });
+
+    test('drawSemigraphics writes pixels through a temporary image', () {
+      final console = internal.createTcodConsoleForTest(
+        width: 4,
+        height: 3,
+        createNativeConsole: ({required width, required height}) {
+          return ffi.Pointer<bindings.TCOD_Console>.fromAddress(0xC20);
+        },
+        deleteNativeConsole: (_) {},
+      );
+      addTearDown(console.dispose);
+
+      ({int width, int height})? createdImageSize;
+      int? deletedImageAddress;
+      final putPixels = <({int x, int y, TcodColor color})>[];
+      ({
+        int imageAddress,
+        int consoleAddress,
+        int x,
+        int y,
+        int sourceX,
+        int sourceY,
+        int width,
+        int height,
+      })?
+      blitArgs;
+      semigraphics_internal.debugSetSemigraphicImageFactoryForTest(({
+        required width,
+        required height,
+      }) {
+        createdImageSize = (width: width, height: height);
+        return image_internal.createTcodImageForTest(
+          width: width,
+          height: height,
+          createNativeImage: ({required width, required height}) {
+            return ffi.Pointer<bindings.TCOD_Image>.fromAddress(0xA20);
+          },
+          deleteNativeImage: (nativeImage) {
+            deletedImageAddress = nativeImage.address;
+          },
+          putNativePixel: (nativeImage, x, y, color) {
+            putPixels.add((x: x, y: y, color: color));
+          },
+          blitNativeImage2x:
+              (
+                nativeImage,
+                nativeConsole, {
+                required x,
+                required y,
+                required sourceX,
+                required sourceY,
+                required width,
+                required height,
+              }) {
+                blitArgs = (
+                  imageAddress: nativeImage.address,
+                  consoleAddress: nativeConsole.address,
+                  x: x,
+                  y: y,
+                  sourceX: sourceX,
+                  sourceY: sourceY,
+                  width: width,
+                  height: height,
+                );
+              },
+        );
+      });
+      addTearDown(
+        semigraphics_internal.debugResetSemigraphicImageFactoryForTest,
+      );
+
+      console.drawSemigraphics(1, 1, [
+        const [TcodColor(r: 1, g: 2, b: 3), TcodColor(r: 4, g: 5, b: 6)],
+        const [TcodColor(r: 7, g: 8, b: 9), TcodColor(r: 10, g: 11, b: 12)],
+        const [TcodColor(r: 13, g: 14, b: 15), TcodColor(r: 16, g: 17, b: 18)],
+      ]);
+
+      expect(createdImageSize, (width: 3, height: 2));
+      expect(putPixels, <({int x, int y, TcodColor color})>[
+        (x: 0, y: 0, color: const TcodColor(r: 1, g: 2, b: 3)),
+        (x: 0, y: 1, color: const TcodColor(r: 4, g: 5, b: 6)),
+        (x: 1, y: 0, color: const TcodColor(r: 7, g: 8, b: 9)),
+        (x: 1, y: 1, color: const TcodColor(r: 10, g: 11, b: 12)),
+        (x: 2, y: 0, color: const TcodColor(r: 13, g: 14, b: 15)),
+        (x: 2, y: 1, color: const TcodColor(r: 16, g: 17, b: 18)),
+      ]);
+      expect(blitArgs, (
+        imageAddress: 0xA20,
+        consoleAddress: 0xC20,
+        x: 1,
+        y: 1,
+        sourceX: 0,
+        sourceY: 0,
+        width: -1,
+        height: -1,
+      ));
+      expect(deletedImageAddress, 0xA20);
+    });
+
+    test('drawSemigraphics validates pixel grids and destination bounds', () {
+      var createdImages = 0;
+      semigraphics_internal.debugSetSemigraphicImageFactoryForTest(({
+        required width,
+        required height,
+      }) {
+        createdImages++;
+        return image_internal.createTcodImageForTest(
+          width: width,
+          height: height,
+          createNativeImage: ({required width, required height}) {
+            return ffi.Pointer<bindings.TCOD_Image>.fromAddress(0xA21);
+          },
+          deleteNativeImage: (_) {},
+        );
+      });
+      addTearDown(
+        semigraphics_internal.debugResetSemigraphicImageFactoryForTest,
+      );
+      final console = internal.createTcodConsoleForTest(
+        width: 2,
+        height: 2,
+        createNativeConsole: ({required width, required height}) {
+          return ffi.Pointer<bindings.TCOD_Console>.fromAddress(0xC21);
+        },
+        deleteNativeConsole: (_) {},
+      );
+      addTearDown(console.dispose);
+
+      expect(
+        () => console.drawSemigraphics(0, 0, const []),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => console.drawSemigraphics(0, 0, const [[]]),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => console.drawSemigraphics(0, 0, [
+          const [TcodColor.black],
+          const [TcodColor.black, TcodColor.white],
+        ]),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => console.drawSemigraphics(0, 0, [
+          [color_internal.createUncheckedTcodColorForTest(r: -1, g: 0, b: 0)],
+        ]),
+        throwsA(isA<RangeError>()),
+      );
+      expect(
+        () => console.drawSemigraphics(2, 0, const [
+          [TcodColor.black],
+        ]),
+        throwsA(isA<RangeError>()),
+      );
+      expect(
+        () => console.drawSemigraphics(1, 0, const [
+          [TcodColor.black],
+          [TcodColor.black],
+          [TcodColor.black],
+        ]),
+        throwsA(isA<RangeError>()),
+      );
+      console.dispose();
+      expect(
+        () => console.drawSemigraphics(0, 0, const [
+          [TcodColor.black],
+        ]),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(createdImages, 0);
     });
 
     test('test seam preserves dimensions and dispose calls cleanup once', () {

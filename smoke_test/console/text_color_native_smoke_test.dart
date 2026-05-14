@@ -117,6 +117,20 @@ void main() {
             background: frameBackground,
           ),
         );
+
+        console.drawSemigraphics(10, 0, [
+          const [TcodColor(r: 0, g: 0, b: 0), TcodColor(r: 0, g: 0, b: 0)],
+          const [TcodColor(r: 255, g: 0, b: 0), TcodColor(r: 0, g: 0, b: 0)],
+        ]);
+
+        expect(
+          console.tilesRgb[10][0],
+          const TcodConsoleTile(
+            codePoint: 0x259D,
+            foreground: TcodColor(r: 255, g: 0, b: 0),
+            background: TcodColor(r: 0, g: 0, b: 0),
+          ),
+        );
       });
 
       test('runs representative native-backed color operations', () {

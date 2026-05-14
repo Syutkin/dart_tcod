@@ -37,6 +37,7 @@ export 'src/console/console.dart'
         TcodConsoleTile,
         TcodConsoleTilesRgbColumnView,
         TcodConsoleTilesRgbView,
+        TcodConsoleSemigraphics,
         TcodFrameDecoration,
         TcodTextAlignment;
 export 'src/image/image.dart' show TcodImage;

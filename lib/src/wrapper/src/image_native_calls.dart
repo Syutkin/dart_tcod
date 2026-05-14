@@ -326,6 +326,38 @@ final class TcodImageNativeCalls {
       backgroundFlag.nativeValue,
     );
   }
+
+  void blit2x(
+    ffi.Pointer<bindings.TCOD_Image> image,
+    ffi.Pointer<bindings.TCOD_Console> console, {
+    required int x,
+    required int y,
+    required int sourceX,
+    required int sourceY,
+    required int width,
+    required int height,
+  }) {
+    requireNonNullPointer(
+      image,
+      operation: 'blit image 2x',
+      nativeSymbol: 'TCOD_image_blit_2x',
+    );
+    requireNonNullPointer(
+      console,
+      operation: 'blit image 2x',
+      nativeSymbol: 'TCOD_image_blit_2x',
+    );
+    _bindingsLibrary.TCOD_image_blit_2x(
+      image,
+      console,
+      x,
+      y,
+      sourceX,
+      sourceY,
+      width,
+      height,
+    );
+  }
 }
 
 bindings.TCOD_color_t _toNativeColor(TcodColor color, String name) {

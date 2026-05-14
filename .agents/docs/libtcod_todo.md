@@ -375,8 +375,9 @@ Status: completed.
 - [x] P11-03 Define the first candidate subsystem based on user demand and raw-surface stability.
 - [x] P11-04 Add `TcodImage` with owned native lifecycle and dispose safety.
 - [x] P11-05 Add image native-call tests for create/load/save/delete, size, pixels, key color, transparency, refresh, and blit.
-- [x] P11-06 Add image symbol inventory coverage and exclude deprecated `TCOD_image_blit_2x`.
+- [x] P11-06 Add image symbol inventory coverage for the selected image subset.
 - [x] P11-07 Add image fixture/smoke coverage for load, save, pixel mutation, and transforms.
+- [x] P11-08 Add `TcodImage.blit2x(...)` for native semigraphic image blitting.
 
 ### Next
 
@@ -389,7 +390,7 @@ No later Image tasks.
 ### Exit Criteria
 
 - `TcodImage` is released only after it has its own tests, docs, fixture/smoke coverage, and wrapper conventions.
-- `TCOD_image_blit_2x` remains excluded because its wrapper API is deprecated.
+- `TCOD_image_blit_2x` is covered by `TcodImage.blit2x(...)` after the initial image slice.
 
 ## Phase 12: BSP
 

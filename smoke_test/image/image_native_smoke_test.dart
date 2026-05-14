@@ -62,6 +62,31 @@ void main() {
         image.save(outputPath);
         expect(File(outputPath).existsSync(), isTrue);
       });
+
+      test('blits an image as 2x2 semigraphic tiles', () {
+        _configureNativeRuntime();
+
+        final image = TcodImage.create(width: 2, height: 2);
+        addTearDown(image.dispose);
+        image.putPixel(0, 0, const TcodColor(r: 0, g: 0, b: 0));
+        image.putPixel(1, 0, const TcodColor(r: 255, g: 0, b: 0));
+        image.putPixel(0, 1, const TcodColor(r: 0, g: 0, b: 0));
+        image.putPixel(1, 1, const TcodColor(r: 0, g: 0, b: 0));
+
+        final console = TcodConsole.create(width: 1, height: 1);
+        addTearDown(console.dispose);
+
+        image.blit2x(console);
+
+        expect(
+          console.tilesRgb[0][0],
+          const TcodConsoleTile(
+            codePoint: 0x259D,
+            foreground: TcodColor(r: 255, g: 0, b: 0),
+            background: TcodColor(r: 0, g: 0, b: 0),
+          ),
+        );
+      });
     },
   );
 }

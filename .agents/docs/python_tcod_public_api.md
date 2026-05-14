@@ -359,7 +359,7 @@ Dart coverage summary:
 | --- | --- | --- | --- | --- |
 | [x] | [ ] | `tcod.image.Image` | class | TcodImage.create(...) / TcodImage.load(...) |
 | [x] | [ ] | `tcod.image.Image.blit` | method | TcodImage.blit(...) |
-| [ ] | [ ] | `tcod.image.Image.blit_2x` | method |  |
+| [x] | [ ] | `tcod.image.Image.blit_2x` | method | TcodImage.blit2x(...) |
 | [x] | [ ] | `tcod.image.Image.blit_rect` | method | TcodImage.blitRect(...) |
 | [x] | [ ] | `tcod.image.Image.clear` | method | TcodImage.clear(...) |
 | [ ] | [ ] | `tcod.image.Image.from_array` | method |  |

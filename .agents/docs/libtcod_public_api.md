@@ -465,6 +465,7 @@ Dart-friendly `TcodLine.bresenham(...)` helper instead.
 - [x] `TcodImage.isPixelTransparent(...)` -> `TCOD_image_is_pixel_transparent`
 - [x] `TcodImage.blit(...)` -> `TCOD_image_blit`
 - [x] `TcodImage.blitRect(...)` -> `TCOD_image_blit_rect`
+- [x] `TcodImage.blit2x(...)` -> `TCOD_image_blit_2x`
 
 ## Noise
 

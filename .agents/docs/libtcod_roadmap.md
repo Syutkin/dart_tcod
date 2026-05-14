@@ -521,7 +521,7 @@ Add the Image subsystem as the first Phase 11 slice while keeping BSP, Noise, an
 ### Raw/native work
 
 - Bind the selected `TCOD_image_*` raw calls through a dedicated native-call layer.
-- Exclude `TCOD_image_blit_2x` because its wrapper API is deprecated.
+- Include `TCOD_image_blit_2x` as `TcodImage.blit2x(...)` for native semigraphic image blitting.
 - Verify image ownership with `TCOD_image_delete` before exposing the wrapper publicly.
 
 ### Safe Dart API
@@ -540,7 +540,7 @@ Add the Image subsystem as the first Phase 11 slice while keeping BSP, Noise, an
 
 - This phase contains the highest API-surface growth risk.
 - Image loading/saving depends on the bundled native library being built with image support.
-- The deprecated double-resolution blit API must stay out of the Dart wrapper.
+- The double-resolution blit API should stay image-owned as `TcodImage.blit2x(...)`, not as a separate console ownership model.
 
 ### Done criteria
 

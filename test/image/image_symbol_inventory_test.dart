@@ -76,6 +76,17 @@ typedef _ImageBlitRectNative =
       ffi.Int,
       ffi.UnsignedInt,
     );
+typedef _ImageBlit2xNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Image>,
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+    );
 typedef _ImageTransparentNative =
     ffi.Bool Function(ffi.Pointer<bindings.TCOD_Image>, ffi.Int, ffi.Int);
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
@@ -83,7 +94,7 @@ typedef _ClearErrorNative = ffi.Void Function();
 
 void main() {
   group('P11-06 image symbol inventory', () {
-    test('uses the selected non-deprecated image symbols', () {
+    test('uses the selected image symbols', () {
       final lookedUpSymbols = <String>[];
       final bindingsLibrary = bindings.TcodBindings.fromLookup(<
         T extends ffi.NativeType
@@ -172,6 +183,9 @@ void main() {
             ffi.Pointer.fromFunction<_ImageBlitRectNative>(
               _fakeImageBlitRect,
             ).cast<T>(),
+          'TCOD_image_blit_2x' => ffi.Pointer.fromFunction<_ImageBlit2xNative>(
+            _fakeImageBlit2x,
+          ).cast<T>(),
           _ => throw UnsupportedError('Unexpected symbol lookup: $symbolName'),
         };
       });
@@ -224,6 +238,7 @@ void main() {
         -1,
         bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET,
       );
+      bindingsLibrary.TCOD_image_blit_2x(image, console, 0, 0, 0, 0, -1, -1);
       bindingsLibrary.TCOD_image_delete(image);
 
       expect(
@@ -249,10 +264,10 @@ void main() {
           'TCOD_image_is_pixel_transparent',
           'TCOD_image_blit',
           'TCOD_image_blit_rect',
+          'TCOD_image_blit_2x',
           'TCOD_image_delete',
         ]),
       );
-      expect(lookedUpSymbols, isNot(contains('TCOD_image_blit_2x')));
     });
   });
 }
@@ -367,6 +382,17 @@ void _fakeImageBlitRect(
   int width,
   int height,
   int backgroundFlag,
+) {}
+
+void _fakeImageBlit2x(
+  ffi.Pointer<bindings.TCOD_Image> image,
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+  int sourceX,
+  int sourceY,
+  int width,
+  int height,
 ) {}
 
 bindings.TCOD_color_t _color(int r, int g, int b) {

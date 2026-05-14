@@ -165,6 +165,17 @@ void main() {
         TcodBackgroundFlag backgroundFlag,
       })?
       blitRectArgs;
+      ({
+        int imageAddress,
+        int consoleAddress,
+        int x,
+        int y,
+        int sourceX,
+        int sourceY,
+        int width,
+        int height,
+      })?
+      blit2xArgs;
       final console = console_internal.createTcodConsoleForTest(
         width: 10,
         height: 6,
@@ -222,6 +233,28 @@ void main() {
                 backgroundFlag: backgroundFlag,
               );
             },
+        blitNativeImage2x:
+            (
+              nativeImage,
+              nativeConsole, {
+              required x,
+              required y,
+              required sourceX,
+              required sourceY,
+              required width,
+              required height,
+            }) {
+              blit2xArgs = (
+                imageAddress: nativeImage.address,
+                consoleAddress: nativeConsole.address,
+                x: x,
+                y: y,
+                sourceX: sourceX,
+                sourceY: sourceY,
+                width: width,
+                height: height,
+              );
+            },
       );
 
       image.refreshFromConsole(console);
@@ -242,6 +275,19 @@ void main() {
         height: -1,
         backgroundFlag: TcodBackgroundFlag.multiply,
       );
+      image.blit2x(console);
+      expect(blit2xArgs, (
+        imageAddress: 0xA10,
+        consoleAddress: 0xC10,
+        x: 0,
+        y: 0,
+        sourceX: 0,
+        sourceY: 0,
+        width: -1,
+        height: -1,
+      ));
+      blit2xArgs = null;
+      image.blit2x(console, x: 4, y: 5, sourceX: 1, width: 3);
 
       expect(refreshArgs, (imageAddress: 0xA10, consoleAddress: 0xC10));
       expect(blitArgs, (
@@ -263,6 +309,16 @@ void main() {
         height: -1,
         backgroundFlag: TcodBackgroundFlag.multiply,
       ));
+      expect(blit2xArgs, (
+        imageAddress: 0xA10,
+        consoleAddress: 0xC10,
+        x: 4,
+        y: 5,
+        sourceX: 1,
+        sourceY: 0,
+        width: 3,
+        height: -1,
+      ));
       expect(
         () => image.blit(console, x: 1, y: 1, scaleX: 0),
         throwsA(isA<RangeError>()),
@@ -270,6 +326,37 @@ void main() {
       expect(
         () => image.blitRect(console, x: 1, y: 1, width: 0, height: 1),
         throwsA(isA<RangeError>()),
+      );
+      expect(
+        () => image.blit2x(console, sourceX: -1),
+        throwsA(isA<RangeError>()),
+      );
+      expect(
+        () => image.blit2x(console, sourceX: 1),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => image.blit2x(console, sourceX: 4, width: 2),
+        throwsA(isA<RangeError>()),
+      );
+      expect(() => image.blit2x(console, width: 0), throwsA(isA<RangeError>()));
+      image.dispose();
+      expect(
+        () => image.blit2x(console),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      final disposedConsole = console_internal.createTcodConsoleForTest(
+        width: 10,
+        height: 6,
+        createNativeConsole: ({required width, required height}) {
+          return ffi.Pointer<bindings.TCOD_Console>.fromAddress(0xC11);
+        },
+        deleteNativeConsole: (_) {},
+      )..dispose();
+      final liveImage = _createTestImage();
+      expect(
+        () => liveImage.blit2x(disposedConsole),
+        throwsA(isA<TcodDisposedException>()),
       );
     });
   });
@@ -297,6 +384,7 @@ TcodImage _createTestImage({
   image_internal.NativeImageBlitCallback blitNativeImage = _noopBlit,
   image_internal.NativeImageBlitRectCallback blitNativeImageRect =
       _noopBlitRect,
+  image_internal.NativeImageBlit2xCallback blitNativeImage2x = _noopBlit2x,
 }) {
   return image_internal.createTcodImageForTest(
     width: 5,
@@ -322,6 +410,7 @@ TcodImage _createTestImage({
     isNativePixelTransparent: isNativePixelTransparent,
     blitNativeImage: blitNativeImage,
     blitNativeImageRect: blitNativeImageRect,
+    blitNativeImage2x: blitNativeImage2x,
   );
 }
 
@@ -403,4 +492,15 @@ void _noopBlitRect(
   required int width,
   required int height,
   required TcodBackgroundFlag backgroundFlag,
+}) {}
+
+void _noopBlit2x(
+  ffi.Pointer<bindings.TCOD_Image> nativeImage,
+  ffi.Pointer<bindings.TCOD_Console> nativeConsole, {
+  required int x,
+  required int y,
+  required int sourceX,
+  required int sourceY,
+  required int width,
+  required int height,
 }) {}

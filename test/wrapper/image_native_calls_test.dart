@@ -78,6 +78,17 @@ typedef _ImageBlitRectNative =
       ffi.Int,
       ffi.UnsignedInt,
     );
+typedef _ImageBlit2xNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Image>,
+      ffi.Pointer<bindings.TCOD_Console>,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+      ffi.Int,
+    );
 typedef _ImageTransparentNative =
     ffi.Bool Function(ffi.Pointer<bindings.TCOD_Image>, ffi.Int, ffi.Int);
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
@@ -161,6 +172,9 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     'TCOD_image_blit_rect' => ffi.Pointer.fromFunction<_ImageBlitRectNative>(
       _fakeImageBlitRect,
     ).cast<T>(),
+    'TCOD_image_blit_2x' => ffi.Pointer.fromFunction<_ImageBlit2xNative>(
+      _fakeImageBlit2x,
+    ).cast<T>(),
     _ => throw UnsupportedError('Unexpected symbol lookup: $symbolName'),
   },
 );
@@ -208,6 +222,17 @@ _capturedBlitArgs;
   int backgroundFlag,
 })?
 _capturedBlitRectArgs;
+({
+  int imageAddress,
+  int consoleAddress,
+  int x,
+  int y,
+  int sourceX,
+  int sourceY,
+  int width,
+  int height,
+})?
+_capturedBlit2xArgs;
 TcodColor _nextPixel = const TcodColor(r: 0, g: 0, b: 0);
 TcodColor _nextMipmapPixel = const TcodColor(r: 0, g: 0, b: 0);
 int _nextAlpha = 0;
@@ -373,6 +398,16 @@ void main() {
         height: -1,
         backgroundFlag: TcodBackgroundFlag.multiply,
       );
+      calls.blit2x(
+        image,
+        console,
+        x: 4,
+        y: 5,
+        sourceX: 6,
+        sourceY: 7,
+        width: 8,
+        height: 9,
+      );
 
       expect(_capturedClearArgs, (
         imageAddress: 0xD08,
@@ -402,6 +437,49 @@ void main() {
         height: -1,
         backgroundFlag: TcodBackgroundFlag.multiply.value,
       ));
+      expect(_capturedBlit2xArgs, (
+        imageAddress: 0xD08,
+        consoleAddress: 0xC02,
+        x: 4,
+        y: 5,
+        sourceX: 6,
+        sourceY: 7,
+        width: 8,
+        height: 9,
+      ));
+    });
+
+    test('blit2x rejects null image and console pointers', () {
+      final calls = TcodImageNativeCalls(_fakeBindings);
+      final image = ffi.Pointer<bindings.TCOD_Image>.fromAddress(0xD0A);
+      final console = ffi.Pointer<bindings.TCOD_Console>.fromAddress(0xC03);
+
+      expect(
+        () => calls.blit2x(
+          ffi.nullptr,
+          console,
+          x: 0,
+          y: 0,
+          sourceX: 0,
+          sourceY: 0,
+          width: -1,
+          height: -1,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => calls.blit2x(
+          image,
+          ffi.nullptr,
+          x: 0,
+          y: 0,
+          sourceX: 0,
+          sourceY: 0,
+          width: -1,
+          height: -1,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
     });
 
     test('deleteImage routes to TCOD_image_delete', () {
@@ -618,6 +696,28 @@ void _fakeImageBlitRect(
   );
 }
 
+void _fakeImageBlit2x(
+  ffi.Pointer<bindings.TCOD_Image> image,
+  ffi.Pointer<bindings.TCOD_Console> console,
+  int x,
+  int y,
+  int sourceX,
+  int sourceY,
+  int width,
+  int height,
+) {
+  _capturedBlit2xArgs = (
+    imageAddress: image.address,
+    consoleAddress: console.address,
+    x: x,
+    y: y,
+    sourceX: sourceX,
+    sourceY: sourceY,
+    width: width,
+    height: height,
+  );
+}
+
 bindings.TCOD_color_t _toColor(TcodColor color) {
   return ffi.Struct.create<bindings.TCOD_ColorRGB>()
     ..r = color.r
@@ -665,6 +765,7 @@ void _resetFakeState() {
   _capturedTransparentArgs = null;
   _capturedBlitArgs = null;
   _capturedBlitRectArgs = null;
+  _capturedBlit2xArgs = null;
   _nextPixel = const TcodColor(r: 0, g: 0, b: 0);
   _nextMipmapPixel = const TcodColor(r: 0, g: 0, b: 0);
   _nextAlpha = 0;

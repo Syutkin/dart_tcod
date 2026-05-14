@@ -89,6 +89,17 @@ typedef NativeImageBlitRectCallback =
       required int height,
       required TcodBackgroundFlag backgroundFlag,
     });
+typedef NativeImageBlit2xCallback =
+    void Function(
+      ffi.Pointer<bindings.TCOD_Image> nativeImage,
+      ffi.Pointer<bindings.TCOD_Console> nativeConsole, {
+      required int x,
+      required int y,
+      required int sourceX,
+      required int sourceY,
+      required int width,
+      required int height,
+    });
 
 /// Safe owner for a native libtcod image.
 final class TcodImage extends OwnedNativeResource {
@@ -112,6 +123,7 @@ final class TcodImage extends OwnedNativeResource {
     this._isNativePixelTransparent,
     this._blitNativeImage,
     this._blitNativeImageRect,
+    this._blitNativeImage2x,
   );
 
   /// Create a blank image with [width] by [height] pixels.
@@ -169,6 +181,7 @@ final class TcodImage extends OwnedNativeResource {
   final NativeImageTransparencyCallback _isNativePixelTransparent;
   final NativeImageBlitCallback _blitNativeImage;
   final NativeImageBlitRectCallback _blitNativeImageRect;
+  final NativeImageBlit2xCallback _blitNativeImage2x;
 
   /// Return this image size as `(width, height)`.
   ({int width, int height}) get size {
@@ -386,6 +399,43 @@ final class TcodImage extends OwnedNativeResource {
     );
   }
 
+  /// Blit this image to [console] using 2x2 semigraphic tiles.
+  void blit2x(
+    TcodConsole console, {
+    int x = 0,
+    int y = 0,
+    int sourceX = 0,
+    int sourceY = 0,
+    int? width,
+    int? height,
+  }) {
+    final nativeImage = nativeImageHandleForOperation(
+      this,
+      operation: 'blit2x',
+    );
+    _requireImageBlit2xSourceRect(
+      _getNativeSize(nativeImage),
+      sourceX: sourceX,
+      sourceY: sourceY,
+      width: width,
+      height: height,
+    );
+    final nativeConsole = nativeConsoleHandleForOperation(
+      console,
+      operation: 'blit image 2x',
+    );
+    _blitNativeImage2x(
+      nativeImage,
+      nativeConsole,
+      x: x,
+      y: y,
+      sourceX: sourceX,
+      sourceY: sourceY,
+      width: width ?? -1,
+      height: height ?? -1,
+    );
+  }
+
   @override
   void disposeResource() {
     final nativeImage = _nativeImage;
@@ -419,6 +469,7 @@ TcodImage createTcodImageForTest({
       _noopNativeImageTransparency,
   NativeImageBlitCallback blitNativeImage = _noopNativeImageBlit,
   NativeImageBlitRectCallback blitNativeImageRect = _noopNativeImageBlitRect,
+  NativeImageBlit2xCallback blitNativeImage2x = _noopNativeImageBlit2x,
 }) {
   return _createTcodImage(
     width: width,
@@ -442,6 +493,7 @@ TcodImage createTcodImageForTest({
     isNativePixelTransparent: isNativePixelTransparent,
     blitNativeImage: blitNativeImage,
     blitNativeImageRect: blitNativeImageRect,
+    blitNativeImage2x: blitNativeImage2x,
   );
 }
 
@@ -468,6 +520,7 @@ TcodImage _createTcodImage({
   NativeImageTransparencyCallback? isNativePixelTransparent,
   NativeImageBlitCallback? blitNativeImage,
   NativeImageBlitRectCallback? blitNativeImageRect,
+  NativeImageBlit2xCallback? blitNativeImage2x,
 }) {
   _requirePositiveDimension(width, 'width');
   _requirePositiveDimension(height, 'height');
@@ -495,6 +548,7 @@ TcodImage _createTcodImage({
     isNativePixelTransparent: isNativePixelTransparent,
     blitNativeImage: blitNativeImage,
     blitNativeImageRect: blitNativeImageRect,
+    blitNativeImage2x: blitNativeImage2x,
   );
 }
 
@@ -519,6 +573,7 @@ TcodImage _createTcodImageFromPointer({
   NativeImageTransparencyCallback? isNativePixelTransparent,
   NativeImageBlitCallback? blitNativeImage,
   NativeImageBlitRectCallback? blitNativeImageRect,
+  NativeImageBlit2xCallback? blitNativeImage2x,
 }) {
   final image = TcodImage._(
     nativeImage,
@@ -540,6 +595,7 @@ TcodImage _createTcodImageFromPointer({
     isNativePixelTransparent ?? nativeCalls!.isPixelTransparent,
     blitNativeImage ?? nativeCalls!.blit,
     blitNativeImageRect ?? nativeCalls!.blitRect,
+    blitNativeImage2x ?? nativeCalls!.blit2x,
   );
   image.registerNativeFinalizer(nativeImage, deleteNativeImage);
   return image;
@@ -623,6 +679,41 @@ void _requireImageBlitDimension(int value, String name) {
     return;
   }
   throw RangeError.range(value, 1, null, name);
+}
+
+void _requireImageBlit2xSourceRect(
+  ({int width, int height}) size, {
+  required int sourceX,
+  required int sourceY,
+  required int? width,
+  required int? height,
+}) {
+  _requireCoordinate(sourceX, maxExclusive: size.width, name: 'sourceX');
+  _requireCoordinate(sourceY, maxExclusive: size.height, name: 'sourceY');
+  if (width != null) {
+    _requirePositiveDimension(width, 'width');
+    if (sourceX + width > size.width) {
+      throw RangeError.range(width, 1, size.width - sourceX, 'width');
+    }
+  } else if (sourceX != 0) {
+    throw ArgumentError.value(
+      sourceX,
+      'sourceX',
+      'must be 0 when width is omitted.',
+    );
+  }
+  if (height != null) {
+    _requirePositiveDimension(height, 'height');
+    if (sourceY + height > size.height) {
+      throw RangeError.range(height, 1, size.height - sourceY, 'height');
+    }
+  } else if (sourceY != 0) {
+    throw ArgumentError.value(
+      sourceY,
+      'sourceY',
+      'must be 0 when height is omitted.',
+    );
+  }
 }
 
 void _noopRefreshNativeConsole(
@@ -713,4 +804,15 @@ void _noopNativeImageBlitRect(
   required int width,
   required int height,
   required TcodBackgroundFlag backgroundFlag,
+}) {}
+
+void _noopNativeImageBlit2x(
+  ffi.Pointer<bindings.TCOD_Image> nativeImage,
+  ffi.Pointer<bindings.TCOD_Console> nativeConsole, {
+  required int x,
+  required int y,
+  required int sourceX,
+  required int sourceY,
+  required int width,
+  required int height,
 }) {}

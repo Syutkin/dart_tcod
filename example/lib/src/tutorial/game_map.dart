@@ -319,7 +319,7 @@ final class GameWorld {
 
   void generateFloor() {
     currentFloor += 1;
-    engine.gameMap = procgen.generateDungeon(
+    engine.gameMap = procgen.generateDungeonRandom(
       maxRooms: maxRooms,
       roomMinSize: roomMinSize,
       roomMaxSize: roomMaxSize,

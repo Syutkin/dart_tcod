@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:dart_tcod/dart_tcod.dart';
 
 import 'entity.dart';
@@ -265,4 +267,152 @@ GameMap generateDungeon({
   dungeon.downstairsLocation = centerOfLastRoom;
 
   return dungeon;
+}
+
+/// Generate a new dungeon map using one of the available generators.
+///
+/// Each generated floor has an even chance to use either the tutorial's
+/// original rectangular-room generator or the BSP generator.
+GameMap generateDungeonRandom({
+  required int maxRooms,
+  required int roomMinSize,
+  required int roomMaxSize,
+  required int mapWidth,
+  required int mapHeight,
+  required Engine engine,
+  required TcodRandom rng,
+}) {
+  final useBsp = rng.nextInt(0, 1) == 0;
+  final generator = useBsp ? generateDungeonBsp : generateDungeon;
+  return generator(
+    maxRooms: maxRooms,
+    roomMinSize: roomMinSize,
+    roomMaxSize: roomMaxSize,
+    mapWidth: mapWidth,
+    mapHeight: mapHeight,
+    engine: engine,
+    rng: rng,
+  );
+}
+
+/// Generate a new dungeon map using libtcod BSP subdivision.
+GameMap generateDungeonBsp({
+  required int maxRooms,
+  required int roomMinSize,
+  required int roomMaxSize,
+  required int mapWidth,
+  required int mapHeight,
+  required Engine engine,
+  required TcodRandom rng,
+}) {
+  final player = engine.player;
+  final dungeon = GameMap(engine, mapWidth, mapHeight, entities: [player]);
+  final rooms = <RectangularRoom>[];
+  var centerOfLastRoom = (x: 0, y: 0);
+  final bsp = TcodBsp.create(x: 0, y: 0, width: mapWidth, height: mapHeight);
+
+  try {
+    bsp.splitRecursive(
+      depth: _bspDepthForRoomTarget(maxRooms),
+      minWidth: roomMinSize + 2,
+      minHeight: roomMinSize + 2,
+      maxHorizontalRatio: 1.5,
+      maxVerticalRatio: 1.5,
+      random: rng,
+    );
+
+    for (final leaf in bsp.preOrder().where((node) => node.isLeaf)) {
+      if (rooms.length >= maxRooms) {
+        break;
+      }
+
+      final newRoom = _roomInBspLeaf(
+        leaf,
+        roomMinSize: roomMinSize,
+        roomMaxSize: roomMaxSize,
+        rng: rng,
+      );
+      if (newRoom == null) {
+        continue;
+      }
+
+      for (final point in newRoom.inner) {
+        dungeon.setTile(point.x, point.y, tile_types.floor);
+      }
+
+      if (rooms.isEmpty) {
+        final center = newRoom.center;
+        player.place(center.x, center.y, gameMap: dungeon);
+      } else {
+        for (final point in tunnelBetween(
+          rooms.last.center,
+          newRoom.center,
+          rng,
+        )) {
+          dungeon.setTile(point.x, point.y, tile_types.floor);
+        }
+      }
+      centerOfLastRoom = newRoom.center;
+
+      placeEntities(newRoom, dungeon, engine.gameWorld.currentFloor, rng);
+      placeLightEmitters(newRoom, dungeon, rng);
+
+      rooms.add(newRoom);
+    }
+  } finally {
+    bsp.dispose();
+  }
+
+  if (rooms.isEmpty) {
+    throw StateError('BSP dungeon generation did not produce any rooms.');
+  }
+
+  dungeon.setTile(
+    centerOfLastRoom.x,
+    centerOfLastRoom.y,
+    tile_types.downStairs,
+  );
+  dungeon.downstairsLocation = centerOfLastRoom;
+
+  return dungeon;
+}
+
+int _bspDepthForRoomTarget(int maxRooms) {
+  var depth = 0;
+  var leaves = 1;
+  while (leaves < maxRooms) {
+    depth += 1;
+    leaves *= 2;
+  }
+  return depth;
+}
+
+RectangularRoom? _roomInBspLeaf(
+  TcodBsp leaf, {
+  required int roomMinSize,
+  required int roomMaxSize,
+  required TcodRandom rng,
+}) {
+  final maxRoomWidth = math.min(roomMaxSize, leaf.width - 2);
+  final maxRoomHeight = math.min(roomMaxSize, leaf.height - 2);
+  if (maxRoomWidth < roomMinSize || maxRoomHeight < roomMinSize) {
+    return null;
+  }
+
+  final roomWidth = rng.nextInt(roomMinSize, maxRoomWidth);
+  final roomHeight = rng.nextInt(roomMinSize, maxRoomHeight);
+  final minX = leaf.x + 1;
+  final minY = leaf.y + 1;
+  final maxX = leaf.x + leaf.width - roomWidth - 1;
+  final maxY = leaf.y + leaf.height - roomHeight - 1;
+  if (maxX < minX || maxY < minY) {
+    return null;
+  }
+
+  return RectangularRoom(
+    rng.nextInt(minX, maxX),
+    rng.nextInt(minY, maxY),
+    roomWidth,
+    roomHeight,
+  );
 }

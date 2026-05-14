@@ -392,16 +392,14 @@ No later Image tasks.
 
 ## Phase 12: BSP
 
-Status: not started. This phase should begin only after the BSP raw subset,
-safe wrapper shape, and test plan are ready.
+Status: in progress. The initial BSP raw symbol subset is now defined.
 
 ### Completed
 
-No completed tasks yet.
+- [x] P12-01 Identify the BSP raw symbol subset.
 
 ### Next
 
-- [ ] P12-01 Identify the BSP raw symbol subset.
 - [ ] P12-02 Add `TcodBsp` with owned native lifecycle and disposal safety.
 - [ ] P12-03 Add BSP unit tests for construction, splitting, traversal, and disposal.
 - [ ] P12-04 Add guarded native smoke coverage for representative BSP workflows.

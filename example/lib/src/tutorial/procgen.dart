@@ -185,6 +185,60 @@ void placeLightEmitters(RectangularRoom room, GameMap dungeon, TcodRandom rng) {
   entity_factories.createMagicTorch(rng).spawn(dungeon, x, y);
 }
 
+void placeEntitiesInTiles(
+  List<({int x, int y})> candidates,
+  GameMap dungeon,
+  int floorNumber,
+  TcodRandom rng,
+) {
+  if (candidates.isEmpty) {
+    return;
+  }
+
+  final numberOfMonsters = rng.nextInt(
+    0,
+    getMaxValueForFloor(maxMonstersByFloor, floorNumber),
+  );
+  final numberOfItems = rng.nextInt(
+    0,
+    getMaxValueForFloor(maxItemsByFloor, floorNumber),
+  );
+  final entities = [
+    ...getEntitiesAtRandom(enemyChances, numberOfMonsters, floorNumber, rng),
+    ...getEntitiesAtRandom(itemChances, numberOfItems, floorNumber, rng),
+  ];
+
+  for (final entity in entities) {
+    final point = candidates[rng.nextInt(0, candidates.length - 1)];
+    if (dungeon.entities.any(
+      (entity) => entity.x == point.x && entity.y == point.y,
+    )) {
+      continue;
+    }
+
+    entity.spawn(dungeon, point.x, point.y);
+  }
+}
+
+void placeLightEmitterInTiles(
+  List<({int x, int y})> candidates,
+  GameMap dungeon,
+  TcodRandom rng,
+) {
+  if (candidates.isEmpty || rng.nextInt(1, 100) > 35) {
+    return;
+  }
+
+  final point = candidates[rng.nextInt(0, candidates.length - 1)];
+  if (dungeon.entities.any(
+    (entity) => entity.x == point.x && entity.y == point.y,
+  )) {
+    return;
+  }
+
+  entity_factories.createMagicTorch(rng).spawn(dungeon, point.x, point.y);
+}
+
 /// Return an L-shaped tunnel between these two points.
 Iterable<({int x, int y})> tunnelBetween(
   ({int x, int y}) start,
@@ -271,8 +325,8 @@ GameMap generateDungeon({
 
 /// Generate a new dungeon map using one of the available generators.
 ///
-/// Each generated floor has an even chance to use either the tutorial's
-/// original rectangular-room generator or the BSP generator.
+/// Each generated floor has an even chance to use the tutorial's original
+/// rectangular-room generator, the BSP generator, or the noise cave generator.
 GameMap generateDungeonRandom({
   required int maxRooms,
   required int roomMinSize,
@@ -282,8 +336,11 @@ GameMap generateDungeonRandom({
   required Engine engine,
   required TcodRandom rng,
 }) {
-  final useBsp = rng.nextInt(0, 1) == 0;
-  final generator = useBsp ? generateDungeonBsp : generateDungeon;
+  final generator = switch (rng.nextInt(0, 2)) {
+    0 => generateDungeon,
+    1 => generateDungeonBsp,
+    _ => generateDungeonNoise,
+  };
   return generator(
     maxRooms: maxRooms,
     roomMinSize: roomMinSize,
@@ -377,6 +434,98 @@ GameMap generateDungeonBsp({
   return dungeon;
 }
 
+/// Generate a new dungeon map as a large connected noise cave.
+GameMap generateDungeonNoise({
+  required int maxRooms,
+  required int roomMinSize,
+  required int roomMaxSize,
+  required int mapWidth,
+  required int mapHeight,
+  required Engine engine,
+  required TcodRandom rng,
+}) {
+  final player = engine.player;
+  final dungeon = GameMap(engine, mapWidth, mapHeight, entities: [player]);
+  final noise = TcodNoise.create(
+    dimensions: 2,
+    random: rng,
+    implementation: TcodNoiseImplementation.fbm,
+    octaves: 4,
+  );
+
+  try {
+    final floorMask = _generateNoiseCaveMask(
+      noise,
+      mapWidth: mapWidth,
+      mapHeight: mapHeight,
+    );
+    final regions = _connectedCaveRegions(floorMask)
+      ..sort((a, b) => b.length.compareTo(a.length));
+    if (regions.isEmpty) {
+      _carveFallbackCave(floorMask);
+      regions.add(_connectedCaveRegions(floorMask).single);
+    }
+
+    final connectedFloor = <({int x, int y})>[...regions.first];
+    final floorLookup = <({int x, int y})>{...regions.first};
+
+    for (final region in regions.skip(1)) {
+      final (:start, :end) = _closestConnection(connectedFloor, region);
+      for (final point in tunnelBetween(start, end, rng)) {
+        if (!_isInterior(point.x, point.y, mapWidth, mapHeight)) {
+          continue;
+        }
+        floorMask[point.x][point.y] = true;
+        if (floorLookup.add(point)) {
+          connectedFloor.add(point);
+        }
+      }
+
+      for (final point in region) {
+        if (floorLookup.add(point)) {
+          connectedFloor.add(point);
+        }
+      }
+    }
+
+    for (final point in connectedFloor) {
+      dungeon.setTile(point.x, point.y, tile_types.floor);
+    }
+
+    final start = _pointClosestToCenter(
+      connectedFloor,
+      mapWidth: mapWidth,
+      mapHeight: mapHeight,
+    );
+    final stairs = _farthestPointFrom(connectedFloor, start);
+    player.place(start.x, start.y, gameMap: dungeon);
+
+    dungeon.setTile(stairs.x, stairs.y, tile_types.downStairs);
+    dungeon.downstairsLocation = stairs;
+
+    final placementCandidates = connectedFloor
+        .where((point) => point != start && point != stairs)
+        .toList(growable: false);
+    final placementPasses = math.max(
+      1,
+      math.min(maxRooms, connectedFloor.length ~/ 35),
+    );
+    for (var i = 0; i < placementPasses; i += 1) {
+      placeEntitiesInTiles(
+        placementCandidates,
+        dungeon,
+        engine.gameWorld.currentFloor,
+        rng,
+      );
+      placeLightEmitterInTiles(placementCandidates, dungeon, rng);
+    }
+  } finally {
+    noise.dispose();
+  }
+
+  return dungeon;
+}
+
 int _bspDepthForRoomTarget(int maxRooms) {
   var depth = 0;
   var leaves = 1;
@@ -415,4 +564,173 @@ RectangularRoom? _roomInBspLeaf(
     roomWidth,
     roomHeight,
   );
+}
+
+List<List<bool>> _generateNoiseCaveMask(
+  TcodNoise noise, {
+  required int mapWidth,
+  required int mapHeight,
+}) {
+  const scale = 0.075;
+  const threshold = -0.18;
+  return List.generate(
+    mapWidth,
+    (x) => List.generate(mapHeight, (y) {
+      if (!_isInterior(x, y, mapWidth, mapHeight)) {
+        return false;
+      }
+      final distanceToCenter = _normalizedDistanceToCenter(
+        x,
+        y,
+        mapWidth: mapWidth,
+        mapHeight: mapHeight,
+      );
+      final centerBias = (1 - distanceToCenter).clamp(0.0, 1.0) * 0.18;
+      final value = noise.getPoint(x: x * scale, y: y * scale);
+      return value + centerBias > threshold;
+    }),
+  );
+}
+
+List<List<({int x, int y})>> _connectedCaveRegions(List<List<bool>> floorMask) {
+  final width = floorMask.length;
+  final height = floorMask.first.length;
+  final visited = List.generate(width, (_) => List.filled(height, false));
+  final regions = <List<({int x, int y})>>[];
+
+  for (var x = 1; x < width - 1; x += 1) {
+    for (var y = 1; y < height - 1; y += 1) {
+      if (!floorMask[x][y] || visited[x][y]) {
+        continue;
+      }
+      regions.add(_floodFillRegion(floorMask, visited, (x: x, y: y)));
+    }
+  }
+
+  return regions;
+}
+
+List<({int x, int y})> _floodFillRegion(
+  List<List<bool>> floorMask,
+  List<List<bool>> visited,
+  ({int x, int y}) start,
+) {
+  final region = <({int x, int y})>[];
+  final queue = <({int x, int y})>[start];
+  visited[start.x][start.y] = true;
+
+  for (var index = 0; index < queue.length; index += 1) {
+    final point = queue[index];
+    region.add(point);
+
+    for (final neighbor in _cardinalNeighbors(point)) {
+      if (!_isInterior(
+        neighbor.x,
+        neighbor.y,
+        floorMask.length,
+        floorMask.first.length,
+      )) {
+        continue;
+      }
+      if (!floorMask[neighbor.x][neighbor.y] ||
+          visited[neighbor.x][neighbor.y]) {
+        continue;
+      }
+      visited[neighbor.x][neighbor.y] = true;
+      queue.add(neighbor);
+    }
+  }
+
+  return region;
+}
+
+Iterable<({int x, int y})> _cardinalNeighbors(({int x, int y}) point) sync* {
+  yield (x: point.x - 1, y: point.y);
+  yield (x: point.x + 1, y: point.y);
+  yield (x: point.x, y: point.y - 1);
+  yield (x: point.x, y: point.y + 1);
+}
+
+({({int x, int y}) start, ({int x, int y}) end}) _closestConnection(
+  List<({int x, int y})> connected,
+  List<({int x, int y})> region,
+) {
+  var bestStart = connected.first;
+  var bestEnd = region.first;
+  var bestDistance = _distanceSquared(bestStart, bestEnd);
+
+  for (final start in connected) {
+    for (final end in region) {
+      final distance = _distanceSquared(start, end);
+      if (distance < bestDistance) {
+        bestStart = start;
+        bestEnd = end;
+        bestDistance = distance;
+      }
+    }
+  }
+
+  return (start: bestStart, end: bestEnd);
+}
+
+({int x, int y}) _pointClosestToCenter(
+  List<({int x, int y})> points, {
+  required int mapWidth,
+  required int mapHeight,
+}) {
+  final center = (x: mapWidth ~/ 2, y: mapHeight ~/ 2);
+  return points.reduce((best, point) {
+    return _distanceSquared(point, center) < _distanceSquared(best, center)
+        ? point
+        : best;
+  });
+}
+
+({int x, int y}) _farthestPointFrom(
+  List<({int x, int y})> points,
+  ({int x, int y}) origin,
+) {
+  return points.reduce((best, point) {
+    return _distanceSquared(point, origin) > _distanceSquared(best, origin)
+        ? point
+        : best;
+  });
+}
+
+int _distanceSquared(({int x, int y}) a, ({int x, int y}) b) {
+  final dx = a.x - b.x;
+  final dy = a.y - b.y;
+  return dx * dx + dy * dy;
+}
+
+double _normalizedDistanceToCenter(
+  int x,
+  int y, {
+  required int mapWidth,
+  required int mapHeight,
+}) {
+  final dx = (x - mapWidth / 2) / (mapWidth / 2);
+  final dy = (y - mapHeight / 2) / (mapHeight / 2);
+  return math.sqrt(dx * dx + dy * dy).clamp(0.0, 1.0);
+}
+
+bool _isInterior(int x, int y, int width, int height) {
+  return x > 0 && y > 0 && x < width - 1 && y < height - 1;
+}
+
+void _carveFallbackCave(List<List<bool>> floorMask) {
+  final width = floorMask.length;
+  final height = floorMask.first.length;
+  final centerX = width ~/ 2;
+  final centerY = height ~/ 2;
+  final radiusX = math.max(2, width ~/ 5);
+  final radiusY = math.max(2, height ~/ 5);
+
+  for (var x = 1; x < width - 1; x += 1) {
+    for (var y = 1; y < height - 1; y += 1) {
+      final dx = (x - centerX) / radiusX;
+      final dy = (y - centerY) / radiusY;
+      floorMask[x][y] = dx * dx + dy * dy <= 1;
+    }
+  }
 }

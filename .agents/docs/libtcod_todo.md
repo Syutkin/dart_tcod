@@ -411,9 +411,10 @@ coverage, and tutorial example coverage.
 
 ## Phase 13: Noise
 
-Status: in progress. The scalar noise raw subset, owned `TcodNoise` wrapper,
-focused unit/native-call tests, and guarded deterministic native smoke coverage
-are in place. Grid/vectorized docs/example coverage remains deferred.
+Status: completed. The scalar noise raw subset, owned `TcodNoise` wrapper,
+focused unit/native-call tests, guarded deterministic native smoke coverage,
+and tutorial cave-generation example coverage are in place. Grid/vectorized
+sampling remains deferred outside the Phase 13 exit criteria.
 
 ### Completed
 
@@ -421,6 +422,7 @@ are in place. Grid/vectorized docs/example coverage remains deferred.
 - [x] P13-02 Add `TcodNoise` with owned native lifecycle and disposal safety.
 - [x] P13-03 Add noise unit tests for construction, sampling, and disposal.
 - [x] P13-04 Add guarded deterministic native smoke coverage for representative noise workflows.
+- [x] P13-05 Add docs/example coverage for a basic procedural noise flow.
 
 ### Next
 
@@ -428,7 +430,7 @@ No open Phase 13 tasks.
 
 ### Later
 
-- [ ] P13-05 Add docs/example coverage for a basic procedural noise flow.
+No later Phase 13 tasks.
 
 ### Exit Criteria
 

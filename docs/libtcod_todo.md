@@ -392,21 +392,16 @@ No later Image tasks.
 
 ## Phase 12: BSP
 
-Status: in progress. The initial BSP raw symbol subset is now defined.
+Status: completed. `TcodBsp` has owned lifecycle coverage, native smoke
+coverage, and tutorial example coverage.
 
 ### Completed
 
 - [x] P12-01 Identify the BSP raw symbol subset.
 - [x] P12-02 Add `TcodBsp` with owned native lifecycle and disposal safety.
 - [x] P12-03 Add BSP unit tests for construction, splitting, traversal, and disposal.
-
-### Next
-
-- [ ] P12-04 Add guarded native smoke coverage for representative BSP workflows.
-
-### Later
-
-- [ ] P12-05 Add docs/example coverage for a basic BSP partitioning flow.
+- [x] P12-04 Add guarded native smoke coverage for representative BSP workflows.
+- [x] P12-05 Add docs/example coverage for a basic BSP partitioning flow.
 
 ### Exit Criteria
 

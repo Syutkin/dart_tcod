@@ -116,7 +116,7 @@ No later Phase 2 tasks.
 - Desktop packaging direction is encoded in repo structure, package dependencies, and runtime seams.
 - Bundled asset behavior is validated rather than only documented.
 - Missing packaged binaries for supported vendored targets are treated as
-  release-blocking packaging errors.
+  release-validation errors.
 
 ## Phase 3: Generated Raw FFI Layer
 

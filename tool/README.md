@@ -33,3 +33,8 @@ dart run tool/generate_raw_bindings.dart
 This updates `lib/src/bindings/tcod.g.dart`. Keep that file internal-only and
 validate regenerated symbols through the focused wrapper and symbol-inventory
 tests.
+
+Generated raw naming and type-mapping decisions are reviewed in
+`docs/libtcod_phase3_binding_review.md`. Update that review together with
+`tool/ffigen.yaml` or shim changes when a regenerated binding intentionally
+changes a reviewed shape.

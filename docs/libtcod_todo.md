@@ -119,7 +119,9 @@ No later Phase 2 tasks.
 
 ## Phase 3: Generated Raw FFI Layer
 
-Status: in progress. The generation pipeline exists and a broad generated bindings file is checked in, but the generated surface still needs stabilization and milestone-based curation.
+Status: completed. The generation pipeline, internal raw bindings, milestone
+symbol inventories, native symbol-resolution smoke coverage, and generated
+naming/type mapping review are checked in.
 
 Binding split decision: keep `lib/src/bindings/tcod.g.dart` as a single
 internal generated file for now. One `TcodBindings` class keeps runtime lookup,
@@ -142,12 +144,15 @@ inventory tests provide review boundaries.
 - [x] P3-12 Decide whether the broad generated file should be split by subsystem before wrapper work begins.
 - [x] P3-13 Add a documented regeneration command to contributor-facing docs if the current script name or usage is not obvious enough.
 - [x] P3-14 Add symbol-resolution smoke checks against a loaded library for the first native-enabled subset.
+- [x] P3-15 Review generated naming and type mappings before the first public wrapper slice depends on them.
 
 ### Next
 
+No open Phase 3 tasks.
+
 ### Later
 
-- [ ] P3-15 Review generated naming and type mappings before the first public wrapper slice depends on them.
+No later Phase 3 tasks.
 
 ### Exit Criteria
 
@@ -157,8 +162,9 @@ inventory tests provide review boundaries.
 
 ## Phase 4: Shared Wrapper Infrastructure
 
-Status: in progress. The lifecycle, temporary-allocation, and native-error
-foundations exist, but the first functional wrappers are still pending.
+Status: completed. The lifecycle, temporary-allocation, native-error, value
+type, and ownership documentation foundations are in place for future wrapper
+types.
 
 Ownership note: finalizers are best-effort leak fallback only. Public wrapper
 users should still call `dispose()` for deterministic native cleanup.
@@ -178,9 +184,11 @@ users should still call `dispose()` for deterministic native cleanup.
 
 ### Next
 
-No immediate Phase 4 tasks remain before the first functional wrapper slice.
+No open Phase 4 tasks.
 
 ### Later
+
+No later Phase 4 tasks.
 
 ### Exit Criteria
 
@@ -188,8 +196,9 @@ No immediate Phase 4 tasks remain before the first functional wrapper slice.
 
 ## Phase 5: Console / Context / Tileset Core
 
-Status: in progress. Raw inventories and internal native-call layers are in
-place, and the first public context configuration type now exists.
+Status: completed. Raw inventories, internal native-call layers, public
+context/console/tileset wrappers, minimal rendering methods, smoke coverage,
+example coverage, and public rendering docs are in place.
 
 ### Completed
 
@@ -211,7 +220,11 @@ place, and the first public context configuration type now exists.
 
 ### Next
 
+No open Phase 5 tasks.
+
 ### Later
+
+No later Phase 5 tasks.
 
 ### Exit Criteria
 

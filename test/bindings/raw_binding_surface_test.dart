@@ -1,5 +1,7 @@
+import 'dart:ffi' as ffi;
 import 'dart:io';
 
+import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
 import 'package:test/test.dart';
 
 void main() {
@@ -40,6 +42,7 @@ void main() {
         'TCOD_image_new',
         'TCOD_map_new',
         'TCOD_path_new_using_map',
+        'TCOD_pf_new',
         'TCOD_random_new',
         'SDL_PollEvent',
         'final class SDL_Event extends ffi.Union',
@@ -48,6 +51,52 @@ void main() {
       for (final symbol in requiredSymbols) {
         expect(generatedBindings, contains(symbol), reason: symbol);
       }
+    });
+
+    test('pins reviewed raw function signatures', () {
+      final generatedBindings = File(
+        'lib/src/bindings/tcod.g.dart',
+      ).readAsStringSync();
+
+      const requiredSignatures = <String>[
+        'TCOD_Error TCOD_context_new(',
+        'ffi.Pointer<TCOD_Console> TCOD_console_new(',
+        'ffi.Pointer<TCOD_Tileset> TCOD_tileset_load(',
+        'ffi.Pointer<TCOD_Map> TCOD_map_new(',
+        'TCOD_path_t TCOD_path_new_using_map(',
+        'ffi.Pointer<TCOD_Pathfinder> TCOD_pf_new(',
+        'int SDL_PollEvent(ffi.Pointer<SDL_Event> event)',
+      ];
+
+      for (final signature in requiredSignatures) {
+        expect(generatedBindings, contains(signature), reason: signature);
+      }
+    });
+
+    test('pins reviewed raw type mappings', () {
+      final generatedBindings = File(
+        'lib/src/bindings/tcod.g.dart',
+      ).readAsStringSync();
+
+      expect(
+        generatedBindings,
+        contains('typedef TCOD_color_t = TCOD_ColorRGB;'),
+      );
+      expect(
+        generatedBindings,
+        contains('final class SDL_Event extends ffi.Union'),
+      );
+      expect(
+        generatedBindings,
+        contains('typedef SDL_WindowFlags = ffi.Uint64;'),
+      );
+      expect(ffi.sizeOf<bindings.TCOD_ColorRGB>(), 3);
+      expect(ffi.sizeOf<bindings.TCOD_ColorRGBA>(), 4);
+      expect(bindings.TCOD_Error.TCOD_E_OK.value, 0);
+      expect(bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT.value, -2);
+      expect(bindings.TCOD_bkgnd_flag_t.TCOD_BKGND_SET.value, 1);
+      expect(bindings.SDL_WINDOW_FULLSCREEN, 1);
+      expect(bindings.SDL_WINDOW_RESIZABLE, 32);
     });
   });
 }

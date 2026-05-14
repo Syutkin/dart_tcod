@@ -1,5 +1,4 @@
 import 'dart:ffi' as ffi;
-import 'dart:io';
 
 import 'package:test/test.dart';
 
@@ -154,17 +153,25 @@ List<ffi.DynamicLibrary> _openSymbolResolutionLibraries(
     ffi.DynamicLibrary.open(environment.host.packagedLibraryPath),
   ];
 
-  if (environment.host.platform.name == 'windows') {
-    final sdlLibraryUri = environment.host.packagedLibraryUri.resolve(
-      'SDL3.dll',
-    );
-    final sdlLibrary = File.fromUri(sdlLibraryUri);
-    if (sdlLibrary.existsSync()) {
-      libraries.add(ffi.DynamicLibrary.open(sdlLibrary.path));
-    }
-  }
+  libraries.add(
+    ffi.DynamicLibrary.open(_packagedSdlLibraryPath(environment.host)),
+  );
 
   return libraries;
+}
+
+String _packagedSdlLibraryPath(SmokeHost host) {
+  final fileName = switch (host.platform.name) {
+    'linux' => 'libSDL3.so.0',
+    'macos' => 'libSDL3.dylib',
+    'windows' => 'SDL3.dll',
+    final platform => throw UnsupportedError(
+      'Unsupported smoke platform: $platform',
+    ),
+  };
+  return host.packagedLibraryUri
+      .resolve(fileName)
+      .toFilePath(windows: host.platform.name == 'windows');
 }
 
 ffi.Pointer<ffi.NativeFunction<ffi.Void Function()>> _lookupSymbol(

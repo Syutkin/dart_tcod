@@ -41,7 +41,10 @@ Future<void> main(List<String> arguments) async {
       '-DLIBTCOD_INSTALL=OFF',
       '-DLIBTCOD_VCPKG=ON',
       '-DCMAKE_TOOLCHAIN_FILE=${vcpkgToolchain.path}',
-      '-DCMAKE_SKIP_RPATH=ON',
+      '-DVCPKG_TARGET_TRIPLET=${options.target.vcpkgTriplet}',
+      '-DCMAKE_SKIP_RPATH=OFF',
+      '-DCMAKE_BUILD_WITH_INSTALL_RPATH=ON',
+      ...options.target.cmakeRpathArguments,
       '-DLIBTCOD_SDL3=ON',
       '-DLIBTCOD_ZLIB=ON',
       '-DLIBTCOD_LODEPNG=ON',
@@ -154,7 +157,14 @@ enum _RuntimeTarget {
       'libtcod.so.2': 'libtcod.so.$vendoredLibtcodVersion',
       'libtcod.so': 'libtcod.so.2',
     },
-    vcpkgTriplet: 'x64-linux',
+    vcpkgTriplet: 'x64-linux-dynamic',
+    runtimeDependencyDirectory: 'lib',
+    runtimeDependencyPatterns: <String>[
+      r'^libSDL3\.so(\..*)?$',
+      r'^libz\.so(\..*)?$',
+      r'^libutf8proc\.so(\..*)?$',
+    ],
+    cmakeInstallRpath: r'$ORIGIN',
   ),
   macosX64(
     optionName: 'macos-x64',
@@ -165,7 +175,14 @@ enum _RuntimeTarget {
       'libtcod.2.dylib': 'libtcod.$vendoredLibtcodVersion.dylib',
       'libtcod.dylib': 'libtcod.2.dylib',
     },
-    vcpkgTriplet: 'x64-osx',
+    vcpkgTriplet: 'x64-osx-dynamic',
+    runtimeDependencyDirectory: 'lib',
+    runtimeDependencyPatterns: <String>[
+      r'^libSDL3(\..*)?\.dylib$',
+      r'^libz(\..*)?\.dylib$',
+      r'^libutf8proc(\..*)?\.dylib$',
+    ],
+    cmakeInstallRpath: '@loader_path',
   ),
   macosArm64(
     optionName: 'macos-arm64',
@@ -176,7 +193,14 @@ enum _RuntimeTarget {
       'libtcod.2.dylib': 'libtcod.$vendoredLibtcodVersion.dylib',
       'libtcod.dylib': 'libtcod.2.dylib',
     },
-    vcpkgTriplet: 'arm64-osx',
+    vcpkgTriplet: 'arm64-osx-dynamic',
+    runtimeDependencyDirectory: 'lib',
+    runtimeDependencyPatterns: <String>[
+      r'^libSDL3(\..*)?\.dylib$',
+      r'^libz(\..*)?\.dylib$',
+      r'^libutf8proc(\..*)?\.dylib$',
+    ],
+    cmakeInstallRpath: '@loader_path',
   ),
   windowsX64(
     optionName: 'windows-x64',
@@ -185,6 +209,8 @@ enum _RuntimeTarget {
     libraryFileName: 'libtcod.dll',
     aliases: <String, String>{},
     vcpkgTriplet: 'x64-windows',
+    runtimeDependencyDirectory: 'bin',
+    runtimeDependencyPatterns: <String>[r'^(?!libtcod\.dll$).+\.dll$'],
   );
 
   const _RuntimeTarget({
@@ -194,6 +220,9 @@ enum _RuntimeTarget {
     required this.libraryFileName,
     required this.aliases,
     required this.vcpkgTriplet,
+    required this.runtimeDependencyDirectory,
+    required this.runtimeDependencyPatterns,
+    this.cmakeInstallRpath,
   });
 
   final String optionName;
@@ -202,10 +231,27 @@ enum _RuntimeTarget {
   final String libraryFileName;
   final Map<String, String> aliases;
   final String vcpkgTriplet;
+  final String runtimeDependencyDirectory;
+  final List<String> runtimeDependencyPatterns;
+  final String? cmakeInstallRpath;
 
   String get defaultCopyDirectory => 'tcod/$directoryName/$libraryDirectory/';
 
   bool get isWindows => this == _RuntimeTarget.windowsX64;
+
+  List<String> get cmakeRpathArguments {
+    final installRpath = cmakeInstallRpath;
+    if (installRpath == null) {
+      return const <String>[];
+    }
+    return <String>['-DCMAKE_INSTALL_RPATH=$installRpath'];
+  }
+
+  bool shouldCopyRuntimeDependency(String fileName) {
+    return runtimeDependencyPatterns.any(
+      (pattern) => RegExp(pattern, caseSensitive: false).hasMatch(fileName),
+    );
+  }
 
   static _RuntimeTarget host() {
     if (Platform.isLinux && Abi.current() == Abi.linuxX64) {
@@ -483,24 +529,18 @@ Future<void> _copyRuntimeLibraries({
     );
   }
 
-  if (options.target.isWindows) {
-    await _copyWindowsRuntimeDlls(destination: destination, options: options);
-  }
+  await _copyRuntimeDependencyLibraries(
+    destination: destination,
+    options: options,
+  );
 
   stdout.writeln('Copied libtcod to: ${destination.path}');
   stdout.writeln('Runtime library: ${copiedLibtcod.path}');
 }
 
 Future<void> _replaceSymlink(String path, String target) async {
-  final existingFile = File(path);
-  final existingLink = Link(path);
-  if (await existingFile.exists()) {
-    await existingFile.delete();
-  }
-  if (await existingLink.exists()) {
-    await existingLink.delete();
-  }
-  await existingLink.create(target);
+  await _deleteExistingPath(path);
+  await Link(path).create(target);
 }
 
 File _findBuiltLibrary(Directory buildDirectory, String libraryFileName) {
@@ -518,26 +558,43 @@ File _findBuiltLibrary(Directory buildDirectory, String libraryFileName) {
   return File.fromUri(buildDirectory.uri.resolve(libraryFileName));
 }
 
-Future<void> _copyWindowsRuntimeDlls({
+Future<void> _copyRuntimeDependencyLibraries({
   required Directory destination,
   required _Options options,
 }) async {
-  final vcpkgBin = Directory.fromUri(
+  final sourceDirectory = Directory.fromUri(
     options.buildDirectory.uri.resolve(
-      'vcpkg_installed/${options.target.vcpkgTriplet}/bin/',
+      'vcpkg_installed/${options.target.vcpkgTriplet}/${options.target.runtimeDependencyDirectory}/',
     ),
   );
-  if (!await vcpkgBin.exists()) {
+  if (!await sourceDirectory.exists()) {
     return;
   }
 
-  await for (final entity in vcpkgBin.list()) {
-    if (entity is! File || !entity.path.toLowerCase().endsWith('.dll')) {
+  await for (final entity in sourceDirectory.list(followLinks: false)) {
+    final fileName = entity.uri.pathSegments.last;
+    if (!options.target.shouldCopyRuntimeDependency(fileName)) {
       continue;
     }
-    await entity.copy(
-      destination.uri.resolve(entity.uri.pathSegments.last).toFilePath(),
-    );
+    final destinationPath = destination.uri.resolve(fileName).toFilePath();
+    if (entity is Link) {
+      await _replaceSymlink(destinationPath, await entity.target());
+    } else if (entity is File) {
+      await _deleteExistingPath(destinationPath);
+      await entity.copy(destinationPath);
+    }
+  }
+}
+
+Future<void> _deleteExistingPath(String path) async {
+  final existingLink = Link(path);
+  if (await existingLink.exists()) {
+    await existingLink.delete();
+    return;
+  }
+  final existingFile = File(path);
+  if (await existingFile.exists()) {
+    await existingFile.delete();
   }
 }
 

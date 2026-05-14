@@ -5,7 +5,8 @@ import '../../bindings/tcod.g.dart' as bindings;
 import 'runtime_loader.dart';
 import 'tcod_exception.dart';
 
-typedef TcodLibraryPathLoader = TcodLibrary Function({String? libraryPath});
+typedef TcodLibraryPathLoader =
+    TcodLibrary Function({String? libraryPath, String? sdlLibraryPath});
 typedef TcodExecutablePathResolver = String Function();
 
 /// Represents a successfully loaded `libtcod` dynamic library.
@@ -28,12 +29,16 @@ final class TcodLibrary {
   );
 
   /// Loads the native `libtcod` library on Linux, macOS, or Windows.
-  static TcodLibrary load({String? libraryPath}) {
+  static TcodLibrary load({String? libraryPath, String? sdlLibraryPath}) {
     final loader = RuntimeLoader.system();
+    final configuredSdlLibrary = _loadConfiguredSdlLibrary(sdlLibraryPath);
     final result = loader.loadWithDiagnostics(libraryPath: libraryPath);
     return TcodLibrary._(
       result.library,
-      symbolFallbackLibraries: _windowsSymbolFallbackLibraries(result.source),
+      symbolFallbackLibraries: _sdlSymbolFallbackLibraries(
+        result.source,
+        configuredSdlLibrary: configuredSdlLibrary,
+      ),
       source: result.source,
       sourceDescription: result.sourceDescription,
     );
@@ -76,13 +81,17 @@ final class TcodRuntime {
   ///
   /// This must be called before any public wrapper API which can touch native
   /// code, such as `TcodConsole.create`, `TcodContext.create`, or
-  /// `TcodTileset.loadTilesheet`.
+  /// `TcodTileset.loadTilesheet`. When `libtcod` depends on a dynamic SDL3
+  /// runtime, [sdlLibraryPath] can be used to resolve raw SDL event symbols
+  /// from the same SDL3 library used by the application.
   static void configure({
     String? libraryPath,
+    String? sdlLibraryPath,
     bool resolveRelativeToExecutable = false,
   }) {
     configureDefaultTcodRuntime(
       libraryPath: libraryPath,
+      sdlLibraryPath: sdlLibraryPath,
       resolveRelativeToExecutable: resolveRelativeToExecutable,
     );
   }
@@ -122,6 +131,7 @@ bindings.TcodBindings tcodDefaultBindings() {
 
 void configureDefaultTcodRuntime({
   String? libraryPath,
+  String? sdlLibraryPath,
   bool resolveRelativeToExecutable = false,
 }) {
   if (_defaultLibrary != null || _defaultBindings != null) {
@@ -132,13 +142,26 @@ void configureDefaultTcodRuntime({
   if (libraryPath != null && libraryPath.trim().isEmpty) {
     throw ArgumentError.value(libraryPath, 'libraryPath', 'must not be empty');
   }
+  if (sdlLibraryPath != null && sdlLibraryPath.trim().isEmpty) {
+    throw ArgumentError.value(
+      sdlLibraryPath,
+      'sdlLibraryPath',
+      'must not be empty',
+    );
+  }
 
   final configuredLibraryPath = _resolveConfiguredLibraryPath(
     libraryPath,
     resolveRelativeToExecutable: resolveRelativeToExecutable,
   );
-  _defaultLibraryLoader = () =>
-      _pathLibraryLoader(libraryPath: configuredLibraryPath);
+  final configuredSdlLibraryPath = _resolveConfiguredLibraryPath(
+    sdlLibraryPath,
+    resolveRelativeToExecutable: resolveRelativeToExecutable,
+  );
+  _defaultLibraryLoader = () => _pathLibraryLoader(
+    libraryPath: configuredLibraryPath,
+    sdlLibraryPath: configuredSdlLibraryPath,
+  );
 }
 
 TcodLibrary createTcodLibraryForTest(
@@ -208,16 +231,59 @@ String? _resolveConfiguredLibraryPath(
   ).parent.uri.resolve(libraryPath).toFilePath();
 }
 
-List<DynamicLibrary> _windowsSymbolFallbackLibraries(String librarySource) {
-  if (!Platform.isWindows) {
-    return const <DynamicLibrary>[];
+List<DynamicLibrary> _sdlSymbolFallbackLibraries(
+  String librarySource, {
+  required DynamicLibrary? configuredSdlLibrary,
+}) {
+  if (configuredSdlLibrary case final DynamicLibrary library) {
+    return <DynamicLibrary>[library];
   }
 
+  final fallbackLibraries = <DynamicLibrary>[];
+  for (final path in _sdlLibraryFallbackCandidates(librarySource)) {
+    try {
+      fallbackLibraries.add(DynamicLibrary.open(path));
+      break;
+    } on Object {
+      // SDL3 is optional until a raw SDL symbol is resolved.
+    }
+  }
+  return fallbackLibraries;
+}
+
+List<String> _sdlLibraryFallbackCandidates(String librarySource) {
+  final candidates = <String>[];
   final sourceFile = File(librarySource);
-  final sdlLibrary = File.fromUri(sourceFile.parent.uri.resolve('SDL3.dll'));
-  if (!sdlLibrary.existsSync()) {
-    return const <DynamicLibrary>[];
+  if (Platform.isWindows) {
+    candidates.add(sourceFile.parent.uri.resolve('SDL3.dll').toFilePath());
+    candidates.add('SDL3.dll');
+  } else if (Platform.isMacOS) {
+    candidates.add(sourceFile.parent.uri.resolve('libSDL3.dylib').toFilePath());
+    candidates.add('libSDL3.dylib');
+  } else if (Platform.isLinux) {
+    candidates.add(sourceFile.parent.uri.resolve('libSDL3.so.0').toFilePath());
+    candidates.add(sourceFile.parent.uri.resolve('libSDL3.so').toFilePath());
+    candidates.add('libSDL3.so.0');
+    candidates.add('libSDL3.so');
   }
 
-  return <DynamicLibrary>[DynamicLibrary.open(sdlLibrary.path)];
+  return candidates.toSet().toList(growable: false);
+}
+
+DynamicLibrary? _loadConfiguredSdlLibrary(String? sdlLibraryPath) {
+  if (sdlLibraryPath == null) {
+    return null;
+  }
+  try {
+    return DynamicLibrary.open(sdlLibraryPath);
+  } on Object catch (error) {
+    throw TcodLoadException(
+      'Failed to load configured SDL3 runtime.',
+      attemptedSources: <String>[sdlLibraryPath],
+      attemptedSourceDescriptions: <String>[
+        'configured SDL3 path: $sdlLibraryPath',
+      ],
+      cause: error,
+    );
+  }
 }

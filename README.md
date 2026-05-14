@@ -49,6 +49,7 @@ from the directory containing the executable:
 ```dart
 TcodRuntime.configure(
   libraryPath: 'native/libtcod.so',
+  sdlLibraryPath: 'native/libSDL3.so.0',
   resolveRelativeToExecutable: true,
 );
 ```
@@ -73,6 +74,7 @@ import 'package:sdl3/sdl3.dart';
 void main() {
   TcodRuntime.configure(
     libraryPath: 'native/libtcod.so',
+    sdlLibraryPath: 'native/libSDL3.so.0',
     resolveRelativeToExecutable: true,
   );
 
@@ -84,8 +86,11 @@ void main() {
 ```
 
 On Windows, pass the matching `SDL3.dll`; on macOS, pass the matching
-`libSDL3.dylib`. Avoid loading `libtcod` from one SDL3 runtime and
-`package:sdl3` from another SDL3 runtime in the same process.
+`libSDL3.dylib`. `dart_tcod` runtime builds copy SDL3 next to `libtcod` for
+validation and app packaging. Whether those SDL3 files are included in a
+pub.dev release package is a release-policy decision. Avoid loading `libtcod`
+from one SDL3 runtime and `package:sdl3` from another SDL3 runtime in the same
+process.
 
 For supported vendored targets in the current package matrix, those packaged
 binaries are required inputs for build and release validation. Missing

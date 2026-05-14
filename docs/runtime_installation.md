@@ -18,7 +18,7 @@ other wrapper object.
 
 Runtime resolution uses this order:
 
-1. `TcodRuntime.configure(libraryPath: ...)`
+1. `TcodRuntime.configure(libraryPath: ..., sdlLibraryPath: ...)`
 2. `DART_TCOD_LIB_PATH`
 3. matching native library files in the current working directory
 4. bundled package runtime files under `tcod/`
@@ -33,6 +33,7 @@ import 'package:dart_tcod/dart_tcod.dart';
 void main() {
   TcodRuntime.configure(
     libraryPath: 'native/libtcod.so',
+    sdlLibraryPath: 'native/libSDL3.so.0',
     resolveRelativeToExecutable: true,
   );
 
@@ -46,29 +47,29 @@ Use the platform library name for the target package:
 - macOS: `libtcod.dylib`
 - Windows: `libtcod.dll`
 
-The exact packaged file can include a version suffix or live behind a symlink in
-development layouts. Application bundles should place transitive native
-dependencies, including SDL3, where the platform dynamic loader can find them.
+The exact packaged `libtcod` file can include a version suffix or live behind a
+symlink in development layouts. Runtime builds copy `libtcod`, SDL3, and the
+other runtime dependencies used by the supported desktop package layout.
+Whether SDL3 is included in a pub.dev release package is a separate release
+policy decision.
 
 ## Platform Expectations
 
-On Linux, package `libtcod` and its transitive shared libraries together, or
-ensure they are available through the system loader path. During local smoke
-validation, CI uses `LD_LIBRARY_PATH` for vcpkg-built dependencies.
+On Linux, package `libtcod`, `libSDL3.so.0`, and required runtime dependencies
+together in the application runtime directory.
 
-On macOS, package the matching `libtcod.dylib` and dependent dylibs together.
-During local smoke validation, CI uses `DYLD_LIBRARY_PATH` for vcpkg-built
-dependencies.
+On macOS, package `libtcod.dylib`, `libSDL3.dylib`, and required runtime
+dependencies together in the application runtime directory.
 
-On Windows, place `libtcod.dll`, `SDL3.dll`, and the other vcpkg-built runtime
-DLLs in the same application runtime directory or another directory already on
-`PATH`.
+On Windows, place `libtcod.dll`, `SDL3.dll`, and the other runtime DLLs in the
+same application runtime directory or another directory already on `PATH`.
 
 ## SDL3 Interop
 
 `dart_tcod` does not expose the broad Python `tcod.sdl.*` API. If an
 application uses `package:sdl3` directly, configure `package:sdl3` to load the
-same SDL3 dynamic library used by the `libtcod` runtime.
+same SDL3 dynamic library passed to `TcodRuntime.configure(sdlLibraryPath: ...)`
+or otherwise made visible to the platform dynamic loader.
 
 Do not load `libtcod` against one SDL3 runtime while `package:sdl3` loads
 another SDL3 runtime in the same process. Use the matching platform file:

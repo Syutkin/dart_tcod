@@ -32,6 +32,7 @@ void main() {
       var loadCalls = 0;
       internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
         String? libraryPath,
+        String? sdlLibraryPath,
       }) {
         loadCalls++;
         capturedLibraryPath = libraryPath;
@@ -52,6 +53,25 @@ void main() {
       expect(identical(first, second), isTrue);
     });
 
+    test('public configure sets the default SDL runtime path lazily', () {
+      String? capturedSdlLibraryPath;
+      internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
+        String? libraryPath,
+        String? sdlLibraryPath,
+      }) {
+        capturedSdlLibraryPath = sdlLibraryPath;
+        return internal_runtime.createTcodLibraryForTest(
+          DynamicLibrary.process(),
+        );
+      });
+
+      TcodRuntime.configure(sdlLibraryPath: '/configured/libSDL3.so.0');
+
+      internal_runtime.loadDefaultTcodLibrary();
+
+      expect(capturedSdlLibraryPath, '/configured/libSDL3.so.0');
+    });
+
     test(
       'public configure resolves relative paths from executable directory',
       () {
@@ -61,6 +81,7 @@ void main() {
         );
         internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
           String? libraryPath,
+          String? sdlLibraryPath,
         }) {
           capturedLibraryPath = libraryPath;
           return internal_runtime.createTcodLibraryForTest(
@@ -80,6 +101,34 @@ void main() {
     );
 
     test(
+      'public configure resolves relative SDL paths from executable directory',
+      () {
+        String? capturedSdlLibraryPath;
+        internal_runtime.debugSetTcodExecutablePathResolverForTest(
+          () => '/app/bin/game',
+        );
+        internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
+          String? libraryPath,
+          String? sdlLibraryPath,
+        }) {
+          capturedSdlLibraryPath = sdlLibraryPath;
+          return internal_runtime.createTcodLibraryForTest(
+            DynamicLibrary.process(),
+          );
+        });
+
+        TcodRuntime.configure(
+          sdlLibraryPath: 'native/libSDL3.so.0',
+          resolveRelativeToExecutable: true,
+        );
+
+        internal_runtime.loadDefaultTcodLibrary();
+
+        expect(capturedSdlLibraryPath, '/app/bin/native/libSDL3.so.0');
+      },
+    );
+
+    test(
       'public configure leaves absolute paths unchanged with executable resolution',
       () {
         String? capturedLibraryPath;
@@ -88,6 +137,7 @@ void main() {
         );
         internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
           String? libraryPath,
+          String? sdlLibraryPath,
         }) {
           capturedLibraryPath = libraryPath;
           return internal_runtime.createTcodLibraryForTest(
@@ -112,6 +162,17 @@ void main() {
         throwsA(
           isA<ArgumentError>()
               .having((error) => error.name, 'name', 'libraryPath')
+              .having((error) => error.invalidValue, 'value', '   '),
+        ),
+      );
+    });
+
+    test('public configure rejects blank SDL library paths', () {
+      expect(
+        () => TcodRuntime.configure(sdlLibraryPath: '   '),
+        throwsA(
+          isA<ArgumentError>()
+              .having((error) => error.name, 'name', 'sdlLibraryPath')
               .having((error) => error.invalidValue, 'value', '   '),
         ),
       );

@@ -43,7 +43,7 @@ void main() {
         final dynamicLibrary = ffi.DynamicLibrary.open(
           environment.host.packagedLibraryPath,
         );
-        final sdlLibrary = _openSdlLibrary(environment.host, dynamicLibrary);
+        final sdlLibrary = _openSdlLibrary(environment.host);
         final pushEvent = sdlLibrary
             .lookup<ffi.NativeFunction<_SdlPushEventNative>>('SDL_PushEvent')
             .asFunction<_SdlPushEvent>();
@@ -170,18 +170,16 @@ void main() {
   );
 }
 
-ffi.DynamicLibrary _openSdlLibrary(
-  SmokeHost host,
-  ffi.DynamicLibrary libtcodLibrary,
-) {
-  if (host.platform != DesktopPlatform.windows) {
-    return libtcodLibrary;
-  }
-
-  final sdlLibraryPath = host.packagedLibraryUri
-      .resolve('SDL3.dll')
-      .toFilePath(windows: true);
-  return ffi.DynamicLibrary.open(sdlLibraryPath);
+ffi.DynamicLibrary _openSdlLibrary(SmokeHost host) {
+  final fileName = switch (host.platform) {
+    DesktopPlatform.linux => 'libSDL3.so.0',
+    DesktopPlatform.macos => 'libSDL3.dylib',
+    DesktopPlatform.windows => 'SDL3.dll',
+  };
+  final path = host.packagedLibraryUri
+      .resolve(fileName)
+      .toFilePath(windows: host.platform == DesktopPlatform.windows);
+  return ffi.DynamicLibrary.open(path);
 }
 
 TcodContextEvent? _pollNonWindowEvent(TcodContext context) {

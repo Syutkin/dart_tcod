@@ -34,11 +34,13 @@ Future<void> _validateRuntimePackage(_Options options) async {
     );
   }
 
-  if (target == _RuntimePackageTarget.windowsX64) {
-    await _validateWindowsDlls(libraryFile.parent);
-  }
+  await _validateBundledRuntimeDependencies(
+    target: target,
+    libraryDirectory: libraryFile.parent,
+  );
 
   if (target.isHostCompatible) {
+    _validateHostRuntimeDependencies(target, libraryFile.absolute);
     _validateHostLoad(libraryFile.absolute);
   } else {
     stdout.writeln(
@@ -71,28 +73,71 @@ Future<void> _validateAliases({
   }
 }
 
-Future<void> _validateWindowsDlls(Directory binDirectory) async {
-  final dllNames = <String>{};
-  await for (final entity in binDirectory.list()) {
-    if (entity is File && entity.path.toLowerCase().endsWith('.dll')) {
-      dllNames.add(entity.uri.pathSegments.last.toLowerCase());
+Future<void> _validateBundledRuntimeDependencies({
+  required _RuntimePackageTarget target,
+  required Directory libraryDirectory,
+}) async {
+  final fileNames = <String>{};
+  await for (final entity in libraryDirectory.list(followLinks: false)) {
+    if (entity is File || entity is Link) {
+      fileNames.add(entity.uri.pathSegments.last);
     }
   }
 
-  if (!dllNames.contains('libtcod.dll')) {
-    throw StateError('Missing Windows runtime DLL: libtcod.dll');
+  for (final requiredPattern in target.requiredRuntimeDependencyPatterns) {
+    if (!fileNames.any(
+      (fileName) =>
+          RegExp(requiredPattern, caseSensitive: false).hasMatch(fileName),
+    )) {
+      throw StateError(
+        'Missing bundled runtime dependency matching $requiredPattern in '
+        '${libraryDirectory.path}.',
+      );
+    }
   }
-  if (!dllNames.contains('sdl3.dll')) {
-    throw StateError('Missing Windows runtime DLL: SDL3.dll');
-  }
-  final additionalRuntimeDlls = dllNames.where(
-    (name) => name != 'libtcod.dll' && name != 'sdl3.dll',
-  );
-  if (additionalRuntimeDlls.isEmpty) {
+}
+
+void _validateHostRuntimeDependencies(
+  _RuntimePackageTarget target,
+  File libraryFile,
+) {
+  final output = switch (target) {
+    _RuntimePackageTarget.linuxX64 => _runTool('readelf', <String>[
+      '-d',
+      libraryFile.path,
+    ]),
+    _RuntimePackageTarget.macosX64 || _RuntimePackageTarget.macosArm64 =>
+      '${_runTool('otool', <String>['-L', libraryFile.path])}\n'
+          '${_runTool('otool', <String>['-l', libraryFile.path])}',
+    _RuntimePackageTarget.windowsX64 => _runTool('dumpbin', <String>[
+      '/dependents',
+      libraryFile.path,
+    ]),
+  };
+
+  if (!target.hostDependencyOutputHasExternalSdl(output)) {
     throw StateError(
-      'Expected at least one additional Windows runtime DLL copied from vcpkg.',
+      'Packaged libtcod does not declare a dynamic SDL3 dependency for '
+      '${target.optionName}.',
     );
   }
+  if (!target.hostDependencyOutputHasRelocatableRpath(output)) {
+    throw StateError(
+      'Packaged libtcod does not include the expected relocatable runtime path '
+      'for ${target.optionName}.',
+    );
+  }
+}
+
+String _runTool(String executable, List<String> arguments) {
+  final result = Process.runSync(executable, arguments);
+  final output = '${result.stdout}\n${result.stderr}';
+  if (result.exitCode != 0) {
+    throw StateError(
+      'Failed to run $executable ${arguments.join(' ')}:\n$output',
+    );
+  }
+  return output;
 }
 
 void _validateHostLoad(File libraryFile) {
@@ -163,6 +208,11 @@ enum _RuntimePackageTarget {
       'libtcod.so.2': vendoredUnixLibraryName,
       'libtcod.so': 'libtcod.so.2',
     },
+    requiredRuntimeDependencyPatterns: <String>[
+      r'^libSDL3\.so(\..*)?$',
+      r'^libz\.so(\..*)?$',
+      r'^libutf8proc\.so(\..*)?$',
+    ],
   ),
   macosX64(
     optionName: 'macos-x64',
@@ -171,6 +221,11 @@ enum _RuntimePackageTarget {
       'libtcod.2.dylib': vendoredMacosLibraryName,
       'libtcod.dylib': 'libtcod.2.dylib',
     },
+    requiredRuntimeDependencyPatterns: <String>[
+      r'^libSDL3(\..*)?\.dylib$',
+      r'^libz(\..*)?\.dylib$',
+      r'^libutf8proc(\..*)?\.dylib$',
+    ],
   ),
   macosArm64(
     optionName: 'macos-arm64',
@@ -179,22 +234,33 @@ enum _RuntimePackageTarget {
       'libtcod.2.dylib': vendoredMacosLibraryName,
       'libtcod.dylib': 'libtcod.2.dylib',
     },
+    requiredRuntimeDependencyPatterns: <String>[
+      r'^libSDL3(\..*)?\.dylib$',
+      r'^libz(\..*)?\.dylib$',
+      r'^libutf8proc(\..*)?\.dylib$',
+    ],
   ),
   windowsX64(
     optionName: 'windows-x64',
     vendoredPackage: VendoredPackage.windowsX64,
     aliases: <String, String>{},
+    requiredRuntimeDependencyPatterns: <String>[
+      r'^sdl3\.dll$',
+      r'^(?!sdl3\.dll$)(?!libtcod\.dll$).+\.dll$',
+    ],
   );
 
   const _RuntimePackageTarget({
     required this.optionName,
     required this.vendoredPackage,
     required this.aliases,
+    this.requiredRuntimeDependencyPatterns = const <String>[],
   });
 
   final String optionName;
   final VendoredPackage vendoredPackage;
   final Map<String, String> aliases;
+  final List<String> requiredRuntimeDependencyPatterns;
 
   bool get isHostCompatible => switch (this) {
     _RuntimePackageTarget.linuxX64 =>
@@ -217,6 +283,28 @@ enum _RuntimePackageTarget {
       'Unknown target: $value. Supported targets: '
       '${_RuntimePackageTarget.values.map((target) => target.optionName).join(', ')}',
     );
+  }
+
+  bool hostDependencyOutputHasExternalSdl(String output) {
+    final lowerCaseOutput = output.toLowerCase();
+    return switch (this) {
+      _RuntimePackageTarget.linuxX64 => lowerCaseOutput.contains(
+        'shared library: [libsdl3.so.0]',
+      ),
+      _RuntimePackageTarget.macosX64 ||
+      _RuntimePackageTarget.macosArm64 => lowerCaseOutput.contains('libsdl3'),
+      _RuntimePackageTarget.windowsX64 => lowerCaseOutput.contains('sdl3.dll'),
+    };
+  }
+
+  bool hostDependencyOutputHasRelocatableRpath(String output) {
+    return switch (this) {
+      _RuntimePackageTarget.linuxX64 =>
+        output.contains('RUNPATH') && output.contains(r'$ORIGIN'),
+      _RuntimePackageTarget.macosX64 ||
+      _RuntimePackageTarget.macosArm64 => output.contains('@loader_path'),
+      _RuntimePackageTarget.windowsX64 => true,
+    };
   }
 }
 

@@ -1,7 +1,8 @@
 # Extracted `libtcod` Runtime Packages
 
 `tcod/` stores extracted upstream runtime packages used for bundled desktop
-runtime binaries.
+runtime binaries. These packages include `libtcod`, SDL3, and the other runtime
+dependencies used by the supported desktop package layout.
 
 The project resolves bundled runtime binaries directly from these package
 directories:
@@ -55,9 +56,9 @@ The build copies the native runtime into the canonical package layout:
 - macOS arm64: `tcod/libtcod-<version>-arm64-osx/lib/libtcod.<version>.dylib`
 - Windows x64: `tcod/libtcod-<version>-x64-windows/bin/libtcod.dll`
 
-The Linux and macOS layouts also include the expected `libtcod` alias symlinks.
-The Windows layout includes vcpkg-built runtime DLLs copied next to
-`libtcod.dll`.
+The Linux and macOS layouts also include the expected `libtcod` alias symlinks
+and bundled runtime dependencies, including SDL3. The Windows layout includes
+vcpkg-built runtime DLLs copied next to `libtcod.dll`.
 
 Validate a refreshed package with:
 
@@ -66,13 +67,9 @@ dart run tool/run_tests_with_coverage.dart
 dart run tool/run_smoke_tests.dart
 ```
 
-Native smoke tests load the packaged `libtcod` binary from `tcod/`. On Linux
-and macOS, transitive vcpkg-built libraries must also be discoverable by the
-platform dynamic loader. The CI runtime-layout workflow does this by setting
-`LD_LIBRARY_PATH` or `DYLD_LIBRARY_PATH` to
-`.dart_tool/libtcod-build/vcpkg_installed/<triplet>/lib` before running smoke
-tests. On Windows, CI adds the vcpkg `bin` directory and packaged `tcod/.../bin`
-directory to `PATH`.
+Native smoke tests load the packaged `libtcod` and SDL3 binaries from `tcod/`.
+On Windows, CI adds the packaged `tcod/.../bin` directory to `PATH` before
+running tests and native smoke coverage.
 
 The extracted `tcod/libtcod-*` directories are currently ignored by
 `tcod/.gitignore`. Refreshing them produces local or release-package artifacts

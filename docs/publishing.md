@@ -67,6 +67,6 @@ documentation changes that are not represented in the release commit.
 After publishing, tag the release and keep the release notes aligned with:
 
 - wrapper API additions or behavior changes;
-- bundled `libtcod` and SDL3/runtime dependency changes;
+- bundled `libtcod`, SDL3, and other runtime dependency changes;
 - supported target matrix changes;
 - migration notes for users upgrading from the previous release.

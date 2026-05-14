@@ -46,8 +46,9 @@ dart run tool/validate_runtime_package.dart --target windows-x64
 ```
 
 The validation tool checks the canonical `tcod/libtcod-<version>-<target>/`
-layout, Unix alias symlinks, Windows runtime DLLs, and explicit-path loading
-when the target matches the current host.
+layout, Unix alias symlinks, bundled runtime dependencies including SDL3,
+dynamic SDL3 linkage from `libtcod`, relocatable runtime paths, and
+explicit-path loading when the target matches the current host.
 
 ## CI Release Gates
 
@@ -80,7 +81,7 @@ Every release note should state:
 - supported desktop runtime targets;
 - bundled `libtcod` version;
 - pinned `libtcod/` submodule commit;
-- SDL3 and vcpkg runtime dependency expectations;
+- SDL3 and other bundled vcpkg runtime dependency expectations;
 - known unsupported targets, including web and mobile;
 - any runtime loading, packaging, or `TcodRuntime.configure(...)` changes.
 

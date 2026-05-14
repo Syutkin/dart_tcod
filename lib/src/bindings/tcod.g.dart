@@ -10734,6 +10734,19 @@ class TcodBindings {
         int Function(ffi.Pointer<SDL_Window>)
       >();
 
+  int SDL_SetWindowBordered(ffi.Pointer<SDL_Window> window, int bordered) {
+    return _SDL_SetWindowBordered(window, bordered);
+  }
+
+  late final _SDL_SetWindowBorderedPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>, ffi.Int)>
+      >('SDL_SetWindowBordered');
+  late final _SDL_SetWindowBordered =
+      _SDL_SetWindowBorderedPtr.asFunction<
+        int Function(ffi.Pointer<SDL_Window>, int)
+      >();
+
   int SDL_SetWindowResizable(ffi.Pointer<SDL_Window> window, int resizable) {
     return _SDL_SetWindowResizable(window, resizable);
   }
@@ -10747,6 +10760,65 @@ class TcodBindings {
         int Function(ffi.Pointer<SDL_Window>, int)
       >();
 
+  int SDL_ShowWindow(ffi.Pointer<SDL_Window> window) {
+    return _SDL_ShowWindow(window);
+  }
+
+  late final _SDL_ShowWindowPtr =
+      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>)>>(
+        'SDL_ShowWindow',
+      );
+  late final _SDL_ShowWindow =
+      _SDL_ShowWindowPtr.asFunction<int Function(ffi.Pointer<SDL_Window>)>();
+
+  int SDL_HideWindow(ffi.Pointer<SDL_Window> window) {
+    return _SDL_HideWindow(window);
+  }
+
+  late final _SDL_HideWindowPtr =
+      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>)>>(
+        'SDL_HideWindow',
+      );
+  late final _SDL_HideWindow =
+      _SDL_HideWindowPtr.asFunction<int Function(ffi.Pointer<SDL_Window>)>();
+
+  int SDL_MaximizeWindow(ffi.Pointer<SDL_Window> window) {
+    return _SDL_MaximizeWindow(window);
+  }
+
+  late final _SDL_MaximizeWindowPtr =
+      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>)>>(
+        'SDL_MaximizeWindow',
+      );
+  late final _SDL_MaximizeWindow =
+      _SDL_MaximizeWindowPtr.asFunction<
+        int Function(ffi.Pointer<SDL_Window>)
+      >();
+
+  int SDL_MinimizeWindow(ffi.Pointer<SDL_Window> window) {
+    return _SDL_MinimizeWindow(window);
+  }
+
+  late final _SDL_MinimizeWindowPtr =
+      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>)>>(
+        'SDL_MinimizeWindow',
+      );
+  late final _SDL_MinimizeWindow =
+      _SDL_MinimizeWindowPtr.asFunction<
+        int Function(ffi.Pointer<SDL_Window>)
+      >();
+
+  int SDL_RestoreWindow(ffi.Pointer<SDL_Window> window) {
+    return _SDL_RestoreWindow(window);
+  }
+
+  late final _SDL_RestoreWindowPtr =
+      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>)>>(
+        'SDL_RestoreWindow',
+      );
+  late final _SDL_RestoreWindow =
+      _SDL_RestoreWindowPtr.asFunction<int Function(ffi.Pointer<SDL_Window>)>();
+
   int SDL_SetWindowFullscreen(ffi.Pointer<SDL_Window> window, int fullscreen) {
     return _SDL_SetWindowFullscreen(window, fullscreen);
   }
@@ -10757,6 +10829,19 @@ class TcodBindings {
       >('SDL_SetWindowFullscreen');
   late final _SDL_SetWindowFullscreen =
       _SDL_SetWindowFullscreenPtr.asFunction<
+        int Function(ffi.Pointer<SDL_Window>, int)
+      >();
+
+  int SDL_SetWindowMouseGrab(ffi.Pointer<SDL_Window> window, int grabbed) {
+    return _SDL_SetWindowMouseGrab(window, grabbed);
+  }
+
+  late final _SDL_SetWindowMouseGrabPtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>, ffi.Int)>
+      >('SDL_SetWindowMouseGrab');
+  late final _SDL_SetWindowMouseGrab =
+      _SDL_SetWindowMouseGrabPtr.asFunction<
         int Function(ffi.Pointer<SDL_Window>, int)
       >();
 

@@ -13,6 +13,12 @@ final class TcodContextOptions {
     this.pixelSize,
     this.resizable = false,
     this.fullscreen = false,
+    this.highPixelDensity = false,
+    this.borderless = false,
+    this.hidden = false,
+    this.inputGrabbed = false,
+    this.maximized = false,
+    this.minimized = false,
   }) {
     _requirePositive(columns, 'columns');
     _requirePositive(rows, 'rows');
@@ -29,6 +35,12 @@ final class TcodContextOptions {
   final ({int width, int height})? pixelSize;
   final bool resizable;
   final bool fullscreen;
+  final bool highPixelDensity;
+  final bool borderless;
+  final bool hidden;
+  final bool inputGrabbed;
+  final bool maximized;
+  final bool minimized;
 
   /// Return a copy of these options with selected values replaced.
   TcodContextOptions copyWith({
@@ -41,6 +53,12 @@ final class TcodContextOptions {
     Object? pixelSize = _unset,
     bool? resizable,
     bool? fullscreen,
+    bool? highPixelDensity,
+    bool? borderless,
+    bool? hidden,
+    bool? inputGrabbed,
+    bool? maximized,
+    bool? minimized,
   }) {
     return TcodContextOptions(
       columns: columns ?? this.columns,
@@ -56,6 +74,12 @@ final class TcodContextOptions {
           : pixelSize as ({int width, int height})?,
       resizable: resizable ?? this.resizable,
       fullscreen: fullscreen ?? this.fullscreen,
+      highPixelDensity: highPixelDensity ?? this.highPixelDensity,
+      borderless: borderless ?? this.borderless,
+      hidden: hidden ?? this.hidden,
+      inputGrabbed: inputGrabbed ?? this.inputGrabbed,
+      maximized: maximized ?? this.maximized,
+      minimized: minimized ?? this.minimized,
     );
   }
 
@@ -71,7 +95,13 @@ final class TcodContextOptions {
             other.windowPosition == windowPosition &&
             other.pixelSize == pixelSize &&
             other.resizable == resizable &&
-            other.fullscreen == fullscreen;
+            other.fullscreen == fullscreen &&
+            other.highPixelDensity == highPixelDensity &&
+            other.borderless == borderless &&
+            other.hidden == hidden &&
+            other.inputGrabbed == inputGrabbed &&
+            other.maximized == maximized &&
+            other.minimized == minimized;
   }
 
   @override
@@ -85,6 +115,12 @@ final class TcodContextOptions {
     pixelSize,
     resizable,
     fullscreen,
+    highPixelDensity,
+    borderless,
+    hidden,
+    inputGrabbed,
+    maximized,
+    minimized,
   );
 
   @override
@@ -98,7 +134,13 @@ final class TcodContextOptions {
         'windowPosition: $windowPosition, '
         'pixelSize: $pixelSize, '
         'resizable: $resizable, '
-        'fullscreen: $fullscreen'
+        'fullscreen: $fullscreen, '
+        'highPixelDensity: $highPixelDensity, '
+        'borderless: $borderless, '
+        'hidden: $hidden, '
+        'inputGrabbed: $inputGrabbed, '
+        'maximized: $maximized, '
+        'minimized: $minimized'
         ')';
   }
 }

@@ -28,6 +28,13 @@ functions:
     - SDL_GetWindowFlags
     - SDL_SetWindowFullscreen
     - SDL_SetWindowResizable
+    - SDL_SetWindowBordered
+    - SDL_SetWindowMouseGrab
+    - SDL_ShowWindow
+    - SDL_HideWindow
+    - SDL_MaximizeWindow
+    - SDL_MinimizeWindow
+    - SDL_RestoreWindow
 structs:
   include:
     - TCOD_.*

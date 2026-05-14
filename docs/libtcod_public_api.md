@@ -80,6 +80,16 @@ also follow `docs/libtcod_phase7_convenience_review.md`.
   `TCOD_context_convert_event_coordinates`
 - [x] `TcodContext.dispose()` -> `TCOD_context_delete`
 - [x] `TcodContextOptions` -> `TCOD_ContextParams`
+- [x] `TcodContextOptions.fullscreen` -> `SDL_WINDOW_FULLSCREEN`
+- [x] `TcodContextOptions.resizable` -> `SDL_WINDOW_RESIZABLE`
+- [x] `TcodContextOptions.highPixelDensity` ->
+  `SDL_WINDOW_HIGH_PIXEL_DENSITY` / Python `SDL_WINDOW_ALLOW_HIGHDPI`
+- [x] `TcodContextOptions.borderless` -> `SDL_WINDOW_BORDERLESS`
+- [x] `TcodContextOptions.hidden` -> `SDL_WINDOW_HIDDEN`
+- [x] `TcodContextOptions.inputGrabbed` ->
+  Python `SDL_WINDOW_INPUT_GRABBED`
+- [x] `TcodContextOptions.maximized` -> `SDL_WINDOW_MAXIMIZED`
+- [x] `TcodContextOptions.minimized` -> `SDL_WINDOW_MINIMIZED`
 - [x] `TcodContextOptions.copyWith(...)` -> Dart-only value helper
 - [x] `TcodViewportOptions` -> `TCOD_ViewportOptions`
 - [x] `TcodRendererType` -> `TCOD_renderer_t`
@@ -89,6 +99,19 @@ also follow `docs/libtcod_phase7_convenience_review.md`.
 - [x] `TcodContext.setFullscreen(...)` -> `SDL_SetWindowFullscreen`
 - [x] `TcodContext.isResizable` -> `SDL_GetWindowFlags`
 - [x] `TcodContext.setResizable(...)` -> `SDL_SetWindowResizable`
+- [x] `TcodContext.isHighPixelDensity` -> `SDL_GetWindowFlags`
+- [x] `TcodContext.isBorderless` -> `SDL_GetWindowFlags`
+- [x] `TcodContext.setBorderless(...)` -> `SDL_SetWindowBordered`
+- [x] `TcodContext.isHidden` -> `SDL_GetWindowFlags`
+- [x] `TcodContext.show()` -> `SDL_ShowWindow`
+- [x] `TcodContext.hide()` -> `SDL_HideWindow`
+- [x] `TcodContext.isInputGrabbed` -> `SDL_GetWindowFlags`
+- [x] `TcodContext.setInputGrabbed(...)` -> `SDL_SetWindowMouseGrab`
+- [x] `TcodContext.isMaximized` -> `SDL_GetWindowFlags`
+- [x] `TcodContext.maximize()` -> `SDL_MaximizeWindow`
+- [x] `TcodContext.isMinimized` -> `SDL_GetWindowFlags`
+- [x] `TcodContext.minimize()` -> `SDL_MinimizeWindow`
+- [x] `TcodContext.restore()` -> `SDL_RestoreWindow`
 - [x] `TcodContext.screenPixelToTileDouble(...)` -> `TCOD_context_screen_pixel_to_tile_d`
 - [x] `TcodContext.screenPixelToTileInt(...)` -> `TCOD_context_screen_pixel_to_tile_i`
 - [ ] `TcodContext.convertEventCoordinates(...)` -> `TCOD_context_convert_event_coordinates`

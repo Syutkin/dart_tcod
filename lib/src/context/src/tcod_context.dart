@@ -47,6 +47,8 @@ typedef WaitForNativeContextEventCallback =
     TcodContextEvent? Function({Duration? timeout});
 typedef GetNativeWindowFlagCallback = bool Function();
 typedef SetNativeWindowFlagCallback = void Function(bool enabled);
+typedef GetNativeWindowFlagsCallback = int Function();
+typedef NativeWindowActionCallback = void Function();
 
 /// Safe owner for a native libtcod rendering context.
 final class TcodContext extends OwnedNativeResource {
@@ -67,6 +69,14 @@ final class TcodContext extends OwnedNativeResource {
     this._setNativeFullscreen,
     this._getNativeResizable,
     this._setNativeResizable,
+    this._getNativeWindowFlags,
+    this._setNativeBorderless,
+    this._setNativeInputGrabbed,
+    this._showNativeWindow,
+    this._hideNativeWindow,
+    this._maximizeNativeWindow,
+    this._minimizeNativeWindow,
+    this._restoreNativeWindow,
   );
 
   /// Create a new rendering context with the given [options].
@@ -135,6 +145,14 @@ final class TcodContext extends OwnedNativeResource {
   final SetNativeWindowFlagCallback _setNativeFullscreen;
   final GetNativeWindowFlagCallback _getNativeResizable;
   final SetNativeWindowFlagCallback _setNativeResizable;
+  final GetNativeWindowFlagsCallback _getNativeWindowFlags;
+  final SetNativeWindowFlagCallback _setNativeBorderless;
+  final SetNativeWindowFlagCallback _setNativeInputGrabbed;
+  final NativeWindowActionCallback _showNativeWindow;
+  final NativeWindowActionCallback _hideNativeWindow;
+  final NativeWindowActionCallback _maximizeNativeWindow;
+  final NativeWindowActionCallback _minimizeNativeWindow;
+  final NativeWindowActionCallback _restoreNativeWindow;
 
   /// Present [console] to the screen using this rendering context.
   void present(TcodConsole console, {TcodViewportOptions? viewport}) {
@@ -266,6 +284,86 @@ final class TcodContext extends OwnedNativeResource {
     _setNativeResizable(resizable);
   }
 
+  /// Return `true` if this context's SDL window uses high pixel density.
+  bool get isHighPixelDensity {
+    ensureNotDisposed('isHighPixelDensity');
+    return _hasNativeWindowFlag(_sdlWindowHighPixelDensity);
+  }
+
+  /// Return `true` if this context's SDL window is borderless.
+  bool get isBorderless {
+    ensureNotDisposed('isBorderless');
+    return _hasNativeWindowFlag(_sdlWindowBorderless);
+  }
+
+  /// Set whether this context's SDL window is borderless.
+  void setBorderless(bool borderless) {
+    ensureNotDisposed('setBorderless');
+    _setNativeBorderless(borderless);
+  }
+
+  /// Return `true` if this context's SDL window is hidden.
+  bool get isHidden {
+    ensureNotDisposed('isHidden');
+    return _hasNativeWindowFlag(_sdlWindowHidden);
+  }
+
+  /// Show this context's SDL window.
+  void show() {
+    ensureNotDisposed('show');
+    _showNativeWindow();
+  }
+
+  /// Hide this context's SDL window.
+  void hide() {
+    ensureNotDisposed('hide');
+    _hideNativeWindow();
+  }
+
+  /// Return `true` if this context's SDL window has input grabbed.
+  bool get isInputGrabbed {
+    ensureNotDisposed('isInputGrabbed');
+    return _hasNativeWindowFlag(_sdlWindowInputGrabbed);
+  }
+
+  /// Set whether this context's SDL window grabs input.
+  void setInputGrabbed(bool inputGrabbed) {
+    ensureNotDisposed('setInputGrabbed');
+    _setNativeInputGrabbed(inputGrabbed);
+  }
+
+  /// Return `true` if this context's SDL window is maximized.
+  bool get isMaximized {
+    ensureNotDisposed('isMaximized');
+    return _hasNativeWindowFlag(_sdlWindowMaximized);
+  }
+
+  /// Maximize this context's SDL window.
+  void maximize() {
+    ensureNotDisposed('maximize');
+    _maximizeNativeWindow();
+  }
+
+  /// Return `true` if this context's SDL window is minimized.
+  bool get isMinimized {
+    ensureNotDisposed('isMinimized');
+    return _hasNativeWindowFlag(_sdlWindowMinimized);
+  }
+
+  /// Minimize this context's SDL window.
+  void minimize() {
+    ensureNotDisposed('minimize');
+    _minimizeNativeWindow();
+  }
+
+  /// Restore this context's SDL window from minimized or maximized state.
+  void restore() {
+    ensureNotDisposed('restore');
+    _restoreNativeWindow();
+  }
+
+  bool _hasNativeWindowFlag(int flag) => _getNativeWindowFlags() & flag != 0;
+
   @override
   void disposeResource() {
     final nativeContext = _nativeContext;
@@ -302,6 +400,20 @@ TcodContext createTcodContextForTest({
       _unsupportedGetNativeResizable,
   SetNativeWindowFlagCallback setNativeResizable =
       _unsupportedSetNativeResizable,
+  GetNativeWindowFlagsCallback getNativeWindowFlags =
+      _unsupportedGetNativeWindowFlags,
+  SetNativeWindowFlagCallback setNativeBorderless =
+      _unsupportedSetNativeBorderless,
+  SetNativeWindowFlagCallback setNativeInputGrabbed =
+      _unsupportedSetNativeInputGrabbed,
+  NativeWindowActionCallback showNativeWindow = _unsupportedShowNativeWindow,
+  NativeWindowActionCallback hideNativeWindow = _unsupportedHideNativeWindow,
+  NativeWindowActionCallback maximizeNativeWindow =
+      _unsupportedMaximizeNativeWindow,
+  NativeWindowActionCallback minimizeNativeWindow =
+      _unsupportedMinimizeNativeWindow,
+  NativeWindowActionCallback restoreNativeWindow =
+      _unsupportedRestoreNativeWindow,
   TcodTileset? tileset,
 }) {
   return _createTcodContext(
@@ -322,6 +434,14 @@ TcodContext createTcodContextForTest({
     setNativeFullscreen: setNativeFullscreen,
     getNativeResizable: getNativeResizable,
     setNativeResizable: setNativeResizable,
+    getNativeWindowFlags: getNativeWindowFlags,
+    setNativeBorderless: setNativeBorderless,
+    setNativeInputGrabbed: setNativeInputGrabbed,
+    showNativeWindow: showNativeWindow,
+    hideNativeWindow: hideNativeWindow,
+    maximizeNativeWindow: maximizeNativeWindow,
+    minimizeNativeWindow: minimizeNativeWindow,
+    restoreNativeWindow: restoreNativeWindow,
   );
 }
 
@@ -345,6 +465,14 @@ TcodContext _createTcodContext({
   SetNativeWindowFlagCallback? setNativeFullscreen,
   GetNativeWindowFlagCallback? getNativeResizable,
   SetNativeWindowFlagCallback? setNativeResizable,
+  GetNativeWindowFlagsCallback? getNativeWindowFlags,
+  SetNativeWindowFlagCallback? setNativeBorderless,
+  SetNativeWindowFlagCallback? setNativeInputGrabbed,
+  NativeWindowActionCallback? showNativeWindow,
+  NativeWindowActionCallback? hideNativeWindow,
+  NativeWindowActionCallback? maximizeNativeWindow,
+  NativeWindowActionCallback? minimizeNativeWindow,
+  NativeWindowActionCallback? restoreNativeWindow,
 }) {
   final windowPosition = options.windowPosition;
   final pixelSize = options.pixelSize;
@@ -429,6 +557,30 @@ TcodContext _createTcodContext({
         context: nativeContext,
         resizable: resizable,
       );
+  final getWindowFlagsCallback =
+      getNativeWindowFlags ?? () => nativeCalls!.windowFlags(nativeContext);
+  final setBorderlessCallback =
+      setNativeBorderless ??
+      (borderless) => nativeCalls!.setWindowBorderless(
+        context: nativeContext,
+        borderless: borderless,
+      );
+  final setInputGrabbedCallback =
+      setNativeInputGrabbed ??
+      (inputGrabbed) => nativeCalls!.setWindowInputGrabbed(
+        context: nativeContext,
+        inputGrabbed: inputGrabbed,
+      );
+  final showWindowCallback =
+      showNativeWindow ?? () => nativeCalls!.showWindow(nativeContext);
+  final hideWindowCallback =
+      hideNativeWindow ?? () => nativeCalls!.hideWindow(nativeContext);
+  final maximizeWindowCallback =
+      maximizeNativeWindow ?? () => nativeCalls!.maximizeWindow(nativeContext);
+  final minimizeWindowCallback =
+      minimizeNativeWindow ?? () => nativeCalls!.minimizeWindow(nativeContext);
+  final restoreWindowCallback =
+      restoreNativeWindow ?? () => nativeCalls!.restoreWindow(nativeContext);
   final context = TcodContext._(
     options,
     nativeContext,
@@ -446,6 +598,14 @@ TcodContext _createTcodContext({
     setFullscreenCallback,
     getResizableCallback,
     setResizableCallback,
+    getWindowFlagsCallback,
+    setBorderlessCallback,
+    setInputGrabbedCallback,
+    showWindowCallback,
+    hideWindowCallback,
+    maximizeWindowCallback,
+    minimizeWindowCallback,
+    restoreWindowCallback,
   );
   context.registerNativeFinalizer(nativeContext, deleteNativeContext);
   return context;
@@ -526,6 +686,38 @@ void _unsupportedSetNativeResizable(bool resizable) {
   throw StateError('setResizable is not configured for this test context.');
 }
 
+int _unsupportedGetNativeWindowFlags() {
+  throw StateError('window flags are not configured for this test context.');
+}
+
+void _unsupportedSetNativeBorderless(bool borderless) {
+  throw StateError('setBorderless is not configured for this test context.');
+}
+
+void _unsupportedSetNativeInputGrabbed(bool inputGrabbed) {
+  throw StateError('setInputGrabbed is not configured for this test context.');
+}
+
+void _unsupportedShowNativeWindow() {
+  throw StateError('show is not configured for this test context.');
+}
+
+void _unsupportedHideNativeWindow() {
+  throw StateError('hide is not configured for this test context.');
+}
+
+void _unsupportedMaximizeNativeWindow() {
+  throw StateError('maximize is not configured for this test context.');
+}
+
+void _unsupportedMinimizeNativeWindow() {
+  throw StateError('minimize is not configured for this test context.');
+}
+
+void _unsupportedRestoreNativeWindow() {
+  throw StateError('restore is not configured for this test context.');
+}
+
 bindings.TCOD_renderer_t _mapRendererType(TcodRendererType renderer) {
   return switch (renderer) {
     TcodRendererType.glsl => bindings.TCOD_renderer_t.TCOD_RENDERER_GLSL,
@@ -557,6 +749,13 @@ void _requireFiniteCoordinate(double value, String name) {
   }
 }
 
+const int _sdlWindowHidden = 0x0000000000000008;
+const int _sdlWindowBorderless = 0x0000000000000010;
+const int _sdlWindowMinimized = 0x0000000000000040;
+const int _sdlWindowMaximized = 0x0000000000000080;
+const int _sdlWindowInputGrabbed = 0x0000000000000100;
+const int _sdlWindowHighPixelDensity = 0x0000000000002000;
+
 int _sdlWindowFlagsForOptions(TcodContextOptions options) {
   var flags = 0;
   if (options.resizable || options.fullscreen) {
@@ -564,6 +763,24 @@ int _sdlWindowFlagsForOptions(TcodContextOptions options) {
   }
   if (options.fullscreen) {
     flags |= bindings.SDL_WINDOW_FULLSCREEN;
+  }
+  if (options.highPixelDensity) {
+    flags |= _sdlWindowHighPixelDensity;
+  }
+  if (options.borderless) {
+    flags |= _sdlWindowBorderless;
+  }
+  if (options.hidden) {
+    flags |= _sdlWindowHidden;
+  }
+  if (options.inputGrabbed) {
+    flags |= _sdlWindowInputGrabbed;
+  }
+  if (options.maximized) {
+    flags |= _sdlWindowMaximized;
+  }
+  if (options.minimized) {
+    flags |= _sdlWindowMinimized;
   }
   return flags;
 }

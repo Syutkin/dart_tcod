@@ -9,6 +9,13 @@ import 'package:dart_tcod/src/tileset/src/tcod_tileset.dart'
     as internal_tileset;
 import 'package:test/test.dart';
 
+const int _sdlWindowHidden = 0x0000000000000008;
+const int _sdlWindowBorderless = 0x0000000000000010;
+const int _sdlWindowMinimized = 0x0000000000000040;
+const int _sdlWindowMaximized = 0x0000000000000080;
+const int _sdlWindowInputGrabbed = 0x0000000000000100;
+const int _sdlWindowHighPixelDensity = 0x0000000000002000;
+
 void main() {
   group('TcodContext', () {
     test('is available from the public package entrypoint', () {
@@ -247,6 +254,70 @@ void main() {
       expect(
         captured!.sdlWindowFlags,
         bindings.SDL_WINDOW_FULLSCREEN | bindings.SDL_WINDOW_RESIZABLE,
+      );
+    });
+
+    test('create mapping enables extra SDL window flags', () {
+      _CapturedCreateArgs? captured;
+
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(
+          columns: 80,
+          rows: 25,
+          highPixelDensity: true,
+          borderless: true,
+          hidden: true,
+          inputGrabbed: true,
+          maximized: true,
+          minimized: true,
+        ),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) {
+              captured = _CapturedCreateArgs(
+                columns: columns,
+                rows: rows,
+                rendererType: rendererType,
+                vsync: vsync,
+                sdlWindowFlags: sdlWindowFlags,
+                windowTitle: windowTitle,
+                argv: argv,
+                windowX: windowX,
+                windowY: windowY,
+                windowXyDefined: windowXyDefined,
+                pixelWidth: pixelWidth,
+                pixelHeight: pixelHeight,
+                console: console,
+                tileset: tileset,
+              );
+              return ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x816);
+            },
+        deleteNativeContext: (_) {},
+      );
+
+      expect(context.options.highPixelDensity, isTrue);
+      expect(
+        captured!.sdlWindowFlags,
+        _sdlWindowHighPixelDensity |
+            _sdlWindowBorderless |
+            _sdlWindowHidden |
+            _sdlWindowInputGrabbed |
+            _sdlWindowMaximized |
+            _sdlWindowMinimized,
       );
     });
 
@@ -906,6 +977,9 @@ void main() {
     test('window state methods route through injected callbacks', () {
       final setFullscreenValues = <bool>[];
       final setResizableValues = <bool>[];
+      final setBorderlessValues = <bool>[];
+      final setInputGrabbedValues = <bool>[];
+      final windowActions = <String>[];
       final context = internal.createTcodContextForTest(
         options: TcodContextOptions(columns: 80, rows: 25),
         createNativeContext:
@@ -930,16 +1004,49 @@ void main() {
         setNativeFullscreen: setFullscreenValues.add,
         getNativeResizable: () => false,
         setNativeResizable: setResizableValues.add,
+        getNativeWindowFlags: () =>
+            _sdlWindowHighPixelDensity |
+            _sdlWindowBorderless |
+            _sdlWindowHidden |
+            _sdlWindowInputGrabbed |
+            _sdlWindowMaximized |
+            _sdlWindowMinimized,
+        setNativeBorderless: setBorderlessValues.add,
+        setNativeInputGrabbed: setInputGrabbedValues.add,
+        showNativeWindow: () => windowActions.add('show'),
+        hideNativeWindow: () => windowActions.add('hide'),
+        maximizeNativeWindow: () => windowActions.add('maximize'),
+        minimizeNativeWindow: () => windowActions.add('minimize'),
+        restoreNativeWindow: () => windowActions.add('restore'),
       );
 
       expect(context.isFullscreen, isTrue);
       expect(context.isResizable, isFalse);
+      expect(context.isHighPixelDensity, isTrue);
+      expect(context.isBorderless, isTrue);
+      expect(context.isHidden, isTrue);
+      expect(context.isInputGrabbed, isTrue);
+      expect(context.isMaximized, isTrue);
+      expect(context.isMinimized, isTrue);
 
       context.setFullscreen(false);
       context.setResizable(true);
+      context.setBorderless(false);
+      context.setInputGrabbed(true);
+      context.show();
+      context.hide();
+      context.maximize();
+      context.minimize();
+      context.restore();
 
       expect(setFullscreenValues, equals(<bool>[false]));
       expect(setResizableValues, equals(<bool>[true]));
+      expect(setBorderlessValues, equals(<bool>[false]));
+      expect(setInputGrabbedValues, equals(<bool>[true]));
+      expect(
+        windowActions,
+        equals(<String>['show', 'hide', 'maximize', 'minimize', 'restore']),
+      );
     });
 
     test('context helper methods route through injected callbacks', () {
@@ -1107,6 +1214,31 @@ void main() {
       );
       expect(() => context.events(), throwsA(isA<TcodDisposedException>()));
       expect(() => context.isFullscreen, throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => context.isHighPixelDensity,
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(() => context.isBorderless, throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => context.setBorderless(true),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(() => context.isHidden, throwsA(isA<TcodDisposedException>()));
+      expect(() => context.show(), throwsA(isA<TcodDisposedException>()));
+      expect(() => context.hide(), throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => context.isInputGrabbed,
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => context.setInputGrabbed(true),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(() => context.isMaximized, throwsA(isA<TcodDisposedException>()));
+      expect(() => context.maximize(), throwsA(isA<TcodDisposedException>()));
+      expect(() => context.isMinimized, throwsA(isA<TcodDisposedException>()));
+      expect(() => context.minimize(), throwsA(isA<TcodDisposedException>()));
+      expect(() => context.restore(), throwsA(isA<TcodDisposedException>()));
       expect(
         () => context.setFullscreen(true),
         throwsA(isA<TcodDisposedException>()),

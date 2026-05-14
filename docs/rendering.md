@@ -123,7 +123,13 @@ remains the RGB value type for console and image colors.
 Create a rendering context with `TcodContext.create(...)` and
 `TcodContextOptions`. `columns` and `rows` define the default console grid size,
 while options such as `windowTitle`, `vsync`, `resizable`, `fullscreen`,
-`windowPosition`, `pixelSize`, and `renderer` control the native window.
+`borderless`, `hidden`, `highPixelDensity`, `windowPosition`, `pixelSize`, and
+`renderer` control the native window.
+After creation, `TcodContext` exposes matching read-only state getters such as
+`isBorderless`, `isHidden`, `isHighPixelDensity`, `isMaximized`, and
+`isMinimized`. Mutable window state uses explicit methods: `setBorderless(...)`,
+`setInputGrabbed(...)`, `show()`, `hide()`, `maximize()`, `minimize()`, and
+`restore()`.
 
 Create a drawable console with `TcodConsole.create(width: ..., height: ...)`.
 Console APIs use zero-based `(x, y)` tile coordinates. `x` is the horizontal

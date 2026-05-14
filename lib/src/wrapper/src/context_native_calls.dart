@@ -257,11 +257,7 @@ final class TcodContextNativeCalls {
   }
 
   bool isWindowFullscreen(ffi.Pointer<bindings.TCOD_Context> context) {
-    final flags = _getWindowFlags(
-      context,
-      operation: 'get fullscreen state',
-      nativeSymbol: 'SDL_GetWindowFlags',
-    );
+    final flags = windowFlags(context);
     return flags & bindings.SDL_WINDOW_FULLSCREEN != 0;
   }
 
@@ -284,11 +280,7 @@ final class TcodContextNativeCalls {
   }
 
   bool isWindowResizable(ffi.Pointer<bindings.TCOD_Context> context) {
-    final flags = _getWindowFlags(
-      context,
-      operation: 'get resizable state',
-      nativeSymbol: 'SDL_GetWindowFlags',
-    );
+    final flags = windowFlags(context);
     return flags & bindings.SDL_WINDOW_RESIZABLE != 0;
   }
 
@@ -309,6 +301,94 @@ final class TcodContextNativeCalls {
     );
   }
 
+  void setWindowBorderless({
+    required ffi.Pointer<bindings.TCOD_Context> context,
+    required bool borderless,
+  }) {
+    final window = _sdlWindow(
+      context,
+      operation: 'set borderless state',
+      nativeSymbol: 'SDL_SetWindowBordered',
+    );
+    callAndRequireTrueResult(
+      _bindingsLibrary,
+      () => _bindingsLibrary.SDL_SetWindowBordered(window, borderless ? 0 : 1),
+      operation: 'set borderless state',
+      nativeSymbol: 'SDL_SetWindowBordered',
+    );
+  }
+
+  void setWindowInputGrabbed({
+    required ffi.Pointer<bindings.TCOD_Context> context,
+    required bool inputGrabbed,
+  }) {
+    final window = _sdlWindow(
+      context,
+      operation: 'set input grabbed state',
+      nativeSymbol: 'SDL_SetWindowMouseGrab',
+    );
+    callAndRequireTrueResult(
+      _bindingsLibrary,
+      () =>
+          _bindingsLibrary.SDL_SetWindowMouseGrab(window, inputGrabbed ? 1 : 0),
+      operation: 'set input grabbed state',
+      nativeSymbol: 'SDL_SetWindowMouseGrab',
+    );
+  }
+
+  void showWindow(ffi.Pointer<bindings.TCOD_Context> context) {
+    _callWindowAction(
+      context,
+      operation: 'show window',
+      nativeSymbol: 'SDL_ShowWindow',
+      action: _bindingsLibrary.SDL_ShowWindow,
+    );
+  }
+
+  void hideWindow(ffi.Pointer<bindings.TCOD_Context> context) {
+    _callWindowAction(
+      context,
+      operation: 'hide window',
+      nativeSymbol: 'SDL_HideWindow',
+      action: _bindingsLibrary.SDL_HideWindow,
+    );
+  }
+
+  void maximizeWindow(ffi.Pointer<bindings.TCOD_Context> context) {
+    _callWindowAction(
+      context,
+      operation: 'maximize window',
+      nativeSymbol: 'SDL_MaximizeWindow',
+      action: _bindingsLibrary.SDL_MaximizeWindow,
+    );
+  }
+
+  void minimizeWindow(ffi.Pointer<bindings.TCOD_Context> context) {
+    _callWindowAction(
+      context,
+      operation: 'minimize window',
+      nativeSymbol: 'SDL_MinimizeWindow',
+      action: _bindingsLibrary.SDL_MinimizeWindow,
+    );
+  }
+
+  void restoreWindow(ffi.Pointer<bindings.TCOD_Context> context) {
+    _callWindowAction(
+      context,
+      operation: 'restore window',
+      nativeSymbol: 'SDL_RestoreWindow',
+      action: _bindingsLibrary.SDL_RestoreWindow,
+    );
+  }
+
+  int windowFlags(ffi.Pointer<bindings.TCOD_Context> context) {
+    return _getWindowFlags(
+      context,
+      operation: 'get window flags',
+      nativeSymbol: 'SDL_GetWindowFlags',
+    );
+  }
+
   int _getWindowFlags(
     ffi.Pointer<bindings.TCOD_Context> context, {
     required String operation,
@@ -320,6 +400,25 @@ final class TcodContextNativeCalls {
       nativeSymbol: nativeSymbol,
     );
     return _bindingsLibrary.SDL_GetWindowFlags(window);
+  }
+
+  void _callWindowAction(
+    ffi.Pointer<bindings.TCOD_Context> context, {
+    required String operation,
+    required String nativeSymbol,
+    required int Function(ffi.Pointer<bindings.SDL_Window>) action,
+  }) {
+    final window = _sdlWindow(
+      context,
+      operation: operation,
+      nativeSymbol: nativeSymbol,
+    );
+    callAndRequireTrueResult(
+      _bindingsLibrary,
+      () => action(window),
+      operation: operation,
+      nativeSymbol: nativeSymbol,
+    );
   }
 
   ffi.Pointer<bindings.SDL_Window> _sdlWindow(

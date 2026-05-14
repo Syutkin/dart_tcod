@@ -15,6 +15,12 @@ void main() {
       expect(options.pixelSize, isNull);
       expect(options.resizable, isFalse);
       expect(options.fullscreen, isFalse);
+      expect(options.highPixelDensity, isFalse);
+      expect(options.borderless, isFalse);
+      expect(options.hidden, isFalse);
+      expect(options.inputGrabbed, isFalse);
+      expect(options.maximized, isFalse);
+      expect(options.minimized, isFalse);
     });
 
     test('rejects non-positive columns', () {
@@ -66,6 +72,12 @@ void main() {
         pixelSize: (width: 800, height: 600),
         resizable: true,
         fullscreen: true,
+        highPixelDensity: true,
+        borderless: true,
+        hidden: true,
+        inputGrabbed: true,
+        maximized: true,
+        minimized: true,
       );
 
       expect(options.columns, 100);
@@ -77,6 +89,12 @@ void main() {
       expect(options.pixelSize, (width: 800, height: 600));
       expect(options.resizable, isTrue);
       expect(options.fullscreen, isTrue);
+      expect(options.highPixelDensity, isTrue);
+      expect(options.borderless, isTrue);
+      expect(options.hidden, isTrue);
+      expect(options.inputGrabbed, isTrue);
+      expect(options.maximized, isTrue);
+      expect(options.minimized, isTrue);
     });
 
     test('implements value equality and hashCode', () {
@@ -89,6 +107,12 @@ void main() {
         pixelSize: (width: 640, height: 480),
         resizable: true,
         fullscreen: true,
+        highPixelDensity: true,
+        borderless: true,
+        hidden: true,
+        inputGrabbed: true,
+        maximized: true,
+        minimized: true,
       );
       final second = TcodContextOptions(
         columns: 80,
@@ -99,6 +123,12 @@ void main() {
         pixelSize: (width: 640, height: 480),
         resizable: true,
         fullscreen: true,
+        highPixelDensity: true,
+        borderless: true,
+        hidden: true,
+        inputGrabbed: true,
+        maximized: true,
+        minimized: true,
       );
 
       expect(first, second);
@@ -124,6 +154,12 @@ void main() {
         pixelSize: (width: 1280, height: 720),
         resizable: true,
         fullscreen: true,
+        highPixelDensity: true,
+        borderless: true,
+        hidden: true,
+        inputGrabbed: true,
+        maximized: true,
+        minimized: true,
       );
 
       expect(updated.columns, 120);
@@ -135,18 +171,36 @@ void main() {
       expect(updated.pixelSize, (width: 1280, height: 720));
       expect(updated.resizable, isTrue);
       expect(updated.fullscreen, isTrue);
+      expect(updated.highPixelDensity, isTrue);
+      expect(updated.borderless, isTrue);
+      expect(updated.hidden, isTrue);
+      expect(updated.inputGrabbed, isTrue);
+      expect(updated.maximized, isTrue);
+      expect(updated.minimized, isTrue);
 
       final cleared = updated.copyWith(
         windowPosition: null,
         pixelSize: null,
         resizable: false,
         fullscreen: false,
+        highPixelDensity: false,
+        borderless: false,
+        hidden: false,
+        inputGrabbed: false,
+        maximized: false,
+        minimized: false,
       );
 
       expect(cleared.windowPosition, isNull);
       expect(cleared.pixelSize, isNull);
       expect(cleared.resizable, isFalse);
       expect(cleared.fullscreen, isFalse);
+      expect(cleared.highPixelDensity, isFalse);
+      expect(cleared.borderless, isFalse);
+      expect(cleared.hidden, isFalse);
+      expect(cleared.inputGrabbed, isFalse);
+      expect(cleared.maximized, isFalse);
+      expect(cleared.minimized, isFalse);
     });
 
     test('is available from the public package entrypoint', () {

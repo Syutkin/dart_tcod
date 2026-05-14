@@ -117,8 +117,15 @@ const _implementedNativeSymbols = <String>[
   'SDL_WaitEvent',
   'SDL_WaitEventTimeout',
   'SDL_GetWindowFlags',
+  'SDL_SetWindowBordered',
   'SDL_SetWindowFullscreen',
   'SDL_SetWindowResizable',
+  'SDL_SetWindowMouseGrab',
+  'SDL_ShowWindow',
+  'SDL_HideWindow',
+  'SDL_MaximizeWindow',
+  'SDL_MinimizeWindow',
+  'SDL_RestoreWindow',
 ];
 
 void main() {

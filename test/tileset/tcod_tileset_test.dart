@@ -182,6 +182,12 @@ void main() {
             (nativeTileset, {required int tileId, required int codePoint}) {
               calls.add('assign:${nativeTileset.address}:$tileId:$codePoint');
             },
+        notifyNativeTileChanged: (nativeTileset, {required int tileId}) {
+          calls.add('notify:${nativeTileset.address}:$tileId');
+        },
+        reserveNativeTileset: (nativeTileset, {required int desired}) {
+          calls.add('reserve:${nativeTileset.address}:$desired');
+        },
       );
 
       final out = List<TcodRgbaColor>.filled(
@@ -202,12 +208,16 @@ void main() {
       );
       tileset.setTile(66, out);
       tileset.assignTile(tileId: 3, codePoint: 67);
+      tileset.notifyTileChanged(tileId: 3);
+      tileset.reserve(12);
 
       expect(calls, <String>[
         'get:2594:65:4',
         'get:2594:65:4',
         'set:2594:66:4',
         'assign:2594:3:67',
+        'notify:2594:3',
+        'reserve:2594:12',
       ]);
     });
 
@@ -260,6 +270,12 @@ void main() {
         assignNativeTile: (_, {required int tileId, required int codePoint}) {
           nativeCalls++;
         },
+        notifyNativeTileChanged: (_, {required int tileId}) {
+          nativeCalls++;
+        },
+        reserveNativeTileset: (_, {required int desired}) {
+          nativeCalls++;
+        },
       );
 
       expect(
@@ -277,6 +293,11 @@ void main() {
         () => tileset.assignTile(tileId: -1, codePoint: 65),
         throwsA(isA<RangeError>()),
       );
+      expect(
+        () => tileset.notifyTileChanged(tileId: -1),
+        throwsA(isA<RangeError>()),
+      );
+      expect(() => tileset.reserve(-1), throwsA(isA<RangeError>()));
       expect(nativeCalls, 0);
     });
 
@@ -595,6 +616,48 @@ void main() {
                 'TcodTileset',
               )
               .having((error) => error.operation, 'operation', 'create'),
+        ),
+      );
+    });
+
+    test('notifyTileChanged and reserve reject disposed tilesets', () {
+      final tileset = internal.loadTcodTilesetForTest(
+        path: 'disposed.png',
+        columns: 16,
+        rows: 16,
+        charmap: const <int>[0, 1, 2],
+        loadNativeTileset:
+            ({
+              required String path,
+              required int columns,
+              required int rows,
+              required List<int> charmap,
+            }) => ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xA27),
+        deleteNativeTileset: (_) {},
+        notifyNativeTileChanged: (_, {required int tileId}) {},
+        reserveNativeTileset: (_, {required int desired}) {},
+      );
+
+      tileset.dispose();
+
+      expect(
+        () => tileset.notifyTileChanged(tileId: 1),
+        throwsA(
+          isA<TcodDisposedException>().having(
+            (error) => error.operation,
+            'operation',
+            'notifyTileChanged',
+          ),
+        ),
+      );
+      expect(
+        () => tileset.reserve(4),
+        throwsA(
+          isA<TcodDisposedException>().having(
+            (error) => error.operation,
+            'operation',
+            'reserve',
+          ),
         ),
       );
     });

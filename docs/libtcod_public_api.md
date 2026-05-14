@@ -290,8 +290,8 @@ also follow `docs/libtcod_phase7_convenience_review.md`.
 - [x] `TcodTileset.loadRaw(...)` -> `TCOD_tileset_load_raw`
 - [x] `TcodTileset.assignTile(...)` -> `TCOD_tileset_assign_tile`
 - [x] `TcodTileset.getTile(...)` -> `TCOD_tileset_get_tile_`
-- [ ] `TcodTileset.notifyTileChanged(...)` -> `TCOD_tileset_notify_tile_changed`
-- [ ] `TcodTileset.reserve(...)` -> `TCOD_tileset_reserve`
+- [x] `TcodTileset.notifyTileChanged(...)` -> `TCOD_tileset_notify_tile_changed`
+- [x] `TcodTileset.reserve(...)` -> `TCOD_tileset_reserve`
 - [x] `TcodTileset.defaultTileset` -> `TCOD_get_default_tileset`
 - [x] `TcodTileset.setDefaultTileset(...)` -> `TCOD_set_default_tileset`
 - [x] `TcodTileset.loadFallbackFont(...)` -> `TCOD_tileset_load_fallback_font_`
@@ -397,14 +397,14 @@ column-major and should be accessed as `tiles[x][y]`.
 - [x] `TcodPathfinder.pathFrom(...)` -> Dart-owned traversal buffer
 - [x] `TcodPathfinder.pathTo(...)` -> Dart-owned traversal buffer
 - [x] `TcodPathfinder.dispose()` -> `TCOD_pf_delete`
-- [x] `TcodPathfinder.setDistancePointer(...)` -> intentionally not public
-- [x] `TcodPathfinder.setGraph2dPointer(...)` -> intentionally not public
-- [x] `TcodPathfinder.setTraversalPointer(...)` -> intentionally not public
-- [ ] `TcodFrontier.create(...)` -> `TCOD_frontier_new`
-- [ ] `TcodFrontier.clear()` -> `TCOD_frontier_clear`
-- [ ] `TcodFrontier.pop(...)` -> `TCOD_frontier_pop`
-- [ ] `TcodFrontier.push(...)` -> `TCOD_frontier_push`
-- [ ] `TcodFrontier.size` -> `TCOD_frontier_size`
+- [ ] `TcodPathfinder.setDistancePointer(...)` -> intentionally not public
+- [ ] `TcodPathfinder.setGraph2dPointer(...)` -> intentionally not public
+- [ ] `TcodPathfinder.setTraversalPointer(...)` -> intentionally not public
+- [ ] `TcodFrontier.create(...)` -> intentionally not public
+- [ ] `TcodFrontier.clear()` -> intentionally not public
+- [ ] `TcodFrontier.pop(...)` -> intentionally not public
+- [ ] `TcodFrontier.push(...)` -> intentionally not public
+- [ ] `TcodFrontier.size` -> intentionally not public
 
 `TcodPathfinder` v1 is intentionally 2D grid-only and hides raw pointer APIs.
 Its public shape follows the python-tcod `Pathfinder`/`SimpleGraph` workflow:

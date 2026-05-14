@@ -213,6 +213,8 @@ leaving raw/internal observer and SDL surface rendering APIs deferred.
 - `TCOD_tileset_load_mem`
 - `TCOD_tileset_load_raw`
 - `TCOD_tileset_assign_tile`
+- `TCOD_tileset_notify_tile_changed`
+- `TCOD_tileset_reserve`
 - `TCOD_tileset_load_fallback_font_`
 - `TCOD_load_truetype_font_`
 - `TCOD_get_default_tileset`
@@ -236,17 +238,15 @@ leaving raw/internal observer and SDL surface rendering APIs deferred.
 
 - `TCOD_tileset_observer_new`
 - `TCOD_tileset_observer_delete`
-- `TCOD_tileset_notify_tile_changed`
-- `TCOD_tileset_reserve`
 - `TCOD_tileset_render_to_surface`
 - `TCOD_load_bdf`
 - `TCOD_load_bdf_memory`
 - `TCOD_tileset_load_truetype_`
 
-Observer, reserve, notify, and SDL surface rendering functions remain out of
-the safe public wrapper layer because upstream documents them as internal or
-raw rendering details. `TCOD_tileset_load_truetype_` mutates the global default
-tileset, so the public owned wrapper uses `TCOD_load_truetype_font_` instead.
+Observer and SDL surface rendering functions remain out of the safe public
+wrapper layer because they require a broader rendering/observer ownership
+model. `TCOD_tileset_load_truetype_` mutates the global default tileset, so the
+public owned wrapper uses `TCOD_load_truetype_font_` instead.
 
 ## Phase 5 Color Safe-Core Expansion
 

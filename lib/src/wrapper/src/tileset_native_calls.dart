@@ -279,6 +279,35 @@ final class TcodTilesetNativeCalls {
     );
   }
 
+  void notifyTileChanged(
+    ffi.Pointer<bindings.TCOD_Tileset> tileset, {
+    required int tileId,
+  }) {
+    requireNonNullPointer(
+      tileset,
+      operation: 'notify tileset tile changed',
+      nativeSymbol: 'TCOD_tileset_notify_tile_changed',
+    );
+    _bindingsLibrary.TCOD_tileset_notify_tile_changed(tileset, tileId);
+  }
+
+  void reserve(
+    ffi.Pointer<bindings.TCOD_Tileset> tileset, {
+    required int desired,
+  }) {
+    requireNonNullPointer(
+      tileset,
+      operation: 'reserve tileset tiles',
+      nativeSymbol: 'TCOD_tileset_reserve',
+    );
+    callAndRequireSuccess(
+      _bindingsLibrary,
+      () => _bindingsLibrary.TCOD_tileset_reserve(tileset, desired),
+      operation: 'reserve tileset tiles',
+      nativeSymbol: 'TCOD_tileset_reserve',
+    );
+  }
+
   ffi.Pointer<bindings.TCOD_Tileset> getDefaultTileset() {
     return _bindingsLibrary.TCOD_get_default_tileset();
   }

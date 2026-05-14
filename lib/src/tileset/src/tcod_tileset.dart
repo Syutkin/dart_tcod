@@ -67,6 +67,16 @@ typedef AssignNativeTilesetTileCallback =
       required int tileId,
       required int codePoint,
     });
+typedef NotifyNativeTilesetTileChangedCallback =
+    void Function(
+      ffi.Pointer<bindings.TCOD_Tileset> nativeTileset, {
+      required int tileId,
+    });
+typedef ReserveNativeTilesetCallback =
+    void Function(
+      ffi.Pointer<bindings.TCOD_Tileset> nativeTileset, {
+      required int desired,
+    });
 typedef GetDefaultNativeTilesetCallback =
     ffi.Pointer<bindings.TCOD_Tileset> Function();
 typedef SetDefaultNativeTilesetCallback =
@@ -86,6 +96,8 @@ final class TcodTileset extends OwnedNativeResource {
     this._getNativeTile,
     this._setNativeTile,
     this._assignNativeTile,
+    this._notifyNativeTileChanged,
+    this._reserveNativeTileset,
   ) : _charmap = charmap == null ? null : List<int>.unmodifiable(charmap);
 
   /// Create a blank tileset with fixed tile pixel dimensions.
@@ -104,6 +116,8 @@ final class TcodTileset extends OwnedNativeResource {
       getNativeTile: nativeCalls.getTileInto,
       setNativeTile: nativeCalls.setTile,
       assignNativeTile: nativeCalls.assignTile,
+      notifyNativeTileChanged: nativeCalls.notifyTileChanged,
+      reserveNativeTileset: nativeCalls.reserve,
     );
   }
 
@@ -127,6 +141,8 @@ final class TcodTileset extends OwnedNativeResource {
       getNativeTile: nativeCalls.getTileInto,
       setNativeTile: nativeCalls.setTile,
       assignNativeTile: nativeCalls.assignTile,
+      notifyNativeTileChanged: nativeCalls.notifyTileChanged,
+      reserveNativeTileset: nativeCalls.reserve,
     );
   }
 
@@ -150,6 +166,8 @@ final class TcodTileset extends OwnedNativeResource {
       getNativeTile: nativeCalls.getTileInto,
       setNativeTile: nativeCalls.setTile,
       assignNativeTile: nativeCalls.assignTile,
+      notifyNativeTileChanged: nativeCalls.notifyTileChanged,
+      reserveNativeTileset: nativeCalls.reserve,
     );
   }
 
@@ -177,6 +195,8 @@ final class TcodTileset extends OwnedNativeResource {
       getNativeTile: nativeCalls.getTileInto,
       setNativeTile: nativeCalls.setTile,
       assignNativeTile: nativeCalls.assignTile,
+      notifyNativeTileChanged: nativeCalls.notifyTileChanged,
+      reserveNativeTileset: nativeCalls.reserve,
     );
   }
 
@@ -196,6 +216,8 @@ final class TcodTileset extends OwnedNativeResource {
       getNativeTile: nativeCalls.getTileInto,
       setNativeTile: nativeCalls.setTile,
       assignNativeTile: nativeCalls.assignTile,
+      notifyNativeTileChanged: nativeCalls.notifyTileChanged,
+      reserveNativeTileset: nativeCalls.reserve,
     );
   }
 
@@ -217,6 +239,8 @@ final class TcodTileset extends OwnedNativeResource {
       getNativeTile: nativeCalls.getTileInto,
       setNativeTile: nativeCalls.setTile,
       assignNativeTile: nativeCalls.assignTile,
+      notifyNativeTileChanged: nativeCalls.notifyTileChanged,
+      reserveNativeTileset: nativeCalls.reserve,
     );
   }
 
@@ -231,6 +255,8 @@ final class TcodTileset extends OwnedNativeResource {
       getNativeTile: nativeCalls.getTileInto,
       setNativeTile: nativeCalls.setTile,
       assignNativeTile: nativeCalls.assignTile,
+      notifyNativeTileChanged: nativeCalls.notifyTileChanged,
+      reserveNativeTileset: nativeCalls.reserve,
     );
   }
 
@@ -265,6 +291,8 @@ final class TcodTileset extends OwnedNativeResource {
   final GetNativeTilesetTileCallback _getNativeTile;
   final SetNativeTilesetTileCallback _setNativeTile;
   final AssignNativeTilesetTileCallback _assignNativeTile;
+  final NotifyNativeTilesetTileChangedCallback _notifyNativeTileChanged;
+  final ReserveNativeTilesetCallback _reserveNativeTileset;
 
   /// Return the immutable character map used for this tileset, if any.
   List<int>? get charmap {
@@ -319,6 +347,26 @@ final class TcodTileset extends OwnedNativeResource {
     _assignNativeTile(nativeTileset, tileId: tileId, codePoint: codePoint);
   }
 
+  /// Notify libtcod that cached data for [tileId] should be refreshed.
+  void notifyTileChanged({required int tileId}) {
+    final nativeTileset = nativeTilesetHandleForContext(
+      this,
+      operation: 'notifyTileChanged',
+    );
+    _requireNonNegativeTileId(tileId);
+    _notifyNativeTileChanged(nativeTileset, tileId: tileId);
+  }
+
+  /// Reserve space for at least [desired] tiles in this tileset.
+  void reserve(int desired) {
+    final nativeTileset = nativeTilesetHandleForContext(
+      this,
+      operation: 'reserve',
+    );
+    _requireNonNegativeDesiredTileCount(desired);
+    _reserveNativeTileset(nativeTileset, desired: desired);
+  }
+
   @override
   void disposeResource() {
     final nativeTileset = _nativeTileset;
@@ -342,6 +390,10 @@ TcodTileset createTcodTilesetForTest({
   SetNativeTilesetTileCallback setNativeTile = _unsupportedSetNativeTile,
   AssignNativeTilesetTileCallback assignNativeTile =
       _unsupportedAssignNativeTile,
+  NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged =
+      _unsupportedNotifyNativeTileChanged,
+  ReserveNativeTilesetCallback reserveNativeTileset =
+      _unsupportedReserveNativeTileset,
 }) {
   return _createBlankTcodTileset(
     tileWidth: tileWidth,
@@ -353,6 +405,8 @@ TcodTileset createTcodTilesetForTest({
     getNativeTile: getNativeTile,
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
+    notifyNativeTileChanged: notifyNativeTileChanged,
+    reserveNativeTileset: reserveNativeTileset,
   );
 }
 
@@ -371,6 +425,10 @@ TcodTileset loadTcodTilesetForTest({
   SetNativeTilesetTileCallback setNativeTile = _unsupportedSetNativeTile,
   AssignNativeTilesetTileCallback assignNativeTile =
       _unsupportedAssignNativeTile,
+  NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged =
+      _unsupportedNotifyNativeTileChanged,
+  ReserveNativeTilesetCallback reserveNativeTileset =
+      _unsupportedReserveNativeTileset,
 }) {
   return _loadTcodTileset(
     path: path,
@@ -384,6 +442,8 @@ TcodTileset loadTcodTilesetForTest({
     getNativeTile: getNativeTile,
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
+    notifyNativeTileChanged: notifyNativeTileChanged,
+    reserveNativeTileset: reserveNativeTileset,
   );
 }
 
@@ -398,6 +458,10 @@ TcodTileset getDefaultTcodTilesetForTest({
   SetNativeTilesetTileCallback setNativeTile = _unsupportedSetNativeTile,
   AssignNativeTilesetTileCallback assignNativeTile =
       _unsupportedAssignNativeTile,
+  NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged =
+      _unsupportedNotifyNativeTileChanged,
+  ReserveNativeTilesetCallback reserveNativeTileset =
+      _unsupportedReserveNativeTileset,
 }) {
   final tileset = _getDefaultTcodTileset(
     getDefaultNativeTileset: getDefaultNativeTileset,
@@ -407,6 +471,8 @@ TcodTileset getDefaultTcodTilesetForTest({
     getNativeTile: getNativeTile,
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
+    notifyNativeTileChanged: notifyNativeTileChanged,
+    reserveNativeTileset: reserveNativeTileset,
   );
   if (tileset == null) {
     throw StateError('Default tileset is not configured for this test.');
@@ -434,6 +500,8 @@ TcodTileset _createBlankTcodTileset({
   required GetNativeTilesetTileCallback getNativeTile,
   required SetNativeTilesetTileCallback setNativeTile,
   required AssignNativeTilesetTileCallback assignNativeTile,
+  required NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged,
+  required ReserveNativeTilesetCallback reserveNativeTileset,
 }) {
   _requirePositiveGridDimension(tileWidth, 'tileWidth');
   _requirePositiveGridDimension(tileHeight, 'tileHeight');
@@ -453,6 +521,8 @@ TcodTileset _createBlankTcodTileset({
     getNativeTile: getNativeTile,
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
+    notifyNativeTileChanged: notifyNativeTileChanged,
+    reserveNativeTileset: reserveNativeTileset,
   );
 }
 
@@ -468,6 +538,8 @@ TcodTileset _loadTcodTileset({
   required GetNativeTilesetTileCallback getNativeTile,
   required SetNativeTilesetTileCallback setNativeTile,
   required AssignNativeTilesetTileCallback assignNativeTile,
+  required NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged,
+  required ReserveNativeTilesetCallback reserveNativeTileset,
 }) {
   _requireNonBlankPath(path);
   _requirePositiveGridDimension(columns, 'columns');
@@ -493,6 +565,8 @@ TcodTileset _loadTcodTileset({
     getNativeTile: getNativeTile,
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
+    notifyNativeTileChanged: notifyNativeTileChanged,
+    reserveNativeTileset: reserveNativeTileset,
   );
 }
 
@@ -508,6 +582,8 @@ TcodTileset _loadMemoryTcodTileset({
   required GetNativeTilesetTileCallback getNativeTile,
   required SetNativeTilesetTileCallback setNativeTile,
   required AssignNativeTilesetTileCallback assignNativeTile,
+  required NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged,
+  required ReserveNativeTilesetCallback reserveNativeTileset,
 }) {
   _requireNonEmptyBytes(bytes);
   _requirePositiveGridDimension(columns, 'columns');
@@ -533,6 +609,8 @@ TcodTileset _loadMemoryTcodTileset({
     getNativeTile: getNativeTile,
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
+    notifyNativeTileChanged: notifyNativeTileChanged,
+    reserveNativeTileset: reserveNativeTileset,
   );
 }
 
@@ -550,6 +628,8 @@ TcodTileset _loadRawTcodTileset({
   required GetNativeTilesetTileCallback getNativeTile,
   required SetNativeTilesetTileCallback setNativeTile,
   required AssignNativeTilesetTileCallback assignNativeTile,
+  required NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged,
+  required ReserveNativeTilesetCallback reserveNativeTileset,
 }) {
   _requirePositiveGridDimension(width, 'width');
   _requirePositiveGridDimension(height, 'height');
@@ -582,6 +662,8 @@ TcodTileset _loadRawTcodTileset({
     getNativeTile: getNativeTile,
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
+    notifyNativeTileChanged: notifyNativeTileChanged,
+    reserveNativeTileset: reserveNativeTileset,
   );
 }
 
@@ -595,6 +677,8 @@ TcodTileset _loadFallbackTcodTileset({
   required GetNativeTilesetTileCallback getNativeTile,
   required SetNativeTilesetTileCallback setNativeTile,
   required AssignNativeTilesetTileCallback assignNativeTile,
+  required NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged,
+  required ReserveNativeTilesetCallback reserveNativeTileset,
 }) {
   _requirePositiveGridDimension(tileWidth, 'tileWidth');
   _requirePositiveGridDimension(tileHeight, 'tileHeight');
@@ -614,6 +698,8 @@ TcodTileset _loadFallbackTcodTileset({
     getNativeTile: getNativeTile,
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
+    notifyNativeTileChanged: notifyNativeTileChanged,
+    reserveNativeTileset: reserveNativeTileset,
   );
 }
 
@@ -628,6 +714,8 @@ TcodTileset _loadTrueTypeTcodTileset({
   required GetNativeTilesetTileCallback getNativeTile,
   required SetNativeTilesetTileCallback setNativeTile,
   required AssignNativeTilesetTileCallback assignNativeTile,
+  required NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged,
+  required ReserveNativeTilesetCallback reserveNativeTileset,
 }) {
   _requireNonBlankPath(path);
   _requirePositiveGridDimension(tileWidth, 'tileWidth');
@@ -649,6 +737,8 @@ TcodTileset _loadTrueTypeTcodTileset({
     getNativeTile: getNativeTile,
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
+    notifyNativeTileChanged: notifyNativeTileChanged,
+    reserveNativeTileset: reserveNativeTileset,
   );
 }
 
@@ -660,6 +750,8 @@ TcodTileset? _getDefaultTcodTileset({
   required GetNativeTilesetTileCallback getNativeTile,
   required SetNativeTilesetTileCallback setNativeTile,
   required AssignNativeTilesetTileCallback assignNativeTile,
+  required NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged,
+  required ReserveNativeTilesetCallback reserveNativeTileset,
 }) {
   final nativeTileset = getDefaultNativeTileset();
   if (nativeTileset == ffi.nullptr) {
@@ -677,6 +769,8 @@ TcodTileset? _getDefaultTcodTileset({
     getNativeTile: getNativeTile,
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
+    notifyNativeTileChanged: notifyNativeTileChanged,
+    reserveNativeTileset: reserveNativeTileset,
   );
 }
 
@@ -702,6 +796,8 @@ TcodTileset _wrapNativeTileset({
   required GetNativeTilesetTileCallback getNativeTile,
   required SetNativeTilesetTileCallback setNativeTile,
   required AssignNativeTilesetTileCallback assignNativeTile,
+  required NotifyNativeTilesetTileChangedCallback notifyNativeTileChanged,
+  required ReserveNativeTilesetCallback reserveNativeTileset,
 }) {
   final tileWidth = getNativeTileWidth(nativeTileset);
   final tileHeight = getNativeTileHeight(nativeTileset);
@@ -719,6 +815,8 @@ TcodTileset _wrapNativeTileset({
     getNativeTile,
     setNativeTile,
     assignNativeTile,
+    notifyNativeTileChanged,
+    reserveNativeTileset,
   );
   tileset.registerNativeFinalizer(nativeTileset, deleteNativeTileset);
   return tileset;
@@ -768,6 +866,12 @@ void _requireNonNegativeCodePoint(int value, String name) {
 void _requireNonNegativeTileId(int value) {
   if (value < 0) {
     throw RangeError.range(value, 0, null, 'tileId');
+  }
+}
+
+void _requireNonNegativeDesiredTileCount(int value) {
+  if (value < 0) {
+    throw RangeError.range(value, 0, null, 'desired');
   }
 }
 
@@ -831,4 +935,18 @@ void _unsupportedAssignNativeTile(
   required int codePoint,
 }) {
   throw StateError('assignNativeTile is not configured for this test.');
+}
+
+void _unsupportedNotifyNativeTileChanged(
+  ffi.Pointer<bindings.TCOD_Tileset> nativeTileset, {
+  required int tileId,
+}) {
+  throw StateError('notifyNativeTileChanged is not configured for this test.');
+}
+
+void _unsupportedReserveNativeTileset(
+  ffi.Pointer<bindings.TCOD_Tileset> nativeTileset, {
+  required int desired,
+}) {
+  throw StateError('reserveNativeTileset is not configured for this test.');
 }

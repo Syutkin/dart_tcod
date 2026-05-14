@@ -8,6 +8,7 @@ export 'src/runtime/runtime.dart'
         TcodException,
         TcodLoadException,
         TcodNativeException;
+export 'src/runtime/runtime.dart' show TcodRuntime;
 export 'src/context/context.dart'
     show
         TcodContext,

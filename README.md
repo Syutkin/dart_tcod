@@ -42,6 +42,23 @@ checks `DART_TCOD_LIB_PATH`, then matching library filenames in the current
 working directory, then bundled assets under `tcod/`, and finally the default
 system library names for the active desktop platform.
 
+Applications can also set the default native runtime path in code before the
+first wrapper call:
+
+```dart
+TcodRuntime.configure(libraryPath: '/absolute/path/to/libtcod.so');
+```
+
+For packaged applications, relative paths can be resolved from the directory
+containing the executable:
+
+```dart
+TcodRuntime.configure(
+  libraryPath: 'native/libtcod.so',
+  resolveRelativeToExecutable: true,
+);
+```
+
 For supported vendored targets in the current package matrix, those packaged
 binaries are required inputs for build and release validation. Missing
 packaged binaries under `tcod/` are treated as packaging errors, while targets

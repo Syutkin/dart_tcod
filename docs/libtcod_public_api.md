@@ -23,6 +23,7 @@ also follow `docs/libtcod_phase7_convenience_review.md`.
 - [x] `TcodLoadException` -> Dart-only dynamic library load failure
 - [x] `TcodDisposedException` -> Dart-only owned resource lifecycle guard
 - [x] `TcodNativeException` -> `TCOD_get_error`
+- [x] `TcodRuntime.configure(...)` -> Dart-only default native runtime configuration
 - [ ] `TcodString.duplicate(...)` -> `TCOD_strdup`
 - [ ] `TcodString.compareIgnoreCase(...)` -> `TCOD_strcasecmp`
 - [ ] `TcodString.compareIgnoreCaseN(...)` -> `TCOD_strncasecmp`

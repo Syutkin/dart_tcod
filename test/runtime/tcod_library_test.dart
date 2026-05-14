@@ -27,6 +27,116 @@ void main() {
       expect(identical(first, second), isTrue);
     });
 
+    test('public configure sets the default runtime path lazily', () {
+      String? capturedLibraryPath;
+      var loadCalls = 0;
+      internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
+        String? libraryPath,
+      }) {
+        loadCalls++;
+        capturedLibraryPath = libraryPath;
+        return internal_runtime.createTcodLibraryForTest(
+          DynamicLibrary.process(),
+        );
+      });
+
+      TcodRuntime.configure(libraryPath: '/configured/libtcod.so');
+
+      expect(loadCalls, 0);
+
+      final first = internal_runtime.loadDefaultTcodLibrary();
+      final second = internal_runtime.loadDefaultTcodLibrary();
+
+      expect(loadCalls, 1);
+      expect(capturedLibraryPath, '/configured/libtcod.so');
+      expect(identical(first, second), isTrue);
+    });
+
+    test(
+      'public configure resolves relative paths from executable directory',
+      () {
+        String? capturedLibraryPath;
+        internal_runtime.debugSetTcodExecutablePathResolverForTest(
+          () => '/app/bin/game',
+        );
+        internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
+          String? libraryPath,
+        }) {
+          capturedLibraryPath = libraryPath;
+          return internal_runtime.createTcodLibraryForTest(
+            DynamicLibrary.process(),
+          );
+        });
+
+        TcodRuntime.configure(
+          libraryPath: 'native/libtcod.so',
+          resolveRelativeToExecutable: true,
+        );
+
+        internal_runtime.loadDefaultTcodLibrary();
+
+        expect(capturedLibraryPath, '/app/bin/native/libtcod.so');
+      },
+    );
+
+    test(
+      'public configure leaves absolute paths unchanged with executable resolution',
+      () {
+        String? capturedLibraryPath;
+        internal_runtime.debugSetTcodExecutablePathResolverForTest(
+          () => '/app/bin/game',
+        );
+        internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
+          String? libraryPath,
+        }) {
+          capturedLibraryPath = libraryPath;
+          return internal_runtime.createTcodLibraryForTest(
+            DynamicLibrary.process(),
+          );
+        });
+
+        TcodRuntime.configure(
+          libraryPath: '/absolute/libtcod.so',
+          resolveRelativeToExecutable: true,
+        );
+
+        internal_runtime.loadDefaultTcodLibrary();
+
+        expect(capturedLibraryPath, '/absolute/libtcod.so');
+      },
+    );
+
+    test('public configure rejects blank library paths', () {
+      expect(
+        () => TcodRuntime.configure(libraryPath: '   '),
+        throwsA(
+          isA<ArgumentError>()
+              .having((error) => error.name, 'name', 'libraryPath')
+              .having((error) => error.invalidValue, 'value', '   '),
+        ),
+      );
+    });
+
+    test('public configure rejects calls after default runtime loading', () {
+      internal_runtime.debugSetDefaultTcodLibraryLoaderForTest(
+        () =>
+            internal_runtime.createTcodLibraryForTest(DynamicLibrary.process()),
+      );
+
+      internal_runtime.loadDefaultTcodLibrary();
+
+      expect(
+        () => TcodRuntime.configure(libraryPath: '/too-late/libtcod.so'),
+        throwsA(
+          isA<StateError>().having(
+            (error) => error.message,
+            'message',
+            contains('already been loaded'),
+          ),
+        ),
+      );
+    });
+
     test('wraps missing symbol lookup with loaded source diagnostics', () {
       final library = internal_runtime.createTcodLibraryForTestWithSource(
         DynamicLibrary.process(),

@@ -114,6 +114,8 @@ Create the cross-platform runtime policy for locating and opening `libtcod` on L
 ### User-visible outcome
 
 - A Dart entry point can attempt to load `libtcod` on all three desktop platforms and fail with clear diagnostics.
+- Applications can configure the default `libtcod` path in code before the
+  first native wrapper call.
 
 ### Raw/native work
 
@@ -124,6 +126,8 @@ Create the cross-platform runtime policy for locating and opening `libtcod` on L
 ### Safe Dart API
 
 - Keep runtime loading behind safe public wrappers instead of a required long-lived public library handle.
+- Provide pre-load runtime configuration for applications that need an explicit
+  native library path without relying on environment variables.
 - Defer all functional `libtcod` operations.
 
 ### Test strategy

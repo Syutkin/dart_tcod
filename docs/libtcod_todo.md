@@ -68,6 +68,7 @@ Status: completed.
 - [x] P1-16 Tighten failure diagnostics so bundled-path and system-fallback attempts remain easy to distinguish after raw symbol lookups begin.
 - [x] P1-17 Add tests for transitive native dependency failure messaging where practical.
 - [x] P1-18 Add loader smoke coverage against real vendored binaries in guarded native-enabled tests.
+- [x] P1-19 Add public pre-load runtime configuration for programmatic `libtcod` path selection.
 
 ### Next
 

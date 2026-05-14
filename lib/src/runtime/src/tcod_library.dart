@@ -5,6 +5,9 @@ import '../../bindings/tcod.g.dart' as bindings;
 import 'runtime_loader.dart';
 import 'tcod_exception.dart';
 
+typedef TcodLibraryPathLoader = TcodLibrary Function({String? libraryPath});
+typedef TcodExecutablePathResolver = String Function();
+
 /// Represents a successfully loaded `libtcod` dynamic library.
 final class TcodLibrary {
   TcodLibrary._(
@@ -65,6 +68,26 @@ final class TcodLibrary {
       'TcodLibrary(loaded: ${_library.hashCode}, source: $_sourceDescription)';
 }
 
+/// Process-wide runtime configuration for `dart_tcod` wrappers.
+final class TcodRuntime {
+  const TcodRuntime._();
+
+  /// Configure the default native `libtcod` runtime before wrappers load it.
+  ///
+  /// This must be called before any public wrapper API which can touch native
+  /// code, such as `TcodConsole.create`, `TcodContext.create`, or
+  /// `TcodTileset.loadTilesheet`.
+  static void configure({
+    String? libraryPath,
+    bool resolveRelativeToExecutable = false,
+  }) {
+    configureDefaultTcodRuntime(
+      libraryPath: libraryPath,
+      resolveRelativeToExecutable: resolveRelativeToExecutable,
+    );
+  }
+}
+
 /// Internal-only bridge from a loaded library to cached raw bindings.
 bindings.TcodBindings tcodBindingsForLibrary(TcodLibrary library) {
   return library._bindings;
@@ -83,6 +106,9 @@ void debugLookupMissingTcodSymbolForTest(TcodLibrary library) {
 TcodLibrary? _defaultLibrary;
 bindings.TcodBindings? _defaultBindings;
 TcodLibrary Function() _defaultLibraryLoader = _loadSystemDefaultLibrary;
+TcodLibraryPathLoader _pathLibraryLoader = TcodLibrary.load;
+TcodExecutablePathResolver _executablePathResolver = () =>
+    Platform.resolvedExecutable;
 
 /// Internal-only shared runtime loader for the default process-wide libtcod.
 TcodLibrary loadDefaultTcodLibrary() {
@@ -92,6 +118,27 @@ TcodLibrary loadDefaultTcodLibrary() {
 /// Internal-only bridge to cached bindings for the default process-wide libtcod.
 bindings.TcodBindings tcodDefaultBindings() {
   return _defaultBindings ??= tcodBindingsForLibrary(loadDefaultTcodLibrary());
+}
+
+void configureDefaultTcodRuntime({
+  String? libraryPath,
+  bool resolveRelativeToExecutable = false,
+}) {
+  if (_defaultLibrary != null || _defaultBindings != null) {
+    throw StateError(
+      'Cannot configure dart_tcod runtime after the default native library has already been loaded.',
+    );
+  }
+  if (libraryPath != null && libraryPath.trim().isEmpty) {
+    throw ArgumentError.value(libraryPath, 'libraryPath', 'must not be empty');
+  }
+
+  final configuredLibraryPath = _resolveConfiguredLibraryPath(
+    libraryPath,
+    resolveRelativeToExecutable: resolveRelativeToExecutable,
+  );
+  _defaultLibraryLoader = () =>
+      _pathLibraryLoader(libraryPath: configuredLibraryPath);
 }
 
 TcodLibrary createTcodLibraryForTest(
@@ -124,13 +171,42 @@ void debugSetDefaultTcodLibraryLoaderForTest(TcodLibrary Function() loader) {
   _defaultLibraryLoader = loader;
 }
 
+void debugSetTcodLibraryPathLoaderForTest(TcodLibraryPathLoader loader) {
+  _defaultLibrary = null;
+  _defaultBindings = null;
+  _pathLibraryLoader = loader;
+}
+
+void debugSetTcodExecutablePathResolverForTest(
+  TcodExecutablePathResolver resolver,
+) {
+  _executablePathResolver = resolver;
+}
+
 void debugResetDefaultTcodRuntimeForTest() {
   _defaultLibrary = null;
   _defaultBindings = null;
   _defaultLibraryLoader = _loadSystemDefaultLibrary;
+  _pathLibraryLoader = TcodLibrary.load;
+  _executablePathResolver = () => Platform.resolvedExecutable;
 }
 
 TcodLibrary _loadSystemDefaultLibrary() => TcodLibrary.load();
+
+String? _resolveConfiguredLibraryPath(
+  String? libraryPath, {
+  required bool resolveRelativeToExecutable,
+}) {
+  if (libraryPath == null ||
+      !resolveRelativeToExecutable ||
+      File(libraryPath).isAbsolute) {
+    return libraryPath;
+  }
+
+  return File(
+    _executablePathResolver(),
+  ).parent.uri.resolve(libraryPath).toFilePath();
+}
 
 List<DynamicLibrary> _windowsSymbolFallbackLibraries(String librarySource) {
   if (!Platform.isWindows) {

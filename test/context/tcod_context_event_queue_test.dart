@@ -30,6 +30,8 @@ final List<_EventWriter> _waitQueue = <_EventWriter>[];
 final List<_TimedQueuedEvent> _timedQueue = <_TimedQueuedEvent>[];
 final List<int> _capturedWaitTimeoutMilliseconds = <int>[];
 final List<int> _loggedMessages = <int>[];
+final List<ffi.Pointer<ffi.Char>> _allocatedTextPointers =
+    <ffi.Pointer<ffi.Char>>[];
 ffi.Pointer<bindings.TCOD_Context>? _capturedConvertContext;
 final List<int> _capturedConvertedEventTypes = <int>[];
 bindings.TCOD_Error _convertEventCoordinatesResult =
@@ -69,6 +71,28 @@ void main() {
           scancode: 4,
           modifiers: 0,
           raw: 0,
+        ),
+      );
+      expect(_capturedConvertContext, isNull);
+      expect(_capturedConvertedEventTypes, isEmpty);
+    });
+
+    test('poll maps text input events without coordinate conversion', () {
+      _pollQueue.add(_writeTextInputEvent(timestamp: 151, text: 'é'));
+      final nativeCalls = TcodContextEventNativeCalls(_fakeBindings);
+      final context = ffi.Pointer<bindings.TCOD_Context>.fromAddress(0xC11);
+
+      final event = internal.pollContextEventFromNative(
+        nativeCalls: nativeCalls,
+        context: context,
+      );
+
+      expect(
+        event,
+        const TcodTextInputEvent(
+          timestamp: Duration(microseconds: 151),
+          windowId: 915,
+          text: 'é',
         ),
       );
       expect(_capturedConvertContext, isNull);
@@ -147,7 +171,7 @@ void main() {
     test('poll skips deferred events, logs them, and keeps scanning', () {
       final loggedMessages = <String>[];
       internal.debugSetContextEventLogCallbackForTest(loggedMessages.add);
-      _pollQueue.add(_writeTextInputEvent(timestamp: 303));
+      _pollQueue.add(_writeTextEditingEvent(timestamp: 303));
       _pollQueue.add(_writeQuitEvent(timestamp: 304));
       final nativeCalls = TcodContextEventNativeCalls(_fakeBindings);
       final context = ffi.Pointer<bindings.TCOD_Context>.fromAddress(0xC03);
@@ -162,13 +186,33 @@ void main() {
         const TcodQuitEvent(timestamp: Duration(microseconds: 304)),
       );
       expect(loggedMessages, hasLength(1));
-      expect(loggedMessages.single, contains('SDL_EVENT_TEXT_INPUT'));
+      expect(loggedMessages.single, contains('SDL_EVENT_TEXT_EDITING'));
+    });
+
+    test('wait maps text input events', () {
+      _waitQueue.add(_writeTextInputEvent(timestamp: 351, text: 'input'));
+      final nativeCalls = TcodContextEventNativeCalls(_fakeBindings);
+      final context = ffi.Pointer<bindings.TCOD_Context>.fromAddress(0xC13);
+
+      final event = internal.waitForContextEventFromNative(
+        nativeCalls: nativeCalls,
+        context: context,
+      );
+
+      expect(
+        event,
+        const TcodTextInputEvent(
+          timestamp: Duration(microseconds: 351),
+          windowId: 915,
+          text: 'input',
+        ),
+      );
     });
 
     test('wait returns the first supported event after deferred ones', () {
       final loggedMessages = <String>[];
       internal.debugSetContextEventLogCallbackForTest(loggedMessages.add);
-      _waitQueue.add(_writeTextInputEvent(timestamp: 401));
+      _waitQueue.add(_writeTextEditingEvent(timestamp: 401));
       _waitQueue.add(_writeQuitEvent(timestamp: 402));
       final nativeCalls = TcodContextEventNativeCalls(_fakeBindings);
       final context = ffi.Pointer<bindings.TCOD_Context>.fromAddress(0xC04);
@@ -183,7 +227,7 @@ void main() {
         const TcodQuitEvent(timestamp: Duration(microseconds: 402)),
       );
       expect(loggedMessages, hasLength(1));
-      expect(loggedMessages.single, contains('SDL_EVENT_TEXT_INPUT'));
+      expect(loggedMessages.single, contains('SDL_EVENT_TEXT_EDITING'));
     });
 
     test(
@@ -191,7 +235,7 @@ void main() {
       () {
         _timedQueue.add(
           _TimedQueuedEvent(
-            writer: _writeTextInputEvent(timestamp: 501),
+            writer: _writeTextEditingEvent(timestamp: 501),
             delay: const Duration(milliseconds: 20),
           ),
         );
@@ -222,7 +266,7 @@ void main() {
       'timed wait with zero timeout is non-blocking and can skip deferred events',
       () {
         _timedQueue.add(
-          _TimedQueuedEvent(writer: _writeTextInputEvent(timestamp: 601)),
+          _TimedQueuedEvent(writer: _writeTextEditingEvent(timestamp: 601)),
         );
         _timedQueue.add(
           _TimedQueuedEvent(writer: _writeQuitEvent(timestamp: 602)),
@@ -418,7 +462,7 @@ _EventWriter _writeQuitEvent({required int timestamp}) {
   return (event) {
     event.ref.type = bindings.SDL_EventType.SDL_EVENT_QUIT.value;
     event.ref.quit.typeAsInt = bindings.SDL_EventType.SDL_EVENT_QUIT.value;
-    event.ref.quit.timestamp = timestamp;
+    event.ref.quit.timestamp = timestamp * 1000;
   };
 }
 
@@ -429,7 +473,7 @@ _EventWriter _writeKeyDownEvent({
   return (event) {
     event.ref.type = bindings.SDL_EventType.SDL_EVENT_KEY_DOWN.value;
     event.ref.key.typeAsInt = bindings.SDL_EventType.SDL_EVENT_KEY_DOWN.value;
-    event.ref.key.timestamp = timestamp;
+    event.ref.key.timestamp = timestamp * 1000;
     event.ref.key.scancodeAsInt = bindings.SDL_Scancode.SDL_SCANCODE_A.value;
     event.ref.key.key = keycode;
     event.ref.key.mod = 0;
@@ -450,7 +494,7 @@ _EventWriter _writeMouseMotionEvent({
     event.ref.type = bindings.SDL_EventType.SDL_EVENT_MOUSE_MOTION.value;
     event.ref.motion.typeAsInt =
         bindings.SDL_EventType.SDL_EVENT_MOUSE_MOTION.value;
-    event.ref.motion.timestamp = timestamp;
+    event.ref.motion.timestamp = timestamp * 1000;
     event.ref.motion.x = x;
     event.ref.motion.y = y;
     event.ref.motion.xrel = xrel;
@@ -466,7 +510,7 @@ _EventWriter _writeMouseButtonEvent({
   return (event) {
     event.ref.type = type.value;
     event.ref.button.typeAsInt = type.value;
-    event.ref.button.timestamp = timestamp;
+    event.ref.button.timestamp = timestamp * 1000;
     event.ref.button.button = 1;
     event.ref.button.clicks = 1;
     event.ref.button.x = 10.0;
@@ -485,24 +529,44 @@ _EventWriter _writeWindowEvent({
   return (event) {
     event.ref.type = type.value;
     event.ref.window.typeAsInt = type.value;
-    event.ref.window.timestamp = timestamp;
+    event.ref.window.timestamp = timestamp * 1000;
     event.ref.window.windowID = 901;
     event.ref.window.data1 = data1;
     event.ref.window.data2 = data2;
   };
 }
 
-_EventWriter _writeTextInputEvent({required int timestamp}) {
+_EventWriter _writeTextInputEvent({
+  required int timestamp,
+  required String text,
+}) {
   return (event) {
+    final textPointer = text.toNativeUtf8(allocator: pkg_ffi.calloc);
+    _allocatedTextPointers.add(textPointer.cast());
     event.ref.type = bindings.SDL_EventType.SDL_EVENT_TEXT_INPUT.value;
     event.ref.text.typeAsInt =
         bindings.SDL_EventType.SDL_EVENT_TEXT_INPUT.value;
-    event.ref.text.timestamp = timestamp;
+    event.ref.text.timestamp = timestamp * 1000;
+    event.ref.text.windowID = 915;
+    event.ref.text.text = textPointer.cast();
+  };
+}
+
+_EventWriter _writeTextEditingEvent({required int timestamp}) {
+  return (event) {
+    event.ref.type = bindings.SDL_EventType.SDL_EVENT_TEXT_EDITING.value;
+    event.ref.edit.typeAsInt =
+        bindings.SDL_EventType.SDL_EVENT_TEXT_EDITING.value;
+    event.ref.edit.timestamp = timestamp * 1000;
   };
 }
 
 void _resetFakeState() {
   _fakeClearError();
+  for (final pointer in _allocatedTextPointers) {
+    pkg_ffi.calloc.free(pointer);
+  }
+  _allocatedTextPointers.clear();
   _pollQueue.clear();
   _waitQueue.clear();
   _timedQueue.clear();

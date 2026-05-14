@@ -1,7 +1,10 @@
 import 'dart:ffi' as ffi;
 
+import 'package:ffi/ffi.dart' as pkg_ffi;
+
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../wrapper/src/native_pointer_guard.dart';
+
 import 'tcod_context_event.dart';
 
 TcodContextEvent? mapContextEventFromSdl(
@@ -16,7 +19,8 @@ TcodContextEvent? mapContextEventFromSdl(
   final type = bindings.SDL_EventType.fromValue(event.ref.type);
   return switch (type) {
     bindings.SDL_EventType.SDL_EVENT_QUIT => TcodQuitEvent(
-      timestamp: _timestampFromMicros(event.ref.quit.timestamp),
+      timestamp: _timestampFromNanoseconds(event.ref.quit.timestamp),
+      timestampNs: event.ref.quit.timestamp,
     ),
     bindings.SDL_EventType.SDL_EVENT_WINDOW_SHOWN => _mapWindowEvent(
       event.ref.window,
@@ -92,6 +96,9 @@ TcodContextEvent? mapContextEventFromSdl(
     bindings.SDL_EventType.SDL_EVENT_MOUSE_WHEEL => _mapMouseWheelEvent(
       event.ref.wheel,
     ),
+    bindings.SDL_EventType.SDL_EVENT_TEXT_INPUT => _mapTextInputEvent(
+      event.ref.text,
+    ),
     _ => null,
   };
 }
@@ -101,7 +108,8 @@ TcodWindowEvent _mapWindowEvent(
   TcodWindowEventType kind,
 ) {
   return TcodWindowEvent(
-    timestamp: _timestampFromMicros(event.timestamp),
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
     kind: kind,
     type: event.typeAsInt,
     windowId: event.windowID,
@@ -115,7 +123,10 @@ TcodKeyboardEvent _mapKeyboardEvent(
   required bool isDown,
 }) {
   return TcodKeyboardEvent(
-    timestamp: _timestampFromMicros(event.timestamp),
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    windowId: event.windowID,
+    which: event.which,
     isDown: isDown,
     isRepeat: event.repeat != 0,
     keycode: event.key,
@@ -127,7 +138,10 @@ TcodKeyboardEvent _mapKeyboardEvent(
 
 TcodMouseMotionEvent _mapMouseMotionEvent(bindings.SDL_MouseMotionEvent event) {
   return TcodMouseMotionEvent(
-    timestamp: _timestampFromMicros(event.timestamp),
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    windowId: event.windowID,
+    which: event.which,
     x: event.x,
     y: event.y,
     deltaX: event.xrel,
@@ -141,7 +155,10 @@ TcodMouseButtonEvent _mapMouseButtonEvent(
   required bool isDown,
 }) {
   return TcodMouseButtonEvent(
-    timestamp: _timestampFromMicros(event.timestamp),
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    windowId: event.windowID,
+    which: event.which,
     isDown: isDown,
     button: event.button,
     clicks: event.clicks,
@@ -152,7 +169,10 @@ TcodMouseButtonEvent _mapMouseButtonEvent(
 
 TcodMouseWheelEvent _mapMouseWheelEvent(bindings.SDL_MouseWheelEvent event) {
   return TcodMouseWheelEvent(
-    timestamp: _timestampFromMicros(event.timestamp),
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    windowId: event.windowID,
+    which: event.which,
     deltaX: event.x,
     deltaY: event.y,
     mouseX: event.mouse_x,
@@ -165,6 +185,17 @@ TcodMouseWheelEvent _mapMouseWheelEvent(bindings.SDL_MouseWheelEvent event) {
   );
 }
 
-Duration _timestampFromMicros(int timestamp) {
-  return Duration(microseconds: timestamp);
+TcodTextInputEvent _mapTextInputEvent(bindings.SDL_TextInputEvent event) {
+  return TcodTextInputEvent(
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    windowId: event.windowID,
+    text: event.text == ffi.nullptr
+        ? ''
+        : event.text.cast<pkg_ffi.Utf8>().toDartString(),
+  );
+}
+
+Duration _timestampFromNanoseconds(int timestampNs) {
+  return Duration(microseconds: timestampNs ~/ 1000);
 }

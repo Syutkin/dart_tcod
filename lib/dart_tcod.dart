@@ -21,6 +21,7 @@ export 'src/context/context.dart'
         TcodMouseWheelEvent,
         TcodQuitEvent,
         TcodScancode,
+        TcodTextInputEvent,
         TcodViewportOptions,
         TcodWindowEvent,
         TcodWindowEventType,

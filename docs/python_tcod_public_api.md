@@ -20,9 +20,9 @@ Total modern Python API entries listed here: 853.
 
 Dart status summary:
 
-- `implemented`: 123
-- `partial`: 90
-- `not implemented`: 518
+- `implemented`: 148
+- `partial`: 86
+- `not implemented`: 497
 - `not applicable`: 122
 
 ## tcod.bsp
@@ -166,10 +166,10 @@ Dart status summary:
 | `tcod.event.ControllerEvent.timestamp` | property | not implemented |  |
 | `tcod.event.ControllerEvent.timestamp_ns` | property | not implemented |  |
 | `tcod.event.ControllerEvent.which` | property | not implemented |  |
-| `tcod.event.Event` | class | not implemented |  |
+| `tcod.event.Event` | class | implemented | TcodContextEvent |
 | `tcod.event.Event.sdl_event` | property | not implemented |  |
-| `tcod.event.Event.timestamp` | property | not implemented |  |
-| `tcod.event.Event.timestamp_ns` | property | not implemented |  |
+| `tcod.event.Event.timestamp` | property | implemented | TcodContextEvent.timestamp |
+| `tcod.event.Event.timestamp_ns` | property | implemented | TcodContextEvent.timestampNs |
 | `tcod.event.EventDispatch.__class_getitem__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.event.EventDispatch.dispatch` | method | not applicable | Python dispatch helper; no direct Dart equivalent planned. |
 | `tcod.event.EventDispatch.ev_controlleraxismotion` | method | not applicable | Python dispatch helper; no direct Dart equivalent planned. |
@@ -263,9 +263,9 @@ Dart status summary:
 | `tcod.event.KeyboardEvent.sdl_event` | property | not implemented |  |
 | `tcod.event.KeyboardEvent.sym` | property | implemented | TcodKeyboardEvent.keycode |
 | `tcod.event.KeyboardEvent.timestamp` | property | implemented | TcodKeyboardEvent.timestamp |
-| `tcod.event.KeyboardEvent.timestamp_ns` | property | not implemented |  |
-| `tcod.event.KeyboardEvent.which` | property | not implemented |  |
-| `tcod.event.KeyboardEvent.window_id` | property | not implemented |  |
+| `tcod.event.KeyboardEvent.timestamp_ns` | property | implemented | TcodKeyboardEvent.timestampNs |
+| `tcod.event.KeyboardEvent.which` | property | implemented | TcodKeyboardEvent.which |
+| `tcod.event.KeyboardEvent.window_id` | property | implemented | TcodKeyboardEvent.windowId |
 | `tcod.event.KeyDown` | class | implemented | TcodKeyboardEvent.isDown == true |
 | `tcod.event.KeyDown.mod` | property | partial | Covered by TcodKeyboardEvent plus isDown. |
 | `tcod.event.KeyDown.pressed` | property | partial | Covered by TcodKeyboardEvent plus isDown. |
@@ -335,13 +335,13 @@ Dart status summary:
 | `tcod.event.MouseButtonDown.window_id` | property | partial | Covered by TcodMouseButtonEvent plus isDown. |
 | `tcod.event.MouseButtonEvent` | class | implemented | TcodMouseButtonEvent |
 | `tcod.event.MouseButtonEvent.button` | property | implemented | TcodMouseButtonEvent.button / buttonValue |
-| `tcod.event.MouseButtonEvent.integer_position` | property | not implemented |  |
+| `tcod.event.MouseButtonEvent.integer_position` | property | implemented | TcodMouseButtonEvent.integerPosition |
 | `tcod.event.MouseButtonEvent.position` | property | implemented | TcodMouseButtonEvent.x / y |
 | `tcod.event.MouseButtonEvent.sdl_event` | property | not implemented |  |
 | `tcod.event.MouseButtonEvent.timestamp` | property | implemented | TcodMouseButtonEvent.timestamp |
-| `tcod.event.MouseButtonEvent.timestamp_ns` | property | not implemented |  |
-| `tcod.event.MouseButtonEvent.which` | property | not implemented |  |
-| `tcod.event.MouseButtonEvent.window_id` | property | not implemented |  |
+| `tcod.event.MouseButtonEvent.timestamp_ns` | property | implemented | TcodMouseButtonEvent.timestampNs |
+| `tcod.event.MouseButtonEvent.which` | property | implemented | TcodMouseButtonEvent.which |
+| `tcod.event.MouseButtonEvent.window_id` | property | implemented | TcodMouseButtonEvent.windowId |
 | `tcod.event.MouseButtonMask` | enum | partial | Dart exposes button masks through TcodMouseMotionEvent.buttonMask / hasButton(...). |
 | `tcod.event.MouseButtonMask.__contains__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
 | `tcod.event.MouseButtonMask.__dir__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
@@ -363,16 +363,16 @@ Dart status summary:
 | `tcod.event.MouseButtonUp.which` | property | partial | Covered by TcodMouseButtonEvent plus isDown. |
 | `tcod.event.MouseButtonUp.window_id` | property | partial | Covered by TcodMouseButtonEvent plus isDown. |
 | `tcod.event.MouseMotion` | class | implemented | TcodMouseMotionEvent |
-| `tcod.event.MouseMotion.integer_motion` | property | not implemented |  |
-| `tcod.event.MouseMotion.integer_position` | property | not implemented |  |
+| `tcod.event.MouseMotion.integer_motion` | property | implemented | TcodMouseMotionEvent.integerMotion |
+| `tcod.event.MouseMotion.integer_position` | property | implemented | TcodMouseMotionEvent.integerPosition |
 | `tcod.event.MouseMotion.motion` | property | implemented | TcodMouseMotionEvent.deltaX / deltaY |
 | `tcod.event.MouseMotion.position` | property | implemented | TcodMouseMotionEvent.x / y |
 | `tcod.event.MouseMotion.sdl_event` | property | not implemented |  |
 | `tcod.event.MouseMotion.state` | property | implemented | TcodMouseMotionEvent.buttonMask / hasButton(...) |
 | `tcod.event.MouseMotion.timestamp` | property | implemented | TcodMouseMotionEvent.timestamp |
-| `tcod.event.MouseMotion.timestamp_ns` | property | not implemented |  |
-| `tcod.event.MouseMotion.which` | property | not implemented |  |
-| `tcod.event.MouseMotion.window_id` | property | not implemented |  |
+| `tcod.event.MouseMotion.timestamp_ns` | property | implemented | TcodMouseMotionEvent.timestampNs |
+| `tcod.event.MouseMotion.which` | property | implemented | TcodMouseMotionEvent.which |
+| `tcod.event.MouseMotion.window_id` | property | implemented | TcodMouseMotionEvent.windowId |
 | `tcod.event.MouseState` | class | not implemented |  |
 | `tcod.event.MouseState.integer_position` | property | not implemented |  |
 | `tcod.event.MouseState.position` | property | not implemented |  |
@@ -384,13 +384,13 @@ Dart status summary:
 | `tcod.event.MouseState.window_id` | property | not implemented |  |
 | `tcod.event.MouseWheel` | class | implemented | TcodMouseWheelEvent |
 | `tcod.event.MouseWheel.flipped` | property | implemented | TcodMouseWheelEvent.isFlipped |
-| `tcod.event.MouseWheel.integer_position` | property | partial | Covered by TcodMouseWheelEvent where matching fields exist. |
+| `tcod.event.MouseWheel.integer_position` | property | implemented | TcodMouseWheelEvent.integerPosition |
 | `tcod.event.MouseWheel.position` | property | implemented | TcodMouseWheelEvent.mouseX / mouseY |
 | `tcod.event.MouseWheel.sdl_event` | property | partial | Covered by TcodMouseWheelEvent where matching fields exist. |
 | `tcod.event.MouseWheel.timestamp` | property | implemented | TcodMouseWheelEvent.timestamp |
-| `tcod.event.MouseWheel.timestamp_ns` | property | partial | Covered by TcodMouseWheelEvent where matching fields exist. |
-| `tcod.event.MouseWheel.which` | property | partial | Covered by TcodMouseWheelEvent where matching fields exist. |
-| `tcod.event.MouseWheel.window_id` | property | partial | Covered by TcodMouseWheelEvent where matching fields exist. |
+| `tcod.event.MouseWheel.timestamp_ns` | property | implemented | TcodMouseWheelEvent.timestampNs |
+| `tcod.event.MouseWheel.which` | property | implemented | TcodMouseWheelEvent.which |
+| `tcod.event.MouseWheel.window_id` | property | implemented | TcodMouseWheelEvent.windowId |
 | `tcod.event.MouseWheel.x` | property | implemented | TcodMouseWheelEvent.deltaX / integerDeltaX |
 | `tcod.event.MouseWheel.y` | property | implemented | TcodMouseWheelEvent.deltaY / integerDeltaY |
 | `tcod.event.Point` | class | not implemented |  |
@@ -400,7 +400,7 @@ Dart status summary:
 | `tcod.event.Quit` | class | implemented | TcodQuitEvent |
 | `tcod.event.Quit.sdl_event` | property | not implemented |  |
 | `tcod.event.Quit.timestamp` | property | implemented | TcodQuitEvent.timestamp |
-| `tcod.event.Quit.timestamp_ns` | property | not implemented |  |
+| `tcod.event.Quit.timestamp_ns` | property | implemented | TcodQuitEvent.timestampNs |
 | `tcod.event.remove_watch` | function | not implemented |  |
 | `tcod.event.Scancode` | enum | implemented | TcodScancode |
 | `tcod.event.Scancode.__eq__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
@@ -409,11 +409,11 @@ Dart status summary:
 | `tcod.event.Scancode.keysym` | property | not implemented |  |
 | `tcod.event.Scancode.label` | property | not implemented |  |
 | `tcod.event.Scancode.scancode` | property | not implemented |  |
-| `tcod.event.TextInput` | class | not implemented |  |
+| `tcod.event.TextInput` | class | implemented | TcodTextInputEvent |
 | `tcod.event.TextInput.sdl_event` | property | not implemented |  |
-| `tcod.event.TextInput.text` | property | not implemented |  |
-| `tcod.event.TextInput.timestamp` | property | not implemented |  |
-| `tcod.event.TextInput.timestamp_ns` | property | not implemented |  |
+| `tcod.event.TextInput.text` | property | implemented | TcodTextInputEvent.text |
+| `tcod.event.TextInput.timestamp` | property | implemented | TcodTextInputEvent.timestamp |
+| `tcod.event.TextInput.timestamp_ns` | property | implemented | TcodTextInputEvent.timestampNs |
 | `tcod.event.time` | function | not implemented |  |
 | `tcod.event.time_ns` | function | not implemented |  |
 | `tcod.event.Undefined` | class | not implemented |  |
@@ -426,7 +426,7 @@ Dart status summary:
 | `tcod.event.WindowEvent.data` | property | implemented | TcodWindowEvent.data1 / data2 |
 | `tcod.event.WindowEvent.sdl_event` | property | not implemented | Raw SDL event is not public. |
 | `tcod.event.WindowEvent.timestamp` | property | implemented | TcodWindowEvent.timestamp |
-| `tcod.event.WindowEvent.timestamp_ns` | property | not implemented |  |
+| `tcod.event.WindowEvent.timestamp_ns` | property | implemented | TcodWindowEvent.timestampNs |
 | `tcod.event.WindowEvent.type` | property | implemented | TcodWindowEvent.kind / type |
 | `tcod.event.WindowEvent.window_id` | property | implemented | TcodWindowEvent.windowId |
 | `tcod.event.WindowMoved` | class | partial | Covered by TcodWindowEvent.kind == moved. |

@@ -108,10 +108,12 @@ also follow `docs/libtcod_phase7_convenience_review.md`.
 ### Context Events / Input
 
 - [x] `TcodContextEvent` -> `SDL_Event`
+- [x] `TcodContextEvent.timestampNs` -> `SDL_Event.timestamp`
 - [x] `TcodQuitEvent` -> `SDL_Event.quit`
 - [x] `TcodWindowEvent` -> `SDL_WindowEvent`
 - [x] `TcodWindowEventType` -> `SDL_EVENT_WINDOW_*`
 - [x] `TcodKeyboardEvent` -> `SDL_KeyboardEvent`
+- [x] `TcodKeyboardEvent.windowId` / `which` -> `SDL_KeyboardEvent`
 - [x] `TcodKeyboardEvent.hasModifier(...)` -> `SDL_Keymod` bitmask check
 - [x] `TcodKeyboardEvent.hasShift` -> `SDL_KMOD_SHIFT`
 - [x] `TcodKeyboardEvent.hasCtrl` -> `SDL_KMOD_CTRL`
@@ -119,13 +121,23 @@ also follow `docs/libtcod_phase7_convenience_review.md`.
 - [x] `TcodKeyboardEvent.hasGui` -> `SDL_KMOD_GUI`
 - [x] `TcodKeyboardEvent.scancodeValue` -> `SDL_Scancode`
 - [x] `TcodMouseMotionEvent` -> `SDL_MouseMotionEvent`
+- [x] `TcodMouseMotionEvent.windowId` / `which` -> `SDL_MouseMotionEvent`
+- [x] `TcodMouseMotionEvent.integerPosition` / `integerMotion` -> Dart-only
+  convenience getters over converted coordinates
 - [x] `TcodMouseMotionEvent.hasButton(...)` -> `SDL_BUTTON_MASK`
 - [x] `TcodMouseMotionEvent.isLeftButtonDown` -> `SDL_BUTTON_LMASK`
 - [x] `TcodMouseMotionEvent.isMiddleButtonDown` -> `SDL_BUTTON_MMASK`
 - [x] `TcodMouseMotionEvent.isRightButtonDown` -> `SDL_BUTTON_RMASK`
 - [x] `TcodMouseButtonEvent` -> `SDL_MouseButtonEvent`
+- [x] `TcodMouseButtonEvent.windowId` / `which` -> `SDL_MouseButtonEvent`
+- [x] `TcodMouseButtonEvent.integerPosition` -> Dart-only convenience getter
+  over converted coordinates
 - [x] `TcodMouseButtonEvent.buttonValue` -> `SDL_BUTTON_*`
 - [x] `TcodMouseWheelEvent` -> `SDL_MouseWheelEvent`
+- [x] `TcodMouseWheelEvent.windowId` / `which` -> `SDL_MouseWheelEvent`
+- [x] `TcodMouseWheelEvent.integerPosition` -> Dart-only convenience getter
+  over converted coordinates
+- [x] `TcodTextInputEvent` -> `SDL_TextInputEvent`
 - [x] `TcodKeyModifier` -> `SDL_Keymod`
 - [x] `TcodMouseButton` -> `SDL_BUTTON_*`, `SDL_BUTTON_MASK`
 - [x] `TcodMouseButton.fromValue(...)` -> `SDL_BUTTON_*`

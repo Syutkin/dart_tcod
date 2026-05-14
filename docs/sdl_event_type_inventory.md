@@ -63,7 +63,7 @@ Inventory rules:
 | [x] | [x] | 768 | `SDL_EVENT_KEY_DOWN` | `TcodKeyboardEvent` | `tcod.event.KeyDown` |
 | [x] | [x] | 769 | `SDL_EVENT_KEY_UP` | `TcodKeyboardEvent` | `tcod.event.KeyUp` |
 | [ ] | [ ] | 770 | `SDL_EVENT_TEXT_EDITING` | Skipped | None documented |
-| [ ] | [x] | 771 | `SDL_EVENT_TEXT_INPUT` | Skipped | `tcod.event.TextInput` |
+| [x] | [x] | 771 | `SDL_EVENT_TEXT_INPUT` | `TcodTextInputEvent` | `tcod.event.TextInput` |
 | [ ] | [ ] | 772 | `SDL_EVENT_KEYMAP_CHANGED` | Skipped | None documented |
 | [ ] | [ ] | 773 | `SDL_EVENT_KEYBOARD_ADDED` | Skipped | None documented |
 | [ ] | [ ] | 774 | `SDL_EVENT_KEYBOARD_REMOVED` | Skipped | None documented |

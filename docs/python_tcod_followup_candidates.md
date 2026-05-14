@@ -49,10 +49,10 @@ events, but the Python inventory still marks several metadata fields as partial.
 
 Checklist:
 
-- [ ] Add nanosecond timestamp fields where SDL payloads already provide them.
-- [ ] Add `windowId`/`which` metadata where available and useful.
-- [ ] Add integer mouse position/motion convenience getters.
-- [ ] Consider `TextInput` as the next event type if text entry becomes a real
+- [x] Add nanosecond timestamp fields where SDL payloads already provide them.
+- [x] Add `windowId`/`which` metadata where available and useful.
+- [x] Add integer mouse position/motion convenience getters.
+- [x] Consider `TextInput` as the next event type if text entry becomes a real
   example or app workflow.
 
 Do not expose raw `sdl_event` pointers as public API.

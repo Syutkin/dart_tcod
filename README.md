@@ -13,7 +13,7 @@ The project is now desktop-first and targets Linux, macOS, and Windows equally. 
 
 ## Scope
 
-The long-term goal is to support the main `libtcod` domains, including contexts, consoles, tilesets, events, colors, RNG, FOV, pathfinding, and related roguelike utilities. Features are added incrementally and documented in the project roadmap.
+The long-term goal is to support the main `libtcod` domains, including contexts, consoles, tilesets, events, colors, RNG, FOV, pathfinding, and related roguelike utilities. Features are added incrementally.
 
 ## Coordinate Conventions
 
@@ -119,8 +119,6 @@ git submodule update --init --recursive
 
 ## Project Docs
 
-- Roadmap: `docs/libtcod_roadmap.md`
-- Execution TODO: `docs/libtcod_todo.md`
 - Runtime installation: `docs/runtime_installation.md`
 - Release checklist: `docs/release_checklist.md`
 - Publishing guidance: `docs/publishing.md`

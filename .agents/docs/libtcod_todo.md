@@ -1,8 +1,8 @@
 # `dart_tcod` Execution TODO
 
-This checklist is the execution tracker derived from `docs/libtcod_roadmap.md`.
+This checklist is the execution tracker derived from `.agents/docs/libtcod_roadmap.md`.
 
-- Roadmap: `docs/libtcod_roadmap.md` is the strategic source of truth for
+- Roadmap: `.agents/docs/libtcod_roadmap.md` is the strategic source of truth for
   phase scope, architecture, dependencies, and done criteria.
 - TODO: this file is the operational tracker for task status, next/later
   ordering, and completed implementation slices.
@@ -21,7 +21,7 @@ Status: completed.
 
 - [x] P0-01 Replace template-facing package structure with `lib/src/` namespaces.
 - [x] P0-02 Add high-level project documentation in `README.md`.
-- [x] P0-03 Add a long-term phased roadmap in `docs/libtcod_roadmap.md`.
+- [x] P0-03 Add a long-term phased roadmap in `.agents/docs/libtcod_roadmap.md`.
 - [x] P0-04 Add repository-local Codex instructions in `.codex`.
 - [x] P0-05 Reserve `tool/` for generation and maintenance scripts.
 - [x] P0-06 Replace placeholder example and test intent with package smoke coverage.

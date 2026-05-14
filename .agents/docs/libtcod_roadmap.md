@@ -6,12 +6,12 @@ This roadmap defines the long-term implementation plan for `dart_tcod`: a Dart p
 
 The roadmap is intentionally phased. Each phase is small enough to implement, review, and validate independently. Later phases must not start before the runtime, ownership, packaging, and API boundaries from earlier phases are stable.
 
-Day-to-day execution tracking lives in `docs/libtcod_todo.md`. Keep the TODO aligned with this roadmap, but keep this file focused on phase scope and architecture.
+Day-to-day execution tracking lives in `.agents/docs/libtcod_todo.md`. Keep the TODO aligned with this roadmap, but keep this file focused on phase scope and architecture.
 
 ## Roadmap/TODO Sync
 
 - This roadmap owns phase scope, architecture, dependencies, and done criteria.
-- `docs/libtcod_todo.md` owns task status, next/later ordering, and completed implementation slices.
+- `.agents/docs/libtcod_todo.md` owns task status, next/later ordering, and completed implementation slices.
 - Every implementation slice must update both files when scope or status changes.
 - Phase headings and numbers must stay consistent between both files.
 
@@ -699,7 +699,7 @@ Every implementation milestone must:
 
 - keep changes bounded to a single coherent slice
 - update docs when public behavior changes
-- keep `docs/libtcod_roadmap.md` and `docs/libtcod_todo.md` synchronized when
+- keep `.agents/docs/libtcod_roadmap.md` and `.agents/docs/libtcod_todo.md` synchronized when
   scope or status changes
 - add or adjust tests before the milestone is considered complete
 - avoid exporting raw bindings publicly unless the roadmap explicitly calls for it

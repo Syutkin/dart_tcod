@@ -6,8 +6,8 @@ This file defines how Codex should implement the `dart_tcod` roadmap in this rep
 
 Before implementing any feature, read these sources in this order:
 
-1. `docs/libtcod_roadmap.md`
-2. `docs/libtcod_todo.md`
+1. `.agents/docs/libtcod_roadmap.md`
+2. `.agents/docs/libtcod_todo.md`
 3. This `.codex` file
 4. Local upstream sources:
    - `libtcod/src/libtcod.h`
@@ -23,11 +23,12 @@ Before implementing any feature, read these sources in this order:
 
 If the roadmap and implementation diverge, preserve the roadmap order unless the user explicitly changes it.
 
-Use `docs/libtcod_roadmap.md` as the strategic source of truth and `docs/libtcod_todo.md` as the execution tracker.
+Use `.agents/docs/libtcod_roadmap.md` as the strategic source of truth and `.agents/docs/libtcod_todo.md` as the execution tracker.
 
-Phase-specific decision records, symbol inventories, and review artifacts live
-under `.agents/docs/`. Read the relevant phase record when work touches
-an already reviewed phase or changes a documented phase decision.
+Phase-specific decision records, symbol inventories, API coverage trackers, and
+review artifacts live under `.agents/docs/`. Read the relevant agent doc when
+work touches an already reviewed phase, inventory, coverage tracker, or
+documented implementation decision.
 
 The repository-root `libtcod/` directory is a pinned git submodule. Treat its checked-out commit as intentional project state, and do not retarget or update that submodule unless the user explicitly asks for it.
 
@@ -48,7 +49,7 @@ Do not make network access part of normal implementation work. Prefer local head
 ## Required Workflow
 
 - Implement the roadmap strictly in milestone order.
-- Keep `docs/libtcod_todo.md` current as tasks are completed.
+- Keep `.agents/docs/libtcod_todo.md` current as tasks are completed.
 - Keep each change set small and self-contained.
 - Finish one coherent slice before starting the next.
 - Do not widen the public API casually.
@@ -182,10 +183,10 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 - README must describe only what is currently implemented.
 - Roadmap updates are required when milestone scope changes.
 - TODO updates are required when implementation status changes.
-- Update `docs/libtcod_roadmap.md` first when phase scope, architecture,
+- Update `.agents/docs/libtcod_roadmap.md` first when phase scope, architecture,
   dependencies, or done criteria change.
-- Update `docs/libtcod_todo.md` for task checkoffs, next/later ordering, and
-  phase status text.
+- Update `.agents/docs/libtcod_todo.md` for task checkoffs, next/later
+  ordering, and phase status text.
 - Keep phase headings and numbers identical between the roadmap and TODO.
 - Do not check off a TODO item until its code, docs, and relevant tests or
   manual verification are complete.

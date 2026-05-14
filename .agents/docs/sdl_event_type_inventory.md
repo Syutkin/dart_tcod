@@ -11,7 +11,7 @@ Inventory rules:
   `TcodContextEvent` for this SDL event type.
 - Skipped means the event can be read from SDL, but the current safe queue API
   logs it as unsupported and continues to the next event.
-- Python analog means `docs/python_tcod_public_api.md` lists a specific
+- Python analog means `.agents/docs/python_tcod_public_api.md` lists a specific
   `tcod.event` event class or dispatch hook for the same event kind;
   generic fallback events such as `tcod.event.Undefined` are not counted.
 

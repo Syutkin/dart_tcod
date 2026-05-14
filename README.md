@@ -43,14 +43,8 @@ working directory, then bundled assets under `tcod/`, and finally the default
 system library names for the active desktop platform.
 
 Applications can also set the default native runtime path in code before the
-first wrapper call:
-
-```dart
-TcodRuntime.configure(libraryPath: '/absolute/path/to/libtcod.so');
-```
-
-For packaged applications, relative paths can be resolved from the directory
-containing the executable:
+first wrapper call. For packaged applications, relative paths can be resolved
+from the directory containing the executable:
 
 ```dart
 TcodRuntime.configure(
@@ -58,6 +52,9 @@ TcodRuntime.configure(
   resolveRelativeToExecutable: true,
 );
 ```
+
+See `docs/runtime_installation.md` for supported desktop targets, platform
+library names, transitive dependency expectations, and SDL3 interop notes.
 
 ## SDL3 Interop
 
@@ -145,5 +142,8 @@ completion status, update the tracking docs in the same change set:
 
 - Roadmap: `docs/libtcod_roadmap.md`
 - Execution TODO: `docs/libtcod_todo.md`
+- Runtime installation: `docs/runtime_installation.md`
+- Release checklist: `docs/release_checklist.md`
+- Publishing guidance: `docs/publishing.md`
 - First rendering slice: `docs/rendering.md`
 - Wrapper ownership rules: `docs/wrapper_ownership.md`

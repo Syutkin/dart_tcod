@@ -115,6 +115,9 @@ jobs:
           $vcpkgBin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
           $packageBin.FullName | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
 
+      - name: Validate bundled runtime package
+        run: dart run tool/validate_runtime_package.dart --target ${{ matrix.target }}
+
       - name: List Windows runtime DLLs
         if: runner.os == 'Windows'
         shell: pwsh

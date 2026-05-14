@@ -26,6 +26,10 @@ Start from a checkout with recursive submodules initialized. The root
 `libtcod/` submodule contains its own `vcpkg/` checkout, and the runtime build
 script requires `libtcod/vcpkg/scripts/buildsystems/vcpkg.cmake`.
 
+Use `docs/release_checklist.md` as the higher-level release gate for submodule
+state, compatibility notes, and release-note items. This file only documents
+the runtime package mechanics.
+
 ```sh
 git submodule update --init --recursive
 dart pub get

@@ -461,24 +461,27 @@ No completed tasks yet.
 
 ## Phase 15: Examples, CI, Packaging, and Release Management
 
-Status: in progress. CI analysis, unit-test, and guarded native smoke coverage
-exist; example and release validation still need dedicated coverage.
+Status: completed. CI analysis, unit-test, guarded native smoke coverage,
+desktop runtime installation docs, bundled runtime package validation, release
+checklist docs, and publishing guidance are in place.
 
 ### Completed
 
 - [x] P15-02 Add CI analysis coverage for the package.
 - [x] P15-03 Add CI unit-test coverage for the package.
 - [x] P15-04 Add guarded native-enabled CI jobs for Linux, macOS, and Windows once the first rendering slice exists.
+- [x] P15-06 Document installation and runtime expectations for supported desktop targets.
+- [x] P15-07 Validate bundled-binary production and loading in CI for each desktop target.
+- [x] P15-08 Add release notes/checklist for runtime package refresh, submodule state, and compatibility notes.
+- [x] P15-09 Tighten package publishing guidance once the public wrapper API is real.
 
 ### Next
 
-- [ ] P15-06 Document installation and runtime expectations for supported desktop targets.
+No open Phase 15 tasks.
 
 ### Later
 
-- [ ] P15-07 Validate bundled-binary production and loading in CI for each desktop target.
-- [ ] P15-08 Add release notes/checklist for runtime package refresh, submodule state, and compatibility notes.
-- [ ] P15-09 Tighten package publishing guidance once the public wrapper API is real.
+No later Phase 15 tasks.
 
 ### Exit Criteria
 

@@ -20,6 +20,9 @@ Current tooling:
   upstream checkout. By default it builds the current host target and copies the
   runtime into `tcod/<target-package>/<lib-or-bin>/`; pass `--target` to select
   `linux-x64`, `macos-x64`, `macos-arm64`, or `windows-x64`.
+- `tool/validate_runtime_package.dart`: validates a produced
+  `tcod/libtcod-<version>-<target>/` runtime package layout and, when the
+  target matches the current host, loads the packaged library by explicit path.
 
 ## Regenerating Raw Bindings
 

@@ -575,8 +575,8 @@ Dart status summary:
 | --- | --- | --- | --- |
 | `tcod.random` | module | not applicable | Python module namespace; no direct Dart wrapper. |
 | `tcod.random.Random` | class | implemented | TcodRandom.create(...) |
-| `tcod.random.Random.__getstate__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
-| `tcod.random.Random.__setstate__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
+| `tcod.random.Random.__getstate__` | method | partial | TcodRandom.saveState(); Dart exposes an explicit disposable TcodRandomState instead of Python pickle protocol. |
+| `tcod.random.Random.__setstate__` | method | partial | TcodRandom.restoreState(...); Dart keeps state ownership explicit. |
 | `tcod.random.Random.gauss` | method | partial | Use TcodRandomDistribution.gaussian with nextDouble(...). |
 | `tcod.random.Random.inverse_gauss` | method | partial | Use gaussian inverse distributions with nextDouble(...). |
 | `tcod.random.Random.randint` | method | implemented | TcodRandom.nextInt(...) |

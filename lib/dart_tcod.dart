@@ -40,6 +40,11 @@ export 'src/image/image.dart' show TcodImage;
 export 'src/map/map.dart' show TcodFovAlgorithm, TcodMap;
 export 'src/path/path.dart' show TcodPath, TcodPathfinder, TcodPathPoint;
 export 'src/random/random.dart'
-    show TcodRandom, TcodRandomAlgorithm, TcodRandomDistribution;
+    show
+        TcodRandom,
+        TcodRandomAlgorithm,
+        TcodRandomDice,
+        TcodRandomDistribution,
+        TcodRandomState;
 export 'src/tileset/tileset.dart'
     show TcodRgbaColor, TcodTileset, TcodTilesetCharmap;

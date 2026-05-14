@@ -43,12 +43,11 @@ internal wrappers in `P8-03` and public sampling APIs in `P8-04`.
 - The first Dart RNG wrapper should use only the top-level C functions above
   and must not depend on `TCOD_Random` union fields directly.
 
-### Explicitly Deferred Symbols
+### Follow-Up Owned RNG Symbols
 
-These symbols are not owned by `P8-02` and must not be treated as part of the
-minimal RNG inventory:
+These symbols were deferred from the initial minimal RNG slice, then added as a
+follow-up on the same explicit-ownership model:
 
-- `TCOD_random_get_instance`
 - `TCOD_random_save`
 - `TCOD_random_restore`
 - `TCOD_random_get_float`
@@ -58,6 +57,22 @@ minimal RNG inventory:
 - `TCOD_random_dice_new`
 - `TCOD_random_dice_roll`
 - `TCOD_random_dice_roll_s`
+
+`TCOD_random_save` returns a new owned `TCOD_Random*` snapshot. Dart represents
+that snapshot as `TcodRandomState` and releases it with `TCOD_random_delete`.
+`TCOD_dice_t` is passed by value, so `TcodRandomDice` is a Dart value object
+with no native disposal.
+
+### Explicitly Deferred Symbols
+
+These symbols are not owned by `P8-02` and must not be treated as part of the
+minimal RNG inventory. They also remain out of the follow-up owned RNG API:
+
+- `TCOD_random_get_instance`
+
+`TCOD_random_get_instance` exposes libtcod's process-global mutable RNG. It
+should only become public if a future wrapper slice adds an explicit borrowed
+or non-owned lifecycle model.
 
 ### Boundaries With Neighbor Tasks
 

@@ -301,16 +301,18 @@ also follow `docs/libtcod_phase7_convenience_review.md`.
 - [x] Optional RNG distribution setup -> `TCOD_random_set_distribution`
 - [x] `TcodRandomAlgorithm` -> `TCOD_random_algo_t`
 - [x] `TcodRandomDistribution` -> `TCOD_distribution_t`
-- [ ] `TcodRandom.instance` -> `TCOD_random_get_instance`
-- [ ] `TcodRandom.saveState()` -> `TCOD_random_save`
-- [ ] `TcodRandom.restoreState(...)` -> `TCOD_random_restore`
-- [ ] `TcodRandom.nextFloat(...)` -> `TCOD_random_get_float`
-- [ ] `TcodRandom.nextIntMean(...)` -> `TCOD_random_get_int_mean`
-- [ ] `TcodRandom.nextFloatMean(...)` -> `TCOD_random_get_float_mean`
-- [ ] `TcodRandom.nextDoubleMean(...)` -> `TCOD_random_get_double_mean`
-- [ ] `TcodRandomDice.create(...)` -> `TCOD_random_dice_new`
-- [ ] `TcodRandom.rollDice(...)` -> `TCOD_random_dice_roll`
-- [ ] `TcodRandom.rollDiceString(...)` -> `TCOD_random_dice_roll_s`
+- [ ] `TcodRandom.instance` -> `TCOD_random_get_instance` (deferred:
+  libtcod global mutable RNG; needs a non-owned lifecycle model)
+- [x] `TcodRandom.saveState()` -> `TCOD_random_save`
+- [x] `TcodRandom.restoreState(...)` -> `TCOD_random_restore`
+- [x] `TcodRandomState.dispose()` -> `TCOD_random_delete`
+- [x] `TcodRandom.nextFloat(...)` -> `TCOD_random_get_float`
+- [x] `TcodRandom.nextIntMean(...)` -> `TCOD_random_get_int_mean`
+- [x] `TcodRandom.nextFloatMean(...)` -> `TCOD_random_get_float_mean`
+- [x] `TcodRandom.nextDoubleMean(...)` -> `TCOD_random_get_double_mean`
+- [x] `TcodRandomDice.create(...)` -> `TCOD_random_dice_new`
+- [x] `TcodRandom.rollDice(...)` -> `TCOD_random_dice_roll`
+- [x] `TcodRandom.rollDiceString(...)` -> `TCOD_random_dice_roll_s`
 
 ## Map / FOV / Pathfinding
 

@@ -115,6 +115,9 @@ final class NativeAllocationScope {
     if (T == bindings.TCOD_ContextParams) {
       return ffi.sizeOf<bindings.TCOD_ContextParams>();
     }
+    if (T == bindings.TCOD_dice_t) {
+      return ffi.sizeOf<bindings.TCOD_dice_t>();
+    }
     if (T == bindings.SDL_Event) {
       return ffi.sizeOf<bindings.SDL_Event>();
     }

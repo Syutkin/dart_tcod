@@ -62,6 +62,70 @@ void main() {
           );
         }
       }
+
+      test('saveState and restoreState repeat a native sequence suffix', () {
+        _configureNativeRuntime();
+        TcodRandom? random;
+        TcodRandomState? state;
+
+        try {
+          random = TcodRandom.create(seed: _seed);
+          random.nextInt(_intMin, _intMax);
+          state = random.saveState();
+
+          final firstSuffix = List<int>.generate(
+            _sampleCount,
+            (_) => random!.nextInt(_intMin, _intMax),
+          );
+          random.restoreState(state);
+          final restoredSuffix = List<int>.generate(
+            _sampleCount,
+            (_) => random!.nextInt(_intMin, _intMax),
+          );
+
+          expect(restoredSuffix, firstSuffix);
+        } finally {
+          state?.dispose();
+          random?.dispose();
+        }
+      });
+
+      test('float and mean sampling resolve through the native RNG', () {
+        _configureNativeRuntime();
+        TcodRandom? random;
+
+        try {
+          random = TcodRandom.create(seed: _seed);
+
+          expect(random.nextFloat(2.5, 2.5), closeTo(2.5, 0.000001));
+          expect(random.nextIntMean(4, 4, 4), 4);
+          expect(
+            random.nextFloatMean(1.25, 1.25, 1.25),
+            closeTo(1.25, 0.000001),
+          );
+          expect(random.nextDoubleMean(3.5, 3.5, 3.5), 3.5);
+        } finally {
+          random?.dispose();
+        }
+      });
+
+      test('dice parsing and rolling resolve through the native RNG', () {
+        _configureNativeRuntime();
+        TcodRandom? random;
+
+        try {
+          random = TcodRandom.create(seed: _seed);
+          final dice = TcodRandomDice.create('2d1+1');
+
+          expect(dice.rolls, 2);
+          expect(dice.faces, 1);
+          expect(dice.addSub, closeTo(1, 0.000001));
+          expect(random.rollDice(dice), 3);
+          expect(random.rollDiceString('3d1+2'), 5);
+        } finally {
+          random?.dispose();
+        }
+      });
     },
   );
 }

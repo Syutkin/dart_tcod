@@ -50,3 +50,36 @@ void requireValidTcodRandomRange(num min, num max) {
     );
   }
 }
+
+void requireValidTcodRandomMean(num min, num max, num mean) {
+  requireValidTcodRandomRange(min, max);
+  if (mean < min || mean > max) {
+    throw RangeError.value(mean, 'mean', 'must be between min and max');
+  }
+}
+
+void requireValidTcodRandomDiceExpression(String expression) {
+  if (expression.trim().isEmpty) {
+    throw ArgumentError.value(expression, 'expression', 'must not be empty');
+  }
+}
+
+void requireValidTcodRandomDiceValues({
+  required int rolls,
+  required int faces,
+  required double multiplier,
+  required double addSub,
+}) {
+  if (rolls <= 0) {
+    throw RangeError.range(rolls, 1, null, 'rolls');
+  }
+  if (faces <= 0) {
+    throw RangeError.range(faces, 1, null, 'faces');
+  }
+  if (!multiplier.isFinite) {
+    throw ArgumentError.value(multiplier, 'multiplier', 'must be finite');
+  }
+  if (!addSub.isFinite) {
+    throw ArgumentError.value(addSub, 'addSub', 'must be finite');
+  }
+}

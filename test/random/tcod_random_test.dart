@@ -21,6 +21,7 @@ void main() {
       expect(random.distribution, isNull);
       expect(TcodRandomAlgorithm.cmwc, isA<TcodRandomAlgorithm>());
       expect(TcodRandomDistribution.gaussian, isA<TcodRandomDistribution>());
+      expect(TcodRandomDice(rolls: 1, faces: 6), isA<TcodRandomDice>());
     });
 
     test('test seam preserves config and dispose calls cleanup once', () {
@@ -148,6 +149,153 @@ void main() {
         expect(capturedRange, (min: -1.25, max: 8.75));
       },
     );
+
+    test('saveState and restoreState route through native callbacks', () {
+      final randomPointer = ffi.Pointer<bindings.TCOD_Random>.fromAddress(
+        0xC047,
+      );
+      final statePointer = ffi.Pointer<bindings.TCOD_Random>.fromAddress(
+        0xC048,
+      );
+      ({int randomAddress, int stateAddress})? capturedRestore;
+      final deletedAddresses = <int>[];
+
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                randomPointer,
+        deleteNativeRandom: (nativeRandom) {
+          deletedAddresses.add(nativeRandom.address);
+        },
+        saveNativeRandomState: (nativeRandom) {
+          expect(nativeRandom.address, randomPointer.address);
+          return statePointer;
+        },
+        restoreNativeRandomState: (nativeRandom, nativeRandomState) {
+          capturedRestore = (
+            randomAddress: nativeRandom.address,
+            stateAddress: nativeRandomState.address,
+          );
+        },
+      );
+
+      final state = random.saveState();
+      random.restoreState(state);
+      state.dispose();
+      random.dispose();
+
+      expect(capturedRestore, (randomAddress: 0xC047, stateAddress: 0xC048));
+      expect(deletedAddresses, <int>[0xC048, 0xC047]);
+    });
+
+    test('restoreState rejects disposed state before native callback', () {
+      var restoreCalls = 0;
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC049),
+        deleteNativeRandom: (_) {},
+        restoreNativeRandomState: (_, _) {
+          restoreCalls++;
+        },
+      );
+      final state = random.saveState()..dispose();
+
+      expect(
+        () => random.restoreState(state),
+        throwsA(
+          isA<TcodDisposedException>()
+              .having(
+                (error) => error.resourceType,
+                'resourceType',
+                'TcodRandomState',
+              )
+              .having((error) => error.operation, 'operation', 'restoreState'),
+        ),
+      );
+      expect(restoreCalls, 0);
+    });
+
+    test(
+      'nextFloat routes through the injected callback and returns a sample',
+      () {
+        ({double min, double max})? capturedRange;
+        final random = internal.createTcodRandomForTest(
+          createNativeRandom:
+              ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                  ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC04A),
+          deleteNativeRandom: (_) {},
+          nextNativeRandomFloat: (min, max) {
+            capturedRange = (min: min, max: max);
+            return 1.25;
+          },
+        );
+
+        expect(random.nextFloat(-2.5, 4.5), 1.25);
+        expect(capturedRange, (min: -2.5, max: 4.5));
+      },
+    );
+
+    test('mean sampling methods route through injected callbacks', () {
+      ({int min, int max, int mean})? capturedIntMean;
+      ({double min, double max, double mean})? capturedFloatMean;
+      ({double min, double max, double mean})? capturedDoubleMean;
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC04B),
+        deleteNativeRandom: (_) {},
+        nextNativeRandomIntMean: (min, max, mean) {
+          capturedIntMean = (min: min, max: max, mean: mean);
+          return 5;
+        },
+        nextNativeRandomFloatMean: (min, max, mean) {
+          capturedFloatMean = (min: min, max: max, mean: mean);
+          return 2.25;
+        },
+        nextNativeRandomDoubleMean: (min, max, mean) {
+          capturedDoubleMean = (min: min, max: max, mean: mean);
+          return 3.75;
+        },
+      );
+
+      expect(random.nextIntMean(1, 9, 4), 5);
+      expect(random.nextFloatMean(-2, 6, 1.5), 2.25);
+      expect(random.nextDoubleMean(-4, 8, 2.5), 3.75);
+      expect(capturedIntMean, (min: 1, max: 9, mean: 4));
+      expect(capturedFloatMean, (min: -2.0, max: 6.0, mean: 1.5));
+      expect(capturedDoubleMean, (min: -4.0, max: 8.0, mean: 2.5));
+    });
+
+    test('dice methods route through injected callbacks', () {
+      TcodRandomDice? capturedDice;
+      String? capturedExpression;
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC04C),
+        deleteNativeRandom: (_) {},
+        rollNativeRandomDice: (dice) {
+          capturedDice = dice;
+          return 8;
+        },
+        rollNativeRandomDiceString: (expression) {
+          capturedExpression = expression;
+          return 11;
+        },
+      );
+      final dice = TcodRandomDice(
+        rolls: 2,
+        faces: 6,
+        multiplier: 1.5,
+        addSub: 1,
+      );
+
+      expect(random.rollDice(dice), 8);
+      expect(random.rollDiceString('2d6+1'), 11);
+      expect(capturedDice, same(dice));
+      expect(capturedExpression, '2d6+1');
+    });
 
     test('nextInt allows equal bounds and forwards them unchanged', () {
       ({int min, int max})? capturedRange;
@@ -283,6 +431,59 @@ void main() {
       expect(callbackCalls, 0);
     });
 
+    test('mean methods reject mean outside range before callback routing', () {
+      var callbackCalls = 0;
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC04D),
+        deleteNativeRandom: (_) {},
+        nextNativeRandomDoubleMean: (min, max, mean) {
+          callbackCalls++;
+          return 0;
+        },
+      );
+
+      expect(
+        () => random.nextDoubleMean(1, 2, 3),
+        throwsA(
+          isA<RangeError>()
+              .having((error) => error.name, 'name', 'mean')
+              .having(
+                (error) => error.message,
+                'message',
+                'must be between min and max',
+              ),
+        ),
+      );
+      expect(callbackCalls, 0);
+    });
+
+    test('dice value constructor validates obvious invalid values', () {
+      expect(
+        () => TcodRandomDice(rolls: 0, faces: 6),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'rolls'),
+        ),
+      );
+      expect(
+        () => TcodRandomDice(rolls: 1, faces: 0),
+        throwsA(
+          isA<RangeError>().having((error) => error.name, 'name', 'faces'),
+        ),
+      );
+      expect(
+        () => TcodRandomDice(rolls: 1, faces: 6, multiplier: double.nan),
+        throwsA(
+          isA<ArgumentError>().having(
+            (error) => error.name,
+            'name',
+            'multiplier',
+          ),
+        ),
+      );
+    });
+
     test(
       'internal handle helper returns the native pointer for a live RNG',
       () {
@@ -375,6 +576,42 @@ void main() {
                 'TcodRandom',
               )
               .having((error) => error.operation, 'operation', 'nextDouble'),
+        ),
+      );
+    });
+
+    test('new sampling methods throw after dispose', () {
+      final random = internal.createTcodRandomForTest(
+        createNativeRandom:
+            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
+                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC0B),
+        deleteNativeRandom: (_) {},
+      );
+
+      random.dispose();
+
+      expect(
+        () => random.nextFloat(1, 2),
+        throwsA(
+          isA<TcodDisposedException>()
+              .having(
+                (error) => error.resourceType,
+                'resourceType',
+                'TcodRandom',
+              )
+              .having((error) => error.operation, 'operation', 'nextFloat'),
+        ),
+      );
+      expect(
+        () => random.rollDice(TcodRandomDice(rolls: 1, faces: 6)),
+        throwsA(
+          isA<TcodDisposedException>()
+              .having(
+                (error) => error.resourceType,
+                'resourceType',
+                'TcodRandom',
+              )
+              .having((error) => error.operation, 'operation', 'rollDice'),
         ),
       );
     });

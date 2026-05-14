@@ -1,4 +1,5 @@
 import 'dart:ffi';
+import 'dart:io';
 
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/runtime/src/tcod_library.dart'
@@ -77,7 +78,7 @@ void main() {
       () {
         String? capturedLibraryPath;
         internal_runtime.debugSetTcodExecutablePathResolverForTest(
-          () => '/app/bin/game',
+          _testExecutablePath,
         );
         internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
           String? libraryPath,
@@ -96,7 +97,7 @@ void main() {
 
         internal_runtime.loadDefaultTcodLibrary();
 
-        expect(capturedLibraryPath, '/app/bin/native/libtcod.so');
+        expect(capturedLibraryPath, _executableRelativePath('libtcod.so'));
       },
     );
 
@@ -105,7 +106,7 @@ void main() {
       () {
         String? capturedSdlLibraryPath;
         internal_runtime.debugSetTcodExecutablePathResolverForTest(
-          () => '/app/bin/game',
+          _testExecutablePath,
         );
         internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
           String? libraryPath,
@@ -124,7 +125,7 @@ void main() {
 
         internal_runtime.loadDefaultTcodLibrary();
 
-        expect(capturedSdlLibraryPath, '/app/bin/native/libSDL3.so.0');
+        expect(capturedSdlLibraryPath, _executableRelativePath('libSDL3.so.0'));
       },
     );
 
@@ -133,7 +134,7 @@ void main() {
       () {
         String? capturedLibraryPath;
         internal_runtime.debugSetTcodExecutablePathResolverForTest(
-          () => '/app/bin/game',
+          _testExecutablePath,
         );
         internal_runtime.debugSetTcodLibraryPathLoaderForTest(({
           String? libraryPath,
@@ -145,14 +146,18 @@ void main() {
           );
         });
 
+        final absoluteLibraryPath = Platform.isWindows
+            ? r'C:\absolute\libtcod.dll'
+            : '/absolute/libtcod.so';
+
         TcodRuntime.configure(
-          libraryPath: '/absolute/libtcod.so',
+          libraryPath: absoluteLibraryPath,
           resolveRelativeToExecutable: true,
         );
 
         internal_runtime.loadDefaultTcodLibrary();
 
-        expect(capturedLibraryPath, '/absolute/libtcod.so');
+        expect(capturedLibraryPath, absoluteLibraryPath);
       },
     );
 
@@ -232,3 +237,10 @@ void main() {
     });
   });
 }
+
+String _testExecutablePath() =>
+    Platform.isWindows ? r'C:\app\bin\game.exe' : '/app/bin/game';
+
+String _executableRelativePath(String libraryName) => Platform.isWindows
+    ? 'C:\\app\\bin\\native\\$libraryName'
+    : '/app/bin/native/$libraryName';

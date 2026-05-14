@@ -40,11 +40,6 @@ typedef _ColorSetComponentNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_color_t>, ffi.Float);
 typedef _ColorScaleHsvNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_color_t>, ffi.Float, ffi.Float);
-typedef _ColorAlphaBlendNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_ColorRGBA>,
-      ffi.Pointer<bindings.TCOD_ColorRGBA>,
-    );
 typedef _ColorGenMapNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_color_t>,
@@ -346,7 +341,17 @@ void main() {
 
       expect(
         destination.alphaBlend(source),
-        const TcodRgbaColor(r: 150, g: 100, b: 150, a: 255),
+        const TcodRgbaColor(r: 150, g: 99, b: 149, a: 255),
+      );
+    });
+
+    test('alphaBlend handles transparent colors without native lookup', () {
+      const transparent = TcodRgbaColor(r: 10, g: 20, b: 30, a: 0);
+      const source = TcodRgbaColor(r: 200, g: 50, b: 100, a: 0);
+
+      expect(
+        transparent.alphaBlend(source),
+        const TcodRgbaColor(r: 0, g: 0, b: 0, a: 0),
       );
     });
   });
@@ -412,10 +417,6 @@ _fakeColorBindings = bindings.TcodBindings.fromLookup(
     'TCOD_color_scale_HSV' => ffi.Pointer.fromFunction<_ColorScaleHsvNative>(
       _fakeColorScaleHsv,
     ).cast<T>(),
-    'TCOD_color_alpha_blend' =>
-      ffi.Pointer.fromFunction<_ColorAlphaBlendNative>(
-        _fakeColorAlphaBlend,
-      ).cast<T>(),
     'TCOD_color_gen_map' => ffi.Pointer.fromFunction<_ColorGenMapNative>(
       _fakeColorGenMap,
     ).cast<T>(),
@@ -549,17 +550,6 @@ void _fakeColorScaleHsv(
 ) {
   color.ref.g = _clampChannel((color.ref.g * saturationCoefficient).round());
   color.ref.b = _clampChannel((color.ref.b * valueCoefficient).round());
-}
-
-void _fakeColorAlphaBlend(
-  ffi.Pointer<bindings.TCOD_ColorRGBA> destination,
-  ffi.Pointer<bindings.TCOD_ColorRGBA> source,
-) {
-  destination.ref
-    ..r = ((destination.ref.r + source.ref.r) / 2).round()
-    ..g = ((destination.ref.g + source.ref.g) / 2).round()
-    ..b = ((destination.ref.b + source.ref.b) / 2).round()
-    ..a = _clampChannel(destination.ref.a + source.ref.a - 128);
 }
 
 void _fakeColorGenMap(

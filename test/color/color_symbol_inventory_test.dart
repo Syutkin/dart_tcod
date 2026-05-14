@@ -38,11 +38,6 @@ typedef _ColorSetComponentNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_color_t>, ffi.Float);
 typedef _ColorScaleHsvNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_color_t>, ffi.Float, ffi.Float);
-typedef _ColorAlphaBlendNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_ColorRGBA>,
-      ffi.Pointer<bindings.TCOD_ColorRGBA>,
-    );
 typedef _ColorGenMapNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_color_t>,
@@ -120,10 +115,6 @@ void main() {
             ffi.Pointer.fromFunction<_ColorScaleHsvNative>(
               _fakeColorScaleHsv,
             ).cast<T>(),
-          'TCOD_color_alpha_blend' =>
-            ffi.Pointer.fromFunction<_ColorAlphaBlendNative>(
-              _fakeColorAlphaBlend,
-            ).cast<T>(),
           'TCOD_color_gen_map' => ffi.Pointer.fromFunction<_ColorGenMapNative>(
             _fakeColorGenMap,
           ).cast<T>(),
@@ -134,8 +125,6 @@ void main() {
       final color = _color(1, 2, 3);
       final other = _color(4, 5, 6);
       final colorPointer = pkg_ffi.calloc<bindings.TCOD_ColorRGB>();
-      final rgbaPointer = pkg_ffi.calloc<bindings.TCOD_ColorRGBA>();
-      final otherRgbaPointer = pkg_ffi.calloc<bindings.TCOD_ColorRGBA>();
       final hue = pkg_ffi.calloc<ffi.Float>();
       final saturation = pkg_ffi.calloc<ffi.Float>();
       final value = pkg_ffi.calloc<ffi.Float>();
@@ -144,8 +133,6 @@ void main() {
       final indexes = pkg_ffi.calloc<ffi.Int>(2);
       addTearDown(() {
         pkg_ffi.calloc.free(colorPointer);
-        pkg_ffi.calloc.free(rgbaPointer);
-        pkg_ffi.calloc.free(otherRgbaPointer);
         pkg_ffi.calloc.free(hue);
         pkg_ffi.calloc.free(saturation);
         pkg_ffi.calloc.free(value);
@@ -175,7 +162,6 @@ void main() {
       bindingsLibrary.TCOD_color_set_value(colorPointer, 0.75);
       bindingsLibrary.TCOD_color_shift_hue(colorPointer, 2);
       bindingsLibrary.TCOD_color_scale_HSV(colorPointer, 2, 3);
-      bindingsLibrary.TCOD_color_alpha_blend(rgbaPointer, otherRgbaPointer);
       bindingsLibrary.TCOD_color_gen_map(map, 2, colors, indexes);
 
       expect(
@@ -197,7 +183,6 @@ void main() {
           'TCOD_color_set_value',
           'TCOD_color_shift_hue',
           'TCOD_color_scale_HSV',
-          'TCOD_color_alpha_blend',
           'TCOD_color_gen_map',
         ]),
       );
@@ -252,11 +237,6 @@ void _fakeColorScaleHsv(
   ffi.Pointer<bindings.TCOD_color_t> color,
   double saturation,
   double value,
-) {}
-
-void _fakeColorAlphaBlend(
-  ffi.Pointer<bindings.TCOD_ColorRGBA> destination,
-  ffi.Pointer<bindings.TCOD_ColorRGBA> source,
 ) {}
 
 void _fakeColorGenMap(

@@ -272,7 +272,6 @@ both Dart color types immutable and pointer-free.
 - `TCOD_color_shift_hue`
 - `TCOD_color_scale_HSV`
 - `TCOD_color_gen_map`
-- `TCOD_color_alpha_blend`
 
 ### Safe Dart Surface
 
@@ -280,8 +279,9 @@ both Dart color types immutable and pointer-free.
   `TCOD_ColorRGB`.
 - Native pointer-mutating HSV helpers are exposed as non-mutating Dart methods
   that return new `TcodColor` values.
-- `TcodRgbaColor.alphaBlend` owns `TCOD_color_alpha_blend`, because the native
-  function operates on `TCOD_ColorRGBA`, not `TCOD_color_t`.
+- `TcodRgbaColor.alphaBlend` is implemented in Dart, because
+  `TCOD_color_alpha_blend` is declared by the vendored headers but is not
+  exported by the vendored shared library.
 - `TcodColor.generateMap` returns only the initialized gradient range from
   index `0` through the final key index.
 

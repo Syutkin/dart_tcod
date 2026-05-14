@@ -425,7 +425,7 @@ final class TcodRgbaColor {
   TcodRgbaColor alphaBlend(TcodRgbaColor source) {
     requireValidTcodRgbaColor(this, 'destination');
     requireValidTcodRgbaColor(source, 'source');
-    final blended = _colorNativeCalls().alphaBlend(
+    final blended = _alphaBlend(
       destination: (r: r, g: g, b: b, a: a),
       source: (r: source.r, g: source.g, b: source.b, a: source.a),
     );
@@ -451,6 +451,53 @@ final class TcodRgbaColor {
 
   @override
   String toString() => 'TcodRgbaColor(r: $r, g: $g, b: $b, a: $a)';
+}
+
+({int r, int g, int b, int a}) _alphaBlend({
+  required ({int r, int g, int b, int a}) destination,
+  required ({int r, int g, int b, int a}) source,
+}) {
+  final outA = source.a + destination.a * (255 - source.a) ~/ 255;
+  if (outA == 0) {
+    return (r: 0, g: 0, b: 0, a: 0);
+  }
+
+  return (
+    r: _alphaBlendChannel(
+      destination.r,
+      destination.a,
+      source.r,
+      source.a,
+      outA,
+    ),
+    g: _alphaBlendChannel(
+      destination.g,
+      destination.a,
+      source.g,
+      source.a,
+      outA,
+    ),
+    b: _alphaBlendChannel(
+      destination.b,
+      destination.a,
+      source.b,
+      source.a,
+      outA,
+    ),
+    a: outA,
+  );
+}
+
+int _alphaBlendChannel(
+  int destinationChannel,
+  int destinationAlpha,
+  int sourceChannel,
+  int sourceAlpha,
+  int outAlpha,
+) {
+  return (sourceChannel * sourceAlpha +
+          destinationChannel * destinationAlpha * (255 - sourceAlpha) ~/ 255) ~/
+      outAlpha;
 }
 
 const int _minChannel = 0;

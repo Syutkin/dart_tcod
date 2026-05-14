@@ -148,24 +148,6 @@ final class TcodColorNativeCalls {
     });
   }
 
-  ({int r, int g, int b, int a}) alphaBlend({
-    required ({int r, int g, int b, int a}) destination,
-    required ({int r, int g, int b, int a}) source,
-  }) {
-    return withNativeAllocationScope((scope) {
-      final destinationPointer = scope.allocate<bindings.TCOD_ColorRGBA>();
-      final sourcePointer = scope.allocate<bindings.TCOD_ColorRGBA>();
-      _writeNativeRgba(destinationPointer.ref, destination);
-      _writeNativeRgba(sourcePointer.ref, source);
-
-      _bindingsLibrary.TCOD_color_alpha_blend(
-        destinationPointer,
-        sourcePointer,
-      );
-      return _fromNativeRgba(destinationPointer.ref);
-    });
-  }
-
   List<int> generateMap({
     required List<int> colors,
     required List<int> indexes,
@@ -221,19 +203,4 @@ bindings.TCOD_color_t _toNativeColor(int color) {
 
 int _fromNativeColor(bindings.TCOD_color_t color) {
   return (color.r << 16) | (color.g << 8) | color.b;
-}
-
-void _writeNativeRgba(
-  bindings.TCOD_ColorRGBA nativeColor,
-  ({int r, int g, int b, int a}) color,
-) {
-  nativeColor
-    ..r = color.r
-    ..g = color.g
-    ..b = color.b
-    ..a = color.a;
-}
-
-({int r, int g, int b, int a}) _fromNativeRgba(bindings.TCOD_ColorRGBA color) {
-  return (r: color.r, g: color.g, b: color.b, a: color.a);
 }

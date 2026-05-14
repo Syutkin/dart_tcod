@@ -141,12 +141,12 @@ inventory tests provide review boundaries.
 - [x] P3-11 Audit the current `ffigen` config against the broad generated surface and remove accidental inclusions.
 - [x] P3-12 Decide whether the broad generated file should be split by subsystem before wrapper work begins.
 - [x] P3-13 Add a documented regeneration command to contributor-facing docs if the current script name or usage is not obvious enough.
+- [x] P3-14 Add symbol-resolution smoke checks against a loaded library for the first native-enabled subset.
 
 ### Next
 
 ### Later
 
-- [ ] P3-14 Add symbol-resolution smoke checks against a loaded library for the first native-enabled subset.
 - [ ] P3-15 Review generated naming and type mappings before the first public wrapper slice depends on them.
 
 ### Exit Criteria

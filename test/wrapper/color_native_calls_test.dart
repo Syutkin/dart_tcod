@@ -38,11 +38,6 @@ typedef _ColorSetComponentNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_color_t>, ffi.Float);
 typedef _ColorScaleHsvNative =
     ffi.Void Function(ffi.Pointer<bindings.TCOD_color_t>, ffi.Float, ffi.Float);
-typedef _ColorAlphaBlendNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_ColorRGBA>,
-      ffi.Pointer<bindings.TCOD_ColorRGBA>,
-    );
 typedef _ColorGenMapNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_color_t>,
@@ -111,17 +106,6 @@ void main() {
         calls.scaleHsv(0x102030, saturationCoefficient: 2, valueCoefficient: 3),
         0x104090,
       );
-    });
-
-    test('marshals RGBA alpha blending', () {
-      final blended = calls.alphaBlend(
-        destination: (r: 10, g: 20, b: 30, a: 40),
-        source: (r: 1, g: 2, b: 3, a: 4),
-      );
-
-      expect(_capturedAlphaDestination, (r: 10, g: 20, b: 30, a: 40));
-      expect(_capturedAlphaSource, (r: 1, g: 2, b: 3, a: 4));
-      expect(blended, (r: 11, g: 22, b: 33, a: 44));
     });
 
     test('marshals color map inputs and returns generated map', () {
@@ -196,10 +180,6 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     'TCOD_color_scale_HSV' => ffi.Pointer.fromFunction<_ColorScaleHsvNative>(
       _fakeColorScaleHsv,
     ).cast<T>(),
-    'TCOD_color_alpha_blend' =>
-      ffi.Pointer.fromFunction<_ColorAlphaBlendNative>(
-        _fakeColorAlphaBlend,
-      ).cast<T>(),
     'TCOD_color_gen_map' => ffi.Pointer.fromFunction<_ColorGenMapNative>(
       _fakeColorGenMap,
     ).cast<T>(),
@@ -214,8 +194,6 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
 int? _capturedGetHsvColor;
 int? _capturedSetHsvInitial;
 ({double hue, double saturation, double value})? _capturedSetHsvArgs;
-({int r, int g, int b, int a})? _capturedAlphaDestination;
-({int r, int g, int b, int a})? _capturedAlphaSource;
 List<int>? _capturedMapColors;
 List<int>? _capturedMapIndexes;
 
@@ -227,8 +205,6 @@ void _resetCaptures() {
   _capturedGetHsvColor = null;
   _capturedSetHsvInitial = null;
   _capturedSetHsvArgs = null;
-  _capturedAlphaDestination = null;
-  _capturedAlphaSource = null;
   _capturedMapColors = null;
   _capturedMapIndexes = null;
 }
@@ -360,19 +336,6 @@ void _fakeColorScaleHsv(
   color.ref.b = _clamp((color.ref.b * valueCoefficient).round());
 }
 
-void _fakeColorAlphaBlend(
-  ffi.Pointer<bindings.TCOD_ColorRGBA> destination,
-  ffi.Pointer<bindings.TCOD_ColorRGBA> source,
-) {
-  _capturedAlphaDestination = _rgba(destination.ref);
-  _capturedAlphaSource = _rgba(source.ref);
-  destination.ref
-    ..r = _clamp(destination.ref.r + source.ref.r)
-    ..g = _clamp(destination.ref.g + source.ref.g)
-    ..b = _clamp(destination.ref.b + source.ref.b)
-    ..a = _clamp(destination.ref.a + source.ref.a);
-}
-
 void _fakeColorGenMap(
   ffi.Pointer<bindings.TCOD_color_t> map,
   int count,
@@ -412,10 +375,6 @@ bindings.TCOD_color_t _color(int r, int g, int b) {
 
 int _hex(bindings.TCOD_color_t color) {
   return (color.r << 16) | (color.g << 8) | color.b;
-}
-
-({int r, int g, int b, int a}) _rgba(bindings.TCOD_ColorRGBA color) {
-  return (r: color.r, g: color.g, b: color.b, a: color.a);
 }
 
 int _clamp(int value) => value.clamp(0, 255).toInt();

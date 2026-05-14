@@ -50,7 +50,7 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodColor.multiply(...)` -> `TCOD_color_multiply`
 - [x] `TcodColor.multiplyScalar(...)` -> `TCOD_color_multiply_scalar`
 - [x] `TcodColor.lerp(...)` -> `TCOD_color_lerp`
-- [x] `TcodRgbaColor.alphaBlend(...)` -> `TCOD_color_alpha_blend`
+- [x] `TcodRgbaColor.alphaBlend(...)` -> pure Dart RGBA alpha blend
 - [x] `TcodColor.hsvValues(...)` -> `TCOD_color_get_HSV`
 - [x] `TcodColor.setHsv(...)` -> `TCOD_color_set_HSV`
 - [x] `TcodColor.hue` -> `TCOD_color_get_hue`

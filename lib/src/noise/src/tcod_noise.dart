@@ -68,13 +68,14 @@ final class TcodNoise extends OwnedNativeResource {
     int? seed,
     TcodRandom? random,
   }) {
-    final nativeCalls = TcodNoiseNativeCalls.forDefaultRuntime();
+    requireValidTcodNoiseSeedPair(seed: seed, random: random);
+
     TcodRandom? ownedRandom;
     try {
-      requireValidTcodNoiseSeedPair(seed: seed, random: random);
       if (seed != null) {
         ownedRandom = TcodRandom.create(seed: seed);
       }
+      final nativeCalls = TcodNoiseNativeCalls.forDefaultRuntime();
       final effectiveRandom = ownedRandom ?? random;
       final nativeRandom = effectiveRandom == null
           ? ffi.nullptr

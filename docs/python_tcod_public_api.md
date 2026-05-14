@@ -562,7 +562,7 @@ Dart status summary:
 | `tcod.path.Pathfinder.path_from` | method | partial | `TcodPathfinder.pathFrom(...)`. |
 | `tcod.path.Pathfinder.path_to` | method | partial | `TcodPathfinder.pathTo(...)`. |
 | `tcod.path.Pathfinder.rebuild_frontier` | method | partial | `TcodPathfinder.rebuildFrontier()`. |
-| `tcod.path.Pathfinder.resolve` | method | partial | `TcodPathfinder.resolve()`. |
+| `tcod.path.Pathfinder.resolve` | method | partial | `TcodPathfinder.resolve()`; `computeStep()` is also available for incremental native stepping. |
 | `tcod.path.Pathfinder.traversal` | property | partial | Internal Dart-owned traversal buffer; no public raw array view. |
 | `tcod.path.SimpleGraph` | class | partial | `TcodPathfinder.create2d(...)` accepts a flat 2D cost grid. |
 | `tcod.path.SimpleGraph.ndim` | property | partial | Fixed to 2D for `TcodPathfinder` v1. |

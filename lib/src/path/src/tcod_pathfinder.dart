@@ -45,6 +45,7 @@ final class TcodPathfinder extends OwnedNativeResource {
     this._deleteNativePathfinder,
     this._rebuildNativeFrontier,
     this._computeNativePathfinder,
+    this._computeStepNativePathfinder,
   );
 
   /// Create a 2D grid pathfinder from row-major movement [costs].
@@ -70,6 +71,7 @@ final class TcodPathfinder extends OwnedNativeResource {
       configureNativeTraversal: nativeCalls.setTraversalBuffer2d,
       rebuildNativeFrontier: null,
       computeNativePathfinder: null,
+      computeStepNativePathfinder: null,
     );
   }
 
@@ -86,6 +88,7 @@ final class TcodPathfinder extends OwnedNativeResource {
   final DeleteNativePathfinderCallback _deleteNativePathfinder;
   final NativePathfinderVoidCallback _rebuildNativeFrontier;
   final NativePathfinderVoidCallback _computeNativePathfinder;
+  final NativePathfinderVoidCallback _computeStepNativePathfinder;
   bool _frontierDirty = true;
   bool _resolved = false;
 
@@ -123,6 +126,17 @@ final class TcodPathfinder extends OwnedNativeResource {
     _rebuildFrontierIfNeeded();
     _computeNativePathfinder();
     _resolved = true;
+  }
+
+  /// Compute one incremental pathfinder step.
+  ///
+  /// This keeps the pathfinder unresolved; [pathFrom] and [pathTo] will still
+  /// perform a full [resolve] before returning paths.
+  void computeStep() {
+    ensureReady('computeStep');
+    _rebuildFrontierIfNeeded();
+    _computeStepNativePathfinder();
+    _resolved = false;
   }
 
   /// Return the computed distance at [x], [y], or `null` when unreachable.
@@ -249,6 +263,8 @@ TcodPathfinder createTcodPathfinderForTest({
       _noopNativePathfinderVoid,
   NativePathfinderVoidCallback computeNativePathfinder =
       _noopNativePathfinderVoid,
+  NativePathfinderVoidCallback computeStepNativePathfinder =
+      _noopNativePathfinderVoid,
 }) {
   return _createTcodPathfinder(
     width: width,
@@ -263,6 +279,7 @@ TcodPathfinder createTcodPathfinderForTest({
     configureNativeTraversal: configureNativeTraversal,
     rebuildNativeFrontier: rebuildNativeFrontier,
     computeNativePathfinder: computeNativePathfinder,
+    computeStepNativePathfinder: computeStepNativePathfinder,
   );
 }
 
@@ -280,6 +297,7 @@ TcodPathfinder _createTcodPathfinder({
   required ConfigureNativePathfinderCallback configureNativeTraversal,
   NativePathfinderVoidCallback? rebuildNativeFrontier,
   NativePathfinderVoidCallback? computeNativePathfinder,
+  NativePathfinderVoidCallback? computeStepNativePathfinder,
 }) {
   _requirePositiveDimension(width, 'width');
   _requirePositiveDimension(height, 'height');
@@ -321,6 +339,8 @@ TcodPathfinder _createTcodPathfinder({
       rebuildNativeFrontier ??
           () => nativeCalls!.rebuildFrontier(nativePathfinder),
       computeNativePathfinder ?? (() => nativeCalls!.compute(nativePathfinder)),
+      computeStepNativePathfinder ??
+          (() => nativeCalls!.computeStep(nativePathfinder)),
     );
     pathfinder._initializeDistanceAndTraversal();
     pathfinder.registerNativeFinalizer(nativePathfinder, (pointer) {

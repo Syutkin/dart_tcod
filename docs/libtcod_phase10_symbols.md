@@ -91,8 +91,11 @@ minimal Pathfinding inventory.
   real native implementation.
 - `P10-05` will own invalid-coordinate, invalid-index, disposed-path, and
   disposed-map error coverage.
-- `P10-06` will reassess callback-backed paths only after the simple
-  synchronous map-backed traversal is stable.
+- `P10-06` reviewed callback-backed paths and is a no-go for the public API in
+  this phase. `TCOD_path_new_using_function` and `TCOD_path_func_t` stay
+  deferred because Dart FFI callback lifetime, error propagation, and disposal
+  semantics add risk without a proven workflow gap. Prefer map-backed
+  `TcodPath` or Dart-owned `TcodPathfinder` grids.
 
 ### Verification Rule
 

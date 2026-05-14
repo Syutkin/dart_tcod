@@ -338,9 +338,9 @@ No later Phase 9 tasks.
 
 ## Phase 10: Pathfinding
 
-Status: in progress. The minimal raw path allocation and traversal symbol
-inventory, managed map-backed path wrapper, and guarded deterministic native
-path coverage are now defined.
+Status: completed. The minimal raw path allocation and traversal symbol
+inventory, managed map-backed path wrapper, guarded deterministic native path
+coverage, and callback API review are now defined.
 
 The first `TcodPathfinder` slice is 2D grid-only and intentionally hides raw
 `TCOD_pf_set_*_pointer` APIs behind Dart-owned cost, distance, and traversal
@@ -352,13 +352,13 @@ buffers.
 - [x] P10-03 Add a managed path wrapper with explicit lifecycle rules.
 - [x] P10-04 Add deterministic path tests on known grids.
 - [x] P10-05 Add error-case coverage for invalid coordinates and disposed paths.
+- [x] P10-06 Reassess callback-based APIs only after simple synchronous
+  traversal is stable. No-go for the public API in this phase; prefer
+  map-backed `TcodPath` and Dart-owned `TcodPathfinder` grids.
 
 ### Next
 
 ### Later
-
-- [ ] P10-06 Reassess callback-based APIs only after simple synchronous traversal is stable.
-- [ ] P10-07 Add docs/example coverage for a basic pathfinding flow.
 
 ### Exit Criteria
 

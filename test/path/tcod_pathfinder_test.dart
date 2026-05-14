@@ -154,6 +154,47 @@ void main() {
       pathfinder.dispose();
     });
 
+    test('computeStep rebuilds dirty frontier and stays unresolved', () {
+      final calls = <String>[];
+      final pathfinder = _createPathfinder(
+        rebuildNativeFrontier: () {
+          calls.add('rebuild');
+        },
+        computeNativePathfinder: () {
+          calls.add('compute');
+        },
+        computeStepNativePathfinder: () {
+          calls.add('step');
+        },
+      );
+
+      pathfinder.addRoot(0, 0);
+      pathfinder.computeStep();
+      pathfinder.computeStep();
+      pathfinder.addRoot(1, 1);
+      pathfinder.computeStep();
+      pathfinder.rebuildFrontier();
+      pathfinder.computeStep();
+      pathfinder.clear();
+      pathfinder.computeStep();
+      pathfinder.pathFrom(0, 0);
+
+      expect(calls, <String>[
+        'rebuild',
+        'step',
+        'step',
+        'rebuild',
+        'step',
+        'rebuild',
+        'step',
+        'rebuild',
+        'step',
+        'compute',
+      ]);
+
+      pathfinder.dispose();
+    });
+
     test('validates public coordinates and root distance', () {
       final pathfinder = _createPathfinder(width: 3, height: 2);
 
@@ -286,12 +327,16 @@ void main() {
     test('methods reject disposed pathfinder before callbacks', () {
       var rebuildCalls = 0;
       var computeCalls = 0;
+      var computeStepCalls = 0;
       final pathfinder = _createPathfinder(
         rebuildNativeFrontier: () {
           rebuildCalls++;
         },
         computeNativePathfinder: () {
           computeCalls++;
+        },
+        computeStepNativePathfinder: () {
+          computeStepCalls++;
         },
       );
 
@@ -308,6 +353,10 @@ void main() {
       );
       expect(() => pathfinder.resolve(), throwsA(isA<TcodDisposedException>()));
       expect(
+        () => pathfinder.computeStep(),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
         () => pathfinder.distanceAt(0, 0),
         throwsA(isA<TcodDisposedException>()),
       );
@@ -321,6 +370,7 @@ void main() {
       );
       expect(rebuildCalls, 0);
       expect(computeCalls, 0);
+      expect(computeStepCalls, 0);
     });
   });
 }
@@ -340,6 +390,8 @@ pathfinder_internal.TcodPathfinder _createPathfinder({
       _noopVoid,
   pathfinder_internal.NativePathfinderVoidCallback computeNativePathfinder =
       _noopVoid,
+  pathfinder_internal.NativePathfinderVoidCallback computeStepNativePathfinder =
+      _noopVoid,
 }) {
   return pathfinder_internal.createTcodPathfinderForTest(
     width: width,
@@ -353,6 +405,7 @@ pathfinder_internal.TcodPathfinder _createPathfinder({
     configureNativeTraversal: configureNativeTraversal,
     rebuildNativeFrontier: rebuildNativeFrontier,
     computeNativePathfinder: computeNativePathfinder,
+    computeStepNativePathfinder: computeStepNativePathfinder,
   );
 }
 

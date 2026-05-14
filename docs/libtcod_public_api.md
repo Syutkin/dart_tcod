@@ -358,6 +358,8 @@ column-major and should be accessed as `tiles[x][y]`.
 
 - [x] `TcodPath.createFromMap(...)` -> `TCOD_path_new_using_map`
 - [ ] `TcodPath.createFromCallback(...)` -> `TCOD_path_new_using_function`
+  (deferred/no-go for current public API; prefer map-backed paths or
+  Dart-owned pathfinder grids)
 - [x] `TcodPath.compute(...)` -> `TCOD_path_compute`
 - [x] `TcodPath.get(...)` -> `TCOD_path_get`
 - [x] `TcodPath.origin` -> `TCOD_path_get_origin`
@@ -386,7 +388,7 @@ column-major and should be accessed as `tiles[x][y]`.
 
 - [x] `TcodPathfinder.create2d(...)` -> `TCOD_pf_new`
 - [x] `TcodPathfinder.resolve()` -> `TCOD_pf_compute`
-- [ ] `TcodPathfinder.computeStep(...)` -> `TCOD_pf_compute_step`
+- [x] `TcodPathfinder.computeStep(...)` -> `TCOD_pf_compute_step`
 - [x] `TcodPathfinder.rebuildFrontier()` -> `TCOD_pf_recompile`
 - [x] `TcodPathfinder.addRoot(...)` -> Dart-owned distance buffer + `TCOD_pf_recompile`
 - [x] `TcodPathfinder.clear()` -> Dart-owned distance/traversal buffers

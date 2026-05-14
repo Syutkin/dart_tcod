@@ -59,6 +59,37 @@ TcodRuntime.configure(
 );
 ```
 
+## SDL3 Interop
+
+`dart_tcod` does not wrap the broad `tcod.sdl.*` API directly. If an
+application needs low-level SDL3 access, use
+[`package:sdl3`](https://pub.dev/packages/sdl3) alongside `dart_tcod`.
+
+When sharing SDL-level state or native handles, configure both packages to use
+the same SDL3 dynamic library. For example, with native libraries packaged next
+to the application executable:
+
+```dart
+import 'package:dart_tcod/dart_tcod.dart';
+import 'package:sdl3/sdl3.dart';
+
+void main() {
+  TcodRuntime.configure(
+    libraryPath: 'native/libtcod.so',
+    resolveRelativeToExecutable: true,
+  );
+
+  SdlDynamicLibraryService().set('sdl', '/absolute/path/to/native/libSDL3.so.0');
+
+  // Create contexts, consoles, tilesets, or call package:sdl3 APIs after both
+  // native runtime paths are configured.
+}
+```
+
+On Windows, pass the matching `SDL3.dll`; on macOS, pass the matching
+`libSDL3.dylib`. Avoid loading `libtcod` from one SDL3 runtime and
+`package:sdl3` from another SDL3 runtime in the same process.
+
 For supported vendored targets in the current package matrix, those packaged
 binaries are required inputs for build and release validation. Missing
 packaged binaries under `tcod/` are treated as packaging errors, while targets

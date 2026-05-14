@@ -777,6 +777,132 @@ void main() {
       );
     });
 
+    test('events emits waited events in order', () async {
+      final first = const TcodQuitEvent(timestamp: Duration(microseconds: 903));
+      final second = const TcodKeyboardEvent(
+        timestamp: Duration(microseconds: 904),
+        isDown: true,
+        isRepeat: false,
+        keycode: 98,
+        scancode: 5,
+        modifiers: 0,
+        raw: 0,
+      );
+      final waitedEvents = <TcodContextEvent?>[first, second];
+      var waitCalls = 0;
+      final context = _createContextForEventStreamTest(
+        waitForNativeEvent: ({Duration? timeout}) {
+          return waitedEvents[waitCalls++];
+        },
+      );
+
+      final events = await context
+          .events(pollInterval: Duration.zero)
+          .take(2)
+          .toList();
+
+      expect(events, [first, second]);
+      expect(waitCalls, 2);
+    });
+
+    test('events skips timeout ticks and keeps waiting', () async {
+      final event = const TcodQuitEvent(timestamp: Duration(microseconds: 905));
+      final waitedEvents = <TcodContextEvent?>[null, event];
+      final capturedTimeouts = <Duration?>[];
+      var waitCalls = 0;
+      final context = _createContextForEventStreamTest(
+        waitForNativeEvent: ({Duration? timeout}) {
+          capturedTimeouts.add(timeout);
+          return waitedEvents[waitCalls++];
+        },
+      );
+
+      final events = await context
+          .events(pollInterval: const Duration(milliseconds: 10))
+          .take(1)
+          .toList();
+
+      expect(events, [event]);
+      expect(capturedTimeouts, [
+        const Duration(milliseconds: 10),
+        const Duration(milliseconds: 10),
+      ]);
+    });
+
+    test('events cancellation stops further waits', () async {
+      final event = const TcodQuitEvent(timestamp: Duration(microseconds: 906));
+      var waitCalls = 0;
+      final context = _createContextForEventStreamTest(
+        waitForNativeEvent: ({Duration? timeout}) {
+          waitCalls++;
+          if (waitCalls > 1) {
+            throw StateError('Stream waited after cancellation.');
+          }
+          return event;
+        },
+      );
+
+      final events = await context
+          .events(pollInterval: Duration.zero)
+          .take(1)
+          .toList();
+
+      expect(events, [event]);
+      expect(waitCalls, 1);
+    });
+
+    test('events reports disposal after stream creation', () async {
+      final context = _createContextForEventStreamTest();
+      final stream = context.events(pollInterval: Duration.zero);
+
+      context.dispose();
+
+      await expectLater(stream, emitsError(isA<TcodDisposedException>()));
+    });
+
+    test('events propagates native failures as stream errors', () async {
+      final context = _createContextForEventStreamTest(
+        waitForNativeEvent: ({Duration? timeout}) {
+          throw TcodNativeException(
+            operation: 'wait for SDL event',
+            nativeSymbol: 'SDL_WaitEvent',
+            nativeMessage: 'Wait failed.',
+          );
+        },
+      );
+
+      await expectLater(
+        context.events(pollInterval: Duration.zero),
+        emitsError(
+          isA<TcodNativeException>()
+              .having(
+                (error) => error.operation,
+                'operation',
+                'wait for SDL event',
+              )
+              .having(
+                (error) => error.nativeSymbol,
+                'nativeSymbol',
+                'SDL_WaitEvent',
+              )
+              .having(
+                (error) => error.nativeMessage,
+                'nativeMessage',
+                'Wait failed.',
+              ),
+        ),
+      );
+    });
+
+    test('events rejects negative poll intervals', () {
+      final context = _createContextForEventStreamTest();
+
+      expect(
+        () => context.events(pollInterval: -const Duration(microseconds: 1)),
+        throwsRangeError,
+      );
+    });
+
     test('window state methods route through injected callbacks', () {
       final setFullscreenValues = <bool>[];
       final setResizableValues = <bool>[];
@@ -853,6 +979,7 @@ void main() {
         () => context.waitForEvent(timeout: Duration.zero),
         throwsA(isA<TcodDisposedException>()),
       );
+      expect(() => context.events(), throwsA(isA<TcodDisposedException>()));
       expect(() => context.isFullscreen, throwsA(isA<TcodDisposedException>()));
       expect(
         () => context.setFullscreen(true),
@@ -869,6 +996,33 @@ void main() {
       );
     });
   });
+}
+
+TcodContext _createContextForEventStreamTest({
+  internal.WaitForNativeContextEventCallback? waitForNativeEvent,
+}) {
+  return internal.createTcodContextForTest(
+    options: TcodContextOptions(columns: 80, rows: 25),
+    createNativeContext:
+        ({
+          required int columns,
+          required int rows,
+          required bindings.TCOD_renderer_t rendererType,
+          required bool vsync,
+          required int sdlWindowFlags,
+          required String windowTitle,
+          required List<String> argv,
+          required int windowX,
+          required int windowY,
+          required bool windowXyDefined,
+          required int pixelWidth,
+          required int pixelHeight,
+          required ffi.Pointer<bindings.TCOD_Console>? console,
+          required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+        }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x90A),
+    deleteNativeContext: (_) {},
+    waitForNativeEvent: waitForNativeEvent ?? ({Duration? timeout}) => null,
+  );
 }
 
 final class _CapturedCreateArgs {

@@ -233,9 +233,9 @@ No later Phase 5 tasks.
 
 ## Phase 6: Input and Event APIs
 
-Status: in progress. The SDL3 header pin and raw event generation surface are
-now defined, but the native helper and safe event API layers are still
-pending.
+Status: completed. SDL3 event generation, native queue helpers, immutable event
+types, queue-style APIs, stream convenience, input constants, and smoke coverage
+are in place.
 
 ### Completed
 
@@ -245,14 +245,17 @@ pending.
 - [x] P6-05 Add immutable Dart event value types for quit, keyboard, and mouse events derived from SDL3 payloads.
 - [x] P6-06 Add minimal queue-style event APIs on `TcodContext`, such as `pollEvent` and `waitForEvent` with timeout support.
 - [x] P6-07 Add unit tests for SDL3-to-Dart event mapping and coordinate conversion routing.
+- [x] P6-08 Add guarded integration coverage for a minimal SDL3 event loop where deterministic injection is practical.
+- [x] P6-09 Reassess stream-based APIs only after the queue-based API is exercised.
+- [x] P6-10 Review and add the smallest useful public input enum/constant set, prioritizing key modifiers, mouse buttons, and only then scancodes if they materially improve the event API.
 
 ### Next
 
+No open Phase 6 tasks.
+
 ### Later
 
-- [x] P6-08 Add guarded integration coverage for a minimal SDL3 event loop where deterministic injection is practical.
-- [ ] P6-09 Reassess stream-based APIs only after the queue-based API is exercised.
-- [x] P6-10 Review and add the smallest useful public input enum/constant set, prioritizing key modifiers, mouse buttons, and only then scancodes if they materially improve the event API.
+No later Phase 6 tasks.
 
 ### Exit Criteria
 

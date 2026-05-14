@@ -72,6 +72,8 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodContext.pollEvent()` -> `SDL_PollEvent`
 - [x] `TcodContext.waitForEvent(...)` -> `SDL_WaitEvent`,
   `SDL_WaitEventTimeout`
+- [x] `TcodContext.events(...)` -> Dart-only stream helper over
+  `TcodContext.waitForEvent(...)`
 - [x] Context mouse event coordinate conversion ->
   `TCOD_context_convert_event_coordinates`
 - [x] `TcodContext.dispose()` -> `TCOD_context_delete`

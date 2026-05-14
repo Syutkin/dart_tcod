@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:ffi' as ffi;
 
 import '../../bindings/tcod.g.dart' as bindings;
@@ -148,6 +149,41 @@ final class TcodContext extends OwnedNativeResource {
   TcodContextEvent? waitForEvent({Duration? timeout}) {
     ensureNotDisposed('waitForEvent');
     return _waitForNativeEvent(timeout: timeout);
+  }
+
+  /// Return a live stream of context events.
+  ///
+  /// This is a convenience wrapper over [waitForEvent]. The stream waits for
+  /// events using [pollInterval] as its timeout, emits non-null events, and
+  /// keeps waiting across timeout ticks. Prefer a positive [pollInterval] to
+  /// avoid tight polling loops.
+  Stream<TcodContextEvent> events({
+    Duration pollInterval = const Duration(milliseconds: 16),
+  }) {
+    ensureNotDisposed('events');
+    if (pollInterval.isNegative) {
+      throw RangeError.range(
+        pollInterval.inMicroseconds,
+        0,
+        null,
+        'pollInterval',
+        'Must not be negative.',
+      );
+    }
+    return _contextEventStream(pollInterval: pollInterval);
+  }
+
+  Stream<TcodContextEvent> _contextEventStream({
+    required Duration pollInterval,
+  }) async* {
+    while (true) {
+      final event = waitForEvent(timeout: pollInterval);
+      if (event == null) {
+        await Future<void>.delayed(Duration.zero);
+        continue;
+      }
+      yield event;
+    }
   }
 
   /// Return `true` if this context's SDL window is currently fullscreen.

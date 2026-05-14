@@ -22,9 +22,9 @@ Total modern Python API entries listed here: 412.
 
 Dart coverage summary:
 
-- checked `Implemented`: 242
+- checked `Implemented`: 258
 - checked `Partial`: 22
-- unchecked: 148
+- unchecked: 132
 
 ## tcod.bsp
 
@@ -403,26 +403,26 @@ Dart coverage summary:
 
 | Implemented | Partial | Python API | Kind | Dart API / Note |
 | --- | --- | --- | --- | --- |
-| [ ] | [ ] | `tcod.noise.Algorithm` | enum |  |
-| [ ] | [ ] | `tcod.noise.Algorithm.PERLIN` | constant |  |
-| [ ] | [ ] | `tcod.noise.Algorithm.SIMPLEX` | constant |  |
-| [ ] | [ ] | `tcod.noise.Algorithm.WAVELET` | constant |  |
-| [ ] | [ ] | `tcod.noise.grid` | function |  |
-| [ ] | [ ] | `tcod.noise.Implementation` | enum |  |
-| [ ] | [ ] | `tcod.noise.Implementation.FBM` | constant |  |
-| [ ] | [ ] | `tcod.noise.Implementation.SIMPLE` | constant |  |
-| [ ] | [ ] | `tcod.noise.Implementation.TURBULENCE` | constant |  |
-| [ ] | [ ] | `tcod.noise.Noise` | class |  |
-| [ ] | [ ] | `tcod.noise.Noise.algorithm` | property |  |
-| [ ] | [ ] | `tcod.noise.Noise.dimensions` | property |  |
-| [ ] | [ ] | `tcod.noise.Noise.get_point` | method |  |
-| [ ] | [ ] | `tcod.noise.Noise.hurst` | property |  |
-| [ ] | [ ] | `tcod.noise.Noise.implementation` | property |  |
-| [ ] | [ ] | `tcod.noise.Noise.lacunarity` | property |  |
-| [ ] | [ ] | `tcod.noise.Noise.noise_c` | property |  |
-| [ ] | [ ] | `tcod.noise.Noise.octaves` | property |  |
-| [ ] | [ ] | `tcod.noise.Noise.sample_mgrid` | method |  |
-| [ ] | [ ] | `tcod.noise.Noise.sample_ogrid` | method |  |
+| [x] | [ ] | `tcod.noise.Algorithm` | enum | `TcodNoiseAlgorithm` |
+| [x] | [ ] | `tcod.noise.Algorithm.PERLIN` | constant | `TcodNoiseAlgorithm.perlin` |
+| [x] | [ ] | `tcod.noise.Algorithm.SIMPLEX` | constant | `TcodNoiseAlgorithm.simplex` |
+| [x] | [ ] | `tcod.noise.Algorithm.WAVELET` | constant | `TcodNoiseAlgorithm.wavelet` |
+| [ ] | [ ] | `tcod.noise.grid` | function | Deferred with vectorized/grid sampling. |
+| [x] | [ ] | `tcod.noise.Implementation` | enum | `TcodNoiseImplementation` |
+| [x] | [ ] | `tcod.noise.Implementation.FBM` | constant | `TcodNoiseImplementation.fbm` |
+| [x] | [ ] | `tcod.noise.Implementation.SIMPLE` | constant | `TcodNoiseImplementation.simple` |
+| [x] | [ ] | `tcod.noise.Implementation.TURBULENCE` | constant | `TcodNoiseImplementation.turbulence` |
+| [x] | [ ] | `tcod.noise.Noise` | class | `TcodNoise.create(...)` |
+| [x] | [ ] | `tcod.noise.Noise.algorithm` | property | `TcodNoise.algorithm` |
+| [x] | [ ] | `tcod.noise.Noise.dimensions` | property | `TcodNoise.dimensions` |
+| [x] | [ ] | `tcod.noise.Noise.get_point` | method | `TcodNoise.getPoint(...)` |
+| [x] | [ ] | `tcod.noise.Noise.hurst` | property | `TcodNoise.hurst` |
+| [x] | [ ] | `tcod.noise.Noise.implementation` | property | `TcodNoise.implementation` |
+| [x] | [ ] | `tcod.noise.Noise.lacunarity` | property | `TcodNoise.lacunarity` |
+| [ ] | [ ] | `tcod.noise.Noise.noise_c` | property | Raw native pointer is not public. |
+| [x] | [ ] | `tcod.noise.Noise.octaves` | property | `TcodNoise.octaves` |
+| [ ] | [ ] | `tcod.noise.Noise.sample_mgrid` | method | Deferred with vectorized/grid sampling. |
+| [ ] | [ ] | `tcod.noise.Noise.sample_ogrid` | method | Deferred with vectorized/grid sampling. |
 
 ## tcod.path
 

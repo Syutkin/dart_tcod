@@ -1,0 +1,423 @@
+import 'dart:ffi' as ffi;
+
+import 'package:dart_tcod/dart_tcod.dart';
+import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
+import 'package:dart_tcod/src/wrapper/wrapper.dart';
+import 'package:ffi/ffi.dart' as pkg_ffi;
+import 'package:test/test.dart';
+
+typedef _NoiseNewNative =
+    ffi.Pointer<bindings.TCOD_Noise> Function(
+      ffi.Int,
+      ffi.Float,
+      ffi.Float,
+      ffi.Pointer<bindings.TCOD_Random>,
+    );
+typedef _NoiseDeleteNative =
+    ffi.Void Function(ffi.Pointer<bindings.TCOD_Noise>);
+typedef _NoiseSetTypeNative =
+    ffi.Void Function(ffi.Pointer<bindings.TCOD_Noise>, ffi.UnsignedInt);
+typedef _NoiseGetNative =
+    ffi.Float Function(
+      ffi.Pointer<bindings.TCOD_Noise>,
+      ffi.Pointer<ffi.Float>,
+    );
+typedef _NoiseGetExNative =
+    ffi.Float Function(
+      ffi.Pointer<bindings.TCOD_Noise>,
+      ffi.Pointer<ffi.Float>,
+      ffi.UnsignedInt,
+    );
+typedef _NoiseGetOctavesNative =
+    ffi.Float Function(
+      ffi.Pointer<bindings.TCOD_Noise>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Float,
+    );
+typedef _NoiseGetOctavesExNative =
+    ffi.Float Function(
+      ffi.Pointer<bindings.TCOD_Noise>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Float,
+      ffi.UnsignedInt,
+    );
+typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
+typedef _ClearErrorNative = ffi.Void Function();
+
+ffi.Pointer<ffi.Char> _fakeErrorPointer = ffi.nullptr;
+ffi.Pointer<bindings.TCOD_Noise> _createdNoisePointer = ffi.nullptr;
+({int dimensions, double hurst, double lacunarity, int randomAddress})?
+_capturedCreateArgs;
+ffi.Pointer<bindings.TCOD_Noise>? _deletedNoise;
+({int address, int type})? _capturedSetTypeArgs;
+({String symbol, int address, List<double> point, double? octaves, int? type})?
+_capturedSampleArgs;
+int _pointReadLength = 0;
+double _nextSampleResult = 0;
+String? _nextNoiseErrorMessage;
+
+void main() {
+  setUp(_resetFakeState);
+  tearDown(_resetFakeState);
+
+  group('TcodNoiseNativeCalls', () {
+    test('createNoise routes to TCOD_noise_new', () {
+      _createdNoisePointer = ffi.Pointer<bindings.TCOD_Noise>.fromAddress(
+        0xC01,
+      );
+      final calls = TcodNoiseNativeCalls(_fakeBindings);
+      final randomPointer = ffi.Pointer<bindings.TCOD_Random>.fromAddress(
+        0xB01,
+      );
+
+      final noise = calls.createNoise(
+        dimensions: 3,
+        hurst: 0.75,
+        lacunarity: 2.5,
+        random: randomPointer,
+      );
+
+      expect(noise.address, 0xC01);
+      expect(_capturedCreateArgs, (
+        dimensions: 3,
+        hurst: 0.75,
+        lacunarity: 2.5,
+        randomAddress: 0xB01,
+      ));
+    });
+
+    test('createNoise converts null allocation into native exception', () {
+      _nextNoiseErrorMessage = 'allocation failed';
+      final calls = TcodNoiseNativeCalls(_fakeBindings);
+
+      expect(
+        () => calls.createNoise(
+          dimensions: 2,
+          hurst: 0.5,
+          lacunarity: 2,
+          random: ffi.nullptr,
+        ),
+        throwsA(isA<TcodNativeException>()),
+      );
+    });
+
+    test('deleteNoise routes to TCOD_noise_delete', () {
+      final calls = TcodNoiseNativeCalls(_fakeBindings);
+      final noisePointer = ffi.Pointer<bindings.TCOD_Noise>.fromAddress(0xC02);
+
+      calls.deleteNoise(noisePointer);
+
+      expect(_deletedNoise?.address, 0xC02);
+    });
+
+    test('setType routes to TCOD_noise_set_type', () {
+      final calls = TcodNoiseNativeCalls(_fakeBindings);
+      final noisePointer = ffi.Pointer<bindings.TCOD_Noise>.fromAddress(0xC03);
+
+      calls.setType(noisePointer, TcodNoiseAlgorithm.wavelet);
+
+      expect(_capturedSetTypeArgs, (address: 0xC03, type: 4));
+    });
+
+    test('sampling methods marshal points and parameters', () {
+      _nextSampleResult = 1.25;
+      final calls = TcodNoiseNativeCalls(_fakeBindings);
+      final noisePointer = ffi.Pointer<bindings.TCOD_Noise>.fromAddress(0xC04);
+
+      _pointReadLength = 2;
+      expect(calls.get(noisePointer, <double>[1, 2]), 1.25);
+      _expectCapturedSample(
+        symbol: 'TCOD_noise_get',
+        address: 0xC04,
+        point: <double>[1, 2],
+      );
+
+      expect(
+        calls.getEx(noisePointer, <double>[3, 4], TcodNoiseAlgorithm.perlin),
+        1.25,
+      );
+      _expectCapturedSample(
+        symbol: 'TCOD_noise_get_ex',
+        address: 0xC04,
+        point: <double>[3, 4],
+        type: 1,
+      );
+
+      expect(calls.getFbm(noisePointer, <double>[5, 6], 3), 1.25);
+      _expectCapturedSample(
+        symbol: 'TCOD_noise_get_fbm',
+        address: 0xC04,
+        point: <double>[5, 6],
+        octaves: 3,
+      );
+
+      expect(
+        calls.getFbmEx(
+          noisePointer,
+          <double>[7, 8],
+          4,
+          TcodNoiseAlgorithm.simplex,
+        ),
+        1.25,
+      );
+      _expectCapturedSample(
+        symbol: 'TCOD_noise_get_fbm_ex',
+        address: 0xC04,
+        point: <double>[7, 8],
+        octaves: 4,
+        type: 2,
+      );
+
+      expect(calls.getTurbulence(noisePointer, <double>[9, 10], 5), 1.25);
+      _expectCapturedSample(
+        symbol: 'TCOD_noise_get_turbulence',
+        address: 0xC04,
+        point: <double>[9, 10],
+        octaves: 5,
+      );
+
+      expect(
+        calls.getTurbulenceEx(
+          noisePointer,
+          <double>[11, 12],
+          6,
+          TcodNoiseAlgorithm.wavelet,
+        ),
+        1.25,
+      );
+      _expectCapturedSample(
+        symbol: 'TCOD_noise_get_turbulence_ex',
+        address: 0xC04,
+        point: <double>[11, 12],
+        octaves: 6,
+        type: 4,
+      );
+    });
+
+    test('guards null pointers and invalid point input', () {
+      final calls = TcodNoiseNativeCalls(_fakeBindings);
+      final noisePointer = ffi.Pointer<bindings.TCOD_Noise>.fromAddress(0xC05);
+
+      expect(() => calls.deleteNoise(ffi.nullptr), throwsArgumentError);
+      expect(
+        () => calls.setType(ffi.nullptr, TcodNoiseAlgorithm.perlin),
+        throwsArgumentError,
+      );
+      expect(() => calls.get(ffi.nullptr, <double>[0]), throwsArgumentError);
+      expect(() => calls.get(noisePointer, <double>[]), throwsRangeError);
+      expect(
+        () => calls.get(noisePointer, <double>[0, 1, 2, 3, 4]),
+        throwsRangeError,
+      );
+      expect(
+        () => calls.get(noisePointer, <double>[double.infinity]),
+        throwsArgumentError,
+      );
+      expect(
+        () => calls.getFbm(noisePointer, <double>[0], 0),
+        throwsRangeError,
+      );
+    });
+  });
+}
+
+final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
+  <T extends ffi.NativeType>(String symbolName) => switch (symbolName) {
+    'TCOD_noise_new' => ffi.Pointer.fromFunction<_NoiseNewNative>(
+      _fakeNoiseNew,
+    ).cast<T>(),
+    'TCOD_noise_delete' => ffi.Pointer.fromFunction<_NoiseDeleteNative>(
+      _fakeNoiseDelete,
+    ).cast<T>(),
+    'TCOD_noise_set_type' => ffi.Pointer.fromFunction<_NoiseSetTypeNative>(
+      _fakeNoiseSetType,
+    ).cast<T>(),
+    'TCOD_noise_get' => ffi.Pointer.fromFunction<_NoiseGetNative>(
+      _fakeNoiseGet,
+      0.0,
+    ).cast<T>(),
+    'TCOD_noise_get_ex' => ffi.Pointer.fromFunction<_NoiseGetExNative>(
+      _fakeNoiseGetEx,
+      0.0,
+    ).cast<T>(),
+    'TCOD_noise_get_fbm' => ffi.Pointer.fromFunction<_NoiseGetOctavesNative>(
+      _fakeNoiseGetFbm,
+      0.0,
+    ).cast<T>(),
+    'TCOD_noise_get_fbm_ex' =>
+      ffi.Pointer.fromFunction<_NoiseGetOctavesExNative>(
+        _fakeNoiseGetFbmEx,
+        0.0,
+      ).cast<T>(),
+    'TCOD_noise_get_turbulence' =>
+      ffi.Pointer.fromFunction<_NoiseGetOctavesNative>(
+        _fakeNoiseGetTurbulence,
+        0.0,
+      ).cast<T>(),
+    'TCOD_noise_get_turbulence_ex' =>
+      ffi.Pointer.fromFunction<_NoiseGetOctavesExNative>(
+        _fakeNoiseGetTurbulenceEx,
+        0.0,
+      ).cast<T>(),
+    'TCOD_get_error' => ffi.Pointer.fromFunction<_GetErrorNative>(
+      _fakeGetError,
+    ).cast<T>(),
+    'TCOD_clear_error' => ffi.Pointer.fromFunction<_ClearErrorNative>(
+      _fakeClearError,
+    ).cast<T>(),
+    _ => throw UnsupportedError('Unexpected symbol lookup: $symbolName'),
+  },
+);
+
+ffi.Pointer<bindings.TCOD_Noise> _fakeNoiseNew(
+  int dimensions,
+  double hurst,
+  double lacunarity,
+  ffi.Pointer<bindings.TCOD_Random> random,
+) {
+  _capturedCreateArgs = (
+    dimensions: dimensions,
+    hurst: hurst,
+    lacunarity: lacunarity,
+    randomAddress: random.address,
+  );
+  if (_nextNoiseErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
+  return _createdNoisePointer;
+}
+
+void _fakeNoiseDelete(ffi.Pointer<bindings.TCOD_Noise> noise) {
+  _deletedNoise = noise;
+}
+
+void _fakeNoiseSetType(ffi.Pointer<bindings.TCOD_Noise> noise, int type) {
+  _capturedSetTypeArgs = (address: noise.address, type: type);
+}
+
+double _fakeNoiseGet(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  ffi.Pointer<ffi.Float> point,
+) {
+  _captureSample('TCOD_noise_get', noise, point);
+  return _nextSampleResult;
+}
+
+double _fakeNoiseGetEx(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  ffi.Pointer<ffi.Float> point,
+  int type,
+) {
+  _captureSample('TCOD_noise_get_ex', noise, point, type: type);
+  return _nextSampleResult;
+}
+
+double _fakeNoiseGetFbm(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  ffi.Pointer<ffi.Float> point,
+  double octaves,
+) {
+  _captureSample('TCOD_noise_get_fbm', noise, point, octaves: octaves);
+  return _nextSampleResult;
+}
+
+double _fakeNoiseGetFbmEx(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  ffi.Pointer<ffi.Float> point,
+  double octaves,
+  int type,
+) {
+  _captureSample(
+    'TCOD_noise_get_fbm_ex',
+    noise,
+    point,
+    octaves: octaves,
+    type: type,
+  );
+  return _nextSampleResult;
+}
+
+double _fakeNoiseGetTurbulence(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  ffi.Pointer<ffi.Float> point,
+  double octaves,
+) {
+  _captureSample('TCOD_noise_get_turbulence', noise, point, octaves: octaves);
+  return _nextSampleResult;
+}
+
+double _fakeNoiseGetTurbulenceEx(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  ffi.Pointer<ffi.Float> point,
+  double octaves,
+  int type,
+) {
+  _captureSample(
+    'TCOD_noise_get_turbulence_ex',
+    noise,
+    point,
+    octaves: octaves,
+    type: type,
+  );
+  return _nextSampleResult;
+}
+
+void _captureSample(
+  String symbol,
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  ffi.Pointer<ffi.Float> point, {
+  double? octaves,
+  int? type,
+}) {
+  _capturedSampleArgs = (
+    symbol: symbol,
+    address: noise.address,
+    point: List<double>.generate(_pointReadLength, (index) => point[index]),
+    octaves: octaves,
+    type: type,
+  );
+}
+
+void _expectCapturedSample({
+  required String symbol,
+  required int address,
+  required List<double> point,
+  double? octaves,
+  int? type,
+}) {
+  final args = _capturedSampleArgs;
+  expect(args, isNotNull);
+  expect(args!.symbol, symbol);
+  expect(args.address, address);
+  expect(args.point, point);
+  expect(args.octaves, octaves);
+  expect(args.type, type);
+}
+
+ffi.Pointer<ffi.Char> _fakeGetError() => _fakeErrorPointer;
+
+void _fakeClearError() {
+  if (_fakeErrorPointer != ffi.nullptr) {
+    pkg_ffi.calloc.free(_fakeErrorPointer);
+    _fakeErrorPointer = ffi.nullptr;
+  }
+}
+
+void _setFakeErrorMessage(String message) {
+  _fakeErrorPointer = message.toNativeUtf8().cast<ffi.Char>();
+}
+
+void _resetFakeState() {
+  if (_fakeErrorPointer != ffi.nullptr) {
+    pkg_ffi.calloc.free(_fakeErrorPointer);
+  }
+  _fakeErrorPointer = ffi.nullptr;
+  _createdNoisePointer = ffi.nullptr;
+  _capturedCreateArgs = null;
+  _deletedNoise = null;
+  _capturedSetTypeArgs = null;
+  _capturedSampleArgs = null;
+  _pointReadLength = 0;
+  _nextSampleResult = 0;
+  _nextNoiseErrorMessage = null;
+}

@@ -11,6 +11,7 @@ export 'src/map_native_calls.dart';
 export 'src/native_allocation_scope.dart';
 export 'src/native_error.dart';
 export 'src/owned_native_resource.dart';
+export 'src/noise_native_calls.dart';
 export 'src/path_native_calls.dart';
 export 'src/pathfinder_native_calls.dart';
 export 'src/random_native_calls.dart';

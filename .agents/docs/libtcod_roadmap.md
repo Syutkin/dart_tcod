@@ -597,13 +597,15 @@ coverage where upstream behavior supports it.
 
 ### Raw/native work
 
-- Bind the selected noise creation, sampling, and destruction calls.
+- Bind the selected scalar noise creation, sampling, and destruction calls.
 - Keep implementation details and raw pointers internal.
+- Defer vectorized/grid sampling until a Dart collection/output API is designed.
 
 ### Safe Dart API
 
 - Add `TcodNoise` with owned native lifecycle and disposal safety.
-- Keep sampling methods typed and close to `libtcod` semantics.
+- Keep sampling methods typed and close to python-tcod scalar noise semantics:
+  dimensions, algorithm, implementation, octaves, and point sampling.
 
 ### Test strategy
 

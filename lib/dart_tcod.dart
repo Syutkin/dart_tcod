@@ -41,6 +41,8 @@ export 'src/console/console.dart'
         TcodTextAlignment;
 export 'src/image/image.dart' show TcodImage;
 export 'src/map/map.dart' show TcodFovAlgorithm, TcodMap;
+export 'src/noise/noise.dart'
+    show TcodNoise, TcodNoiseAlgorithm, TcodNoiseImplementation;
 export 'src/path/path.dart'
     show TcodDijkstra, TcodPath, TcodPathfinder, TcodPathPoint;
 export 'src/random/random.dart'

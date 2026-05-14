@@ -411,19 +411,20 @@ coverage, and tutorial example coverage.
 
 ## Phase 13: Noise
 
-Status: not started. This phase should begin only after the noise raw subset,
-safe wrapper shape, and test plan are ready.
+Status: in progress. The scalar noise raw subset, owned `TcodNoise` wrapper,
+focused unit/native-call tests, and guarded deterministic native smoke coverage
+are in place. Grid/vectorized docs/example coverage remains deferred.
 
 ### Completed
 
-No completed tasks yet.
+- [x] P13-01 Identify the noise raw symbol subset.
+- [x] P13-02 Add `TcodNoise` with owned native lifecycle and disposal safety.
+- [x] P13-03 Add noise unit tests for construction, sampling, and disposal.
+- [x] P13-04 Add guarded deterministic native smoke coverage for representative noise workflows.
 
 ### Next
 
-- [ ] P13-01 Identify the noise raw symbol subset.
-- [ ] P13-02 Add `TcodNoise` with owned native lifecycle and disposal safety.
-- [ ] P13-03 Add noise unit tests for construction, sampling, and disposal.
-- [ ] P13-04 Add guarded deterministic native smoke coverage for representative noise workflows.
+No open Phase 13 tasks.
 
 ### Later
 

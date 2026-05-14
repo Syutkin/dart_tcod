@@ -468,17 +468,18 @@ Dart-friendly `TcodLine.bresenham(...)` helper instead.
 
 ## Noise
 
-- [ ] `TcodNoise.create(...)` -> `TCOD_noise_new`
-- [ ] `TcodNoise.setType(...)` -> `TCOD_noise_set_type`
-- [ ] `TcodNoise.get(...)` -> `TCOD_noise_get`
-- [ ] `TcodNoise.getEx(...)` -> `TCOD_noise_get_ex`
-- [ ] `TcodNoise.getFbm(...)` -> `TCOD_noise_get_fbm`
-- [ ] `TcodNoise.getFbmEx(...)` -> `TCOD_noise_get_fbm_ex`
-- [ ] `TcodNoise.getFbmVectorized(...)` -> `TCOD_noise_get_fbm_vectorized`
-- [ ] `TcodNoise.getTurbulence(...)` -> `TCOD_noise_get_turbulence`
-- [ ] `TcodNoise.getTurbulenceEx(...)` -> `TCOD_noise_get_turbulence_ex`
-- [ ] `TcodNoise.getTurbulenceVectorized(...)` -> `TCOD_noise_get_turbulence_vectorized`
-- [ ] `TcodNoise.getVectorized(...)` -> `TCOD_noise_get_vectorized`
+- [x] `TcodNoise.create(...)` -> `TCOD_noise_new`
+- [x] `TcodNoise.dispose()` -> `TCOD_noise_delete`
+- [x] `TcodNoise.algorithm` -> `TCOD_noise_set_type`
+- [x] `TcodNoise.getPoint(...)` with `TcodNoiseImplementation.simple` -> `TCOD_noise_get_ex`
+- [x] `TcodNoise.getPoint(...)` with `TcodNoiseImplementation.fbm` -> `TCOD_noise_get_fbm_ex`
+- [x] `TcodNoise.getPoint(...)` with `TcodNoiseImplementation.turbulence` -> `TCOD_noise_get_turbulence_ex`
+- [x] `TcodNoiseNativeCalls.get(...)` -> `TCOD_noise_get` internal scalar coverage
+- [x] `TcodNoiseNativeCalls.getFbm(...)` -> `TCOD_noise_get_fbm` internal scalar coverage
+- [x] `TcodNoiseNativeCalls.getTurbulence(...)` -> `TCOD_noise_get_turbulence` internal scalar coverage
+- [ ] `TcodNoise.sampleGrid(...)` -> `TCOD_noise_get_vectorized` deferred; needs an explicit Dart grid/output API.
+- [ ] `TcodNoise.sampleFbmGrid(...)` -> `TCOD_noise_get_fbm_vectorized` deferred; needs an explicit Dart grid/output API.
+- [ ] `TcodNoise.sampleTurbulenceGrid(...)` -> `TCOD_noise_get_turbulence_vectorized` deferred; needs an explicit Dart grid/output API.
 
 ## BSP
 

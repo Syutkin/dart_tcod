@@ -14,8 +14,7 @@ Inventory rules:
   handled by owned resource types rather than one-to-one public API methods.
 
 Future public wrapper decisions should follow the ownership rules in
-`docs/wrapper_ownership.md`. Console/text/color convenience decisions should
-also follow `docs/libtcod_phase7_convenience_review.md`.
+`docs/wrapper_ownership.md`.
 
 ## Runtime / Errors / Strings / Library / Logging
 

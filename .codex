@@ -25,6 +25,10 @@ If the roadmap and implementation diverge, preserve the roadmap order unless the
 
 Use `docs/libtcod_roadmap.md` as the strategic source of truth and `docs/libtcod_todo.md` as the execution tracker.
 
+Phase-specific decision records, symbol inventories, and review artifacts live
+under `.agents/docs/`. Read the relevant phase record when work touches
+an already reviewed phase or changes a documented phase decision.
+
 The repository-root `libtcod/` directory is a pinned git submodule. Treat its checked-out commit as intentional project state, and do not retarget or update that submodule unless the user explicitly asks for it.
 
 When reading local upstream sources, start from the umbrella headers and then open only the specific headers needed for the current milestone.
@@ -185,6 +189,14 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
 - Keep phase headings and numbers identical between the roadmap and TODO.
 - Do not check off a TODO item until its code, docs, and relevant tests or
   manual verification are complete.
+- Treat `.agents/docs/libtcod_phase*_*.md` files as durable phase
+  decision records, inventories, and review artifacts. Completed TODO phases do
+  not make these records obsolete.
+- Do not create a phase record only because a phase is completed; create or
+  update one only when it records a decision, inventory, API review, ownership
+  rule, or compatibility rationale.
+- If later work changes behavior covered by an existing phase record, update
+  that record in the same change set.
 - Examples must compile against the public API and demonstrate real supported behavior.
 - Do not update examples to use APIs that are not implemented yet.
 - Avoid stale “planned” language inside API docs for already shipped features.

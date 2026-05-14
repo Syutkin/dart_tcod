@@ -13,7 +13,9 @@ coverage/
 *.sav
 
 # LLM features
-.agents/
+.agents/*
+!.agents/docs/
+!.agents/docs/**
 skills-lock.json
 
 # vscode

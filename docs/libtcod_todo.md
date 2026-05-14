@@ -263,9 +263,8 @@ No later Phase 6 tasks.
 
 ## Phase 7: Colors, Chars, and Text Utilities
 
-Status: in progress. The first text-print, wrapped-height, and simple rect/frame
-helpers are now exposed, with public alignment/background options and unit
-coverage in place.
+Status: completed. The first text-print, wrapped-height, simple rect/frame,
+color utility, native smoke, and convenience-review coverage are in place.
 
 ### Completed
 
@@ -277,9 +276,11 @@ coverage in place.
 
 ### Next
 
+No open Phase 7 tasks.
+
 ### Later
 
-- [ ] P7-07 Review convenience methods for API bloat before exposing more helpers.
+No later Phase 7 tasks.
 
 ### Exit Criteria
 
@@ -307,10 +308,10 @@ Status: completed.
 
 ## Phase 9: Map / FOV
 
-Status: in progress. The minimal raw map/FOV symbol inventory, managed map
+Status: completed. The minimal raw map/FOV symbol inventory, managed map
 wrapper, focused mutation/query methods, guarded deterministic native FOV
-coverage, map copy and cell-state helper support, and public coordinate
-conventions are now defined.
+coverage, map copy and cell-state helper support, public coordinate
+conventions, and tutorial example coverage are in place.
 
 ### Completed
 
@@ -318,17 +319,18 @@ conventions are now defined.
 - [x] P9-03 Add a managed map wrapper with explicit bounds checks.
 - [x] P9-04 Add focused cell mutation and visibility query methods.
 - [x] P9-05 Add deterministic grid-based tests for FOV behavior.
+- [x] P9-06 Add example coverage for a small map and visibility scenario.
 - [x] P9-07 Review coordinate conventions in public docs before expanding map helpers.
 - [x] P9-08 Add map copy support through `TcodMap.copyFrom`.
 - [x] P9-09 Add direct FOV/transparency/walkability cell helpers.
 
 ### Next
 
-No immediate Phase 9 tasks remain before later documentation/example coverage.
+No open Phase 9 tasks.
 
 ### Later
 
-- [ ] P9-06 Add example coverage for a small map and visibility scenario.
+No later Phase 9 tasks.
 
 ### Exit Criteria
 

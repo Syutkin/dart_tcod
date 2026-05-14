@@ -397,11 +397,11 @@ Status: in progress. The initial BSP raw symbol subset is now defined.
 ### Completed
 
 - [x] P12-01 Identify the BSP raw symbol subset.
+- [x] P12-02 Add `TcodBsp` with owned native lifecycle and disposal safety.
+- [x] P12-03 Add BSP unit tests for construction, splitting, traversal, and disposal.
 
 ### Next
 
-- [ ] P12-02 Add `TcodBsp` with owned native lifecycle and disposal safety.
-- [ ] P12-03 Add BSP unit tests for construction, splitting, traversal, and disposal.
 - [ ] P12-04 Add guarded native smoke coverage for representative BSP workflows.
 
 ### Later

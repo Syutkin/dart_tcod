@@ -69,6 +69,11 @@ values, but it should not expose native pointers:
   `TCOD_bsp_callback_t` or `void*` user data.
 - Recursive splitting may accept an optional owned `TcodRandom`; passing no
   randomizer should use a null native randomizer pointer.
+- The P12-02 wrapper uses live native-owned BSP nodes. Child, parent, and
+  find-node results are borrowed views tied to the root owner rather than
+  python-tcod style detached snapshots.
+- Public traversal is implemented in Dart over `left` and `right` child views;
+  raw `TCOD_bsp_traverse_*` callback functions remain internal.
 
 ### Explicitly Deferred Symbols
 

@@ -442,23 +442,34 @@ Dart-friendly `TcodLine.bresenham(...)` helper instead.
 
 ## BSP
 
-- [ ] `TcodBsp.create(...)` -> `TCOD_bsp_new`
-- [ ] `TcodBsp.createWithSize(...)` -> `TCOD_bsp_new_with_size`
-- [ ] `TcodBsp.left` -> `TCOD_bsp_left`
-- [ ] `TcodBsp.right` -> `TCOD_bsp_right`
-- [ ] `TcodBsp.parent` -> `TCOD_bsp_father`
-- [ ] `TcodBsp.isLeaf` -> `TCOD_bsp_is_leaf`
-- [ ] `TcodBsp.contains(...)` -> `TCOD_bsp_contains`
-- [ ] `TcodBsp.findNode(...)` -> `TCOD_bsp_find_node`
-- [ ] `TcodBsp.resize(...)` -> `TCOD_bsp_resize`
-- [ ] `TcodBsp.splitOnce(...)` -> `TCOD_bsp_split_once`
-- [ ] `TcodBsp.splitRecursive(...)` -> `TCOD_bsp_split_recursive`
-- [ ] `TcodBsp.removeChildren()` -> `TCOD_bsp_remove_sons`
-- [ ] `TcodBsp.traversePreOrder(...)` -> `TCOD_bsp_traverse_pre_order`
-- [ ] `TcodBsp.traverseInOrder(...)` -> `TCOD_bsp_traverse_in_order`
-- [ ] `TcodBsp.traversePostOrder(...)` -> `TCOD_bsp_traverse_post_order`
-- [ ] `TcodBsp.traverseLevelOrder(...)` -> `TCOD_bsp_traverse_level_order`
-- [ ] `TcodBsp.traverseInvertedLevelOrder(...)` -> `TCOD_bsp_traverse_inverted_level_order`
+- [x] `TcodBsp.create(...)` -> `TCOD_bsp_new_with_size`
+- [ ] Empty/rootless BSP constructor -> `TCOD_bsp_new` (deferred)
+- [x] `TcodBsp.x` -> `TCOD_bsp_t.x`
+- [x] `TcodBsp.y` -> `TCOD_bsp_t.y`
+- [x] `TcodBsp.width` -> `TCOD_bsp_t.w`
+- [x] `TcodBsp.height` -> `TCOD_bsp_t.h`
+- [x] `TcodBsp.level` -> `TCOD_bsp_t.level`
+- [x] `TcodBsp.position` -> `TCOD_bsp_t.position`
+- [x] `TcodBsp.horizontal` -> `TCOD_bsp_t.horizontal`
+- [x] `TcodBsp.left` -> `TCOD_bsp_left`
+- [x] `TcodBsp.right` -> `TCOD_bsp_right`
+- [x] `TcodBsp.parent` -> `TCOD_bsp_father`
+- [x] `TcodBsp.children` -> Dart pair view over `left`/`right`
+- [x] `TcodBsp.isLeaf` -> `TCOD_bsp_is_leaf`
+- [x] `TcodBsp.contains(...)` -> `TCOD_bsp_contains`
+- [x] `TcodBsp.findNode(...)` -> `TCOD_bsp_find_node`
+- [x] `TcodBsp.resize(...)` -> `TCOD_bsp_resize`
+- [x] `TcodBsp.splitOnce(...)` -> `TCOD_bsp_split_once`
+- [x] `TcodBsp.splitRecursive(...)` -> `TCOD_bsp_split_recursive`
+- [x] `TcodBsp.removeChildren()` -> `TCOD_bsp_remove_sons`
+- [x] `TcodBsp.dispose()` -> `TCOD_bsp_delete`
+- [x] `TcodBsp.preOrder()` -> Dart traversal over BSP child views
+- [x] `TcodBsp.inOrder()` -> Dart traversal over BSP child views
+- [x] `TcodBsp.postOrder()` -> Dart traversal over BSP child views
+- [x] `TcodBsp.levelOrder()` -> Dart traversal over BSP child views
+- [x] `TcodBsp.invertedLevelOrder()` -> Dart traversal over BSP child views
+- [ ] Raw BSP callback traversal APIs -> `TCOD_bsp_traverse_*` (intentionally
+  internal/deferred)
 
 ## Heightmap
 

@@ -30,26 +30,26 @@ Dart status summary:
 | Python API | Kind | Dart status | Dart API / Note |
 | --- | --- | --- | --- |
 | `tcod.bsp` | module | not applicable | Python module namespace; no direct Dart wrapper. |
-| `tcod.bsp.BSP` | class | not implemented |  |
+| `tcod.bsp.BSP` | class | implemented | TcodBsp.create(...) |
 | `tcod.bsp.BSP.__repr__` | method | not applicable | Python protocol method; use Dart idioms only when needed. |
-| `tcod.bsp.BSP.children` | property | not implemented |  |
-| `tcod.bsp.BSP.contains` | method | not implemented |  |
-| `tcod.bsp.BSP.find_node` | method | not implemented |  |
-| `tcod.bsp.BSP.height` | property | not implemented |  |
-| `tcod.bsp.BSP.horizontal` | property | not implemented |  |
-| `tcod.bsp.BSP.in_order` | method | not implemented |  |
-| `tcod.bsp.BSP.inverted_level_order` | method | not implemented |  |
-| `tcod.bsp.BSP.level` | property | not implemented |  |
-| `tcod.bsp.BSP.level_order` | method | not implemented |  |
-| `tcod.bsp.BSP.parent` | property | not implemented |  |
-| `tcod.bsp.BSP.position` | property | not implemented |  |
-| `tcod.bsp.BSP.post_order` | method | not implemented |  |
-| `tcod.bsp.BSP.pre_order` | method | not implemented |  |
-| `tcod.bsp.BSP.split_once` | method | not implemented |  |
-| `tcod.bsp.BSP.split_recursive` | method | not implemented |  |
-| `tcod.bsp.BSP.width` | property | not implemented |  |
-| `tcod.bsp.BSP.x` | property | not implemented |  |
-| `tcod.bsp.BSP.y` | property | not implemented |  |
+| `tcod.bsp.BSP.children` | property | implemented | TcodBsp.children |
+| `tcod.bsp.BSP.contains` | method | implemented | TcodBsp.contains(...) |
+| `tcod.bsp.BSP.find_node` | method | implemented | TcodBsp.findNode(...) |
+| `tcod.bsp.BSP.height` | property | implemented | TcodBsp.height |
+| `tcod.bsp.BSP.horizontal` | property | implemented | TcodBsp.horizontal |
+| `tcod.bsp.BSP.in_order` | method | implemented | TcodBsp.inOrder() |
+| `tcod.bsp.BSP.inverted_level_order` | method | implemented | TcodBsp.invertedLevelOrder() |
+| `tcod.bsp.BSP.level` | property | implemented | TcodBsp.level |
+| `tcod.bsp.BSP.level_order` | method | implemented | TcodBsp.levelOrder() |
+| `tcod.bsp.BSP.parent` | property | implemented | TcodBsp.parent |
+| `tcod.bsp.BSP.position` | property | implemented | TcodBsp.position |
+| `tcod.bsp.BSP.post_order` | method | implemented | TcodBsp.postOrder() |
+| `tcod.bsp.BSP.pre_order` | method | implemented | TcodBsp.preOrder() |
+| `tcod.bsp.BSP.split_once` | method | implemented | TcodBsp.splitOnce(...) |
+| `tcod.bsp.BSP.split_recursive` | method | implemented | TcodBsp.splitRecursive(...) |
+| `tcod.bsp.BSP.width` | property | implemented | TcodBsp.width |
+| `tcod.bsp.BSP.x` | property | implemented | TcodBsp.x |
+| `tcod.bsp.BSP.y` | property | implemented | TcodBsp.y |
 
 ## tcod.console
 

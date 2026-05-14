@@ -26,6 +26,7 @@ export 'src/context/context.dart'
         TcodWindowEventType,
         TcodRendererType;
 export 'src/line/line.dart' show TcodLine;
+export 'src/bsp/bsp.dart' show TcodBsp;
 export 'src/console/console.dart'
     show
         TcodBackgroundFlag,

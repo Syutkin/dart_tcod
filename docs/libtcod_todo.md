@@ -137,19 +137,17 @@ inventory tests provide review boundaries.
 - [x] P3-07 Keep generated bindings internal-only and out of the public package entrypoint.
 - [x] P3-08 Add initial internal validation that generated bindings can be consumed during infrastructure setup.
 - [x] P3-09 Centralize vendored runtime version naming in the runtime layout layer.
-
-### Next
-
 - [x] P3-10 Remove the standalone generated-bindings test and validate raw bindings only indirectly through wrapper and native integration coverage.
 - [x] P3-11 Audit the current `ffigen` config against the broad generated surface and remove accidental inclusions.
 - [x] P3-12 Decide whether the broad generated file should be split by subsystem before wrapper work begins.
 - [x] P3-13 Add a documented regeneration command to contributor-facing docs if the current script name or usage is not obvious enough.
 
+### Next
+
 ### Later
 
-- [ ] P3-14 Reduce the generated raw surface to milestone-owned subsets if the all-at-once generation becomes unstable.
-- [ ] P3-15 Add symbol-resolution smoke checks against a loaded library for the first native-enabled subset.
-- [ ] P3-16 Review generated naming and type mappings before the first public wrapper slice depends on them.
+- [ ] P3-14 Add symbol-resolution smoke checks against a loaded library for the first native-enabled subset.
+- [ ] P3-15 Review generated naming and type mappings before the first public wrapper slice depends on them.
 
 ### Exit Criteria
 

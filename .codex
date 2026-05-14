@@ -12,7 +12,7 @@ Before implementing any feature, read these sources in this order:
 4. Local upstream sources:
    - `libtcod/src/libtcod.h`
    - `libtcod/src/libtcod/libtcod.h`
-   - `libtcod/src/libtcod/`
+   - `libtcod/src/libtcod/**/*.h`
 5. External documentation, only when local sources are insufficient or ambiguous:
    - `libtcod` docs: <https://libtcod.readthedocs.io/en/latest/>
    - Dart hooks/native assets: <https://dart.dev/tools/hooks>
@@ -30,6 +30,14 @@ The repository-root `libtcod/` directory is a pinned git submodule. Treat its ch
 When reading local upstream sources, start from the umbrella headers and then open only the specific headers needed for the current milestone.
 
 Do not scan the entire `libtcod/` submodule by default. Avoid unrelated upstream directories, examples, tests, build files, packaging files, generated files, and deprecated code unless they are needed to resolve an ambiguity.
+
+## Upstream Source Access Boundary
+
+For API, wrapper, and binding work, inspect only C header files matching `*.h` under `libtcod/` and `sdl/`.
+
+Constrain searches in those directories to `*.h` files. Do not use implementation sources, examples, tests, docs, build files, packaging files, generated files, or deprecated code from `libtcod/` or `sdl/` to infer API behavior.
+
+If a non-header file from either directory is needed for packaging, build integration, licensing, or to resolve an ambiguity, stop and ask before reading it.
 
 Do not make network access part of normal implementation work. Prefer local headers and checked-in project docs. Use online documentation only when local sources are insufficient or ambiguous.
 
@@ -121,7 +129,7 @@ Bundled binaries via Dart hooks/native assets are the primary delivery path. Sys
   - public/header subset root: `libtcod/src/libtcod/`
   - top-level umbrella header: `libtcod/src/libtcod.h`
   - namespaced umbrella header: `libtcod/src/libtcod/libtcod.h`
-- Use the `libtcod/` checkout as the main local documentation source during binding work.
+- Use the `libtcod/` checkout headers as the main local documentation source during binding work.
 - Generate only the subset required by the current milestone.
 - Keep generation reproducible through checked-in config or script under `tool/`.
 - Do not manually edit generated output except where generation tooling explicitly expects it.

@@ -273,12 +273,12 @@ coverage in place.
 - [x] P7-03 Add selected raw/native helpers for text and rect operations.
 - [x] P7-04 Expand `TcodColor` only where required by the native usage already exposed.
 - [x] P7-05 Add representative unit tests for argument validation and wrapper routing.
+- [x] P7-06 Add integration tests for representative text and color operations.
 
 ### Next
 
 ### Later
 
-- [ ] P7-06 Add integration tests for representative text and color operations.
 - [ ] P7-07 Review convenience methods for API bloat before exposing more helpers.
 
 ### Exit Criteria

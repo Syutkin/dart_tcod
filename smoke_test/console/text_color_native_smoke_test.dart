@@ -1,0 +1,170 @@
+import 'dart:ffi' as ffi;
+
+import 'package:dart_tcod/dart_tcod.dart';
+import 'package:dart_tcod/src/runtime/src/tcod_library.dart'
+    as internal_runtime;
+import 'package:test/test.dart';
+
+import '../support/native_smoke_support.dart';
+
+void main() {
+  group(
+    'native text and color smoke',
+    skip: nativeSmokeEnabled ? false : nativeSmokeSkipMessage,
+    () {
+      tearDown(internal_runtime.debugResetDefaultTcodRuntimeForTest);
+
+      test('prints text and draws colored shapes into a native console', () {
+        _configureNativeRuntime();
+
+        final console = TcodConsole.create(width: 12, height: 8);
+        addTearDown(console.dispose);
+
+        const printForeground = TcodColor(r: 250, g: 240, b: 230);
+        const printBackground = TcodColor(r: 10, g: 20, b: 30);
+        const rectForeground = TcodColor(r: 40, g: 180, b: 90);
+        const rectBackground = TcodColor(r: 5, g: 15, b: 25);
+        const shapeForeground = TcodColor(r: 200, g: 40, b: 60);
+        const shapeBackground = TcodColor(r: 20, g: 80, b: 160);
+        const frameForeground = TcodColor(r: 210, g: 210, b: 80);
+        const frameBackground = TcodColor(r: 15, g: 35, b: 55);
+
+        console.clear();
+
+        console.print(
+          1,
+          1,
+          'OK',
+          foreground: printForeground,
+          background: printBackground,
+        );
+
+        expect(
+          console.tilesRgb[1][1],
+          const TcodConsoleTile(
+            codePoint: 79,
+            foreground: printForeground,
+            background: printBackground,
+          ),
+        );
+        expect(console.tilesRgb[2][1].codePoint, 75);
+
+        final measuredHeight = console.getHeightRect(0, 2, 4, 3, 'one two');
+        final printedHeight = console.printRect(
+          0,
+          2,
+          4,
+          3,
+          'one two',
+          foreground: rectForeground,
+          background: rectBackground,
+        );
+
+        expect(printedHeight, measuredHeight);
+        expect(printedHeight, greaterThan(0));
+        expect(
+          console.tilesRgb[0][2],
+          const TcodConsoleTile(
+            codePoint: 111,
+            foreground: rectForeground,
+            background: rectBackground,
+          ),
+        );
+
+        console.drawRect(
+          0,
+          5,
+          3,
+          2,
+          codePoint: 35,
+          foreground: shapeForeground,
+          background: shapeBackground,
+        );
+
+        expect(
+          console.tilesRgb[1][5],
+          const TcodConsoleTile(
+            codePoint: 35,
+            foreground: shapeForeground,
+            background: shapeBackground,
+          ),
+        );
+
+        console.drawFrame(
+          5,
+          3,
+          5,
+          4,
+          decoration: TcodFrameDecoration.fromString('+++++++++'),
+          title: 'T',
+          foreground: frameForeground,
+          background: frameBackground,
+        );
+
+        expect(
+          console.tilesRgb[5][3],
+          const TcodConsoleTile(
+            codePoint: 43,
+            foreground: frameForeground,
+            background: frameBackground,
+          ),
+        );
+        expect(
+          console.tilesRgb[7][3],
+          const TcodConsoleTile(
+            codePoint: 84,
+            foreground: frameForeground,
+            background: frameBackground,
+          ),
+        );
+      });
+
+      test('runs representative native-backed color operations', () {
+        _configureNativeRuntime();
+
+        final red = TcodColor.fromHsv(hue: 0, saturation: 1, value: 1);
+        expect(red, TcodColor.red);
+        expect(red.hsvValues.hue, closeTo(0, 0.000001));
+        expect(red.hsvValues.saturation, closeTo(1, 0.000001));
+        expect(red.hsvValues.value, closeTo(1, 0.000001));
+
+        const color = TcodColor(r: 100, g: 150, b: 200);
+        const other = TcodColor(r: 80, g: 100, b: 120);
+
+        expect(color.add(other), const TcodColor(r: 180, g: 250, b: 255));
+        expect(color.subtract(other), const TcodColor(r: 20, g: 50, b: 80));
+        expect(
+          color.multiplyScalar(0.5),
+          const TcodColor(r: 50, g: 75, b: 100),
+        );
+        expect(color.lerp(other, 0.5), const TcodColor(r: 90, g: 125, b: 160));
+
+        expect(
+          TcodColor.generateMap(
+            colors: const [
+              TcodColor(r: 0, g: 0, b: 0),
+              TcodColor(r: 100, g: 50, b: 200),
+            ],
+            indexes: const [0, 2],
+          ),
+          const [
+            TcodColor(r: 0, g: 0, b: 0),
+            TcodColor(r: 50, g: 25, b: 100),
+            TcodColor(r: 100, g: 50, b: 200),
+          ],
+        );
+      });
+    },
+  );
+}
+
+void _configureNativeRuntime() {
+  final environment = resolveSmokeEnvironment();
+  final dynamicLibrary = ffi.DynamicLibrary.open(
+    environment.host.packagedLibraryPath,
+  );
+
+  internal_runtime.debugSetDefaultTcodLibraryLoaderForTest(
+    () => internal_runtime.createTcodLibraryForTest(dynamicLibrary),
+  );
+}

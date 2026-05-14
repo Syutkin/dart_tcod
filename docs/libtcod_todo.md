@@ -461,18 +461,17 @@ No completed tasks yet.
 
 ## Phase 15: Examples, CI, Packaging, and Release Management
 
-Status: not started. Some docs and local scaffolding exist, but there is no real desktop CI or release discipline yet.
+Status: in progress. CI analysis, unit-test, and guarded native smoke coverage
+exist; example and release validation still need dedicated coverage.
 
 ### Completed
 
-No completed tasks yet.
+- [x] P15-02 Add CI analysis coverage for the package.
+- [x] P15-03 Add CI unit-test coverage for the package.
+- [x] P15-04 Add guarded native-enabled CI jobs for Linux, macOS, and Windows once the first rendering slice exists.
 
 ### Next
 
-- [ ] P15-02 Add CI analysis coverage for the package.
-- [ ] P15-03 Add CI unit-test coverage for the package.
-- [ ] P15-04 Add guarded native-enabled CI jobs for Linux, macOS, and Windows once the first rendering slice exists.
-- [ ] P15-05 Add example smoke validation in CI.
 - [ ] P15-06 Document installation and runtime expectations for supported desktop targets.
 
 ### Later

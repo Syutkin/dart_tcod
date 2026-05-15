@@ -157,6 +157,9 @@ The first rendering surface supports direct tile and color writes:
 Use `TcodColor` for RGB colors. Codepoints are integer Unicode scalar values;
 for ASCII literals, `'#'.codeUnitAt(0)` is usually enough.
 
+For image blitting and semigraphic pixel-grid examples, read
+[`images.md`](images.md) and [`semigraphics.md`](semigraphics.md).
+
 ## Presenting
 
 Call `context.present(console)` to render a console to the context window. Pass

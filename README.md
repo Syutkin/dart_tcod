@@ -184,6 +184,9 @@ maintainers remain responsible for review, testing, and release decisions.
 ## More Documentation
 
 - Rendering guide: [`docs/rendering.md`](docs/rendering.md)
+- Images: [`docs/images.md`](docs/images.md)
+- Semigraphics: [`docs/semigraphics.md`](docs/semigraphics.md)
+- Heightmaps: [`docs/heightmaps.md`](docs/heightmaps.md)
 - Procedural generation: [`docs/procedural_generation.md`](docs/procedural_generation.md)
 - Runtime installation: [`docs/runtime_installation.md`](docs/runtime_installation.md)
 - Native resource ownership: [`docs/wrapper_ownership.md`](docs/wrapper_ownership.md)

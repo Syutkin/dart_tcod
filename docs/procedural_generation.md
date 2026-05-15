@@ -164,3 +164,7 @@ For playability, the example keeps map borders closed, biases floors toward the
 center of the map, flood-fills floor regions, and connects separated regions
 with tunnels before placing the player, stairs, items, monsters, and light
 sources.
+
+For a broader user-facing overview of `TcodHeightmap` operations, including
+cell access, terrain shaping, noise-backed generation, and disposal rules, read
+[`heightmaps.md`](heightmaps.md).

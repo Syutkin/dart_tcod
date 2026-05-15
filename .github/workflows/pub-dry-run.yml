@@ -149,28 +149,39 @@ jobs:
           path: .dart_tool/runtime-artifacts
           merge-multiple: true
 
+      - name: Prepare publish workspace
+        run: |
+          mkdir -p .dart_tool/pub-workspace
+          git archive HEAD | tar -x -C .dart_tool/pub-workspace
+          mkdir -p .dart_tool/pub-workspace/tcod
+
       - name: Extract runtime packages
         run: |
-          mkdir -p tcod
           for archive in .dart_tool/runtime-artifacts/runtime-*.tar.gz; do
-            tar -xzf "$archive" -C tcod
+            tar -xzf "$archive" -C .dart_tool/pub-workspace/tcod
           done
-          find tcod -maxdepth 2 -type d -name 'libtcod-*' -print | sort
+          find .dart_tool/pub-workspace/tcod -maxdepth 2 -type d -name 'libtcod-*' -print | sort
 
       - name: Resolve Dart dependencies
         run: dart pub get
+        working-directory: .dart_tool/pub-workspace
 
       - name: Validate Linux runtime package
         run: dart run tool/validate_runtime_package.dart --target linux-x64
+        working-directory: .dart_tool/pub-workspace
 
       - name: Validate macOS x64 runtime package
         run: dart run tool/validate_runtime_package.dart --target macos-x64
+        working-directory: .dart_tool/pub-workspace
 
       - name: Validate macOS arm64 runtime package
         run: dart run tool/validate_runtime_package.dart --target macos-arm64
+        working-directory: .dart_tool/pub-workspace
 
       - name: Validate Windows runtime package
         run: dart run tool/validate_runtime_package.dart --target windows-x64
+        working-directory: .dart_tool/pub-workspace
 
       - name: Run pub dry run
         run: dart pub publish --dry-run
+        working-directory: .dart_tool/pub-workspace

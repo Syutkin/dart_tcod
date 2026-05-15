@@ -518,6 +518,7 @@ Dart-friendly `TcodLine.bresenham(...)` helper instead.
 ## Heightmap
 
 - [ ] `TcodHeightmap.create(...)` -> `TCOD_heightmap_new`
+- [ ] `TcodHeightmap.dispose()` -> `TCOD_heightmap_delete`
 - [ ] `TcodHeightmap.clear()` -> `TCOD_heightmap_clear`
 - [ ] `TcodHeightmap.setValue(...)` -> `TCOD_heightmap_set_value`
 - [ ] `TcodHeightmap.getValue(...)` -> `TCOD_heightmap_get_value`
@@ -541,7 +542,7 @@ Dart-friendly `TcodLine.bresenham(...)` helper instead.
 - [ ] `TcodHeightmap.scale(...)` -> `TCOD_heightmap_scale`
 - [ ] `TcodHeightmap.rainErosion(...)` -> `TCOD_heightmap_rain_erosion`
 - [ ] `TcodHeightmap.kernelTransform(...)` -> `TCOD_heightmap_kernel_transform`
-- [ ] `TcodHeightmap.islandify(...)` -> `TCOD_heightmap_islandify`
+- [x] `TcodHeightmap.islandify(...)` -> intentionally not public; `TCOD_heightmap_islandify` is deprecated/no-op upstream.
 - [ ] `TcodHeightmap.lerpHeightmap(...)` -> `TCOD_heightmap_lerp_hm`
 - [ ] `TcodHeightmap.multiplyHeightmap(...)` -> `TCOD_heightmap_multiply_hm`
 - [ ] `TcodHeightmap.midPointDisplacement(...)` -> `TCOD_heightmap_mid_point_displacement`

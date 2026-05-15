@@ -6,6 +6,7 @@ export 'src/color_native_calls.dart';
 export 'src/context_event_native_calls.dart';
 export 'src/context_native_calls.dart';
 export 'src/dijkstra_native_calls.dart';
+export 'src/heightmap_native_calls.dart';
 export 'src/image_native_calls.dart';
 export 'src/map_native_calls.dart';
 export 'src/native_allocation_scope.dart';

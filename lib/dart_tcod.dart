@@ -40,6 +40,7 @@ export 'src/console/console.dart'
         TcodConsoleSemigraphics,
         TcodFrameDecoration,
         TcodTextAlignment;
+export 'src/heightmap/heightmap.dart' show TcodHeightmap;
 export 'src/image/image.dart' show TcodImage;
 export 'src/map/map.dart' show TcodFovAlgorithm, TcodMap;
 export 'src/noise/noise.dart'

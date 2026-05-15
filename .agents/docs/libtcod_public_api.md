@@ -517,35 +517,35 @@ Dart-friendly `TcodLine.bresenham(...)` helper instead.
 
 ## Heightmap
 
-- [ ] `TcodHeightmap.create(...)` -> `TCOD_heightmap_new`
-- [ ] `TcodHeightmap.dispose()` -> `TCOD_heightmap_delete`
-- [ ] `TcodHeightmap.clear()` -> `TCOD_heightmap_clear`
-- [ ] `TcodHeightmap.setValue(...)` -> `TCOD_heightmap_set_value`
-- [ ] `TcodHeightmap.getValue(...)` -> `TCOD_heightmap_get_value`
-- [ ] `TcodHeightmap.getInterpolatedValue(...)` -> `TCOD_heightmap_get_interpolated_value`
-- [ ] `TcodHeightmap.getSlope(...)` -> `TCOD_heightmap_get_slope`
-- [ ] `TcodHeightmap.getNormal(...)` -> `TCOD_heightmap_get_normal`
-- [ ] `TcodHeightmap.getMinMax(...)` -> `TCOD_heightmap_get_minmax`
-- [ ] `TcodHeightmap.countCells(...)` -> `TCOD_heightmap_count_cells`
-- [ ] `TcodHeightmap.hasLandOnBorder(...)` -> `TCOD_heightmap_has_land_on_border`
-- [ ] `TcodHeightmap.copyFrom(...)` -> `TCOD_heightmap_copy`
-- [ ] `TcodHeightmap.add(...)` -> `TCOD_heightmap_add`
-- [ ] `TcodHeightmap.addHeightmap(...)` -> `TCOD_heightmap_add_hm`
-- [ ] `TcodHeightmap.addHill(...)` -> `TCOD_heightmap_add_hill`
-- [ ] `TcodHeightmap.digHill(...)` -> `TCOD_heightmap_dig_hill`
-- [ ] `TcodHeightmap.digBezier(...)` -> `TCOD_heightmap_dig_bezier`
-- [ ] `TcodHeightmap.addVoronoi(...)` -> `TCOD_heightmap_add_voronoi`
-- [ ] `TcodHeightmap.addFbm(...)` -> `TCOD_heightmap_add_fbm`
-- [ ] `TcodHeightmap.scaleFbm(...)` -> `TCOD_heightmap_scale_fbm`
-- [ ] `TcodHeightmap.normalize(...)` -> `TCOD_heightmap_normalize`
-- [ ] `TcodHeightmap.clamp(...)` -> `TCOD_heightmap_clamp`
-- [ ] `TcodHeightmap.scale(...)` -> `TCOD_heightmap_scale`
-- [ ] `TcodHeightmap.rainErosion(...)` -> `TCOD_heightmap_rain_erosion`
-- [ ] `TcodHeightmap.kernelTransform(...)` -> `TCOD_heightmap_kernel_transform`
+- [x] `TcodHeightmap.create(...)` -> `TCOD_heightmap_new`
+- [x] `TcodHeightmap.dispose()` -> `TCOD_heightmap_delete`
+- [x] `TcodHeightmap.clear()` -> `TCOD_heightmap_clear`
+- [x] `TcodHeightmap.setValue(...)` -> `TCOD_heightmap_set_value`
+- [x] `TcodHeightmap.getValue(...)` -> `TCOD_heightmap_get_value`
+- [x] `TcodHeightmap.getInterpolatedValue(...)` -> `TCOD_heightmap_get_interpolated_value`
+- [x] `TcodHeightmap.getSlope(...)` -> `TCOD_heightmap_get_slope`
+- [x] `TcodHeightmap.getNormal(...)` -> `TCOD_heightmap_get_normal`
+- [x] `TcodHeightmap.getMinMax(...)` -> `TCOD_heightmap_get_minmax`
+- [x] `TcodHeightmap.countCells(...)` -> `TCOD_heightmap_count_cells`
+- [x] `TcodHeightmap.hasLandOnBorder(...)` -> `TCOD_heightmap_has_land_on_border`
+- [x] `TcodHeightmap.copyFrom(...)` -> `TCOD_heightmap_copy`
+- [x] `TcodHeightmap.add(...)` -> `TCOD_heightmap_add`
+- [x] `TcodHeightmap.addHeightmap(...)` -> `TCOD_heightmap_add_hm`
+- [x] `TcodHeightmap.addHill(...)` -> `TCOD_heightmap_add_hill`
+- [x] `TcodHeightmap.digHill(...)` -> `TCOD_heightmap_dig_hill`
+- [x] `TcodHeightmap.digBezier(...)` -> `TCOD_heightmap_dig_bezier`
+- [x] `TcodHeightmap.addVoronoi(...)` -> `TCOD_heightmap_add_voronoi`
+- [x] `TcodHeightmap.addFbm(...)` -> `TCOD_heightmap_add_fbm`
+- [x] `TcodHeightmap.scaleFbm(...)` -> `TCOD_heightmap_scale_fbm`
+- [x] `TcodHeightmap.normalize(...)` -> `TCOD_heightmap_normalize`
+- [x] `TcodHeightmap.clamp(...)` -> `TCOD_heightmap_clamp`
+- [x] `TcodHeightmap.scale(...)` -> `TCOD_heightmap_scale`
+- [x] `TcodHeightmap.rainErosion(...)` -> `TCOD_heightmap_rain_erosion`
+- [x] `TcodHeightmap.kernelTransform(...)` -> `TCOD_heightmap_kernel_transform`
 - [x] `TcodHeightmap.islandify(...)` -> intentionally not public; `TCOD_heightmap_islandify` is deprecated/no-op upstream.
-- [ ] `TcodHeightmap.lerpHeightmap(...)` -> `TCOD_heightmap_lerp_hm`
-- [ ] `TcodHeightmap.multiplyHeightmap(...)` -> `TCOD_heightmap_multiply_hm`
-- [ ] `TcodHeightmap.midPointDisplacement(...)` -> `TCOD_heightmap_mid_point_displacement`
+- [x] `TcodHeightmap.lerpHeightmap(...)` -> `TCOD_heightmap_lerp_hm`
+- [x] `TcodHeightmap.multiplyHeightmap(...)` -> `TCOD_heightmap_multiply_hm`
+- [x] `TcodHeightmap.midPointDisplacement(...)` -> `TCOD_heightmap_mid_point_displacement`
 
 ## Text
 

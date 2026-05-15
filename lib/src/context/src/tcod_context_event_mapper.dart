@@ -99,6 +99,22 @@ TcodContextEvent? mapContextEventFromSdl(
     bindings.SDL_EventType.SDL_EVENT_TEXT_INPUT => _mapTextInputEvent(
       event.ref.text,
     ),
+    bindings.SDL_EventType.SDL_EVENT_JOYSTICK_AXIS_MOTION =>
+      _mapJoystickAxisEvent(event.ref.jaxis),
+    bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BALL_MOTION =>
+      _mapJoystickBallEvent(event.ref.jball),
+    bindings.SDL_EventType.SDL_EVENT_JOYSTICK_HAT_MOTION =>
+      _mapJoystickHatEvent(event.ref.jhat),
+    bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BUTTON_DOWN =>
+      _mapJoystickButtonEvent(event.ref.jbutton, isDown: true),
+    bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BUTTON_UP =>
+      _mapJoystickButtonEvent(event.ref.jbutton, isDown: false),
+    bindings.SDL_EventType.SDL_EVENT_JOYSTICK_ADDED => _mapJoystickDeviceEvent(
+      event.ref.jdevice,
+      isAdded: true,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_JOYSTICK_REMOVED =>
+      _mapJoystickDeviceEvent(event.ref.jdevice, isAdded: false),
     _ => null,
   };
 }
@@ -193,6 +209,62 @@ TcodTextInputEvent _mapTextInputEvent(bindings.SDL_TextInputEvent event) {
     text: event.text == ffi.nullptr
         ? ''
         : event.text.cast<pkg_ffi.Utf8>().toDartString(),
+  );
+}
+
+TcodJoystickAxisEvent _mapJoystickAxisEvent(bindings.SDL_JoyAxisEvent event) {
+  return TcodJoystickAxisEvent(
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    which: event.which,
+    axis: event.axis,
+    value: event.value,
+  );
+}
+
+TcodJoystickBallEvent _mapJoystickBallEvent(bindings.SDL_JoyBallEvent event) {
+  return TcodJoystickBallEvent(
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    which: event.which,
+    ball: event.ball,
+    deltaX: event.xrel,
+    deltaY: event.yrel,
+  );
+}
+
+TcodJoystickHatEvent _mapJoystickHatEvent(bindings.SDL_JoyHatEvent event) {
+  return TcodJoystickHatEvent(
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    which: event.which,
+    hat: event.hat,
+    value: event.value,
+  );
+}
+
+TcodJoystickButtonEvent _mapJoystickButtonEvent(
+  bindings.SDL_JoyButtonEvent event, {
+  required bool isDown,
+}) {
+  return TcodJoystickButtonEvent(
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    which: event.which,
+    button: event.button,
+    isDown: isDown,
+  );
+}
+
+TcodJoystickDeviceEvent _mapJoystickDeviceEvent(
+  bindings.SDL_JoyDeviceEvent event, {
+  required bool isAdded,
+}) {
+  return TcodJoystickDeviceEvent(
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    which: event.which,
+    isAdded: isAdded,
   );
 }
 

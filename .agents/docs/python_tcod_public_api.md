@@ -22,9 +22,9 @@ Total modern Python API entries listed here: 412.
 
 Dart coverage summary:
 
-- checked `Implemented`: 258
+- checked `Implemented`: 299
 - checked `Partial`: 25
-- unchecked: 129
+- unchecked: 88
 
 ## tcod.bsp
 
@@ -155,45 +155,45 @@ Dart coverage summary:
 | [ ] | [ ] | `tcod.event.get_keyboard_state` | function |  |
 | [ ] | [ ] | `tcod.event.get_modifier_state` | function |  |
 | [ ] | [ ] | `tcod.event.get_mouse_state` | function |  |
-| [ ] | [ ] | `tcod.event.JoystickAxis` | class |  |
-| [ ] | [ ] | `tcod.event.JoystickAxis.axis` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickAxis.joystick` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickAxis.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickAxis.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickAxis.value` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickAxis.which` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickBall` | class |  |
-| [ ] | [ ] | `tcod.event.JoystickBall.ball` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickBall.dx` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickBall.dy` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickBall.joystick` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickBall.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickBall.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickBall.which` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickButton` | class |  |
-| [ ] | [ ] | `tcod.event.JoystickButton.button` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickButton.joystick` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickButton.pressed` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickButton.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickButton.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickButton.which` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickDevice` | class |  |
-| [ ] | [ ] | `tcod.event.JoystickDevice.joystick` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickDevice.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickDevice.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickDevice.which` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickEvent` | class |  |
-| [ ] | [ ] | `tcod.event.JoystickEvent.joystick` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickEvent.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickEvent.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickEvent.which` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickHat` | class |  |
-| [ ] | [ ] | `tcod.event.JoystickHat.joystick` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickHat.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickHat.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickHat.which` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickHat.x` | property |  |
-| [ ] | [ ] | `tcod.event.JoystickHat.y` | property |  |
+| [x] | [ ] | `tcod.event.JoystickAxis` | class | TcodJoystickAxisEvent |
+| [x] | [ ] | `tcod.event.JoystickAxis.axis` | property | TcodJoystickAxisEvent.axis |
+| [x] | [ ] | `tcod.event.JoystickAxis.joystick` | property | TcodJoystickEvent.joystickId |
+| [x] | [ ] | `tcod.event.JoystickAxis.timestamp` | property | TcodJoystickEvent.timestamp |
+| [x] | [ ] | `tcod.event.JoystickAxis.timestamp_ns` | property | TcodJoystickEvent.timestampNs |
+| [x] | [ ] | `tcod.event.JoystickAxis.value` | property | TcodJoystickAxisEvent.value |
+| [x] | [ ] | `tcod.event.JoystickAxis.which` | property | TcodJoystickEvent.which |
+| [x] | [ ] | `tcod.event.JoystickBall` | class | TcodJoystickBallEvent |
+| [x] | [ ] | `tcod.event.JoystickBall.ball` | property | TcodJoystickBallEvent.ball |
+| [x] | [ ] | `tcod.event.JoystickBall.dx` | property | TcodJoystickBallEvent.deltaX |
+| [x] | [ ] | `tcod.event.JoystickBall.dy` | property | TcodJoystickBallEvent.deltaY |
+| [x] | [ ] | `tcod.event.JoystickBall.joystick` | property | TcodJoystickEvent.joystickId |
+| [x] | [ ] | `tcod.event.JoystickBall.timestamp` | property | TcodJoystickEvent.timestamp |
+| [x] | [ ] | `tcod.event.JoystickBall.timestamp_ns` | property | TcodJoystickEvent.timestampNs |
+| [x] | [ ] | `tcod.event.JoystickBall.which` | property | TcodJoystickEvent.which |
+| [x] | [ ] | `tcod.event.JoystickButton` | class | TcodJoystickButtonEvent |
+| [x] | [ ] | `tcod.event.JoystickButton.button` | property | TcodJoystickButtonEvent.button |
+| [x] | [ ] | `tcod.event.JoystickButton.joystick` | property | TcodJoystickEvent.joystickId |
+| [x] | [ ] | `tcod.event.JoystickButton.pressed` | property | TcodJoystickButtonEvent.isDown |
+| [x] | [ ] | `tcod.event.JoystickButton.timestamp` | property | TcodJoystickEvent.timestamp |
+| [x] | [ ] | `tcod.event.JoystickButton.timestamp_ns` | property | TcodJoystickEvent.timestampNs |
+| [x] | [ ] | `tcod.event.JoystickButton.which` | property | TcodJoystickEvent.which |
+| [x] | [ ] | `tcod.event.JoystickDevice` | class | TcodJoystickDeviceEvent |
+| [x] | [ ] | `tcod.event.JoystickDevice.joystick` | property | TcodJoystickEvent.joystickId |
+| [x] | [ ] | `tcod.event.JoystickDevice.timestamp` | property | TcodJoystickEvent.timestamp |
+| [x] | [ ] | `tcod.event.JoystickDevice.timestamp_ns` | property | TcodJoystickEvent.timestampNs |
+| [x] | [ ] | `tcod.event.JoystickDevice.which` | property | TcodJoystickEvent.which |
+| [x] | [ ] | `tcod.event.JoystickEvent` | class | TcodJoystickEvent |
+| [x] | [ ] | `tcod.event.JoystickEvent.joystick` | property | TcodJoystickEvent.joystickId |
+| [x] | [ ] | `tcod.event.JoystickEvent.timestamp` | property | TcodJoystickEvent.timestamp |
+| [x] | [ ] | `tcod.event.JoystickEvent.timestamp_ns` | property | TcodJoystickEvent.timestampNs |
+| [x] | [ ] | `tcod.event.JoystickEvent.which` | property | TcodJoystickEvent.which |
+| [x] | [ ] | `tcod.event.JoystickHat` | class | TcodJoystickHatEvent |
+| [x] | [ ] | `tcod.event.JoystickHat.joystick` | property | TcodJoystickEvent.joystickId |
+| [x] | [ ] | `tcod.event.JoystickHat.timestamp` | property | TcodJoystickEvent.timestamp |
+| [x] | [ ] | `tcod.event.JoystickHat.timestamp_ns` | property | TcodJoystickEvent.timestampNs |
+| [x] | [ ] | `tcod.event.JoystickHat.which` | property | TcodJoystickEvent.which |
+| [x] | [ ] | `tcod.event.JoystickHat.x` | property | TcodJoystickHatEvent.x |
+| [x] | [ ] | `tcod.event.JoystickHat.y` | property | TcodJoystickHatEvent.y |
 | [x] | [ ] | `tcod.event.KeyboardEvent` | class | TcodKeyboardEvent |
 | [x] | [ ] | `tcod.event.KeyboardEvent.mod` | property | TcodKeyboardEvent.modifiers / hasModifier(...) |
 | [x] | [ ] | `tcod.event.KeyboardEvent.pressed` | property | TcodKeyboardEvent.isDown |

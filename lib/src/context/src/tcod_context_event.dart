@@ -201,6 +201,230 @@ final class TcodKeyboardEvent extends TcodContextEvent {
   }
 }
 
+/// Base type for joystick events surfaced from the SDL event queue.
+sealed class TcodJoystickEvent extends TcodContextEvent {
+  /// Create a joystick event from the SDL event queue.
+  const TcodJoystickEvent({
+    required super.timestamp,
+    super.timestampNs,
+    required this.which,
+  });
+
+  /// SDL joystick instance identifier.
+  final int which;
+
+  /// Alias for [which] when the value is used as a joystick identifier.
+  int get joystickId => which;
+}
+
+/// Immutable joystick axis event surfaced from the SDL event queue.
+final class TcodJoystickAxisEvent extends TcodJoystickEvent {
+  /// Create a joystick axis event from the SDL event queue.
+  const TcodJoystickAxisEvent({
+    required super.timestamp,
+    super.timestampNs,
+    required super.which,
+    required this.axis,
+    required this.value,
+  });
+
+  final int axis;
+  final int value;
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodJoystickAxisEvent &&
+        other.timestamp == timestamp &&
+        other.timestampNs == timestampNs &&
+        other.which == which &&
+        other.axis == axis &&
+        other.value == value;
+  }
+
+  @override
+  int get hashCode => Object.hash(timestamp, timestampNs, which, axis, value);
+
+  @override
+  String toString() {
+    return 'TcodJoystickAxisEvent('
+        'timestamp: $timestamp, '
+        'timestampNs: $timestampNs, '
+        'which: $which, '
+        'axis: $axis, '
+        'value: $value'
+        ')';
+  }
+}
+
+/// Immutable joystick ball event surfaced from the SDL event queue.
+final class TcodJoystickBallEvent extends TcodJoystickEvent {
+  /// Create a joystick ball event from the SDL event queue.
+  const TcodJoystickBallEvent({
+    required super.timestamp,
+    super.timestampNs,
+    required super.which,
+    required this.ball,
+    required this.deltaX,
+    required this.deltaY,
+  });
+
+  final int ball;
+  final int deltaX;
+  final int deltaY;
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodJoystickBallEvent &&
+        other.timestamp == timestamp &&
+        other.timestampNs == timestampNs &&
+        other.which == which &&
+        other.ball == ball &&
+        other.deltaX == deltaX &&
+        other.deltaY == deltaY;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(timestamp, timestampNs, which, ball, deltaX, deltaY);
+
+  @override
+  String toString() {
+    return 'TcodJoystickBallEvent('
+        'timestamp: $timestamp, '
+        'timestampNs: $timestampNs, '
+        'which: $which, '
+        'ball: $ball, '
+        'deltaX: $deltaX, '
+        'deltaY: $deltaY'
+        ')';
+  }
+}
+
+/// Immutable joystick hat event surfaced from the SDL event queue.
+final class TcodJoystickHatEvent extends TcodJoystickEvent {
+  /// Create a joystick hat event from the SDL event queue.
+  const TcodJoystickHatEvent({
+    required super.timestamp,
+    super.timestampNs,
+    required super.which,
+    required this.hat,
+    required this.value,
+  });
+
+  static const int _up = 0x01;
+  static const int _right = 0x02;
+  static const int _down = 0x04;
+  static const int _left = 0x08;
+
+  final int hat;
+  final int value;
+
+  int get x => (value & _right == 0 ? 0 : 1) - (value & _left == 0 ? 0 : 1);
+
+  int get y => (value & _down == 0 ? 0 : 1) - (value & _up == 0 ? 0 : 1);
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodJoystickHatEvent &&
+        other.timestamp == timestamp &&
+        other.timestampNs == timestampNs &&
+        other.which == which &&
+        other.hat == hat &&
+        other.value == value;
+  }
+
+  @override
+  int get hashCode => Object.hash(timestamp, timestampNs, which, hat, value);
+
+  @override
+  String toString() {
+    return 'TcodJoystickHatEvent('
+        'timestamp: $timestamp, '
+        'timestampNs: $timestampNs, '
+        'which: $which, '
+        'hat: $hat, '
+        'value: $value, '
+        'x: $x, '
+        'y: $y'
+        ')';
+  }
+}
+
+/// Immutable joystick button event surfaced from the SDL event queue.
+final class TcodJoystickButtonEvent extends TcodJoystickEvent {
+  /// Create a joystick button event from the SDL event queue.
+  const TcodJoystickButtonEvent({
+    required super.timestamp,
+    super.timestampNs,
+    required super.which,
+    required this.button,
+    required this.isDown,
+  });
+
+  final int button;
+  final bool isDown;
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodJoystickButtonEvent &&
+        other.timestamp == timestamp &&
+        other.timestampNs == timestampNs &&
+        other.which == which &&
+        other.button == button &&
+        other.isDown == isDown;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(timestamp, timestampNs, which, button, isDown);
+
+  @override
+  String toString() {
+    return 'TcodJoystickButtonEvent('
+        'timestamp: $timestamp, '
+        'timestampNs: $timestampNs, '
+        'which: $which, '
+        'button: $button, '
+        'isDown: $isDown'
+        ')';
+  }
+}
+
+/// Immutable joystick device event surfaced from the SDL event queue.
+final class TcodJoystickDeviceEvent extends TcodJoystickEvent {
+  /// Create a joystick device event from the SDL event queue.
+  const TcodJoystickDeviceEvent({
+    required super.timestamp,
+    super.timestampNs,
+    required super.which,
+    required this.isAdded,
+  });
+
+  final bool isAdded;
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodJoystickDeviceEvent &&
+        other.timestamp == timestamp &&
+        other.timestampNs == timestampNs &&
+        other.which == which &&
+        other.isAdded == isAdded;
+  }
+
+  @override
+  int get hashCode => Object.hash(timestamp, timestampNs, which, isAdded);
+
+  @override
+  String toString() {
+    return 'TcodJoystickDeviceEvent('
+        'timestamp: $timestamp, '
+        'timestampNs: $timestampNs, '
+        'which: $which, '
+        'isAdded: $isAdded'
+        ')';
+  }
+}
+
 /// Immutable mouse motion event surfaced from the SDL event queue.
 final class TcodMouseMotionEvent extends TcodContextEvent {
   /// Create a mouse motion event from the SDL event queue.

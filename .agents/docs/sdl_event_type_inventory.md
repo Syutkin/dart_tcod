@@ -76,13 +76,13 @@ Inventory rules:
 | [x] | [x] | 1027 | `SDL_EVENT_MOUSE_WHEEL` | `TcodMouseWheelEvent` | `tcod.event.MouseWheel` |
 | [ ] | [ ] | 1028 | `SDL_EVENT_MOUSE_ADDED` | Skipped | None documented |
 | [ ] | [ ] | 1029 | `SDL_EVENT_MOUSE_REMOVED` | Skipped | None documented |
-| [ ] | [x] | 1536 | `SDL_EVENT_JOYSTICK_AXIS_MOTION` | Skipped | `tcod.event.JoystickAxis` |
-| [ ] | [x] | 1537 | `SDL_EVENT_JOYSTICK_BALL_MOTION` | Skipped | `tcod.event.JoystickBall` |
-| [ ] | [x] | 1538 | `SDL_EVENT_JOYSTICK_HAT_MOTION` | Skipped | `tcod.event.JoystickHat` |
-| [ ] | [x] | 1539 | `SDL_EVENT_JOYSTICK_BUTTON_DOWN` | Skipped | `tcod.event.JoystickButton` |
-| [ ] | [x] | 1540 | `SDL_EVENT_JOYSTICK_BUTTON_UP` | Skipped | `tcod.event.JoystickButton` |
-| [ ] | [x] | 1541 | `SDL_EVENT_JOYSTICK_ADDED` | Skipped | `tcod.event.JoystickDevice` |
-| [ ] | [x] | 1542 | `SDL_EVENT_JOYSTICK_REMOVED` | Skipped | `tcod.event.JoystickDevice` |
+| [x] | [x] | 1536 | `SDL_EVENT_JOYSTICK_AXIS_MOTION` | `TcodJoystickAxisEvent` | `tcod.event.JoystickAxis` |
+| [x] | [x] | 1537 | `SDL_EVENT_JOYSTICK_BALL_MOTION` | `TcodJoystickBallEvent` | `tcod.event.JoystickBall` |
+| [x] | [x] | 1538 | `SDL_EVENT_JOYSTICK_HAT_MOTION` | `TcodJoystickHatEvent` | `tcod.event.JoystickHat` |
+| [x] | [x] | 1539 | `SDL_EVENT_JOYSTICK_BUTTON_DOWN` | `TcodJoystickButtonEvent` | `tcod.event.JoystickButton` |
+| [x] | [x] | 1540 | `SDL_EVENT_JOYSTICK_BUTTON_UP` | `TcodJoystickButtonEvent` | `tcod.event.JoystickButton` |
+| [x] | [x] | 1541 | `SDL_EVENT_JOYSTICK_ADDED` | `TcodJoystickDeviceEvent` | `tcod.event.JoystickDevice` |
+| [x] | [x] | 1542 | `SDL_EVENT_JOYSTICK_REMOVED` | `TcodJoystickDeviceEvent` | `tcod.event.JoystickDevice` |
 | [ ] | [ ] | 1543 | `SDL_EVENT_JOYSTICK_BATTERY_UPDATED` | Skipped | None documented |
 | [ ] | [ ] | 1544 | `SDL_EVENT_JOYSTICK_UPDATE_COMPLETE` | Skipped | None documented |
 | [ ] | [x] | 1616 | `SDL_EVENT_GAMEPAD_AXIS_MOTION` | Skipped | `tcod.event.ControllerAxis` |

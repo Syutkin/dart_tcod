@@ -59,6 +59,36 @@ void main() {
         windowId: 8,
         text: 'a',
       );
+      const joystickAxis = TcodJoystickAxisEvent(
+        timestamp: Duration(microseconds: 8),
+        which: 9,
+        axis: 1,
+        value: 32767,
+      );
+      const joystickBall = TcodJoystickBallEvent(
+        timestamp: Duration(microseconds: 9),
+        which: 10,
+        ball: 2,
+        deltaX: 3,
+        deltaY: -4,
+      );
+      const joystickHat = TcodJoystickHatEvent(
+        timestamp: Duration(microseconds: 10),
+        which: 11,
+        hat: 0,
+        value: 0x03,
+      );
+      const joystickButton = TcodJoystickButtonEvent(
+        timestamp: Duration(microseconds: 11),
+        which: 12,
+        button: 3,
+        isDown: true,
+      );
+      const joystickDevice = TcodJoystickDeviceEvent(
+        timestamp: Duration(microseconds: 12),
+        which: 13,
+        isAdded: true,
+      );
 
       expect(quit, isA<TcodContextEvent>());
       expect(window, isA<TcodContextEvent>());
@@ -67,6 +97,11 @@ void main() {
       expect(button, isA<TcodContextEvent>());
       expect(wheel, isA<TcodContextEvent>());
       expect(text, isA<TcodContextEvent>());
+      expect(joystickAxis, isA<TcodJoystickEvent>());
+      expect(joystickBall, isA<TcodJoystickEvent>());
+      expect(joystickHat, isA<TcodJoystickEvent>());
+      expect(joystickButton, isA<TcodJoystickEvent>());
+      expect(joystickDevice, isA<TcodJoystickEvent>());
     });
 
     test('event values implement equality and readable toString output', () {
@@ -163,6 +198,61 @@ void main() {
       expect(first.toString(), contains('TcodWindowEvent'));
       expect(first.toString(), contains('windowId: 123'));
       expect(first.toString(), contains('data2: 50'));
+    });
+
+    test('joystick event values expose helpers and readable output', () {
+      const first = TcodJoystickHatEvent(
+        timestamp: Duration(microseconds: 75),
+        timestampNs: 75000,
+        which: 123,
+        hat: 2,
+        value: 0x09,
+      );
+      const second = TcodJoystickHatEvent(
+        timestamp: Duration(microseconds: 75),
+        timestampNs: 75000,
+        which: 123,
+        hat: 2,
+        value: 0x09,
+      );
+
+      expect(first, second);
+      expect(first.hashCode, second.hashCode);
+      expect(first.joystickId, 123);
+      expect(first.x, -1);
+      expect(first.y, -1);
+      expect(first.toString(), contains('TcodJoystickHatEvent'));
+      expect(first.toString(), contains('which: 123'));
+      expect(first.toString(), contains('x: -1'));
+      expect(first.toString(), contains('y: -1'));
+    });
+
+    test('joystick hat event derives centered and cardinal directions', () {
+      const centered = TcodJoystickHatEvent(
+        timestamp: Duration.zero,
+        which: 1,
+        hat: 0,
+        value: 0x00,
+      );
+      const right = TcodJoystickHatEvent(
+        timestamp: Duration.zero,
+        which: 1,
+        hat: 0,
+        value: 0x02,
+      );
+      const down = TcodJoystickHatEvent(
+        timestamp: Duration.zero,
+        which: 1,
+        hat: 0,
+        value: 0x04,
+      );
+
+      expect(centered.x, 0);
+      expect(centered.y, 0);
+      expect(right.x, 1);
+      expect(right.y, 0);
+      expect(down.x, 0);
+      expect(down.y, 1);
     });
   });
 
@@ -524,6 +614,204 @@ void main() {
           text: '',
         ),
       );
+    });
+
+    test('maps SDL joystick axis motion events', () {
+      final event = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() => pkg_ffi.calloc.free(event));
+      event.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_AXIS_MOTION.value;
+      event.ref.jaxis.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_AXIS_MOTION.value;
+      event.ref.jaxis.timestamp = 701000;
+      event.ref.jaxis.which = 31;
+      event.ref.jaxis.axis = 2;
+      event.ref.jaxis.value = -12345;
+
+      final mapped = internal.mapContextEventFromSdl(event);
+
+      expect(
+        mapped,
+        const TcodJoystickAxisEvent(
+          timestamp: Duration(microseconds: 701),
+          timestampNs: 701000,
+          which: 31,
+          axis: 2,
+          value: -12345,
+        ),
+      );
+    });
+
+    test('maps SDL joystick ball motion events', () {
+      final event = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() => pkg_ffi.calloc.free(event));
+      event.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BALL_MOTION.value;
+      event.ref.jball.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BALL_MOTION.value;
+      event.ref.jball.timestamp = 702000;
+      event.ref.jball.which = 32;
+      event.ref.jball.ball = 3;
+      event.ref.jball.xrel = 4;
+      event.ref.jball.yrel = -5;
+
+      final mapped = internal.mapContextEventFromSdl(event);
+
+      expect(
+        mapped,
+        const TcodJoystickBallEvent(
+          timestamp: Duration(microseconds: 702),
+          timestampNs: 702000,
+          which: 32,
+          ball: 3,
+          deltaX: 4,
+          deltaY: -5,
+        ),
+      );
+    });
+
+    test('maps SDL joystick hat motion events', () {
+      final event = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() => pkg_ffi.calloc.free(event));
+      event.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_HAT_MOTION.value;
+      event.ref.jhat.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_HAT_MOTION.value;
+      event.ref.jhat.timestamp = 703000;
+      event.ref.jhat.which = 33;
+      event.ref.jhat.hat = 1;
+      event.ref.jhat.value = 0x06;
+
+      final mapped = internal.mapContextEventFromSdl(event);
+
+      expect(
+        mapped,
+        const TcodJoystickHatEvent(
+          timestamp: Duration(microseconds: 703),
+          timestampNs: 703000,
+          which: 33,
+          hat: 1,
+          value: 0x06,
+        ),
+      );
+      final hat = mapped! as TcodJoystickHatEvent;
+      expect(hat.x, 1);
+      expect(hat.y, 1);
+    });
+
+    test('maps SDL joystick button down and up events', () {
+      final down = pkg_ffi.calloc<bindings.SDL_Event>();
+      final up = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() {
+        pkg_ffi.calloc
+          ..free(down)
+          ..free(up);
+      });
+      down.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BUTTON_DOWN.value;
+      down.ref.jbutton.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BUTTON_DOWN.value;
+      down.ref.jbutton.timestamp = 704000;
+      down.ref.jbutton.which = 34;
+      down.ref.jbutton.button = 6;
+      down.ref.jbutton.down = 1;
+      up.ref.type = bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BUTTON_UP.value;
+      up.ref.jbutton.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BUTTON_UP.value;
+      up.ref.jbutton.timestamp = 705000;
+      up.ref.jbutton.which = 35;
+      up.ref.jbutton.button = 7;
+      up.ref.jbutton.down = 0;
+
+      final mappedDown = internal.mapContextEventFromSdl(down);
+      final mappedUp = internal.mapContextEventFromSdl(up);
+
+      expect(
+        mappedDown,
+        const TcodJoystickButtonEvent(
+          timestamp: Duration(microseconds: 704),
+          timestampNs: 704000,
+          which: 34,
+          button: 6,
+          isDown: true,
+        ),
+      );
+      expect(
+        mappedUp,
+        const TcodJoystickButtonEvent(
+          timestamp: Duration(microseconds: 705),
+          timestampNs: 705000,
+          which: 35,
+          button: 7,
+          isDown: false,
+        ),
+      );
+    });
+
+    test('maps SDL joystick device added and removed events', () {
+      final added = pkg_ffi.calloc<bindings.SDL_Event>();
+      final removed = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() {
+        pkg_ffi.calloc
+          ..free(added)
+          ..free(removed);
+      });
+      added.ref.type = bindings.SDL_EventType.SDL_EVENT_JOYSTICK_ADDED.value;
+      added.ref.jdevice.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_ADDED.value;
+      added.ref.jdevice.timestamp = 706000;
+      added.ref.jdevice.which = 36;
+      removed.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_REMOVED.value;
+      removed.ref.jdevice.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_REMOVED.value;
+      removed.ref.jdevice.timestamp = 707000;
+      removed.ref.jdevice.which = 37;
+
+      final mappedAdded = internal.mapContextEventFromSdl(added);
+      final mappedRemoved = internal.mapContextEventFromSdl(removed);
+
+      expect(
+        mappedAdded,
+        const TcodJoystickDeviceEvent(
+          timestamp: Duration(microseconds: 706),
+          timestampNs: 706000,
+          which: 36,
+          isAdded: true,
+        ),
+      );
+      expect(
+        mappedRemoved,
+        const TcodJoystickDeviceEvent(
+          timestamp: Duration(microseconds: 707),
+          timestampNs: 707000,
+          which: 37,
+          isAdded: false,
+        ),
+      );
+    });
+
+    test('returns null for unsupported SDL joystick status events', () {
+      final battery = pkg_ffi.calloc<bindings.SDL_Event>();
+      final updateComplete = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() {
+        pkg_ffi.calloc
+          ..free(battery)
+          ..free(updateComplete);
+      });
+      battery.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BATTERY_UPDATED.value;
+      battery.ref.jbattery.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BATTERY_UPDATED.value;
+      battery.ref.jbattery.timestamp = 708000;
+      updateComplete.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_UPDATE_COMPLETE.value;
+      updateComplete.ref.jdevice.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_JOYSTICK_UPDATE_COMPLETE.value;
+      updateComplete.ref.jdevice.timestamp = 709000;
+
+      expect(internal.mapContextEventFromSdl(battery), isNull);
+      expect(internal.mapContextEventFromSdl(updateComplete), isNull);
     });
 
     test('returns null for unsupported SDL event types', () {

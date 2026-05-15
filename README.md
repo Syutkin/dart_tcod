@@ -8,20 +8,12 @@ for common `libtcod` workflows: windows, consoles, tilesets, colors, input,
 field of view, pathfinding, random numbers, images, BSP trees, noise, and line
 helpers.
 
-## Status
-
-`dart_tcod` is usable, tested against real native libraries, and still evolving.
-Expect the public API to continue improving as more `libtcod` features are
-wrapped.
-
 Supported targets:
 
 - Linux x64
 - macOS x64
 - macOS arm64
 - Windows x64
-
-Web, mobile, and other native targets are not supported.
 
 ## Features
 
@@ -124,6 +116,12 @@ void main() {
 ```
 
 See [`doc/rendering.md`](doc/rendering.md) for a fuller rendering walkthrough.
+
+## Status
+
+`dart_tcod` is usable and tested against real native libraries. The core
+wrapper work is complete; future API additions will be added as practical
+needs arise.
 
 ## Native Runtime Loading
 

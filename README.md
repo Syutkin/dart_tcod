@@ -175,6 +175,11 @@ From the example package directory:
 dart run bin/main.dart
 ```
 
+## Development Disclosure
+
+This library has been developed with assistance from OpenAI Codex. Project
+maintainers remain responsible for review, testing, and release decisions.
+
 ## More Documentation
 
 - Rendering guide: [`docs/rendering.md`](docs/rendering.md)

@@ -7,9 +7,10 @@ libtcod/
 .github/
 skills-lock.json
 
-# Test and smoke-test suites are not part of the published runtime package.
-test/
+# Native smoke tests are repository validation inputs, not package contents.
 smoke_test/
+
+# Generated coverage is not package content.
 coverage/
 
 # Local build/cache artifacts.
@@ -17,6 +18,3 @@ coverage/
 build/
 *.sav
 *.code-workspace
-
-# Tool vendored inputs are used only by repository maintainers.
-tool/vendor/

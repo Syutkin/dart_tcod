@@ -36,12 +36,12 @@ jobs:
 
     steps:
       - name: Checkout sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           submodules: recursive
 
       - name: Cache Dart packages
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.pub-cache
           key: ${{ runner.os }}-dart-${{ hashFiles('pubspec.lock') }}
@@ -49,7 +49,7 @@ jobs:
             ${{ runner.os }}-dart-
 
       - name: Cache vcpkg binaries
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: .dart_tool/vcpkg-binary-cache
           key: ${{ runner.os }}-${{ matrix.triplet }}-vcpkg-${{ hashFiles('libtcod/vcpkg.json', 'libtcod/vcpkg/builtin-baseline.json') }}
@@ -103,7 +103,7 @@ jobs:
           tar -czf "runtime-${{ matrix.target }}.tar.gz" -C tcod "$(basename "$package_dir")"
 
       - name: Upload runtime package
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: runtime-${{ matrix.target }}
           path: runtime-${{ matrix.target }}.tar.gz
@@ -116,10 +116,10 @@ jobs:
 
     steps:
       - name: Checkout sources
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Cache Dart packages
-        uses: actions/cache@v4
+        uses: actions/cache@v5
         with:
           path: ~/.pub-cache
           key: ${{ runner.os }}-dart-${{ hashFiles('pubspec.lock') }}
@@ -132,7 +132,7 @@ jobs:
           sdk: stable
 
       - name: Download runtime packages
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@v8
         with:
           pattern: runtime-*
           path: .dart_tool/runtime-artifacts

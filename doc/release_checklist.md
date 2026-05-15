@@ -89,7 +89,8 @@ Every release note should state:
 
 - supported Dart SDK range;
 - supported desktop runtime targets;
-- bundled `libtcod` version;
+- bundled `libtcod` version from `libtcod/src/libtcod/version.h`
+  (`TCOD_STRVERSION`);
 - pinned `libtcod/` submodule commit;
 - SDL3 and other bundled vcpkg runtime dependency expectations;
 - bundled runtime license/notice changes;

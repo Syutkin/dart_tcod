@@ -56,6 +56,12 @@ The build copies the native runtime into the canonical package layout:
 - macOS arm64: `tcod/libtcod-<version>-arm64-osx/lib/libtcod.<version>.dylib`
 - Windows x64: `tcod/libtcod-<version>-x64-windows/bin/libtcod.dll`
 
+The `<version>` value is not configured in `pubspec.yaml`. It comes from the
+pinned upstream checkout at `libtcod/src/libtcod/version.h`
+(`TCOD_STRVERSION`), is copied into generated bindings as
+`bindings.TCOD_STRVERSION`, and is used by the runtime package layout via
+`vendoredLibtcodVersion`.
+
 The Linux and macOS layouts also include the expected `libtcod` alias symlinks
 and bundled runtime dependencies, including SDL3. The Windows layout includes
 vcpkg-built runtime DLLs copied next to `libtcod.dll`.

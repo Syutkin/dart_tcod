@@ -440,17 +440,17 @@ No later Phase 13 tasks.
 
 ## Phase 14: Heightmap
 
-Status: in progress. The raw heightmap subset and public owned wrapper are in
-place; broader native smoke and example coverage remain open.
+Status: in progress. The raw heightmap subset, public owned wrapper, and focused
+unit coverage are in place; native smoke and example coverage remain open.
 
 ### Completed
 
 - [x] P14-01 Identify the heightmap raw symbol subset.
 - [x] P14-02 Add `TcodHeightmap` with owned native lifecycle and disposal safety.
+- [x] P14-03 Add heightmap unit tests for construction, cell access, transforms, and disposal.
 
 ### Next
 
-- [ ] P14-03 Add heightmap unit tests for construction, cell access, transforms, and disposal.
 - [ ] P14-04 Add guarded native smoke coverage for representative heightmap workflows.
 
 ### Later

@@ -372,27 +372,80 @@ void main() {
       noise.dispose();
     });
 
-    test('validates coordinates, ranges, arrays, and dimensions', () {
+    test('validates input before callbacks route', () {
       final heightmap = _createHeightmap(width: 4, height: 3);
       final otherWrongSize = _createHeightmap(
         width: 5,
         height: 3,
         address: 0xA31,
       );
+      var callbackCalls = 0;
+      final guarded = _createHeightmap(
+        getValue: (x, y) {
+          callbackCalls++;
+          return 0;
+        },
+        setValue: (x, y, value) {
+          callbackCalls++;
+        },
+        add: (value) {
+          callbackCalls++;
+        },
+        addHill: ({required x, required y, required radius, required height}) {
+          callbackCalls++;
+        },
+        digBezier:
+            (
+              points, {
+              required startRadius,
+              required startDepth,
+              required endRadius,
+              required endDepth,
+            }) {
+              callbackCalls++;
+            },
+        kernelTransform: (kernel, {required minLevel, required maxLevel}) {
+          callbackCalls++;
+        },
+        addVoronoi:
+            ({required pointCount, required coefficients, required random}) {
+              callbackCalls++;
+            },
+        addFbm:
+            (
+              noise, {
+              required mulX,
+              required mulY,
+              required addX,
+              required addY,
+              required octaves,
+              required delta,
+              required scale,
+            }) {
+              callbackCalls++;
+            },
+      );
 
       expect(() => heightmap.getValue(-1, 0), throwsRangeError);
       expect(() => heightmap.setValue(4, 0, 1), throwsRangeError);
       expect(() => heightmap.setValue(0, 0, double.nan), throwsArgumentError);
+      expect(() => guarded.getValue(-1, 0), throwsRangeError);
+      expect(() => guarded.setValue(0, 0, double.nan), throwsArgumentError);
       expect(
         () => heightmap.getInterpolatedValue(double.infinity, 0),
         throwsArgumentError,
       );
       expect(() => heightmap.countCells(min: 2, max: 1), throwsArgumentError);
       expect(() => heightmap.add(double.nan), throwsArgumentError);
+      expect(() => guarded.add(double.nan), throwsArgumentError);
       expect(() => heightmap.clamp(min: 1, max: 0), throwsArgumentError);
       expect(() => heightmap.copyFrom(otherWrongSize), throwsArgumentError);
       expect(
         () => heightmap.addHill(x: 0, y: 0, radius: 0, height: 1),
+        throwsRangeError,
+      );
+      expect(
+        () => guarded.addHill(x: 0, y: 0, radius: 0, height: 1),
         throwsRangeError,
       );
       expect(
@@ -406,22 +459,105 @@ void main() {
         throwsRangeError,
       );
       expect(
+        () => guarded.digBezier(
+          const [(x: 0, y: 0)],
+          startRadius: 1,
+          startDepth: 0,
+          endRadius: 1,
+          endDepth: 0,
+        ),
+        throwsRangeError,
+      );
+      expect(
         () => heightmap.kernelTransform(const [], minLevel: 0, maxLevel: 1),
+        throwsRangeError,
+      );
+      expect(
+        () => guarded.kernelTransform(const [], minLevel: 0, maxLevel: 1),
         throwsRangeError,
       );
       expect(
         () => heightmap.addVoronoi(pointCount: 0, coefficients: const [1]),
         throwsRangeError,
       );
+      expect(
+        () => guarded.addVoronoi(pointCount: 0, coefficients: const [1]),
+        throwsRangeError,
+      );
       final noise = _createNoise();
       try {
         expect(() => heightmap.addFbm(noise, octaves: 0), throwsRangeError);
+        expect(() => guarded.addFbm(noise, octaves: 0), throwsRangeError);
       } finally {
         noise.dispose();
       }
 
+      expect(callbackCalls, 0);
       heightmap.dispose();
       otherWrongSize.dispose();
+      guarded.dispose();
+    });
+
+    test('disposed source and output heightmaps reject combinations', () {
+      final heightmap = _createHeightmap();
+      final source = _createHeightmap(address: 0xA41);
+      final other = _createHeightmap(address: 0xA42);
+      final output = _createHeightmap(address: 0xA43);
+      var copyCalls = 0;
+      var combineCalls = 0;
+      final guarded = _createHeightmap(
+        copyFrom: (_) {
+          copyCalls++;
+        },
+        addHeightmap: (_, _) {
+          combineCalls++;
+        },
+        multiplyHeightmap: (_, _) {
+          combineCalls++;
+        },
+        lerpHeightmap: (_, _, {required coefficient}) {
+          combineCalls++;
+        },
+      );
+
+      source.dispose();
+      other.dispose();
+      output.dispose();
+
+      expect(
+        () => guarded.copyFrom(source),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => guarded.addHeightmap(other, output: heightmap),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => guarded.addHeightmap(heightmap, output: output),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => guarded.multiplyHeightmap(other, output: heightmap),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => guarded.multiplyHeightmap(heightmap, output: output),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => guarded.lerpHeightmap(other, output: heightmap, coefficient: 0.5),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () =>
+            guarded.lerpHeightmap(heightmap, output: output, coefficient: 0.5),
+        throwsA(isA<TcodDisposedException>()),
+      );
+
+      expect(copyCalls, 0);
+      expect(combineCalls, 0);
+      heightmap.dispose();
+      guarded.dispose();
     });
 
     test('checks borrowed random and noise lifetimes', () {
@@ -465,30 +601,152 @@ void main() {
       heightmap.dispose();
     });
 
-    test('disposed heightmap rejects public operations', () {
-      final heightmap = _createHeightmap();
-      final noise = _createNoise();
+    test(
+      'disposed heightmap rejects public operations before dependencies',
+      () {
+        final heightmap = _createHeightmap();
+        final random = _createRandom();
+        final noise = _createNoise();
+        final other = _createHeightmap(address: 0xA51);
+        final output = _createHeightmap(address: 0xA52);
 
-      heightmap.dispose();
-
-      try {
-        expect(
-          () => heightmap.getValue(0, 0),
-          throwsA(isA<TcodDisposedException>()),
-        );
-        expect(
-          () => heightmap.setValue(0, 0, 1),
-          throwsA(isA<TcodDisposedException>()),
-        );
-        expect(() => heightmap.clear(), throwsA(isA<TcodDisposedException>()));
-        expect(
-          () => heightmap.addFbm(noise),
-          throwsA(isA<TcodDisposedException>()),
-        );
-      } finally {
+        random.dispose();
         noise.dispose();
-      }
-    });
+
+        heightmap.dispose();
+
+        try {
+          expect(
+            () => heightmap.getValue(0, 0),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.setValue(0, 0, 1),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.getInterpolatedValue(0, 0),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.getSlope(0, 0),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.getNormal(0, 0),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.getMinMax(),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.countCells(min: 0, max: 1),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.hasLandOnBorder(),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.clear(),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(() => heightmap.add(1), throwsA(isA<TcodDisposedException>()));
+          expect(
+            () => heightmap.scale(1),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.clamp(min: 0, max: 1),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.normalize(),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.copyFrom(other),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.addHeightmap(other, output: output),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.multiplyHeightmap(other, output: output),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.lerpHeightmap(
+              other,
+              output: output,
+              coefficient: 0.5,
+            ),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.addHill(x: 0, y: 0, radius: 1, height: 1),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.digHill(x: 0, y: 0, radius: 1, height: 1),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.digBezier(
+              const [(x: 0, y: 0), (x: 1, y: 1), (x: 2, y: 2), (x: 3, y: 3)],
+              startRadius: 1,
+              startDepth: 0,
+              endRadius: 1,
+              endDepth: 0,
+            ),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.rainErosion(
+              dropCount: 1,
+              erosionCoefficient: 0.1,
+              sedimentationCoefficient: 0.2,
+              random: random,
+            ),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.kernelTransform(
+              const [(dx: 0, dy: 0, weight: 1)],
+              minLevel: 0,
+              maxLevel: 1,
+            ),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.addVoronoi(
+              pointCount: 1,
+              coefficients: const [1],
+              random: random,
+            ),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () =>
+                heightmap.midPointDisplacement(random: random, roughness: 0.5),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.addFbm(noise),
+            throwsA(isA<TcodDisposedException>()),
+          );
+          expect(
+            () => heightmap.scaleFbm(noise),
+            throwsA(isA<TcodDisposedException>()),
+          );
+        } finally {
+          other.dispose();
+          output.dispose();
+        }
+      },
+    );
   });
 }
 

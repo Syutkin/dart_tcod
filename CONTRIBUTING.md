@@ -37,7 +37,7 @@ Do not export generated FFI symbols publicly. Public APIs should be small Dart
 wrappers with explicit ownership, validation, and disposal behavior.
 
 Owned native wrappers should follow the rules in
-[`docs/wrapper_ownership.md`](docs/wrapper_ownership.md). In short: make
+[`doc/wrapper_ownership.md`](doc/wrapper_ownership.md). In short: make
 ownership explicit, call the matching native destructor from `dispose()`, guard
 use-after-dispose paths, and avoid exposing raw native handles.
 
@@ -55,7 +55,7 @@ dart run tool/run_smoke_tests.dart
 native workflows against real runtime libraries.
 
 For runtime package changes, also validate the supported desktop package layout
-and follow [`docs/release_checklist.md`](docs/release_checklist.md).
+and follow [`doc/release_checklist.md`](doc/release_checklist.md).
 
 ## Planning Documents
 
@@ -70,6 +70,6 @@ same change set.
 
 ## Release And Publishing Docs
 
-- Runtime installation: [`docs/runtime_installation.md`](docs/runtime_installation.md)
-- Release checklist: [`docs/release_checklist.md`](docs/release_checklist.md)
-- Publishing guidance: [`docs/publishing.md`](docs/publishing.md)
+- Runtime installation: [`doc/runtime_installation.md`](doc/runtime_installation.md)
+- Release checklist: [`doc/release_checklist.md`](doc/release_checklist.md)
+- Publishing guidance: [`doc/publishing.md`](doc/publishing.md)

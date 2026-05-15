@@ -1,15 +1,17 @@
 name: dart_tcod
 description: Dart FFI bindings and safe wrappers for libtcod.
 version: 1.0.0
-# repository: https://github.com/my_org/my_repo
+homepage: https://github.com/Andron77732/dart_tcod
+repository: https://github.com/Andron77732/dart_tcod
+issue_tracker: https://github.com/Andron77732/dart_tcod/issues
 
 environment:
   sdk: ^3.11.0
 
 dependencies:
-  code_assets: any
+  code_assets: ^1.0.0
   ffi: ^2.1.4
-  hooks: any
+  hooks: ^1.0.3
 
 dev_dependencies:
   coverage: ^1.15.0

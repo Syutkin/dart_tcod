@@ -38,6 +38,7 @@ Future<void> _validateRuntimePackage(_Options options) async {
     target: target,
     libraryDirectory: libraryFile.parent,
   );
+  _validateRuntimeNotices(packageRoot);
 
   if (target.isHostCompatible) {
     _validateHostRuntimeDependencies(target, libraryFile.absolute);
@@ -52,6 +53,20 @@ Future<void> _validateRuntimePackage(_Options options) async {
   stdout.writeln(
     'Validated ${target.optionName} runtime package: ${packageRoot.path}',
   );
+}
+
+void _validateRuntimeNotices(Directory packageRoot) {
+  final licensesDirectory = Directory.fromUri(
+    packageRoot.uri.resolve('licenses/'),
+  );
+  _requireDirectory(licensesDirectory, 'runtime licenses');
+
+  for (final fileName in _requiredRuntimeNoticeFiles) {
+    _requireFile(
+      File.fromUri(licensesDirectory.uri.resolve(fileName)),
+      'runtime notice $fileName',
+    );
+  }
 }
 
 Future<void> _validateAliases({
@@ -165,6 +180,16 @@ void _requireFile(File file, String name) {
     throw StateError('Missing $name file: ${file.path}');
   }
 }
+
+const _requiredRuntimeNoticeFiles = <String>[
+  'libtcod-LICENSE.txt',
+  'SDL3-LICENSE.txt',
+  'SDL3-copyright.txt',
+  'zlib-copyright.txt',
+  'utf8proc-copyright.txt',
+  'lodepng-copyright.txt',
+  'stb-copyright.txt',
+];
 
 final class _Options {
   const _Options({required this.target, required this.root});

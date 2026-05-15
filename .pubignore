@@ -1,0 +1,22 @@
+# Development-only source checkouts.
+SDL/
+libtcod/
+
+# Internal planning and CI files.
+.agents/
+.github/
+skills-lock.json
+
+# Test and smoke-test suites are not part of the published runtime package.
+test/
+smoke_test/
+coverage/
+
+# Local build/cache artifacts.
+.dart_tool/
+build/
+*.sav
+*.code-workspace
+
+# Tool vendored inputs are used only by repository maintainers.
+tool/vendor/

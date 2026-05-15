@@ -84,7 +84,8 @@ Prepare the Dart package so later FFI and desktop packaging work has a stable st
 
 ### Internal work
 
-- Establish `docs/`, `lib/src/`, `tool/`, `hook/`, and `test/` conventions.
+- Establish `doc/`, `.agents/docs/`, `lib/src/`, `tool/`, `hook/`, and
+  `test/` conventions.
 - Reserve internal namespaces for raw bindings, loading, memory, wrappers, and platform packaging.
 - Define baseline terminology and phase order.
 

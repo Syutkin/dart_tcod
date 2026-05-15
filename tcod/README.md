@@ -27,7 +27,7 @@ Start from a checkout with recursive submodules initialized. The root
 `libtcod/` submodule contains its own `vcpkg/` checkout, and the runtime build
 script requires `libtcod/vcpkg/scripts/buildsystems/vcpkg.cmake`.
 
-Use `docs/release_checklist.md` as the higher-level release gate for submodule
+Use `doc/release_checklist.md` as the higher-level release gate for submodule
 state, compatibility notes, and release-note items. This file only documents
 the runtime package mechanics.
 
@@ -60,9 +60,14 @@ The Linux and macOS layouts also include the expected `libtcod` alias symlinks
 and bundled runtime dependencies, including SDL3. The Windows layout includes
 vcpkg-built runtime DLLs copied next to `libtcod.dll`.
 
+Each extracted package also includes a `licenses/` directory with third-party
+license and copyright notices for the bundled runtime components. The top-level
+`THIRD_PARTY_NOTICES.md` summarizes the expected notice files.
+
 Validate a refreshed package with:
 
 ```sh
+dart run tool/validate_runtime_package.dart --target <target>
 dart run tool/run_tests_with_coverage.dart
 dart run tool/run_smoke_tests.dart
 ```
@@ -70,7 +75,3 @@ dart run tool/run_smoke_tests.dart
 Native smoke tests load the packaged `libtcod` and SDL3 binaries from `tcod/`.
 On Windows, CI adds the packaged `tcod/.../bin` directory to `PATH` before
 running tests and native smoke coverage.
-
-The extracted `tcod/libtcod-*` directories are currently ignored by
-`tcod/.gitignore`. Refreshing them produces local or release-package artifacts
-unless the packaging policy changes in a separate task.

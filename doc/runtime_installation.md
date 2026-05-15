@@ -94,14 +94,14 @@ git submodule update --init --recursive
 
 The repository keeps two native inputs separate:
 
-- `tcod/` contains extracted runtime packages used for bundled desktop binaries.
+- `tcod/` is the local location for generated runtime packages.
 - `libtcod/` is the pinned upstream source checkout used for headers, docs, and
   runtime rebuilds.
 
 Use `dart tool/build_libtcod.dart --target <target>` only when refreshing or
 validating runtime packages. Normal package development should rely on the
-existing vendored runtime packages under `tcod/`, explicit
+generated runtime packages under `tcod/`, explicit
 `TcodRuntime.configure(...)`, or `DART_TCOD_LIB_PATH`.
 
 Before cutting a release or refreshing bundled runtime artifacts, follow
-`docs/release_checklist.md`.
+`doc/release_checklist.md`.

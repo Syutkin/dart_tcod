@@ -77,6 +77,7 @@ Future<void> main(List<String> arguments) async {
     await _copyRuntimeLibraries(
       destination: copyTo,
       libtcod: libtcod,
+      workspace: workspace,
       options: options,
     );
   }
@@ -514,6 +515,7 @@ Map<String, String> _buildEnvironment() {
 Future<void> _copyRuntimeLibraries({
   required Directory destination,
   required File libtcod,
+  required Directory workspace,
   required _Options options,
 }) async {
   await destination.create(recursive: true);
@@ -531,6 +533,11 @@ Future<void> _copyRuntimeLibraries({
 
   await _copyRuntimeDependencyLibraries(
     destination: destination,
+    options: options,
+  );
+  await _copyRuntimeLicenseFiles(
+    packageRoot: destination.parent,
+    workspace: workspace,
     options: options,
   );
 
@@ -583,6 +590,62 @@ Future<void> _copyRuntimeDependencyLibraries({
       await _deleteExistingPath(destinationPath);
       await entity.copy(destinationPath);
     }
+  }
+}
+
+Future<void> _copyRuntimeLicenseFiles({
+  required Directory packageRoot,
+  required Directory workspace,
+  required _Options options,
+}) async {
+  final destination = Directory.fromUri(packageRoot.uri.resolve('licenses/'));
+  await destination.create(recursive: true);
+
+  final vcpkgShare = Directory.fromUri(
+    options.buildDirectory.uri.resolve(
+      'vcpkg_installed/${options.target.vcpkgTriplet}/share/',
+    ),
+  );
+
+  final licenseFiles = <({String source, String destination})>[
+    (
+      source: workspace.uri.resolve('libtcod/LICENSE.txt').toFilePath(),
+      destination: 'libtcod-LICENSE.txt',
+    ),
+    (
+      source: workspace.uri.resolve('SDL/LICENSE.txt').toFilePath(),
+      destination: 'SDL3-LICENSE.txt',
+    ),
+    (
+      source: vcpkgShare.uri.resolve('sdl3/copyright').toFilePath(),
+      destination: 'SDL3-copyright.txt',
+    ),
+    (
+      source: vcpkgShare.uri.resolve('zlib/copyright').toFilePath(),
+      destination: 'zlib-copyright.txt',
+    ),
+    (
+      source: vcpkgShare.uri.resolve('utf8proc/copyright').toFilePath(),
+      destination: 'utf8proc-copyright.txt',
+    ),
+    (
+      source: vcpkgShare.uri.resolve('lodepng/copyright').toFilePath(),
+      destination: 'lodepng-copyright.txt',
+    ),
+    (
+      source: vcpkgShare.uri.resolve('stb/copyright').toFilePath(),
+      destination: 'stb-copyright.txt',
+    ),
+  ];
+
+  for (final licenseFile in licenseFiles) {
+    final source = File(licenseFile.source);
+    _requireFile(source.path, 'runtime notice ${licenseFile.destination}');
+    final destinationPath = destination.uri
+        .resolve(licenseFile.destination)
+        .toFilePath();
+    await _deleteExistingPath(destinationPath);
+    await source.copy(destinationPath);
   }
 }
 

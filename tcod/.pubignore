@@ -1,0 +1,6 @@
+# Publish override for generated runtime packages.
+#
+# tcod/.gitignore keeps tcod/libtcod-* runtime packages out of git, but pub
+# should include those generated directories when they exist before publishing.
+# Keep this override tracked so pub does not inherit the broad tcod/.gitignore.
+.pubignore

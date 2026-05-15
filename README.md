@@ -123,7 +123,7 @@ void main() {
 }
 ```
 
-See [`docs/rendering.md`](docs/rendering.md) for a fuller rendering walkthrough.
+See [`doc/rendering.md`](doc/rendering.md) for a fuller rendering walkthrough.
 
 ## Native Runtime Loading
 
@@ -148,7 +148,7 @@ Runtime resolution checks, in order:
 5. platform default system library names.
 
 For platform file names, packaging expectations, and SDL3 interop notes, read
-[`docs/runtime_installation.md`](docs/runtime_installation.md).
+[`doc/runtime_installation.md`](doc/runtime_installation.md).
 
 ## Coordinate Conventions
 
@@ -183,13 +183,13 @@ maintainers remain responsible for review, testing, and release decisions.
 
 ## More Documentation
 
-- Rendering guide: [`docs/rendering.md`](docs/rendering.md)
-- Images: [`docs/images.md`](docs/images.md)
-- Semigraphics: [`docs/semigraphics.md`](docs/semigraphics.md)
-- Heightmaps: [`docs/heightmaps.md`](docs/heightmaps.md)
-- Procedural generation: [`docs/procedural_generation.md`](docs/procedural_generation.md)
-- Runtime installation: [`docs/runtime_installation.md`](docs/runtime_installation.md)
-- Native resource ownership: [`docs/wrapper_ownership.md`](docs/wrapper_ownership.md)
+- Rendering guide: [`doc/rendering.md`](doc/rendering.md)
+- Images: [`doc/images.md`](doc/images.md)
+- Semigraphics: [`doc/semigraphics.md`](doc/semigraphics.md)
+- Heightmaps: [`doc/heightmaps.md`](doc/heightmaps.md)
+- Procedural generation: [`doc/procedural_generation.md`](doc/procedural_generation.md)
+- Runtime installation: [`doc/runtime_installation.md`](doc/runtime_installation.md)
+- Native resource ownership: [`doc/wrapper_ownership.md`](doc/wrapper_ownership.md)
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md)
-- Release checklist: [`docs/release_checklist.md`](docs/release_checklist.md)
-- Publishing guidance: [`docs/publishing.md`](docs/publishing.md)
+- Release checklist: [`doc/release_checklist.md`](doc/release_checklist.md)
+- Publishing guidance: [`doc/publishing.md`](doc/publishing.md)

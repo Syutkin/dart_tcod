@@ -14,7 +14,7 @@ Inventory rules:
   handled by owned resource types rather than one-to-one public API methods.
 
 Future public wrapper decisions should follow the ownership rules in
-`docs/wrapper_ownership.md`.
+`doc/wrapper_ownership.md`.
 
 ## Runtime / Errors / Strings / Library / Logging
 

@@ -4,7 +4,7 @@ Use this checklist before publishing or cutting a release artifact. It records
 runtime package refresh steps, submodule state, and compatibility notes that
 must stay visible in release notes.
 
-For the final pub.dev publishing gate, also follow `docs/publishing.md`.
+For the final pub.dev publishing gate, also follow `doc/publishing.md`.
 
 ## Pre-Release Checks
 
@@ -20,9 +20,9 @@ For the final pub.dev publishing gate, also follow `docs/publishing.md`.
 
 ## Runtime Package Refresh
 
-Refresh bundled runtimes only from a checkout with the `libtcod/` submodule and
-its nested `vcpkg/` checkout initialized. Build each supported target on a
-matching host:
+Refresh generated runtime packages only from a checkout with the `libtcod/`
+submodule and its nested `vcpkg/` checkout initialized. Build each supported
+target on a matching host:
 
 ```sh
 dart tool/build_libtcod.dart --target linux-x64
@@ -45,16 +45,19 @@ dart run tool/validate_runtime_package.dart --target macos-arm64
 dart run tool/validate_runtime_package.dart --target windows-x64
 ```
 
-The validation tool checks the canonical `tcod/libtcod-<version>-<target>/`
-layout, Unix alias symlinks, bundled runtime dependencies including SDL3,
-dynamic SDL3 linkage from `libtcod`, relocatable runtime paths, and
-explicit-path loading when the target matches the current host.
+The validation tool checks the generated `tcod/libtcod-<version>-<target>/`
+layout, Unix alias symlinks, runtime dependencies including SDL3, third-party
+license notices, dynamic SDL3 linkage from `libtcod`, relocatable runtime
+paths, and explicit-path loading when the target matches the current host.
+These generated directories are ignored by git and are not committed, but they
+are included in the pub archive when present because `tcod/.pubignore` is
+tracked.
 
 ## CI Release Gates
 
 The `Runtime layout` workflow is the authoritative cross-platform validation
-for bundled runtime production and loading. Before release, verify that the
-workflow passes for:
+for runtime production and loading. Before release, verify that the workflow
+passes for:
 
 - Linux x64
 - macOS x64
@@ -72,6 +75,13 @@ dart pub publish --dry-run
 
 Treat dry-run warnings as release blockers unless they are intentional and
 documented in the release notes.
+Record the dry-run compressed archive size in the release notes and confirm the
+published file list includes generated `tcod/libtcod-*` runtime packages but
+not the development-only `SDL/` / `libtcod/` source checkouts.
+If initialized source submodule working trees produce ignored-file warnings,
+repeat the final dry run from a clean release checkout without those working
+trees, or explicitly document the warning after confirming those directories
+are absent from the publish file list.
 
 ## Compatibility Notes
 
@@ -82,6 +92,7 @@ Every release note should state:
 - bundled `libtcod` version;
 - pinned `libtcod/` submodule commit;
 - SDL3 and other bundled vcpkg runtime dependency expectations;
+- bundled runtime license/notice changes;
 - known unsupported targets, including web and mobile;
 - any runtime loading, packaging, or `TcodRuntime.configure(...)` changes.
 
@@ -92,5 +103,5 @@ Every release note should state:
 - Mention migration steps for renamed APIs or changed validation rules.
 - Include compatibility notes for `package:sdl3` interop when SDL3 packaging
   changes.
-- Link to `docs/runtime_installation.md` for installation/runtime details and
+- Link to `doc/runtime_installation.md` for installation/runtime details and
   `tcod/README.md` for low-level runtime package mechanics.

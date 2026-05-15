@@ -12,9 +12,10 @@ Before publishing:
 - Confirm supported desktop targets are still Linux x64, macOS x64, macOS
   arm64, and Windows x64 unless the release notes say otherwise.
 - Confirm web and mobile remain unsupported.
-- Confirm bundled runtime packages have been refreshed or intentionally left
-  unchanged according to `docs/release_checklist.md`.
-- Confirm `docs/runtime_installation.md` describes the current runtime loading
+- Confirm generated runtime package artifacts have been refreshed for
+  publication, or intentionally left unchanged according to
+  `doc/release_checklist.md`.
+- Confirm `doc/runtime_installation.md` describes the current runtime loading
   and dependency expectations.
 
 ## Package Metadata
@@ -30,7 +31,9 @@ Review `pubspec.yaml` before each release:
 
 Also check repository-level publishing files:
 
-- `LICENSE.txt` exists and is appropriate for publication.
+- `LICENSE` exists and is appropriate for publication.
+- `THIRD_PARTY_NOTICES.md` covers native runtime dependencies included in
+  generated runtime packages.
 - `CHANGELOG.md` includes user-facing changes and migration notes.
 - `README.md` links to runtime installation, release, and publishing docs.
 - runtime docs call out supported desktop targets and unsupported web/mobile
@@ -46,8 +49,8 @@ dart test
 dart run tool/run_smoke_tests.dart
 ```
 
-For runtime package releases, also rely on the `Runtime layout` CI workflow as
-the cross-platform authority for bundled runtime production and loading.
+For runtime package validation, also rely on the `Runtime layout` CI workflow
+as the cross-platform authority for runtime production and loading.
 
 Run the pub.dev dry run last:
 
@@ -57,6 +60,18 @@ dart pub publish --dry-run
 
 Treat dry-run warnings as release blockers unless the warning is intentional and
 documented in the release notes.
+Record the compressed archive size reported by the dry run, and confirm the
+package contains generated `tcod/libtcod-*` runtime artifacts but not the
+`SDL/` / `libtcod/` source checkouts.
+
+`SDL/` and `libtcod/` are development-only source checkouts and are excluded by
+the root `.pubignore`. Generated `tcod/libtcod-*` directories are not tracked
+by git, but `tcod/.pubignore` is tracked so pub includes those runtime
+artifacts after they are generated for release. If pub reports ignored checked-
+in files from initialized submodule working trees, run the final dry run from a
+clean release checkout without those source working trees, or record the
+warning as intentional after verifying the publish file list excludes those
+source directories.
 
 ## Publish
 

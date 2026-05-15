@@ -115,6 +115,30 @@ TcodContextEvent? mapContextEventFromSdl(
     ),
     bindings.SDL_EventType.SDL_EVENT_JOYSTICK_REMOVED =>
       _mapJoystickDeviceEvent(event.ref.jdevice, isAdded: false),
+    bindings.SDL_EventType.SDL_EVENT_GAMEPAD_AXIS_MOTION =>
+      _mapGamepadAxisEvent(event.ref.gaxis),
+    bindings.SDL_EventType.SDL_EVENT_GAMEPAD_BUTTON_DOWN =>
+      _mapGamepadButtonEvent(event.ref.gbutton, isDown: true),
+    bindings.SDL_EventType.SDL_EVENT_GAMEPAD_BUTTON_UP =>
+      _mapGamepadButtonEvent(event.ref.gbutton, isDown: false),
+    bindings.SDL_EventType.SDL_EVENT_GAMEPAD_ADDED => _mapGamepadDeviceEvent(
+      event.ref.gdevice,
+      isAdded: true,
+      isRemoved: false,
+      isRemapped: false,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_GAMEPAD_REMOVED => _mapGamepadDeviceEvent(
+      event.ref.gdevice,
+      isAdded: false,
+      isRemoved: true,
+      isRemapped: false,
+    ),
+    bindings.SDL_EventType.SDL_EVENT_GAMEPAD_REMAPPED => _mapGamepadDeviceEvent(
+      event.ref.gdevice,
+      isAdded: false,
+      isRemoved: false,
+      isRemapped: true,
+    ),
     _ => null,
   };
 }
@@ -265,6 +289,45 @@ TcodJoystickDeviceEvent _mapJoystickDeviceEvent(
     timestampNs: event.timestamp,
     which: event.which,
     isAdded: isAdded,
+  );
+}
+
+TcodGamepadAxisEvent _mapGamepadAxisEvent(bindings.SDL_GamepadAxisEvent event) {
+  return TcodGamepadAxisEvent(
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    which: event.which,
+    axis: event.axis,
+    value: event.value,
+  );
+}
+
+TcodGamepadButtonEvent _mapGamepadButtonEvent(
+  bindings.SDL_GamepadButtonEvent event, {
+  required bool isDown,
+}) {
+  return TcodGamepadButtonEvent(
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    which: event.which,
+    button: event.button,
+    isDown: isDown,
+  );
+}
+
+TcodGamepadDeviceEvent _mapGamepadDeviceEvent(
+  bindings.SDL_GamepadDeviceEvent event, {
+  required bool isAdded,
+  required bool isRemoved,
+  required bool isRemapped,
+}) {
+  return TcodGamepadDeviceEvent(
+    timestamp: _timestampFromNanoseconds(event.timestamp),
+    timestampNs: event.timestamp,
+    which: event.which,
+    isAdded: isAdded,
+    isRemoved: isRemoved,
+    isRemapped: isRemapped,
   );
 }
 

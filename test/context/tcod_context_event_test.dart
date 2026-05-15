@@ -89,6 +89,25 @@ void main() {
         which: 13,
         isAdded: true,
       );
+      const gamepadAxis = TcodGamepadAxisEvent(
+        timestamp: Duration(microseconds: 13),
+        which: 14,
+        axis: 1,
+        value: 32767,
+      );
+      const gamepadButton = TcodGamepadButtonEvent(
+        timestamp: Duration(microseconds: 14),
+        which: 15,
+        button: 3,
+        isDown: true,
+      );
+      const gamepadDevice = TcodGamepadDeviceEvent(
+        timestamp: Duration(microseconds: 15),
+        which: 16,
+        isAdded: false,
+        isRemoved: false,
+        isRemapped: true,
+      );
 
       expect(quit, isA<TcodContextEvent>());
       expect(window, isA<TcodContextEvent>());
@@ -102,6 +121,9 @@ void main() {
       expect(joystickHat, isA<TcodJoystickEvent>());
       expect(joystickButton, isA<TcodJoystickEvent>());
       expect(joystickDevice, isA<TcodJoystickEvent>());
+      expect(gamepadAxis, isA<TcodGamepadEvent>());
+      expect(gamepadButton, isA<TcodGamepadEvent>());
+      expect(gamepadDevice, isA<TcodGamepadEvent>());
     });
 
     test('event values implement equality and readable toString output', () {
@@ -253,6 +275,33 @@ void main() {
       expect(right.y, 0);
       expect(down.x, 0);
       expect(down.y, 1);
+    });
+
+    test('gamepad event values expose helpers and readable output', () {
+      const first = TcodGamepadDeviceEvent(
+        timestamp: Duration(microseconds: 85),
+        timestampNs: 85000,
+        which: 223,
+        isAdded: false,
+        isRemoved: false,
+        isRemapped: true,
+      );
+      const second = TcodGamepadDeviceEvent(
+        timestamp: Duration(microseconds: 85),
+        timestampNs: 85000,
+        which: 223,
+        isAdded: false,
+        isRemoved: false,
+        isRemapped: true,
+      );
+
+      expect(first, second);
+      expect(first.hashCode, second.hashCode);
+      expect(first.gamepadId, 223);
+      expect(first.controllerId, 223);
+      expect(first.toString(), contains('TcodGamepadDeviceEvent'));
+      expect(first.toString(), contains('which: 223'));
+      expect(first.toString(), contains('isRemapped: true'));
     });
   });
 
@@ -812,6 +861,196 @@ void main() {
 
       expect(internal.mapContextEventFromSdl(battery), isNull);
       expect(internal.mapContextEventFromSdl(updateComplete), isNull);
+    });
+
+    test('maps SDL gamepad axis motion events', () {
+      final event = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() => pkg_ffi.calloc.free(event));
+      event.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_AXIS_MOTION.value;
+      event.ref.gaxis.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_AXIS_MOTION.value;
+      event.ref.gaxis.timestamp = 801000;
+      event.ref.gaxis.which = 41;
+      event.ref.gaxis.axis = 4;
+      event.ref.gaxis.value = -23456;
+
+      final mapped = internal.mapContextEventFromSdl(event);
+
+      expect(
+        mapped,
+        const TcodGamepadAxisEvent(
+          timestamp: Duration(microseconds: 801),
+          timestampNs: 801000,
+          which: 41,
+          axis: 4,
+          value: -23456,
+        ),
+      );
+    });
+
+    test('maps SDL gamepad button down and up events', () {
+      final down = pkg_ffi.calloc<bindings.SDL_Event>();
+      final up = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() {
+        pkg_ffi.calloc
+          ..free(down)
+          ..free(up);
+      });
+      down.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_BUTTON_DOWN.value;
+      down.ref.gbutton.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_BUTTON_DOWN.value;
+      down.ref.gbutton.timestamp = 802000;
+      down.ref.gbutton.which = 42;
+      down.ref.gbutton.button = 8;
+      down.ref.gbutton.down = 1;
+      up.ref.type = bindings.SDL_EventType.SDL_EVENT_GAMEPAD_BUTTON_UP.value;
+      up.ref.gbutton.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_BUTTON_UP.value;
+      up.ref.gbutton.timestamp = 803000;
+      up.ref.gbutton.which = 43;
+      up.ref.gbutton.button = 9;
+      up.ref.gbutton.down = 0;
+
+      final mappedDown = internal.mapContextEventFromSdl(down);
+      final mappedUp = internal.mapContextEventFromSdl(up);
+
+      expect(
+        mappedDown,
+        const TcodGamepadButtonEvent(
+          timestamp: Duration(microseconds: 802),
+          timestampNs: 802000,
+          which: 42,
+          button: 8,
+          isDown: true,
+        ),
+      );
+      expect(
+        mappedUp,
+        const TcodGamepadButtonEvent(
+          timestamp: Duration(microseconds: 803),
+          timestampNs: 803000,
+          which: 43,
+          button: 9,
+          isDown: false,
+        ),
+      );
+    });
+
+    test('maps SDL gamepad device added, removed, and remapped events', () {
+      final added = pkg_ffi.calloc<bindings.SDL_Event>();
+      final removed = pkg_ffi.calloc<bindings.SDL_Event>();
+      final remapped = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() {
+        pkg_ffi.calloc
+          ..free(added)
+          ..free(removed)
+          ..free(remapped);
+      });
+      added.ref.type = bindings.SDL_EventType.SDL_EVENT_GAMEPAD_ADDED.value;
+      added.ref.gdevice.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_ADDED.value;
+      added.ref.gdevice.timestamp = 804000;
+      added.ref.gdevice.which = 44;
+      removed.ref.type = bindings.SDL_EventType.SDL_EVENT_GAMEPAD_REMOVED.value;
+      removed.ref.gdevice.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_REMOVED.value;
+      removed.ref.gdevice.timestamp = 805000;
+      removed.ref.gdevice.which = 45;
+      remapped.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_REMAPPED.value;
+      remapped.ref.gdevice.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_REMAPPED.value;
+      remapped.ref.gdevice.timestamp = 806000;
+      remapped.ref.gdevice.which = 46;
+
+      final mappedAdded = internal.mapContextEventFromSdl(added);
+      final mappedRemoved = internal.mapContextEventFromSdl(removed);
+      final mappedRemapped = internal.mapContextEventFromSdl(remapped);
+
+      expect(
+        mappedAdded,
+        const TcodGamepadDeviceEvent(
+          timestamp: Duration(microseconds: 804),
+          timestampNs: 804000,
+          which: 44,
+          isAdded: true,
+          isRemoved: false,
+          isRemapped: false,
+        ),
+      );
+      expect(
+        mappedRemoved,
+        const TcodGamepadDeviceEvent(
+          timestamp: Duration(microseconds: 805),
+          timestampNs: 805000,
+          which: 45,
+          isAdded: false,
+          isRemoved: true,
+          isRemapped: false,
+        ),
+      );
+      expect(
+        mappedRemapped,
+        const TcodGamepadDeviceEvent(
+          timestamp: Duration(microseconds: 806),
+          timestampNs: 806000,
+          which: 46,
+          isAdded: false,
+          isRemoved: false,
+          isRemapped: true,
+        ),
+      );
+    });
+
+    test('returns null for unsupported SDL gamepad detail events', () {
+      final touchpadDown = pkg_ffi.calloc<bindings.SDL_Event>();
+      final touchpadMotion = pkg_ffi.calloc<bindings.SDL_Event>();
+      final touchpadUp = pkg_ffi.calloc<bindings.SDL_Event>();
+      final sensor = pkg_ffi.calloc<bindings.SDL_Event>();
+      final updateComplete = pkg_ffi.calloc<bindings.SDL_Event>();
+      final steamHandle = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() {
+        pkg_ffi.calloc
+          ..free(touchpadDown)
+          ..free(touchpadMotion)
+          ..free(touchpadUp)
+          ..free(sensor)
+          ..free(updateComplete)
+          ..free(steamHandle);
+      });
+      touchpadDown.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_TOUCHPAD_DOWN.value;
+      touchpadDown.ref.gtouchpad.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_TOUCHPAD_DOWN.value;
+      touchpadMotion.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_TOUCHPAD_MOTION.value;
+      touchpadMotion.ref.gtouchpad.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_TOUCHPAD_MOTION.value;
+      touchpadUp.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_TOUCHPAD_UP.value;
+      touchpadUp.ref.gtouchpad.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_TOUCHPAD_UP.value;
+      sensor.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_SENSOR_UPDATE.value;
+      sensor.ref.gsensor.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_SENSOR_UPDATE.value;
+      updateComplete.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_UPDATE_COMPLETE.value;
+      updateComplete.ref.gdevice.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_UPDATE_COMPLETE.value;
+      steamHandle.ref.type =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED.value;
+      steamHandle.ref.gdevice.typeAsInt =
+          bindings.SDL_EventType.SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED.value;
+
+      expect(internal.mapContextEventFromSdl(touchpadDown), isNull);
+      expect(internal.mapContextEventFromSdl(touchpadMotion), isNull);
+      expect(internal.mapContextEventFromSdl(touchpadUp), isNull);
+      expect(internal.mapContextEventFromSdl(sensor), isNull);
+      expect(internal.mapContextEventFromSdl(updateComplete), isNull);
+      expect(internal.mapContextEventFromSdl(steamHandle), isNull);
     });
 
     test('returns null for unsupported SDL event types', () {

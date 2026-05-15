@@ -85,12 +85,12 @@ Inventory rules:
 | [x] | [x] | 1542 | `SDL_EVENT_JOYSTICK_REMOVED` | `TcodJoystickDeviceEvent` | `tcod.event.JoystickDevice` |
 | [ ] | [ ] | 1543 | `SDL_EVENT_JOYSTICK_BATTERY_UPDATED` | Skipped | None documented |
 | [ ] | [ ] | 1544 | `SDL_EVENT_JOYSTICK_UPDATE_COMPLETE` | Skipped | None documented |
-| [ ] | [x] | 1616 | `SDL_EVENT_GAMEPAD_AXIS_MOTION` | Skipped | `tcod.event.ControllerAxis` |
-| [ ] | [x] | 1617 | `SDL_EVENT_GAMEPAD_BUTTON_DOWN` | Skipped | `tcod.event.ControllerButton` |
-| [ ] | [x] | 1618 | `SDL_EVENT_GAMEPAD_BUTTON_UP` | Skipped | `tcod.event.ControllerButton` |
-| [ ] | [x] | 1619 | `SDL_EVENT_GAMEPAD_ADDED` | Skipped | `tcod.event.ControllerDevice` |
-| [ ] | [x] | 1620 | `SDL_EVENT_GAMEPAD_REMOVED` | Skipped | `tcod.event.ControllerDevice` |
-| [ ] | [x] | 1621 | `SDL_EVENT_GAMEPAD_REMAPPED` | Skipped | `tcod.event.ControllerDevice` / `ev_controllerdeviceremapped` |
+| [x] | [x] | 1616 | `SDL_EVENT_GAMEPAD_AXIS_MOTION` | `TcodGamepadAxisEvent` | `tcod.event.ControllerAxis` |
+| [x] | [x] | 1617 | `SDL_EVENT_GAMEPAD_BUTTON_DOWN` | `TcodGamepadButtonEvent` | `tcod.event.ControllerButton` |
+| [x] | [x] | 1618 | `SDL_EVENT_GAMEPAD_BUTTON_UP` | `TcodGamepadButtonEvent` | `tcod.event.ControllerButton` |
+| [x] | [x] | 1619 | `SDL_EVENT_GAMEPAD_ADDED` | `TcodGamepadDeviceEvent` | `tcod.event.ControllerDevice` |
+| [x] | [x] | 1620 | `SDL_EVENT_GAMEPAD_REMOVED` | `TcodGamepadDeviceEvent` | `tcod.event.ControllerDevice` |
+| [x] | [x] | 1621 | `SDL_EVENT_GAMEPAD_REMAPPED` | `TcodGamepadDeviceEvent` | `tcod.event.ControllerDevice` / `ev_controllerdeviceremapped` |
 | [ ] | [ ] | 1622 | `SDL_EVENT_GAMEPAD_TOUCHPAD_DOWN` | Skipped | None documented |
 | [ ] | [ ] | 1623 | `SDL_EVENT_GAMEPAD_TOUCHPAD_MOTION` | Skipped | None documented |
 | [ ] | [ ] | 1624 | `SDL_EVENT_GAMEPAD_TOUCHPAD_UP` | Skipped | None documented |

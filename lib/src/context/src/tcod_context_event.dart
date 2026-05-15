@@ -425,6 +425,154 @@ final class TcodJoystickDeviceEvent extends TcodJoystickEvent {
   }
 }
 
+/// Base type for gamepad events surfaced from the SDL event queue.
+sealed class TcodGamepadEvent extends TcodContextEvent {
+  /// Create a gamepad event from the SDL event queue.
+  const TcodGamepadEvent({
+    required super.timestamp,
+    super.timestampNs,
+    required this.which,
+  });
+
+  /// SDL gamepad instance identifier.
+  final int which;
+
+  /// Alias for [which] when the value is used as a gamepad identifier.
+  int get gamepadId => which;
+
+  /// Alias for [which] matching python-tcod controller naming.
+  int get controllerId => which;
+}
+
+/// Immutable gamepad axis event surfaced from the SDL event queue.
+final class TcodGamepadAxisEvent extends TcodGamepadEvent {
+  /// Create a gamepad axis event from the SDL event queue.
+  const TcodGamepadAxisEvent({
+    required super.timestamp,
+    super.timestampNs,
+    required super.which,
+    required this.axis,
+    required this.value,
+  });
+
+  final int axis;
+  final int value;
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodGamepadAxisEvent &&
+        other.timestamp == timestamp &&
+        other.timestampNs == timestampNs &&
+        other.which == which &&
+        other.axis == axis &&
+        other.value == value;
+  }
+
+  @override
+  int get hashCode => Object.hash(timestamp, timestampNs, which, axis, value);
+
+  @override
+  String toString() {
+    return 'TcodGamepadAxisEvent('
+        'timestamp: $timestamp, '
+        'timestampNs: $timestampNs, '
+        'which: $which, '
+        'axis: $axis, '
+        'value: $value'
+        ')';
+  }
+}
+
+/// Immutable gamepad button event surfaced from the SDL event queue.
+final class TcodGamepadButtonEvent extends TcodGamepadEvent {
+  /// Create a gamepad button event from the SDL event queue.
+  const TcodGamepadButtonEvent({
+    required super.timestamp,
+    super.timestampNs,
+    required super.which,
+    required this.button,
+    required this.isDown,
+  });
+
+  final int button;
+  final bool isDown;
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodGamepadButtonEvent &&
+        other.timestamp == timestamp &&
+        other.timestampNs == timestampNs &&
+        other.which == which &&
+        other.button == button &&
+        other.isDown == isDown;
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(timestamp, timestampNs, which, button, isDown);
+
+  @override
+  String toString() {
+    return 'TcodGamepadButtonEvent('
+        'timestamp: $timestamp, '
+        'timestampNs: $timestampNs, '
+        'which: $which, '
+        'button: $button, '
+        'isDown: $isDown'
+        ')';
+  }
+}
+
+/// Immutable gamepad device event surfaced from the SDL event queue.
+final class TcodGamepadDeviceEvent extends TcodGamepadEvent {
+  /// Create a gamepad device event from the SDL event queue.
+  const TcodGamepadDeviceEvent({
+    required super.timestamp,
+    super.timestampNs,
+    required super.which,
+    required this.isAdded,
+    required this.isRemoved,
+    required this.isRemapped,
+  });
+
+  final bool isAdded;
+  final bool isRemoved;
+  final bool isRemapped;
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodGamepadDeviceEvent &&
+        other.timestamp == timestamp &&
+        other.timestampNs == timestampNs &&
+        other.which == which &&
+        other.isAdded == isAdded &&
+        other.isRemoved == isRemoved &&
+        other.isRemapped == isRemapped;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    timestamp,
+    timestampNs,
+    which,
+    isAdded,
+    isRemoved,
+    isRemapped,
+  );
+
+  @override
+  String toString() {
+    return 'TcodGamepadDeviceEvent('
+        'timestamp: $timestamp, '
+        'timestampNs: $timestampNs, '
+        'which: $which, '
+        'isAdded: $isAdded, '
+        'isRemoved: $isRemoved, '
+        'isRemapped: $isRemapped'
+        ')';
+  }
+}
+
 /// Immutable mouse motion event surfaced from the SDL event queue.
 final class TcodMouseMotionEvent extends TcodContextEvent {
   /// Create a mouse motion event from the SDL event queue.

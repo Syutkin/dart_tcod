@@ -22,9 +22,9 @@ Total modern Python API entries listed here: 412.
 
 Dart coverage summary:
 
-- checked `Implemented`: 299
+- checked `Implemented`: 323
 - checked `Partial`: 25
-- unchecked: 88
+- unchecked: 64
 
 ## tcod.bsp
 
@@ -124,30 +124,30 @@ Dart coverage summary:
 | Implemented | Partial | Python API | Kind | Dart API / Note |
 | --- | --- | --- | --- | --- |
 | [ ] | [ ] | `tcod.event.add_watch` | function |  |
-| [ ] | [ ] | `tcod.event.ControllerAxis` | class |  |
-| [ ] | [ ] | `tcod.event.ControllerAxis.axis` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerAxis.controller` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerAxis.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerAxis.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerAxis.value` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerAxis.which` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerButton` | class |  |
-| [ ] | [ ] | `tcod.event.ControllerButton.button` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerButton.controller` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerButton.pressed` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerButton.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerButton.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerButton.which` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerDevice` | class |  |
-| [ ] | [ ] | `tcod.event.ControllerDevice.controller` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerDevice.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerDevice.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerDevice.which` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerEvent` | class |  |
-| [ ] | [ ] | `tcod.event.ControllerEvent.controller` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerEvent.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerEvent.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.ControllerEvent.which` | property |  |
+| [x] | [ ] | `tcod.event.ControllerAxis` | class | TcodGamepadAxisEvent |
+| [x] | [ ] | `tcod.event.ControllerAxis.axis` | property | TcodGamepadAxisEvent.axis |
+| [x] | [ ] | `tcod.event.ControllerAxis.controller` | property | TcodGamepadEvent.controllerId |
+| [x] | [ ] | `tcod.event.ControllerAxis.timestamp` | property | TcodGamepadEvent.timestamp |
+| [x] | [ ] | `tcod.event.ControllerAxis.timestamp_ns` | property | TcodGamepadEvent.timestampNs |
+| [x] | [ ] | `tcod.event.ControllerAxis.value` | property | TcodGamepadAxisEvent.value |
+| [x] | [ ] | `tcod.event.ControllerAxis.which` | property | TcodGamepadEvent.which |
+| [x] | [ ] | `tcod.event.ControllerButton` | class | TcodGamepadButtonEvent |
+| [x] | [ ] | `tcod.event.ControllerButton.button` | property | TcodGamepadButtonEvent.button |
+| [x] | [ ] | `tcod.event.ControllerButton.controller` | property | TcodGamepadEvent.controllerId |
+| [x] | [ ] | `tcod.event.ControllerButton.pressed` | property | TcodGamepadButtonEvent.isDown |
+| [x] | [ ] | `tcod.event.ControllerButton.timestamp` | property | TcodGamepadEvent.timestamp |
+| [x] | [ ] | `tcod.event.ControllerButton.timestamp_ns` | property | TcodGamepadEvent.timestampNs |
+| [x] | [ ] | `tcod.event.ControllerButton.which` | property | TcodGamepadEvent.which |
+| [x] | [ ] | `tcod.event.ControllerDevice` | class | TcodGamepadDeviceEvent |
+| [x] | [ ] | `tcod.event.ControllerDevice.controller` | property | TcodGamepadEvent.controllerId |
+| [x] | [ ] | `tcod.event.ControllerDevice.timestamp` | property | TcodGamepadEvent.timestamp |
+| [x] | [ ] | `tcod.event.ControllerDevice.timestamp_ns` | property | TcodGamepadEvent.timestampNs |
+| [x] | [ ] | `tcod.event.ControllerDevice.which` | property | TcodGamepadEvent.which |
+| [x] | [ ] | `tcod.event.ControllerEvent` | class | TcodGamepadEvent |
+| [x] | [ ] | `tcod.event.ControllerEvent.controller` | property | TcodGamepadEvent.controllerId |
+| [x] | [ ] | `tcod.event.ControllerEvent.timestamp` | property | TcodGamepadEvent.timestamp |
+| [x] | [ ] | `tcod.event.ControllerEvent.timestamp_ns` | property | TcodGamepadEvent.timestampNs |
+| [x] | [ ] | `tcod.event.ControllerEvent.which` | property | TcodGamepadEvent.which |
 | [x] | [ ] | `tcod.event.Event` | class | TcodContextEvent |
 | [x] | [ ] | `tcod.event.Event.timestamp` | property | TcodContextEvent.timestamp |
 | [x] | [ ] | `tcod.event.Event.timestamp_ns` | property | TcodContextEvent.timestampNs |

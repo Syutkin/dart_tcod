@@ -35,6 +35,7 @@ Web, mobile, and other native targets are not supported.
 - Load, save, mutate, transform, and blit images.
 - Split and traverse BSP trees.
 - Sample procedural noise.
+- Generate and transform terrain heightmaps.
 - Generate line coordinates for grid algorithms.
 
 ## Quick Start
@@ -165,7 +166,7 @@ includes console tile views and tutorial map buffers.
 
 The [`example/`](example/) directory contains a standalone desktop tutorial app
 with tilesheets, image assets, map rendering, input handling, FOV, pathfinding,
-and save/load flow. It follows the
+procedural generation, and save/load flow. It follows the
 [`tcod` v2 roguelike tutorial](https://rogueliketutorials.com/tutorials/tcod/v2/)
 with a few package-specific additions.
 
@@ -183,6 +184,7 @@ maintainers remain responsible for review, testing, and release decisions.
 ## More Documentation
 
 - Rendering guide: [`docs/rendering.md`](docs/rendering.md)
+- Procedural generation: [`docs/procedural_generation.md`](docs/procedural_generation.md)
 - Runtime installation: [`docs/runtime_installation.md`](docs/runtime_installation.md)
 - Native resource ownership: [`docs/wrapper_ownership.md`](docs/wrapper_ownership.md)
 - Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md)

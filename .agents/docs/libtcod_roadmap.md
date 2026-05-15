@@ -649,6 +649,7 @@ Expose heightmap generation and transformation through a focused safe wrapper.
 
 - Unit tests for construction, cell access, transforms, and disposal.
 - Guarded native smoke coverage for representative heightmap workflows.
+- Documentation/example coverage for a basic heightmap generation flow.
 
 ### Risks
 
@@ -659,6 +660,7 @@ Expose heightmap generation and transformation through a focused safe wrapper.
 
 - `TcodHeightmap` is available without exposing raw pointers.
 - Heightmap behavior has focused wrapper tests and guarded native coverage.
+- The tutorial example demonstrates a basic heightmap generation flow.
 
 ## Phase 15: Examples, CI, Packaging, and Release Management
 

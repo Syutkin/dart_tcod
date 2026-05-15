@@ -1,50 +1,134 @@
 # dart_tcod
 
-`dart_tcod` is an early-stage Dart package for building `dart:ffi` bindings and safe Dart wrappers around [`libtcod`](https://github.com/libtcod/libtcod).
+`dart_tcod` is a Dart Native desktop package for building roguelikes and
+grid-based tools with [`libtcod`](https://github.com/libtcod/libtcod).
 
-The project is now desktop-first and targets Linux, macOS, and Windows equally. The implementation starts with cross-platform loading/runtime foundations, bundled native-asset scaffolding, and then expands through small, reviewable milestones toward broader `libtcod` coverage.
+It keeps the raw `dart:ffi` bindings internal and exposes a smaller Dart API
+for common `libtcod` workflows: windows, consoles, tilesets, colors, input,
+field of view, pathfinding, random numbers, images, BSP trees, noise, and line
+helpers.
 
 ## Status
 
-- Early development.
-- Initial target: Dart Native desktop on Linux, macOS, and Windows.
-- Planned API style: internal raw FFI bindings plus a thin, safe public Dart layer.
-- Native delivery direction: bundled binaries via Dart hooks/native assets, with optional system-installed fallback.
+`dart_tcod` is usable, tested against real native libraries, and still evolving.
+Expect the public API to continue improving as more `libtcod` features are
+wrapped.
 
-## Scope
+Supported targets:
 
-The long-term goal is to support the main `libtcod` domains, including contexts, consoles, tilesets, events, colors, RNG, FOV, pathfinding, and related roguelike utilities. Features are added incrementally.
+- Linux x64
+- macOS x64
+- macOS arm64
+- Windows x64
 
-## Coordinate Conventions
+Web, mobile, and other native targets are not supported.
 
-Tile and grid APIs use zero-based `(x, y)` coordinates. `x` is the
-horizontal column and must satisfy `0 <= x < width`; `y` is the vertical row
-and must satisfy `0 <= y < height`.
+## Features
 
-For grid-backed wrappers, `width` means the number of columns, `height` means
-the number of rows, and `cellCount == width * height`.
+- Create `libtcod` rendering contexts and present console output.
+- Poll or wait for keyboard, mouse, text, window, and quit events.
+- Draw console tiles, text, rectangles, frames, semigraphics, and colors.
+- Load tilesheets and manage tileset glyph data.
+- Use deterministic random number generators and dice helpers.
+- Build maps, update transparency/walkability, and compute field of view.
+- Find paths with map-backed paths, Dijkstra maps, and grid pathfinders.
+- Load, save, mutate, transform, and blit images.
+- Split and traverse BSP trees.
+- Sample procedural noise.
+- Generate line coordinates for grid algorithms.
 
-Nested Dart tile buffers are column-major: access them as `tiles[x][y]`.
-This includes console tile views and tutorial map buffers.
+## Quick Start
 
-## Local Upstream Layout
+Use the public package entrypoint:
 
-Bundled runtime binaries and upstream source inputs are split on purpose:
+```dart
+import 'package:dart_tcod/dart_tcod.dart';
+```
 
-- `tcod/` contains extracted upstream runtime packages used for bundled desktop binaries.
-- `libtcod/` is a pinned git submodule pointing at the upstream `libtcod` repository and is used as the source of headers and local docs for future FFI generation work.
+This example opens a window, draws one frame, and exits when the window is
+closed:
 
-The runtime loader and build hook resolve bundled runtime binaries directly
-from platform-specific package directories under `tcod/`.
+```dart
+import 'dart:io';
 
-Public wrappers load `libtcod` implicitly on first use. Runtime resolution
-checks `DART_TCOD_LIB_PATH`, then matching library filenames in the current
-working directory, then bundled assets under `tcod/`, and finally the default
-system library names for the active desktop platform.
+import 'package:dart_tcod/dart_tcod.dart';
 
-Applications can also set the default native runtime path in code before the
-first wrapper call. For packaged applications, relative paths can be resolved
-from the directory containing the executable:
+const screenWidth = 80;
+const screenHeight = 50;
+
+void main() {
+  TcodTileset? tileset;
+  TcodContext? context;
+  TcodConsole? console;
+
+  try {
+    final tilesetPath = Platform.script
+        .resolve('../data/dejavu10x10_gs_tc.png')
+        .toFilePath(windows: Platform.isWindows);
+
+    tileset = TcodTileset.loadTilesheet(
+      path: tilesetPath,
+      columns: 32,
+      rows: 8,
+      charmap: TcodTilesetCharmap.tcod,
+    );
+
+    context = TcodContext.create(
+      options: TcodContextOptions(
+        columns: screenWidth,
+        rows: screenHeight,
+        windowTitle: 'dart_tcod',
+        resizable: true,
+      ),
+      tileset: tileset,
+    );
+
+    console = TcodConsole.create(width: screenWidth, height: screenHeight)
+      ..clear()
+      ..drawFrame(
+        1,
+        1,
+        30,
+        5,
+        title: 'Hello',
+        foreground: const TcodColor(r: 180, g: 220, b: 255),
+      )
+      ..print(
+        3,
+        3,
+        'Hello from libtcod',
+        foreground: const TcodColor(r: 255, g: 220, b: 120),
+      );
+
+    context.present(
+      console,
+      viewport: const TcodViewportOptions(integerScaling: true),
+    );
+
+    while (true) {
+      final event = context.waitForEvent();
+      if (event is TcodQuitEvent) {
+        break;
+      }
+    }
+  } on TcodLoadException catch (error) {
+    stderr.writeln('Failed to load libtcod.');
+    stderr.writeln(error);
+  } finally {
+    console?.dispose();
+    context?.dispose();
+    tileset?.dispose();
+  }
+}
+```
+
+See [`docs/rendering.md`](docs/rendering.md) for a fuller rendering walkthrough.
+
+## Native Runtime Loading
+
+Public wrappers load `libtcod` lazily on first use. In normal desktop builds the
+package can use bundled runtime files, but applications can also configure an
+explicit native library path before creating any wrapper object:
 
 ```dart
 TcodRuntime.configure(
@@ -54,73 +138,48 @@ TcodRuntime.configure(
 );
 ```
 
-See `docs/runtime_installation.md` for supported desktop targets, platform
-library names, transitive dependency expectations, and SDL3 interop notes.
+Runtime resolution checks, in order:
 
-## SDL3 Interop
+1. paths configured with `TcodRuntime.configure(...)`;
+2. `DART_TCOD_LIB_PATH`;
+3. matching native library files in the current working directory;
+4. bundled package runtime files;
+5. platform default system library names.
 
-`dart_tcod` does not wrap the broad `tcod.sdl.*` API directly. If an
-application needs low-level SDL3 access, use
-[`package:sdl3`](https://pub.dev/packages/sdl3) alongside `dart_tcod`.
+For platform file names, packaging expectations, and SDL3 interop notes, read
+[`docs/runtime_installation.md`](docs/runtime_installation.md).
 
-When sharing SDL-level state or native handles, configure both packages to use
-the same SDL3 dynamic library. For example, with native libraries packaged next
-to the application executable:
+## Coordinate Conventions
 
-```dart
-import 'package:dart_tcod/dart_tcod.dart';
-import 'package:sdl3/sdl3.dart';
+Tile and grid APIs use zero-based `(x, y)` coordinates. `x` is the horizontal
+column and must satisfy `0 <= x < width`; `y` is the vertical row and must
+satisfy `0 <= y < height`.
 
-void main() {
-  TcodRuntime.configure(
-    libraryPath: 'native/libtcod.so',
-    sdlLibraryPath: 'native/libSDL3.so.0',
-    resolveRelativeToExecutable: true,
-  );
+For grid-backed wrappers, `width` means the number of columns, `height` means
+the number of rows, and `cellCount == width * height`.
 
-  SdlDynamicLibraryService().set('sdl', '/absolute/path/to/native/libSDL3.so.0');
+Nested Dart tile buffers are column-major: access them as `tiles[x][y]`. This
+includes console tile views and tutorial map buffers.
 
-  // Create contexts, consoles, tilesets, or call package:sdl3 APIs after both
-  // native runtime paths are configured.
-}
+## Examples
+
+The [`example/`](example/) directory contains a standalone desktop tutorial app
+with tilesheets, image assets, map rendering, input handling, FOV, pathfinding,
+and save/load flow. It follows the
+[`tcod` v2 roguelike tutorial](https://rogueliketutorials.com/tutorials/tcod/v2/)
+with a few package-specific additions.
+
+From the example package directory:
+
+```sh
+dart run bin/main.dart
 ```
 
-On Windows, pass the matching `SDL3.dll`; on macOS, pass the matching
-`libSDL3.dylib`. `dart_tcod` runtime builds copy SDL3 next to `libtcod` for
-validation and app packaging. Whether those SDL3 files are included in a
-pub.dev release package is a release-policy decision. Avoid loading `libtcod`
-from one SDL3 runtime and `package:sdl3` from another SDL3 runtime in the same
-process.
+## More Documentation
 
-For supported vendored targets in the current package matrix, those packaged
-binaries are required inputs for build and release validation. Missing
-packaged binaries under `tcod/` are treated as packaging errors, while targets
-outside the supported vendored matrix simply do not emit bundled assets.
-
-The local upstream source checkout is expected at:
-
-- `libtcod/src/libtcod/` for headers
-- `libtcod/docs/` for upstream documentation sources
-
-Future `ffigen` setup should read headers from `libtcod/`, not from system
-include paths and not from the extracted runtime packages under `tcod/`.
-
-When cloning this repository, initialize the submodule as well:
-
-```bash
-git clone --recurse-submodules <repo>
-```
-
-or after an existing clone:
-
-```bash
-git submodule update --init --recursive
-```
-
-## Project Docs
-
-- Runtime installation: `docs/runtime_installation.md`
-- Release checklist: `docs/release_checklist.md`
-- Publishing guidance: `docs/publishing.md`
-- First rendering slice: `docs/rendering.md`
-- Wrapper ownership rules: `docs/wrapper_ownership.md`
+- Rendering guide: [`docs/rendering.md`](docs/rendering.md)
+- Runtime installation: [`docs/runtime_installation.md`](docs/runtime_installation.md)
+- Native resource ownership: [`docs/wrapper_ownership.md`](docs/wrapper_ownership.md)
+- Contributing: [`CONTRIBUTING.md`](CONTRIBUTING.md)
+- Release checklist: [`docs/release_checklist.md`](docs/release_checklist.md)
+- Publishing guidance: [`docs/publishing.md`](docs/publishing.md)

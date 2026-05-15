@@ -39,16 +39,34 @@ typedef _NoiseGetOctavesExNative =
       ffi.Float,
       ffi.UnsignedInt,
     );
+typedef _NoiseVectorizedNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Noise>,
+      ffi.UnsignedInt,
+      ffi.Int,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+    );
+typedef _NoiseVectorizedOctavesNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Noise>,
+      ffi.UnsignedInt,
+      ffi.Float,
+      ffi.Int,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+    );
 
 void main() {
   group('P13-01 noise symbol inventory', () {
-    test('keeps the first non-vectorized noise subset available', () {
+    test('keeps the selected scalar and vectorized noise subset available', () {
       final lookedUpSymbols = <String>[];
-      final excludedSymbols = <String>[
-        'TCOD_noise_get_vectorized',
-        'TCOD_noise_get_fbm_vectorized',
-        'TCOD_noise_get_turbulence_vectorized',
-      ];
       final bindingsLibrary = bindings.TcodBindings.fromLookup(
         <T extends ffi.NativeType>(String symbolName) {
           lookedUpSymbols.add(symbolName);
@@ -89,6 +107,18 @@ void main() {
                 _fakeNoiseGetTurbulenceEx,
                 0.0,
               ).cast<T>(),
+            'TCOD_noise_get_vectorized' =>
+              ffi.Pointer.fromFunction<_NoiseVectorizedNative>(
+                _fakeNoiseGetVectorized,
+              ).cast<T>(),
+            'TCOD_noise_get_fbm_vectorized' =>
+              ffi.Pointer.fromFunction<_NoiseVectorizedOctavesNative>(
+                _fakeNoiseGetFbmVectorized,
+              ).cast<T>(),
+            'TCOD_noise_get_turbulence_vectorized' =>
+              ffi.Pointer.fromFunction<_NoiseVectorizedOctavesNative>(
+                _fakeNoiseGetTurbulenceVectorized,
+              ).cast<T>(),
             'TCOD_noise_delete' => ffi.Pointer.fromFunction<_NoiseDeleteNative>(
               _fakeNoiseDelete,
             ).cast<T>(),
@@ -100,6 +130,7 @@ void main() {
       );
 
       final point = pkg_ffi.calloc<ffi.Float>(2);
+      final out = pkg_ffi.calloc<ffi.Float>(2);
       try {
         final noise = bindingsLibrary.TCOD_noise_new(2, 0.5, 2, ffi.nullptr);
         bindingsLibrary.TCOD_noise_set_type(
@@ -138,8 +169,44 @@ void main() {
           ),
           1.5,
         );
+        bindingsLibrary.TCOD_noise_get_vectorized(
+          noise,
+          bindings.TCOD_noise_type_t.TCOD_NOISE_SIMPLEX,
+          2,
+          point,
+          point,
+          ffi.nullptr,
+          ffi.nullptr,
+          out,
+        );
+        expect(out[0], 1.75);
+        bindingsLibrary.TCOD_noise_get_fbm_vectorized(
+          noise,
+          bindings.TCOD_noise_type_t.TCOD_NOISE_SIMPLEX,
+          4,
+          2,
+          point,
+          point,
+          ffi.nullptr,
+          ffi.nullptr,
+          out,
+        );
+        expect(out[0], 2);
+        bindingsLibrary.TCOD_noise_get_turbulence_vectorized(
+          noise,
+          bindings.TCOD_noise_type_t.TCOD_NOISE_SIMPLEX,
+          4,
+          2,
+          point,
+          point,
+          ffi.nullptr,
+          ffi.nullptr,
+          out,
+        );
+        expect(out[0], 2.25);
         bindingsLibrary.TCOD_noise_delete(noise);
       } finally {
+        pkg_ffi.calloc.free(out);
         pkg_ffi.calloc.free(point);
       }
 
@@ -154,10 +221,12 @@ void main() {
           'TCOD_noise_get_fbm_ex',
           'TCOD_noise_get_turbulence',
           'TCOD_noise_get_turbulence_ex',
+          'TCOD_noise_get_vectorized',
+          'TCOD_noise_get_fbm_vectorized',
+          'TCOD_noise_get_turbulence_vectorized',
           'TCOD_noise_delete',
         ]),
       );
-      expect(lookedUpSymbols.where(excludedSymbols.contains), isEmpty);
     });
   });
 }
@@ -222,4 +291,45 @@ double _fakeNoiseGetTurbulenceEx(
   int type,
 ) {
   return 1.5;
+}
+
+void _fakeNoiseGetVectorized(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  int type,
+  int sampleCount,
+  ffi.Pointer<ffi.Float> x,
+  ffi.Pointer<ffi.Float> y,
+  ffi.Pointer<ffi.Float> z,
+  ffi.Pointer<ffi.Float> w,
+  ffi.Pointer<ffi.Float> out,
+) {
+  out[0] = 1.75;
+}
+
+void _fakeNoiseGetFbmVectorized(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  int type,
+  double octaves,
+  int sampleCount,
+  ffi.Pointer<ffi.Float> x,
+  ffi.Pointer<ffi.Float> y,
+  ffi.Pointer<ffi.Float> z,
+  ffi.Pointer<ffi.Float> w,
+  ffi.Pointer<ffi.Float> out,
+) {
+  out[0] = 2;
+}
+
+void _fakeNoiseGetTurbulenceVectorized(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  int type,
+  double octaves,
+  int sampleCount,
+  ffi.Pointer<ffi.Float> x,
+  ffi.Pointer<ffi.Float> y,
+  ffi.Pointer<ffi.Float> z,
+  ffi.Pointer<ffi.Float> w,
+  ffi.Pointer<ffi.Float> out,
+) {
+  out[0] = 2.25;
 }

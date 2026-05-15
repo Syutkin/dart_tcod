@@ -598,14 +598,15 @@ coverage where upstream behavior supports it.
 ### Raw/native work
 
 - Bind the selected scalar noise creation, sampling, and destruction calls.
+- Bind 2D vectorized/grid sampling through a Dart collection API.
 - Keep implementation details and raw pointers internal.
-- Defer vectorized/grid sampling until a Dart collection/output API is designed.
 
 ### Safe Dart API
 
 - Add `TcodNoise` with owned native lifecycle and disposal safety.
-- Keep sampling methods typed and close to python-tcod scalar noise semantics:
-  dimensions, algorithm, implementation, octaves, and point sampling.
+- Keep sampling methods typed and close to python-tcod noise semantics:
+  dimensions, algorithm, implementation, octaves, point sampling, and 2D grid
+  sampling.
 
 ### Test strategy
 
@@ -622,6 +623,7 @@ coverage where upstream behavior supports it.
 
 - `TcodNoise` is available without exposing raw pointers.
 - Noise behavior has focused wrapper tests and guarded native coverage.
+- 2D grid sampling is available without exposing raw coordinate/output pointers.
 
 ## Phase 14: Heightmap
 

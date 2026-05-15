@@ -41,6 +41,29 @@ typedef _NoiseGetOctavesExNative =
       ffi.Float,
       ffi.UnsignedInt,
     );
+typedef _NoiseVectorizedNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Noise>,
+      ffi.UnsignedInt,
+      ffi.Int,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+    );
+typedef _NoiseVectorizedOctavesNative =
+    ffi.Void Function(
+      ffi.Pointer<bindings.TCOD_Noise>,
+      ffi.UnsignedInt,
+      ffi.Float,
+      ffi.Int,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+    );
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
 typedef _ClearErrorNative = ffi.Void Function();
 
@@ -52,6 +75,18 @@ ffi.Pointer<bindings.TCOD_Noise>? _deletedNoise;
 ({int address, int type})? _capturedSetTypeArgs;
 ({String symbol, int address, List<double> point, double? octaves, int? type})?
 _capturedSampleArgs;
+({
+  String symbol,
+  int address,
+  int type,
+  double? octaves,
+  int sampleCount,
+  List<double> x,
+  List<double> y,
+  int zAddress,
+  int wAddress,
+})?
+_capturedVectorizedArgs;
 int _pointReadLength = 0;
 double _nextSampleResult = 0;
 String? _nextNoiseErrorMessage;
@@ -194,6 +229,81 @@ void main() {
       );
     });
 
+    test('vectorized 2D methods marshal coordinates and output arrays', () {
+      final calls = TcodNoiseNativeCalls(_fakeBindings);
+      final noisePointer = ffi.Pointer<bindings.TCOD_Noise>.fromAddress(0xC08);
+
+      expect(
+        calls.getVectorized2D(
+          noisePointer,
+          width: 2,
+          height: 3,
+          originX: 10,
+          originY: 20,
+          stepX: 0.5,
+          stepY: 2,
+          algorithm: TcodNoiseAlgorithm.perlin,
+        ),
+        <double>[30, 32, 34, 30.5, 32.5, 34.5],
+      );
+      _expectCapturedVectorized(
+        symbol: 'TCOD_noise_get_vectorized',
+        address: 0xC08,
+        type: 1,
+        sampleCount: 6,
+        x: <double>[10, 10, 10, 10.5, 10.5, 10.5],
+        y: <double>[20, 22, 24, 20, 22, 24],
+      );
+
+      expect(
+        calls.getFbmVectorized2D(
+          noisePointer,
+          width: 1,
+          height: 2,
+          originX: 1,
+          originY: 2,
+          stepX: 3,
+          stepY: 4,
+          octaves: 5,
+          algorithm: TcodNoiseAlgorithm.simplex,
+        ),
+        <double>[8, 12],
+      );
+      _expectCapturedVectorized(
+        symbol: 'TCOD_noise_get_fbm_vectorized',
+        address: 0xC08,
+        type: 2,
+        octaves: 5,
+        sampleCount: 2,
+        x: <double>[1, 1],
+        y: <double>[2, 6],
+      );
+
+      expect(
+        calls.getTurbulenceVectorized2D(
+          noisePointer,
+          width: 1,
+          height: 1,
+          originX: -2,
+          originY: 0.5,
+          stepX: 1,
+          stepY: 1,
+          octaves: 3,
+          algorithm: TcodNoiseAlgorithm.wavelet,
+        ),
+        <double>[1.5],
+      );
+      _expectCapturedVectorized(
+        symbol: 'TCOD_noise_get_turbulence_vectorized',
+        address: 0xC08,
+        type: 4,
+        octaves: 3,
+        sampleCount: 1,
+        x: <double>[-2],
+        y: <double>[0.5],
+      );
+    });
+
     test('guards null pointers and invalid point input', () {
       final calls = TcodNoiseNativeCalls(_fakeBindings);
       final noisePointer = ffi.Pointer<bindings.TCOD_Noise>.fromAddress(0xC05);
@@ -215,6 +325,59 @@ void main() {
       );
       expect(
         () => calls.getFbm(noisePointer, <double>[0], 0),
+        throwsRangeError,
+      );
+      expect(
+        () => calls.getVectorized2D(
+          ffi.nullptr,
+          width: 1,
+          height: 1,
+          originX: 0,
+          originY: 0,
+          stepX: 1,
+          stepY: 1,
+          algorithm: TcodNoiseAlgorithm.simplex,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => calls.getVectorized2D(
+          noisePointer,
+          width: 0,
+          height: 1,
+          originX: 0,
+          originY: 0,
+          stepX: 1,
+          stepY: 1,
+          algorithm: TcodNoiseAlgorithm.simplex,
+        ),
+        throwsRangeError,
+      );
+      expect(
+        () => calls.getVectorized2D(
+          noisePointer,
+          width: 1,
+          height: 1,
+          originX: double.nan,
+          originY: 0,
+          stepX: 1,
+          stepY: 1,
+          algorithm: TcodNoiseAlgorithm.simplex,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        () => calls.getFbmVectorized2D(
+          noisePointer,
+          width: 1,
+          height: 1,
+          originX: 0,
+          originY: 0,
+          stepX: 1,
+          stepY: 1,
+          octaves: 0,
+          algorithm: TcodNoiseAlgorithm.simplex,
+        ),
         throwsRangeError,
       );
     });
@@ -258,6 +421,18 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
       ffi.Pointer.fromFunction<_NoiseGetOctavesExNative>(
         _fakeNoiseGetTurbulenceEx,
         0.0,
+      ).cast<T>(),
+    'TCOD_noise_get_vectorized' =>
+      ffi.Pointer.fromFunction<_NoiseVectorizedNative>(
+        _fakeNoiseGetVectorized,
+      ).cast<T>(),
+    'TCOD_noise_get_fbm_vectorized' =>
+      ffi.Pointer.fromFunction<_NoiseVectorizedOctavesNative>(
+        _fakeNoiseGetFbmVectorized,
+      ).cast<T>(),
+    'TCOD_noise_get_turbulence_vectorized' =>
+      ffi.Pointer.fromFunction<_NoiseVectorizedOctavesNative>(
+        _fakeNoiseGetTurbulenceVectorized,
       ).cast<T>(),
     'TCOD_get_error' => ffi.Pointer.fromFunction<_GetErrorNative>(
       _fakeGetError,
@@ -362,6 +537,80 @@ double _fakeNoiseGetTurbulenceEx(
   return _nextSampleResult;
 }
 
+void _fakeNoiseGetVectorized(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  int type,
+  int sampleCount,
+  ffi.Pointer<ffi.Float> x,
+  ffi.Pointer<ffi.Float> y,
+  ffi.Pointer<ffi.Float> z,
+  ffi.Pointer<ffi.Float> w,
+  ffi.Pointer<ffi.Float> out,
+) {
+  _captureVectorized(
+    'TCOD_noise_get_vectorized',
+    noise,
+    type,
+    null,
+    sampleCount,
+    x,
+    y,
+    z,
+    w,
+  );
+  _writeVectorizedOutput(sampleCount, x, y, out);
+}
+
+void _fakeNoiseGetFbmVectorized(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  int type,
+  double octaves,
+  int sampleCount,
+  ffi.Pointer<ffi.Float> x,
+  ffi.Pointer<ffi.Float> y,
+  ffi.Pointer<ffi.Float> z,
+  ffi.Pointer<ffi.Float> w,
+  ffi.Pointer<ffi.Float> out,
+) {
+  _captureVectorized(
+    'TCOD_noise_get_fbm_vectorized',
+    noise,
+    type,
+    octaves,
+    sampleCount,
+    x,
+    y,
+    z,
+    w,
+  );
+  _writeVectorizedOutput(sampleCount, x, y, out, offset: octaves);
+}
+
+void _fakeNoiseGetTurbulenceVectorized(
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  int type,
+  double octaves,
+  int sampleCount,
+  ffi.Pointer<ffi.Float> x,
+  ffi.Pointer<ffi.Float> y,
+  ffi.Pointer<ffi.Float> z,
+  ffi.Pointer<ffi.Float> w,
+  ffi.Pointer<ffi.Float> out,
+) {
+  _captureVectorized(
+    'TCOD_noise_get_turbulence_vectorized',
+    noise,
+    type,
+    octaves,
+    sampleCount,
+    x,
+    y,
+    z,
+    w,
+  );
+  _writeVectorizedOutput(sampleCount, x, y, out, offset: octaves);
+}
+
 void _captureSample(
   String symbol,
   ffi.Pointer<bindings.TCOD_Noise> noise,
@@ -378,6 +627,42 @@ void _captureSample(
   );
 }
 
+void _captureVectorized(
+  String symbol,
+  ffi.Pointer<bindings.TCOD_Noise> noise,
+  int type,
+  double? octaves,
+  int sampleCount,
+  ffi.Pointer<ffi.Float> x,
+  ffi.Pointer<ffi.Float> y,
+  ffi.Pointer<ffi.Float> z,
+  ffi.Pointer<ffi.Float> w,
+) {
+  _capturedVectorizedArgs = (
+    symbol: symbol,
+    address: noise.address,
+    type: type,
+    octaves: octaves,
+    sampleCount: sampleCount,
+    x: List<double>.generate(sampleCount, (index) => x[index]),
+    y: List<double>.generate(sampleCount, (index) => y[index]),
+    zAddress: z.address,
+    wAddress: w.address,
+  );
+}
+
+void _writeVectorizedOutput(
+  int sampleCount,
+  ffi.Pointer<ffi.Float> x,
+  ffi.Pointer<ffi.Float> y,
+  ffi.Pointer<ffi.Float> out, {
+  double offset = 0,
+}) {
+  for (var index = 0; index < sampleCount; index += 1) {
+    out[index] = x[index] + y[index] + offset;
+  }
+}
+
 void _expectCapturedSample({
   required String symbol,
   required int address,
@@ -392,6 +677,28 @@ void _expectCapturedSample({
   expect(args.point, point);
   expect(args.octaves, octaves);
   expect(args.type, type);
+}
+
+void _expectCapturedVectorized({
+  required String symbol,
+  required int address,
+  required int type,
+  double? octaves,
+  required int sampleCount,
+  required List<double> x,
+  required List<double> y,
+}) {
+  final args = _capturedVectorizedArgs;
+  expect(args, isNotNull);
+  expect(args!.symbol, symbol);
+  expect(args.address, address);
+  expect(args.type, type);
+  expect(args.octaves, octaves);
+  expect(args.sampleCount, sampleCount);
+  expect(args.x, x);
+  expect(args.y, y);
+  expect(args.zAddress, 0);
+  expect(args.wAddress, 0);
 }
 
 ffi.Pointer<ffi.Char> _fakeGetError() => _fakeErrorPointer;
@@ -417,6 +724,7 @@ void _resetFakeState() {
   _deletedNoise = null;
   _capturedSetTypeArgs = null;
   _capturedSampleArgs = null;
+  _capturedVectorizedArgs = null;
   _pointReadLength = 0;
   _nextSampleResult = 0;
   _nextNoiseErrorMessage = null;

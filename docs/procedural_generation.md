@@ -84,7 +84,7 @@ areas. Noise is good for organic shapes, but it can produce disconnected floor
 regions, so the tutorial runs a connectivity pass afterward.
 
 1. Create 2D fBm noise using the same tutorial RNG.
-2. Sample each interior tile.
+2. Sample the map with `sampleGrid2D(...)`.
 3. Add a small center bias so the cave is likely to have a playable core.
 4. Threshold the sampled value into floor or wall.
 5. Flood-fill regions and connect separated regions with tunnels.
@@ -98,7 +98,13 @@ final noise = TcodNoise.create(
 );
 
 try {
-  final value = noise.getPoint(x: x * 0.075, y: y * 0.075);
+  final values = noise.sampleGrid2D(
+    width: mapWidth,
+    height: mapHeight,
+    stepX: 0.075,
+    stepY: 0.075,
+  );
+  final value = values[x][y];
   final isFloor = value + centerBias > -0.18;
 } finally {
   noise.dispose();

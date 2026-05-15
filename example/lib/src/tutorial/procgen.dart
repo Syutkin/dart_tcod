@@ -581,6 +581,12 @@ List<List<bool>> _generateNoiseCaveMask(
 }) {
   const scale = 0.075;
   const threshold = -0.18;
+  final noiseValues = noise.sampleGrid2D(
+    width: mapWidth,
+    height: mapHeight,
+    stepX: scale,
+    stepY: scale,
+  );
   return List.generate(
     mapWidth,
     (x) => List.generate(mapHeight, (y) {
@@ -594,7 +600,7 @@ List<List<bool>> _generateNoiseCaveMask(
         mapHeight: mapHeight,
       );
       final centerBias = (1 - distanceToCenter).clamp(0.0, 1.0) * 0.18;
-      final value = noise.getPoint(x: x * scale, y: y * scale);
+      final value = noiseValues[x][y];
       return value + centerBias > threshold;
     }),
   );

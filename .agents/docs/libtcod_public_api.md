@@ -480,9 +480,9 @@ Dart-friendly `TcodLine.bresenham(...)` helper instead.
 - [x] `TcodNoiseNativeCalls.get(...)` -> `TCOD_noise_get` internal scalar coverage
 - [x] `TcodNoiseNativeCalls.getFbm(...)` -> `TCOD_noise_get_fbm` internal scalar coverage
 - [x] `TcodNoiseNativeCalls.getTurbulence(...)` -> `TCOD_noise_get_turbulence` internal scalar coverage
-- [ ] `TcodNoise.sampleGrid(...)` -> `TCOD_noise_get_vectorized` deferred; needs an explicit Dart grid/output API.
-- [ ] `TcodNoise.sampleFbmGrid(...)` -> `TCOD_noise_get_fbm_vectorized` deferred; needs an explicit Dart grid/output API.
-- [ ] `TcodNoise.sampleTurbulenceGrid(...)` -> `TCOD_noise_get_turbulence_vectorized` deferred; needs an explicit Dart grid/output API.
+- [x] `TcodNoise.sampleGrid2D(...)` with `TcodNoiseImplementation.simple` -> `TCOD_noise_get_vectorized`
+- [x] `TcodNoise.sampleGrid2D(...)` with `TcodNoiseImplementation.fbm` -> `TCOD_noise_get_fbm_vectorized`
+- [x] `TcodNoise.sampleGrid2D(...)` with `TcodNoiseImplementation.turbulence` -> `TCOD_noise_get_turbulence_vectorized`
 
 ## BSP
 

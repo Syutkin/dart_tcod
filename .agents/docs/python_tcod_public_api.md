@@ -23,8 +23,8 @@ Total modern Python API entries listed here: 412.
 Dart coverage summary:
 
 - checked `Implemented`: 258
-- checked `Partial`: 22
-- unchecked: 132
+- checked `Partial`: 25
+- unchecked: 129
 
 ## tcod.bsp
 
@@ -407,7 +407,7 @@ Dart coverage summary:
 | [x] | [ ] | `tcod.noise.Algorithm.PERLIN` | constant | `TcodNoiseAlgorithm.perlin` |
 | [x] | [ ] | `tcod.noise.Algorithm.SIMPLEX` | constant | `TcodNoiseAlgorithm.simplex` |
 | [x] | [ ] | `tcod.noise.Algorithm.WAVELET` | constant | `TcodNoiseAlgorithm.wavelet` |
-| [ ] | [ ] | `tcod.noise.grid` | function | Deferred with vectorized/grid sampling. |
+| [ ] | [x] | `tcod.noise.grid` | function | Partial 2D grid coverage via `TcodNoise.sampleGrid2D(...)`. |
 | [x] | [ ] | `tcod.noise.Implementation` | enum | `TcodNoiseImplementation` |
 | [x] | [ ] | `tcod.noise.Implementation.FBM` | constant | `TcodNoiseImplementation.fbm` |
 | [x] | [ ] | `tcod.noise.Implementation.SIMPLE` | constant | `TcodNoiseImplementation.simple` |
@@ -421,8 +421,8 @@ Dart coverage summary:
 | [x] | [ ] | `tcod.noise.Noise.lacunarity` | property | `TcodNoise.lacunarity` |
 | [ ] | [ ] | `tcod.noise.Noise.noise_c` | property | Raw native pointer is not public. |
 | [x] | [ ] | `tcod.noise.Noise.octaves` | property | `TcodNoise.octaves` |
-| [ ] | [ ] | `tcod.noise.Noise.sample_mgrid` | method | Deferred with vectorized/grid sampling. |
-| [ ] | [ ] | `tcod.noise.Noise.sample_ogrid` | method | Deferred with vectorized/grid sampling. |
+| [ ] | [x] | `tcod.noise.Noise.sample_mgrid` | method | Partial 2D grid coverage via `TcodNoise.sampleGrid2D(...)`; no NumPy-style mgrid API. |
+| [ ] | [x] | `tcod.noise.Noise.sample_ogrid` | method | Partial 2D grid coverage via `TcodNoise.sampleGrid2D(...)`; no NumPy-style ogrid API. |
 
 ## tcod.path
 

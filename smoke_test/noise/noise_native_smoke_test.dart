@@ -60,6 +60,23 @@ void main() {
           noise?.dispose();
         }
       });
+
+      test('2D grid sampling matches scalar samples', () {
+        _configureNativeRuntime();
+
+        for (final implementation in TcodNoiseImplementation.values) {
+          final grid = _sampleNoiseGrid2D(implementation);
+          final scalar = _sampleNoiseGrid(implementation);
+
+          expect(grid, hasLength(3));
+          expect(grid.every((column) => column.length == 3), isTrue);
+          for (var x = 0; x < 3; x += 1) {
+            for (var y = 0; y < 3; y += 1) {
+              expect(grid[x][y], closeTo(scalar[y * 3 + x], 0.000001));
+            }
+          }
+        }
+      });
     },
   );
 }
@@ -89,6 +106,22 @@ List<double> _sampleNoiseGrid(TcodNoiseImplementation implementation) {
       for (var y = 0; y < 3; y += 1)
         for (var x = 0; x < 3; x += 1) noise.getPoint(x: x / 3, y: y / 3),
     ];
+  } finally {
+    noise?.dispose();
+  }
+}
+
+List<List<double>> _sampleNoiseGrid2D(TcodNoiseImplementation implementation) {
+  TcodNoise? noise;
+  try {
+    noise = TcodNoise.create(
+      dimensions: 2,
+      seed: _seed,
+      implementation: implementation,
+      octaves: 4,
+    );
+    noise.algorithm = TcodNoiseAlgorithm.simplex;
+    return noise.sampleGrid2D(width: 3, height: 3, stepX: 1 / 3, stepY: 1 / 3);
   } finally {
     noise?.dispose();
   }

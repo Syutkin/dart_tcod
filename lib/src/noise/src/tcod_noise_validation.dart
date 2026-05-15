@@ -4,6 +4,30 @@ void requireValidTcodNoiseDimensions(int dimensions) {
   }
 }
 
+void requirePositiveTcodNoiseGridSize(int value, String name) {
+  if (value <= 0) {
+    throw RangeError.range(value, 1, null, name);
+  }
+}
+
+int requireValidTcodNoiseGridCellCount({
+  required int width,
+  required int height,
+}) {
+  requirePositiveTcodNoiseGridSize(width, 'width');
+  requirePositiveTcodNoiseGridSize(height, 'height');
+  const maxNativeCellCount = 0x7fffffff;
+  if (width > maxNativeCellCount ~/ height) {
+    throw RangeError.range(
+      width * height,
+      1,
+      maxNativeCellCount,
+      'width * height',
+    );
+  }
+  return width * height;
+}
+
 void requireFiniteTcodNoiseValue(double value, String name) {
   if (!value.isFinite) {
     throw ArgumentError.value(value, name, 'must be finite');

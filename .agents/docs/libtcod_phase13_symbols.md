@@ -1,9 +1,9 @@
 # Phase 13 Noise Symbol Inventory
 
 Phase 13 exposes the first safe procedural noise slice as an owned
-`TcodNoise` wrapper. The public API follows the scalar parts of python-tcod's
-`tcod.noise.Noise`: dimensions, algorithm, implementation, octaves, and
-single-point sampling.
+`TcodNoise` wrapper. The public API follows python-tcod's scalar noise shape
+for dimensions, algorithm, implementation, octaves, and single-point sampling.
+It also includes a Dart-friendly 2D grid sampling helper for map generation.
 
 ## Included Raw Symbols
 
@@ -31,15 +31,15 @@ explicit Dart enum instead of relying on hidden native defaults. The non-`_ex`
 symbols stay covered by raw/native-call regression tests because they are part
 of the scalar libtcod noise surface.
 
-## Deferred Symbols
+### Vectorized 2D Sampling
 
 - `TCOD_noise_get_vectorized`
 - `TCOD_noise_get_fbm_vectorized`
 - `TCOD_noise_get_turbulence_vectorized`
 
-Vectorized/grid sampling is deferred until the package has an explicit Dart
-collection API for row-major output, shape validation, and allocation ownership.
-It should not be exposed only as raw pointer arrays.
+The public wrapper exposes these through `TcodNoise.sampleGrid2D(...)`, which
+returns column-major `values[x][y]` output to match the package's tile and map
+buffer conventions. Raw coordinate and output pointers stay internal.
 
 ## Public Shape
 
@@ -47,6 +47,7 @@ It should not be exposed only as raw pointer arrays.
 - `TcodNoiseAlgorithm`
 - `TcodNoiseImplementation`
 - `TcodNoise.getPoint(...)`
+- `TcodNoise.sampleGrid2D(...)`
 
 The wrapper owns `TCOD_Noise*` and disposes it with `TCOD_noise_delete`. A
 `seed` creates an owned `TcodRandom` for deterministic native construction.

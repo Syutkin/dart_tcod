@@ -157,6 +157,162 @@ void main() {
       expect(octaveCalls[1].algorithm, TcodNoiseAlgorithm.perlin);
     });
 
+    test(
+      'samples 2D grids for simple, fBm, and turbulence implementations',
+      () {
+        final simpleGridCalls =
+            <
+              ({
+                int address,
+                int width,
+                int height,
+                double originX,
+                double originY,
+                double stepX,
+                double stepY,
+                Object algorithm,
+              })
+            >[];
+        final octaveGridCalls =
+            <
+              ({
+                String kind,
+                int address,
+                int width,
+                int height,
+                double originX,
+                double originY,
+                double stepX,
+                double stepY,
+                double octaves,
+                Object algorithm,
+              })
+            >[];
+        final noise = _createNoise(
+          dimensions: 2,
+          sampleNativeGrid2D:
+              (
+                nativeNoise, {
+                required width,
+                required height,
+                required originX,
+                required originY,
+                required stepX,
+                required stepY,
+                required algorithm,
+              }) {
+                simpleGridCalls.add((
+                  address: nativeNoise.address,
+                  width: width,
+                  height: height,
+                  originX: originX,
+                  originY: originY,
+                  stepX: stepX,
+                  stepY: stepY,
+                  algorithm: algorithm,
+                ));
+                return <double>[1, 2, 3, 4, 5, 6];
+              },
+          sampleNativeFbmGrid2D:
+              (
+                nativeNoise, {
+                required width,
+                required height,
+                required originX,
+                required originY,
+                required stepX,
+                required stepY,
+                required octaves,
+                required algorithm,
+              }) {
+                octaveGridCalls.add((
+                  kind: 'fbm',
+                  address: nativeNoise.address,
+                  width: width,
+                  height: height,
+                  originX: originX,
+                  originY: originY,
+                  stepX: stepX,
+                  stepY: stepY,
+                  octaves: octaves,
+                  algorithm: algorithm,
+                ));
+                return <double>[7, 8];
+              },
+          sampleNativeTurbulenceGrid2D:
+              (
+                nativeNoise, {
+                required width,
+                required height,
+                required originX,
+                required originY,
+                required stepX,
+                required stepY,
+                required octaves,
+                required algorithm,
+              }) {
+                octaveGridCalls.add((
+                  kind: 'turbulence',
+                  address: nativeNoise.address,
+                  width: width,
+                  height: height,
+                  originX: originX,
+                  originY: originY,
+                  stepX: stepX,
+                  stepY: stepY,
+                  octaves: octaves,
+                  algorithm: algorithm,
+                ));
+                return <double>[9];
+              },
+        );
+
+        expect(
+          noise.sampleGrid2D(
+            width: 2,
+            height: 3,
+            originX: 10,
+            originY: 20,
+            stepX: 0.5,
+            stepY: 2,
+          ),
+          <List<double>>[
+            <double>[1, 2, 3],
+            <double>[4, 5, 6],
+          ],
+        );
+        noise
+          ..implementation = TcodNoiseImplementation.fbm
+          ..octaves = 6
+          ..algorithm = TcodNoiseAlgorithm.perlin;
+        expect(noise.sampleGrid2D(width: 1, height: 2), <List<double>>[
+          <double>[7, 8],
+        ]);
+        noise.implementation = TcodNoiseImplementation.turbulence;
+        expect(noise.sampleGrid2D(width: 1, height: 1), <List<double>>[
+          <double>[9],
+        ]);
+
+        expect(simpleGridCalls.single, (
+          address: _nativeNoiseAddress,
+          width: 2,
+          height: 3,
+          originX: 10.0,
+          originY: 20.0,
+          stepX: 0.5,
+          stepY: 2.0,
+          algorithm: TcodNoiseAlgorithm.simplex,
+        ));
+        expect(octaveGridCalls, hasLength(2));
+        expect(octaveGridCalls[0].kind, 'fbm');
+        expect(octaveGridCalls[0].octaves, 6);
+        expect(octaveGridCalls[0].algorithm, TcodNoiseAlgorithm.perlin);
+        expect(octaveGridCalls[1].kind, 'turbulence');
+        expect(octaveGridCalls[1].octaves, 6);
+        expect(octaveGridCalls[1].algorithm, TcodNoiseAlgorithm.perlin);
+      },
+    );
+
     test('validates construction and sampling input', () {
       expect(() => _createNoise(dimensions: 0), throwsRangeError);
       expect(() => _createNoise(dimensions: 5), throwsRangeError);
@@ -168,6 +324,16 @@ void main() {
 
       expect(() => noise.octaves = 0, throwsRangeError);
       expect(() => noise.getPoint(x: double.nan), throwsArgumentError);
+      expect(() => noise.sampleGrid2D(width: 0, height: 1), throwsRangeError);
+      expect(() => noise.sampleGrid2D(width: 1, height: 0), throwsRangeError);
+      expect(
+        () => noise.sampleGrid2D(width: 1, height: 1, originX: double.nan),
+        throwsArgumentError,
+      );
+      expect(
+        () => _createNoise(dimensions: 3).sampleGrid2D(width: 1, height: 1),
+        throwsStateError,
+      );
     });
 
     test('rejects seed and random together before loading native runtime', () {
@@ -189,6 +355,10 @@ void main() {
       random.dispose();
 
       expect(() => noise.getPoint(), throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => noise.sampleGrid2D(width: 1, height: 1),
+        throwsA(isA<TcodDisposedException>()),
+      );
       noise.dispose();
     });
 
@@ -198,6 +368,10 @@ void main() {
       noise.dispose();
 
       expect(() => noise.getPoint(), throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => noise.sampleGrid2D(width: 1, height: 1),
+        throwsA(isA<TcodDisposedException>()),
+      );
       expect(
         () => noise.algorithm = TcodNoiseAlgorithm.perlin,
         throwsA(isA<TcodDisposedException>()),
@@ -223,6 +397,12 @@ TcodNoise _createNoise({
       _noopSampleNativeFbm,
   internal.SampleNativeNoiseOctavesCallback sampleNativeTurbulence =
       _noopSampleNativeFbm,
+  internal.SampleNativeNoiseGrid2DCallback sampleNativeGrid2D =
+      _noopSampleNativeGrid2D,
+  internal.SampleNativeNoiseGrid2DOctavesCallback sampleNativeFbmGrid2D =
+      _noopSampleNativeFbmGrid2D,
+  internal.SampleNativeNoiseGrid2DOctavesCallback sampleNativeTurbulenceGrid2D =
+      _noopSampleNativeFbmGrid2D,
 }) {
   return internal.createTcodNoiseForTest(
     dimensions: dimensions,
@@ -248,6 +428,9 @@ TcodNoise _createNoise({
     sampleNativeNoise: sampleNativeNoise,
     sampleNativeFbm: sampleNativeFbm,
     sampleNativeTurbulence: sampleNativeTurbulence,
+    sampleNativeGrid2D: sampleNativeGrid2D,
+    sampleNativeFbmGrid2D: sampleNativeFbmGrid2D,
+    sampleNativeTurbulenceGrid2D: sampleNativeTurbulenceGrid2D,
   );
 }
 
@@ -280,4 +463,31 @@ double _noopSampleNativeFbm(
   TcodNoiseAlgorithm algorithm,
 ) {
   return 0;
+}
+
+List<double> _noopSampleNativeGrid2D(
+  ffi.Pointer<bindings.TCOD_Noise> nativeNoise, {
+  required int width,
+  required int height,
+  required double originX,
+  required double originY,
+  required double stepX,
+  required double stepY,
+  required TcodNoiseAlgorithm algorithm,
+}) {
+  return List<double>.filled(width * height, 0);
+}
+
+List<double> _noopSampleNativeFbmGrid2D(
+  ffi.Pointer<bindings.TCOD_Noise> nativeNoise, {
+  required int width,
+  required int height,
+  required double originX,
+  required double originY,
+  required double stepX,
+  required double stepY,
+  required double octaves,
+  required TcodNoiseAlgorithm algorithm,
+}) {
+  return List<double>.filled(width * height, 0);
 }

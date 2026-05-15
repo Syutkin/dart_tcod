@@ -33,6 +33,29 @@ typedef SampleNativeNoiseOctavesCallback =
       double octaves,
       TcodNoiseAlgorithm algorithm,
     );
+typedef SampleNativeNoiseGrid2DCallback =
+    List<double> Function(
+      ffi.Pointer<bindings.TCOD_Noise> nativeNoise, {
+      required int width,
+      required int height,
+      required double originX,
+      required double originY,
+      required double stepX,
+      required double stepY,
+      required TcodNoiseAlgorithm algorithm,
+    });
+typedef SampleNativeNoiseGrid2DOctavesCallback =
+    List<double> Function(
+      ffi.Pointer<bindings.TCOD_Noise> nativeNoise, {
+      required int width,
+      required int height,
+      required double originX,
+      required double originY,
+      required double stepX,
+      required double stepY,
+      required double octaves,
+      required TcodNoiseAlgorithm algorithm,
+    });
 
 /// Safe owner for a native libtcod noise sampler.
 final class TcodNoise extends OwnedNativeResource {
@@ -46,6 +69,10 @@ final class TcodNoise extends OwnedNativeResource {
     this._sampleNativeNoise,
     this._sampleNativeFbm,
     this._sampleNativeTurbulence, {
+    required SampleNativeNoiseGrid2DCallback sampleNativeGrid2D,
+    required SampleNativeNoiseGrid2DOctavesCallback sampleNativeFbmGrid2D,
+    required SampleNativeNoiseGrid2DOctavesCallback
+    sampleNativeTurbulenceGrid2D,
     required TcodNoiseAlgorithm algorithm,
     required TcodNoiseImplementation implementation,
     required double octaves,
@@ -55,7 +82,10 @@ final class TcodNoise extends OwnedNativeResource {
        _implementation = implementation,
        _octaves = octaves,
        _ownedRandom = ownedRandom,
-       _borrowedRandom = borrowedRandom;
+       _borrowedRandom = borrowedRandom,
+       _sampleNativeGrid2D = sampleNativeGrid2D,
+       _sampleNativeFbmGrid2D = sampleNativeFbmGrid2D,
+       _sampleNativeTurbulenceGrid2D = sampleNativeTurbulenceGrid2D;
 
   /// Create a configurable native noise sampler.
   factory TcodNoise.create({
@@ -99,6 +129,9 @@ final class TcodNoise extends OwnedNativeResource {
         sampleNativeNoise: nativeCalls.getEx,
         sampleNativeFbm: nativeCalls.getFbmEx,
         sampleNativeTurbulence: nativeCalls.getTurbulenceEx,
+        sampleNativeGrid2D: nativeCalls.getVectorized2D,
+        sampleNativeFbmGrid2D: nativeCalls.getFbmVectorized2D,
+        sampleNativeTurbulenceGrid2D: nativeCalls.getTurbulenceVectorized2D,
       );
     } catch (_) {
       ownedRandom?.dispose();
@@ -121,6 +154,9 @@ final class TcodNoise extends OwnedNativeResource {
   final SampleNativeNoiseCallback _sampleNativeNoise;
   final SampleNativeNoiseOctavesCallback _sampleNativeFbm;
   final SampleNativeNoiseOctavesCallback _sampleNativeTurbulence;
+  final SampleNativeNoiseGrid2DCallback _sampleNativeGrid2D;
+  final SampleNativeNoiseGrid2DOctavesCallback _sampleNativeFbmGrid2D;
+  final SampleNativeNoiseGrid2DOctavesCallback _sampleNativeTurbulenceGrid2D;
   final TcodRandom? _ownedRandom;
   final TcodRandom? _borrowedRandom;
   TcodNoiseAlgorithm _algorithm;
@@ -187,6 +223,68 @@ final class TcodNoise extends OwnedNativeResource {
     };
   }
 
+  /// Return a two-dimensional grid of noise values.
+  ///
+  /// The returned grid is column-major and should be accessed as
+  /// `values[x][y]`, matching the package's tile buffer conventions.
+  List<List<double>> sampleGrid2D({
+    required int width,
+    required int height,
+    double originX = 0,
+    double originY = 0,
+    double stepX = 1,
+    double stepY = 1,
+  }) {
+    ensureNotDisposed('sampleGrid2D');
+    _ensureBorrowedRandomNotDisposed('sampleGrid2D');
+    _require2DNoise('sampleGrid2D');
+    requireValidTcodNoiseGridCellCount(width: width, height: height);
+    requireFiniteTcodNoiseValue(originX, 'originX');
+    requireFiniteTcodNoiseValue(originY, 'originY');
+    requireFiniteTcodNoiseValue(stepX, 'stepX');
+    requireFiniteTcodNoiseValue(stepY, 'stepY');
+
+    final nativeNoise = nativeNoiseHandleForOperation(
+      this,
+      operation: 'sampleGrid2D',
+    );
+    final flatSamples = switch (implementation) {
+      TcodNoiseImplementation.simple => _sampleNativeGrid2D(
+        nativeNoise,
+        width: width,
+        height: height,
+        originX: originX,
+        originY: originY,
+        stepX: stepX,
+        stepY: stepY,
+        algorithm: algorithm,
+      ),
+      TcodNoiseImplementation.fbm => _sampleNativeFbmGrid2D(
+        nativeNoise,
+        width: width,
+        height: height,
+        originX: originX,
+        originY: originY,
+        stepX: stepX,
+        stepY: stepY,
+        octaves: octaves,
+        algorithm: algorithm,
+      ),
+      TcodNoiseImplementation.turbulence => _sampleNativeTurbulenceGrid2D(
+        nativeNoise,
+        width: width,
+        height: height,
+        originX: originX,
+        originY: originY,
+        stepX: stepX,
+        stepY: stepY,
+        octaves: octaves,
+        algorithm: algorithm,
+      ),
+    };
+    return _gridFromFlatSamples(flatSamples, width: width, height: height);
+  }
+
   @override
   void disposeResource() {
     final nativeNoise = _nativeNoise;
@@ -201,6 +299,12 @@ final class TcodNoise extends OwnedNativeResource {
       return;
     }
     nativeRandomHandleForOperation(random, operation: '$operation random');
+  }
+
+  void _require2DNoise(String operation) {
+    if (dimensions != 2) {
+      throw StateError('$operation requires a 2D noise object.');
+    }
   }
 
   List<double> _pointForDimensions({
@@ -233,6 +337,11 @@ TcodNoise createTcodNoiseForTest({
   SampleNativeNoiseOctavesCallback sampleNativeFbm = _noopSampleNativeFbm,
   SampleNativeNoiseOctavesCallback sampleNativeTurbulence =
       _noopSampleNativeTurbulence,
+  SampleNativeNoiseGrid2DCallback sampleNativeGrid2D = _noopSampleNativeGrid2D,
+  SampleNativeNoiseGrid2DOctavesCallback sampleNativeFbmGrid2D =
+      _noopSampleNativeFbmGrid2D,
+  SampleNativeNoiseGrid2DOctavesCallback sampleNativeTurbulenceGrid2D =
+      _noopSampleNativeFbmGrid2D,
 }) {
   return _createTcodNoise(
     dimensions: dimensions,
@@ -252,6 +361,9 @@ TcodNoise createTcodNoiseForTest({
     sampleNativeNoise: sampleNativeNoise,
     sampleNativeFbm: sampleNativeFbm,
     sampleNativeTurbulence: sampleNativeTurbulence,
+    sampleNativeGrid2D: sampleNativeGrid2D,
+    sampleNativeFbmGrid2D: sampleNativeFbmGrid2D,
+    sampleNativeTurbulenceGrid2D: sampleNativeTurbulenceGrid2D,
   );
 }
 
@@ -271,6 +383,9 @@ TcodNoise _createTcodNoise({
   required SampleNativeNoiseCallback sampleNativeNoise,
   required SampleNativeNoiseOctavesCallback sampleNativeFbm,
   required SampleNativeNoiseOctavesCallback sampleNativeTurbulence,
+  required SampleNativeNoiseGrid2DCallback sampleNativeGrid2D,
+  required SampleNativeNoiseGrid2DOctavesCallback sampleNativeFbmGrid2D,
+  required SampleNativeNoiseGrid2DOctavesCallback sampleNativeTurbulenceGrid2D,
 }) {
   requireValidTcodNoiseDimensions(dimensions);
   requireFiniteTcodNoiseValue(hurst, 'hurst');
@@ -301,6 +416,9 @@ TcodNoise _createTcodNoise({
     sampleNativeNoise,
     sampleNativeFbm,
     sampleNativeTurbulence,
+    sampleNativeGrid2D: sampleNativeGrid2D,
+    sampleNativeFbmGrid2D: sampleNativeFbmGrid2D,
+    sampleNativeTurbulenceGrid2D: sampleNativeTurbulenceGrid2D,
     algorithm: algorithm,
     implementation: implementation,
     octaves: octaves,
@@ -341,6 +459,50 @@ double _noopSampleNativeFbm(
   TcodNoiseAlgorithm algorithm,
 ) {
   return 0;
+}
+
+List<double> _noopSampleNativeGrid2D(
+  ffi.Pointer<bindings.TCOD_Noise> nativeNoise, {
+  required int width,
+  required int height,
+  required double originX,
+  required double originY,
+  required double stepX,
+  required double stepY,
+  required TcodNoiseAlgorithm algorithm,
+}) {
+  return List<double>.filled(width * height, 0);
+}
+
+List<double> _noopSampleNativeFbmGrid2D(
+  ffi.Pointer<bindings.TCOD_Noise> nativeNoise, {
+  required int width,
+  required int height,
+  required double originX,
+  required double originY,
+  required double stepX,
+  required double stepY,
+  required double octaves,
+  required TcodNoiseAlgorithm algorithm,
+}) {
+  return List<double>.filled(width * height, 0);
+}
+
+List<List<double>> _gridFromFlatSamples(
+  List<double> samples, {
+  required int width,
+  required int height,
+}) {
+  final expectedLength = width * height;
+  if (samples.length != expectedLength) {
+    throw StateError(
+      'Expected $expectedLength noise samples, got ${samples.length}.',
+    );
+  }
+  return List<List<double>>.generate(
+    width,
+    (x) => List<double>.generate(height, (y) => samples[x * height + y]),
+  );
 }
 
 double _noopSampleNativeTurbulence(

@@ -182,6 +182,138 @@ final class TcodNoiseNativeCalls {
       );
     });
   }
+
+  List<double> getVectorized2D(
+    ffi.Pointer<bindings.TCOD_Noise> noise, {
+    required int width,
+    required int height,
+    required double originX,
+    required double originY,
+    required double stepX,
+    required double stepY,
+    required TcodNoiseAlgorithm algorithm,
+  }) {
+    _requireVectorized2DArgs(
+      noise,
+      width: width,
+      height: height,
+      originX: originX,
+      originY: originY,
+      stepX: stepX,
+      stepY: stepY,
+      nativeSymbol: 'TCOD_noise_get_vectorized',
+    );
+    return _sampleVectorized2D(
+      width: width,
+      height: height,
+      originX: originX,
+      originY: originY,
+      stepX: stepX,
+      stepY: stepY,
+      sample: (sampleCount, x, y, out) {
+        _bindingsLibrary.TCOD_noise_get_vectorized(
+          noise,
+          algorithm.nativeValue,
+          sampleCount,
+          x,
+          y,
+          ffi.nullptr,
+          ffi.nullptr,
+          out,
+        );
+      },
+    );
+  }
+
+  List<double> getFbmVectorized2D(
+    ffi.Pointer<bindings.TCOD_Noise> noise, {
+    required int width,
+    required int height,
+    required double originX,
+    required double originY,
+    required double stepX,
+    required double stepY,
+    required double octaves,
+    required TcodNoiseAlgorithm algorithm,
+  }) {
+    _requireVectorized2DArgs(
+      noise,
+      width: width,
+      height: height,
+      originX: originX,
+      originY: originY,
+      stepX: stepX,
+      stepY: stepY,
+      nativeSymbol: 'TCOD_noise_get_fbm_vectorized',
+    );
+    requirePositiveFiniteTcodNoiseValue(octaves, 'octaves');
+    return _sampleVectorized2D(
+      width: width,
+      height: height,
+      originX: originX,
+      originY: originY,
+      stepX: stepX,
+      stepY: stepY,
+      sample: (sampleCount, x, y, out) {
+        _bindingsLibrary.TCOD_noise_get_fbm_vectorized(
+          noise,
+          algorithm.nativeValue,
+          octaves,
+          sampleCount,
+          x,
+          y,
+          ffi.nullptr,
+          ffi.nullptr,
+          out,
+        );
+      },
+    );
+  }
+
+  List<double> getTurbulenceVectorized2D(
+    ffi.Pointer<bindings.TCOD_Noise> noise, {
+    required int width,
+    required int height,
+    required double originX,
+    required double originY,
+    required double stepX,
+    required double stepY,
+    required double octaves,
+    required TcodNoiseAlgorithm algorithm,
+  }) {
+    _requireVectorized2DArgs(
+      noise,
+      width: width,
+      height: height,
+      originX: originX,
+      originY: originY,
+      stepX: stepX,
+      stepY: stepY,
+      nativeSymbol: 'TCOD_noise_get_turbulence_vectorized',
+    );
+    requirePositiveFiniteTcodNoiseValue(octaves, 'octaves');
+    return _sampleVectorized2D(
+      width: width,
+      height: height,
+      originX: originX,
+      originY: originY,
+      stepX: stepX,
+      stepY: stepY,
+      sample: (sampleCount, x, y, out) {
+        _bindingsLibrary.TCOD_noise_get_turbulence_vectorized(
+          noise,
+          algorithm.nativeValue,
+          octaves,
+          sampleCount,
+          x,
+          y,
+          ffi.nullptr,
+          ffi.nullptr,
+          out,
+        );
+      },
+    );
+  }
 }
 
 ffi.Pointer<ffi.Float> _allocatePoint(
@@ -197,4 +329,61 @@ ffi.Pointer<ffi.Float> _allocatePoint(
     pointPointer[index] = point[index];
   }
   return pointPointer;
+}
+
+void _requireVectorized2DArgs(
+  ffi.Pointer<bindings.TCOD_Noise> noise, {
+  required int width,
+  required int height,
+  required double originX,
+  required double originY,
+  required double stepX,
+  required double stepY,
+  required String nativeSymbol,
+}) {
+  requireNonNullPointer(
+    noise,
+    operation: 'sample 2D noise grid',
+    nativeSymbol: nativeSymbol,
+  );
+  requireValidTcodNoiseGridCellCount(width: width, height: height);
+  requireFiniteTcodNoiseValue(originX, 'originX');
+  requireFiniteTcodNoiseValue(originY, 'originY');
+  requireFiniteTcodNoiseValue(stepX, 'stepX');
+  requireFiniteTcodNoiseValue(stepY, 'stepY');
+}
+
+List<double> _sampleVectorized2D({
+  required int width,
+  required int height,
+  required double originX,
+  required double originY,
+  required double stepX,
+  required double stepY,
+  required void Function(
+    int sampleCount,
+    ffi.Pointer<ffi.Float> x,
+    ffi.Pointer<ffi.Float> y,
+    ffi.Pointer<ffi.Float> out,
+  )
+  sample,
+}) {
+  final sampleCount = width * height;
+  return withNativeAllocationScope((scope) {
+    final xPointer = scope.allocateArray<ffi.Float>(sampleCount);
+    final yPointer = scope.allocateArray<ffi.Float>(sampleCount);
+    final outPointer = scope.allocateArray<ffi.Float>(sampleCount);
+
+    for (var x = 0; x < width; x += 1) {
+      for (var y = 0; y < height; y += 1) {
+        final index = x * height + y;
+        xPointer[index] = originX + x * stepX;
+        yPointer[index] = originY + y * stepY;
+      }
+    }
+
+    sample(sampleCount, xPointer, yPointer, outPointer);
+
+    return List<double>.generate(sampleCount, (index) => outPointer[index]);
+  });
 }

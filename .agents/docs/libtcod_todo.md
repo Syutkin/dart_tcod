@@ -412,10 +412,10 @@ coverage, and tutorial example coverage.
 
 ## Phase 13: Noise
 
-Status: completed. The scalar noise raw subset, owned `TcodNoise` wrapper,
-focused unit/native-call tests, guarded deterministic native smoke coverage,
-and tutorial cave-generation example coverage are in place. Grid/vectorized
-sampling remains deferred outside the Phase 13 exit criteria.
+Status: completed. The scalar and 2D vectorized noise raw subset, owned
+`TcodNoise` wrapper, focused unit/native-call tests, guarded deterministic
+native smoke coverage, and tutorial cave-generation example coverage are in
+place.
 
 ### Completed
 
@@ -424,6 +424,7 @@ sampling remains deferred outside the Phase 13 exit criteria.
 - [x] P13-03 Add noise unit tests for construction, sampling, and disposal.
 - [x] P13-04 Add guarded deterministic native smoke coverage for representative noise workflows.
 - [x] P13-05 Add docs/example coverage for a basic procedural noise flow.
+- [x] Add `TcodNoise.sampleGrid2D(...)` for native vectorized 2D grid sampling.
 
 ### Next
 
@@ -437,6 +438,7 @@ No later Phase 13 tasks.
 
 - `TcodNoise` is available without exposing raw pointers.
 - Noise behavior has focused wrapper tests and guarded native coverage.
+- 2D grid sampling is available without exposing raw coordinate/output pointers.
 
 ## Phase 14: Heightmap
 

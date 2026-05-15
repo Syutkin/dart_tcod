@@ -1,0 +1,165 @@
+name: Pub dry run
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-runtime:
+    name: Build ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: linux-x64
+            triplet: x64-linux-dynamic
+          - os: macos-26-intel
+            target: macos-x64
+            triplet: x64-osx-dynamic
+          - os: macos-26
+            target: macos-arm64
+            triplet: arm64-osx-dynamic
+          - os: windows-2025
+            target: windows-x64
+            triplet: x64-windows
+
+    env:
+      VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.dart_tool/vcpkg-binary-cache
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Cache Dart packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-dart-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-dart-
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: .dart_tool/vcpkg-binary-cache
+          key: ${{ runner.os }}-${{ matrix.triplet }}-vcpkg-${{ hashFiles('libtcod/vcpkg.json', 'libtcod/vcpkg/builtin-baseline.json') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.triplet }}-vcpkg-
+
+      - name: Prepare vcpkg binary cache
+        run: cmake -E make_directory .dart_tool/vcpkg-binary-cache
+
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Install Linux build dependencies
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake ninja-build pkg-config autoconf autoconf-archive automake libtool libtool-bin libltdl-dev
+
+      - name: Install macOS build dependencies
+        if: runner.os == 'macOS'
+        run: brew install ninja
+
+      - name: Set up MSVC
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Install Windows build dependencies
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install ninja -y
+
+      - name: Resolve Dart dependencies
+        run: dart pub get
+
+      - name: Build runtime package
+        run: dart tool/build_libtcod.dart --target ${{ matrix.target }}
+
+      - name: Validate runtime package
+        run: dart run tool/validate_runtime_package.dart --target ${{ matrix.target }}
+
+      - name: Archive runtime package
+        shell: bash
+        run: |
+          package_dir="$(find tcod -maxdepth 1 -type d -name 'libtcod-*' -print -quit)"
+          if [ -z "$package_dir" ]; then
+            echo "Missing generated runtime package under tcod/."
+            exit 1
+          fi
+          tar -czf "runtime-${{ matrix.target }}.tar.gz" -C tcod "$(basename "$package_dir")"
+
+      - name: Upload runtime package
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-${{ matrix.target }}
+          path: runtime-${{ matrix.target }}.tar.gz
+          if-no-files-found: error
+
+  dry-run:
+    name: Pub dry run
+    runs-on: ubuntu-24.04
+    needs: build-runtime
+
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v4
+
+      - name: Cache Dart packages
+        uses: actions/cache@v4
+        with:
+          path: ~/.pub-cache
+          key: ${{ runner.os }}-dart-${{ hashFiles('pubspec.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-dart-
+
+      - name: Set up Dart
+        uses: dart-lang/setup-dart@v1
+        with:
+          sdk: stable
+
+      - name: Download runtime packages
+        uses: actions/download-artifact@v4
+        with:
+          pattern: runtime-*
+          path: .dart_tool/runtime-artifacts
+          merge-multiple: true
+
+      - name: Extract runtime packages
+        run: |
+          mkdir -p tcod
+          for archive in .dart_tool/runtime-artifacts/runtime-*.tar.gz; do
+            tar -xzf "$archive" -C tcod
+          done
+          find tcod -maxdepth 2 -type d -name 'libtcod-*' -print | sort
+
+      - name: Resolve Dart dependencies
+        run: dart pub get
+
+      - name: Validate Linux runtime package
+        run: dart run tool/validate_runtime_package.dart --target linux-x64
+
+      - name: Validate macOS x64 runtime package
+        run: dart run tool/validate_runtime_package.dart --target macos-x64
+
+      - name: Validate macOS arm64 runtime package
+        run: dart run tool/validate_runtime_package.dart --target macos-arm64
+
+      - name: Validate Windows runtime package
+        run: dart run tool/validate_runtime_package.dart --target windows-x64
+
+      - name: Run pub dry run
+        run: dart pub publish --dry-run

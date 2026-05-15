@@ -42,6 +42,175 @@ void main() {
       );
     });
 
+    test('fromRgbPixels routes row-major pixels into a native image', () {
+      ({int width, int height})? createArgs;
+      final putPixels = <({int x, int y, TcodColor color})>[];
+      final image = image_internal.createTcodImageFromRgbPixelsForTest(
+        width: 2,
+        height: 2,
+        pixels: const <TcodColor>[
+          TcodColor(r: 1, g: 2, b: 3),
+          TcodColor(r: 4, g: 5, b: 6),
+          TcodColor(r: 7, g: 8, b: 9),
+          TcodColor(r: 10, g: 11, b: 12),
+        ],
+        createNativeImage: ({required width, required height}) {
+          createArgs = (width: width, height: height);
+          return ffi.Pointer<bindings.TCOD_Image>.fromAddress(0xA20);
+        },
+        deleteNativeImage: (_) {},
+        putNativePixel: (nativeImage, x, y, color) {
+          expect(nativeImage.address, 0xA20);
+          putPixels.add((x: x, y: y, color: color));
+        },
+      );
+
+      expect(image.size, (width: 2, height: 2));
+      expect(createArgs, (width: 2, height: 2));
+      expect(putPixels, const <({int x, int y, TcodColor color})>[
+        (x: 0, y: 0, color: TcodColor(r: 1, g: 2, b: 3)),
+        (x: 1, y: 0, color: TcodColor(r: 4, g: 5, b: 6)),
+        (x: 0, y: 1, color: TcodColor(r: 7, g: 8, b: 9)),
+        (x: 1, y: 1, color: TcodColor(r: 10, g: 11, b: 12)),
+      ]);
+    });
+
+    test('fromRgbRows derives dimensions and routes row colors', () {
+      ({int width, int height})? createArgs;
+      final putPixels = <({int x, int y, TcodColor color})>[];
+      final image = image_internal.createTcodImageFromRgbRowsForTest(
+        rows: const <List<TcodColor>>[
+          <TcodColor>[
+            TcodColor(r: 1, g: 2, b: 3),
+            TcodColor(r: 4, g: 5, b: 6),
+            TcodColor(r: 7, g: 8, b: 9),
+          ],
+          <TcodColor>[
+            TcodColor(r: 10, g: 11, b: 12),
+            TcodColor(r: 13, g: 14, b: 15),
+            TcodColor(r: 16, g: 17, b: 18),
+          ],
+        ],
+        createNativeImage: ({required width, required height}) {
+          createArgs = (width: width, height: height);
+          return ffi.Pointer<bindings.TCOD_Image>.fromAddress(0xA21);
+        },
+        deleteNativeImage: (_) {},
+        putNativePixel: (nativeImage, x, y, color) {
+          putPixels.add((x: x, y: y, color: color));
+        },
+      );
+
+      expect(image.size, (width: 3, height: 2));
+      expect(createArgs, (width: 3, height: 2));
+      expect(putPixels, const <({int x, int y, TcodColor color})>[
+        (x: 0, y: 0, color: TcodColor(r: 1, g: 2, b: 3)),
+        (x: 1, y: 0, color: TcodColor(r: 4, g: 5, b: 6)),
+        (x: 2, y: 0, color: TcodColor(r: 7, g: 8, b: 9)),
+        (x: 0, y: 1, color: TcodColor(r: 10, g: 11, b: 12)),
+        (x: 1, y: 1, color: TcodColor(r: 13, g: 14, b: 15)),
+        (x: 2, y: 1, color: TcodColor(r: 16, g: 17, b: 18)),
+      ]);
+    });
+
+    test(
+      'fromRgbPixels validates dimensions and count before native calls',
+      () {
+        var createCalls = 0;
+
+        TcodImage create({
+          required int width,
+          required int height,
+          required List<TcodColor> pixels,
+        }) {
+          return image_internal.createTcodImageFromRgbPixelsForTest(
+            width: width,
+            height: height,
+            pixels: pixels,
+            createNativeImage: ({required width, required height}) {
+              createCalls += 1;
+              return ffi.Pointer<bindings.TCOD_Image>.fromAddress(0xA22);
+            },
+            deleteNativeImage: (_) {},
+          );
+        }
+
+        expect(
+          () => create(width: 0, height: 1, pixels: const <TcodColor>[]),
+          throwsA(isA<RangeError>()),
+        );
+        expect(
+          () => create(
+            width: 1,
+            height: 2,
+            pixels: const <TcodColor>[TcodColor(r: 1, g: 2, b: 3)],
+          ),
+          throwsA(isA<ArgumentError>()),
+        );
+        expect(createCalls, 0);
+      },
+    );
+
+    test('fromRgbRows validates row shape before native calls', () {
+      var createCalls = 0;
+
+      TcodImage create(List<List<TcodColor>> rows) {
+        return image_internal.createTcodImageFromRgbRowsForTest(
+          rows: rows,
+          createNativeImage: ({required width, required height}) {
+            createCalls += 1;
+            return ffi.Pointer<bindings.TCOD_Image>.fromAddress(0xA23);
+          },
+          deleteNativeImage: (_) {},
+        );
+      }
+
+      expect(
+        () => create(const <List<TcodColor>>[]),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => create(const <List<TcodColor>>[<TcodColor>[]]),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(
+        () => create(const <List<TcodColor>>[
+          <TcodColor>[TcodColor(r: 1, g: 2, b: 3)],
+          <TcodColor>[TcodColor(r: 4, g: 5, b: 6), TcodColor(r: 7, g: 8, b: 9)],
+        ]),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(createCalls, 0);
+    });
+
+    test('fromRgbPixels deletes native image when filling fails', () {
+      ffi.Pointer<bindings.TCOD_Image>? deletedPointer;
+      expect(
+        () => image_internal.createTcodImageFromRgbPixelsForTest(
+          width: 2,
+          height: 1,
+          pixels: const <TcodColor>[
+            TcodColor(r: 1, g: 2, b: 3),
+            TcodColor(r: 4, g: 5, b: 6),
+          ],
+          createNativeImage: ({required width, required height}) {
+            return ffi.Pointer<bindings.TCOD_Image>.fromAddress(0xA24);
+          },
+          deleteNativeImage: (nativeImage) {
+            deletedPointer = nativeImage;
+          },
+          putNativePixel: (nativeImage, x, y, color) {
+            if (x == 1) {
+              throw StateError('fill failed');
+            }
+          },
+        ),
+        throwsA(isA<StateError>()),
+      );
+
+      expect(deletedPointer?.address, 0xA24);
+    });
+
     test('pixel methods validate coordinates and route colors', () {
       ({int x, int y, TcodColor color})? putPixelArgs;
       final image = _createTestImage(

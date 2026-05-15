@@ -362,7 +362,7 @@ Dart coverage summary:
 | [x] | [ ] | `tcod.image.Image.blit_2x` | method | TcodImage.blit2x(...) |
 | [x] | [ ] | `tcod.image.Image.blit_rect` | method | TcodImage.blitRect(...) |
 | [x] | [ ] | `tcod.image.Image.clear` | method | TcodImage.clear(...) |
-| [ ] | [ ] | `tcod.image.Image.from_array` | method |  |
+| [x] | [ ] | `tcod.image.Image.from_array` | method | TcodImage.fromRgbPixels(...) / TcodImage.fromRgbRows(...) |
 | [x] | [ ] | `tcod.image.Image.from_file` | method | TcodImage.load(...) |
 | [x] | [ ] | `tcod.image.Image.get_alpha` | method | TcodImage.getAlpha(...) |
 | [x] | [ ] | `tcod.image.Image.get_mipmap_pixel` | method | TcodImage.getMipmapPixel(...) |

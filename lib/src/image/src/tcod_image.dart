@@ -138,6 +138,39 @@ final class TcodImage extends OwnedNativeResource {
     );
   }
 
+  /// Create an image from row-major RGB [pixels].
+  ///
+  /// The [pixels] list must contain exactly `width * height` colors, where
+  /// `pixels[y * width + x]` is written to `(x, y)`.
+  factory TcodImage.fromRgbPixels({
+    required int width,
+    required int height,
+    required List<TcodColor> pixels,
+  }) {
+    final nativeCalls = TcodImageNativeCalls.forDefaultRuntime();
+    return _createTcodImageFromRgbPixels(
+      nativeCalls: nativeCalls,
+      createNativeImage: nativeCalls.createImage,
+      deleteNativeImage: nativeCalls.deleteImage,
+      putNativePixel: nativeCalls.putPixel,
+      width: width,
+      height: height,
+      pixels: pixels,
+    );
+  }
+
+  /// Create an image from RGB rows.
+  ///
+  /// All rows must be non-empty and have the same width.
+  factory TcodImage.fromRgbRows(List<List<TcodColor>> rows) {
+    final imageData = _validateRgbRows(rows);
+    return TcodImage.fromRgbPixels(
+      width: imageData.width,
+      height: imageData.height,
+      pixels: imageData.pixels,
+    );
+  }
+
   /// Load an image from a PNG or BMP [path].
   factory TcodImage.load(String path) {
     final nativeCalls = TcodImageNativeCalls.forDefaultRuntime();
@@ -497,6 +530,115 @@ TcodImage createTcodImageForTest({
   );
 }
 
+TcodImage createTcodImageFromRgbPixelsForTest({
+  required int width,
+  required int height,
+  required List<TcodColor> pixels,
+  required CreateNativeImageCallback createNativeImage,
+  required DeleteNativeImageCallback deleteNativeImage,
+  GetNativeImageSizeCallback? getNativeSize,
+  RefreshNativeConsoleImageCallback refreshNativeConsole =
+      _noopRefreshNativeConsole,
+  NativeImageColorCallback clearNativeImage = _noopNativeImageColor,
+  NativeImageVoidCallback invertNativeImage = _noopNativeImageVoid,
+  NativeImageVoidCallback flipNativeImageHorizontal = _noopNativeImageVoid,
+  NativeImageRotateCallback rotateNativeImage90 = _noopNativeImageRotate,
+  NativeImageVoidCallback flipNativeImageVertical = _noopNativeImageVoid,
+  NativeImageScaleCallback scaleNativeImage = _noopNativeImageScale,
+  NativeImageSaveCallback saveNativeImage = _noopNativeImageSave,
+  NativeImageGetPixelCallback getNativePixel = _noopNativeImageGetPixel,
+  NativeImageGetMipmapPixelCallback getNativeMipmapPixel =
+      _noopNativeImageGetMipmapPixel,
+  NativeImageGetAlphaCallback getNativeAlpha = _noopNativeImageGetAlpha,
+  NativeImagePutPixelCallback putNativePixel = _noopNativeImagePutPixel,
+  NativeImageColorCallback setNativeKeyColor = _noopNativeImageColor,
+  NativeImageTransparencyCallback isNativePixelTransparent =
+      _noopNativeImageTransparency,
+  NativeImageBlitCallback blitNativeImage = _noopNativeImageBlit,
+  NativeImageBlitRectCallback blitNativeImageRect = _noopNativeImageBlitRect,
+  NativeImageBlit2xCallback blitNativeImage2x = _noopNativeImageBlit2x,
+}) {
+  return _createTcodImageFromRgbPixels(
+    width: width,
+    height: height,
+    pixels: pixels,
+    createNativeImage: createNativeImage,
+    deleteNativeImage: deleteNativeImage,
+    getNativeSize: getNativeSize,
+    refreshNativeConsole: refreshNativeConsole,
+    clearNativeImage: clearNativeImage,
+    invertNativeImage: invertNativeImage,
+    flipNativeImageHorizontal: flipNativeImageHorizontal,
+    rotateNativeImage90: rotateNativeImage90,
+    flipNativeImageVertical: flipNativeImageVertical,
+    scaleNativeImage: scaleNativeImage,
+    saveNativeImage: saveNativeImage,
+    getNativePixel: getNativePixel,
+    getNativeMipmapPixel: getNativeMipmapPixel,
+    getNativeAlpha: getNativeAlpha,
+    putNativePixel: putNativePixel,
+    setNativeKeyColor: setNativeKeyColor,
+    isNativePixelTransparent: isNativePixelTransparent,
+    blitNativeImage: blitNativeImage,
+    blitNativeImageRect: blitNativeImageRect,
+    blitNativeImage2x: blitNativeImage2x,
+  );
+}
+
+TcodImage createTcodImageFromRgbRowsForTest({
+  required List<List<TcodColor>> rows,
+  required CreateNativeImageCallback createNativeImage,
+  required DeleteNativeImageCallback deleteNativeImage,
+  GetNativeImageSizeCallback? getNativeSize,
+  RefreshNativeConsoleImageCallback refreshNativeConsole =
+      _noopRefreshNativeConsole,
+  NativeImageColorCallback clearNativeImage = _noopNativeImageColor,
+  NativeImageVoidCallback invertNativeImage = _noopNativeImageVoid,
+  NativeImageVoidCallback flipNativeImageHorizontal = _noopNativeImageVoid,
+  NativeImageRotateCallback rotateNativeImage90 = _noopNativeImageRotate,
+  NativeImageVoidCallback flipNativeImageVertical = _noopNativeImageVoid,
+  NativeImageScaleCallback scaleNativeImage = _noopNativeImageScale,
+  NativeImageSaveCallback saveNativeImage = _noopNativeImageSave,
+  NativeImageGetPixelCallback getNativePixel = _noopNativeImageGetPixel,
+  NativeImageGetMipmapPixelCallback getNativeMipmapPixel =
+      _noopNativeImageGetMipmapPixel,
+  NativeImageGetAlphaCallback getNativeAlpha = _noopNativeImageGetAlpha,
+  NativeImagePutPixelCallback putNativePixel = _noopNativeImagePutPixel,
+  NativeImageColorCallback setNativeKeyColor = _noopNativeImageColor,
+  NativeImageTransparencyCallback isNativePixelTransparent =
+      _noopNativeImageTransparency,
+  NativeImageBlitCallback blitNativeImage = _noopNativeImageBlit,
+  NativeImageBlitRectCallback blitNativeImageRect = _noopNativeImageBlitRect,
+  NativeImageBlit2xCallback blitNativeImage2x = _noopNativeImageBlit2x,
+}) {
+  final imageData = _validateRgbRows(rows);
+  return createTcodImageFromRgbPixelsForTest(
+    width: imageData.width,
+    height: imageData.height,
+    pixels: imageData.pixels,
+    createNativeImage: createNativeImage,
+    deleteNativeImage: deleteNativeImage,
+    getNativeSize: getNativeSize,
+    refreshNativeConsole: refreshNativeConsole,
+    clearNativeImage: clearNativeImage,
+    invertNativeImage: invertNativeImage,
+    flipNativeImageHorizontal: flipNativeImageHorizontal,
+    rotateNativeImage90: rotateNativeImage90,
+    flipNativeImageVertical: flipNativeImageVertical,
+    scaleNativeImage: scaleNativeImage,
+    saveNativeImage: saveNativeImage,
+    getNativePixel: getNativePixel,
+    getNativeMipmapPixel: getNativeMipmapPixel,
+    getNativeAlpha: getNativeAlpha,
+    putNativePixel: putNativePixel,
+    setNativeKeyColor: setNativeKeyColor,
+    isNativePixelTransparent: isNativePixelTransparent,
+    blitNativeImage: blitNativeImage,
+    blitNativeImageRect: blitNativeImageRect,
+    blitNativeImage2x: blitNativeImage2x,
+  );
+}
+
 TcodImage _createTcodImage({
   TcodImageNativeCalls? nativeCalls,
   required int width,
@@ -527,6 +669,75 @@ TcodImage _createTcodImage({
   return _createTcodImageFromPointer(
     nativeCalls: nativeCalls,
     nativeImage: createNativeImage(width: width, height: height),
+    deleteNativeImage: deleteNativeImage,
+    getNativeSize:
+        getNativeSize ??
+        nativeCalls?.size ??
+        ((_) => (width: width, height: height)),
+    refreshNativeConsole: refreshNativeConsole,
+    clearNativeImage: clearNativeImage,
+    invertNativeImage: invertNativeImage,
+    flipNativeImageHorizontal: flipNativeImageHorizontal,
+    rotateNativeImage90: rotateNativeImage90,
+    flipNativeImageVertical: flipNativeImageVertical,
+    scaleNativeImage: scaleNativeImage,
+    saveNativeImage: saveNativeImage,
+    getNativePixel: getNativePixel,
+    getNativeMipmapPixel: getNativeMipmapPixel,
+    getNativeAlpha: getNativeAlpha,
+    putNativePixel: putNativePixel,
+    setNativeKeyColor: setNativeKeyColor,
+    isNativePixelTransparent: isNativePixelTransparent,
+    blitNativeImage: blitNativeImage,
+    blitNativeImageRect: blitNativeImageRect,
+    blitNativeImage2x: blitNativeImage2x,
+  );
+}
+
+TcodImage _createTcodImageFromRgbPixels({
+  TcodImageNativeCalls? nativeCalls,
+  required int width,
+  required int height,
+  required List<TcodColor> pixels,
+  required CreateNativeImageCallback createNativeImage,
+  required DeleteNativeImageCallback deleteNativeImage,
+  GetNativeImageSizeCallback? getNativeSize,
+  RefreshNativeConsoleImageCallback? refreshNativeConsole,
+  NativeImageColorCallback? clearNativeImage,
+  NativeImageVoidCallback? invertNativeImage,
+  NativeImageVoidCallback? flipNativeImageHorizontal,
+  NativeImageRotateCallback? rotateNativeImage90,
+  NativeImageVoidCallback? flipNativeImageVertical,
+  NativeImageScaleCallback? scaleNativeImage,
+  NativeImageSaveCallback? saveNativeImage,
+  NativeImageGetPixelCallback? getNativePixel,
+  NativeImageGetMipmapPixelCallback? getNativeMipmapPixel,
+  NativeImageGetAlphaCallback? getNativeAlpha,
+  required NativeImagePutPixelCallback putNativePixel,
+  NativeImageColorCallback? setNativeKeyColor,
+  NativeImageTransparencyCallback? isNativePixelTransparent,
+  NativeImageBlitCallback? blitNativeImage,
+  NativeImageBlitRectCallback? blitNativeImageRect,
+  NativeImageBlit2xCallback? blitNativeImage2x,
+}) {
+  _requirePositiveDimension(width, 'width');
+  _requirePositiveDimension(height, 'height');
+  _requirePixelCount(pixels, width: width, height: height);
+  _requireValidPixels(pixels);
+  final nativeImage = createNativeImage(width: width, height: height);
+  try {
+    for (var y = 0; y < height; y += 1) {
+      for (var x = 0; x < width; x += 1) {
+        putNativePixel(nativeImage, x, y, pixels[y * width + x]);
+      }
+    }
+  } catch (_) {
+    deleteNativeImage(nativeImage);
+    rethrow;
+  }
+  return _createTcodImageFromPointer(
+    nativeCalls: nativeCalls,
+    nativeImage: nativeImage,
     deleteNativeImage: deleteNativeImage,
     getNativeSize:
         getNativeSize ??
@@ -632,6 +843,52 @@ void _requireCoordinate(
   if (value < 0 || value >= maxExclusive) {
     throw RangeError.range(value, 0, maxExclusive - 1, name);
   }
+}
+
+void _requirePixelCount(
+  List<TcodColor> pixels, {
+  required int width,
+  required int height,
+}) {
+  final expectedCount = width * height;
+  if (pixels.length != expectedCount) {
+    throw ArgumentError.value(
+      pixels.length,
+      'pixels.length',
+      'must equal width * height ($expectedCount).',
+    );
+  }
+}
+
+void _requireValidPixels(List<TcodColor> pixels) {
+  for (var i = 0; i < pixels.length; i += 1) {
+    requireValidTcodColor(pixels[i], 'pixels[$i]');
+  }
+}
+
+({int width, int height, List<TcodColor> pixels}) _validateRgbRows(
+  List<List<TcodColor>> rows,
+) {
+  if (rows.isEmpty) {
+    throw ArgumentError.value(rows.length, 'rows.length', 'must be positive.');
+  }
+  final width = rows.first.length;
+  if (width == 0) {
+    throw ArgumentError.value(width, 'rows[0].length', 'must be positive.');
+  }
+  final pixels = <TcodColor>[];
+  for (var y = 0; y < rows.length; y += 1) {
+    final row = rows[y];
+    if (row.length != width) {
+      throw ArgumentError.value(
+        row.length,
+        'rows[$y].length',
+        'must equal rows[0].length ($width).',
+      );
+    }
+    pixels.addAll(row);
+  }
+  return (width: width, height: rows.length, pixels: pixels);
 }
 
 void _requireMipmapRect(

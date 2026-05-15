@@ -454,6 +454,8 @@ Dart-friendly `TcodLine.bresenham(...)` helper instead.
 ## Image
 
 - [x] `TcodImage.create(...)` -> `TCOD_image_new`
+- [x] `TcodImage.fromRgbPixels(...)` -> `TCOD_image_new` + `TCOD_image_put_pixel`
+- [x] `TcodImage.fromRgbRows(...)` -> `TCOD_image_new` + `TCOD_image_put_pixel`
 - [x] `TcodImage.fromConsole(...)` -> `TCOD_image_from_console`
 - [x] `TcodImage.refreshFromConsole(...)` -> `TCOD_image_refresh_console`
 - [x] `TcodImage.clear(...)` -> `TCOD_image_clear`

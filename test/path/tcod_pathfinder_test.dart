@@ -12,6 +12,7 @@ void main() {
       final pathfinder = _createPathfinder();
 
       expect(pathfinder, isA<TcodPathfinder>());
+      expect(TcodPathfinder.path2d, isA<Function>());
 
       pathfinder.dispose();
     });
@@ -322,6 +323,221 @@ void main() {
       expect(() => pathfinder.pathFrom(0, 0), throwsA(isA<StateError>()));
 
       pathfinder.dispose();
+    });
+
+    test('path2d returns a path from start to a reachable goal', () {
+      late ffi.Pointer<ffi.Int32> distanceBuffer;
+      late ffi.Pointer<ffi.Int32> traversalBuffer;
+      final pathfinder = _createPathfinder(
+        configureNativeDistance: (_, buffer, {required width}) {
+          distanceBuffer = buffer;
+        },
+        configureNativeTraversal: (_, buffer, {required width}) {
+          traversalBuffer = buffer;
+        },
+        computeNativePathfinder: () {
+          distanceBuffer[0] = 0;
+          distanceBuffer[1] = 2;
+          distanceBuffer[2] = 4;
+          _setTraversal(
+            traversalBuffer,
+            width: 3,
+            x: 0,
+            y: 0,
+            nextX: 0,
+            nextY: 0,
+          );
+          _setTraversal(
+            traversalBuffer,
+            width: 3,
+            x: 1,
+            y: 0,
+            nextX: 0,
+            nextY: 0,
+          );
+          _setTraversal(
+            traversalBuffer,
+            width: 3,
+            x: 2,
+            y: 0,
+            nextX: 1,
+            nextY: 0,
+          );
+        },
+      );
+
+      final path = pathfinder_internal.createTcodPath2dForTest(
+        pathfinder: pathfinder,
+        start: (x: 0, y: 0),
+        goals: <TcodPathPoint>[(x: 2, y: 0)],
+      );
+
+      expect(path, <TcodPathPoint>[(x: 0, y: 0), (x: 1, y: 0), (x: 2, y: 0)]);
+      expect(
+        () => pathfinder.distanceAt(0, 0),
+        throwsA(isA<TcodDisposedException>()),
+      );
+    });
+
+    test('path2d selects the nearest reachable goal', () {
+      late ffi.Pointer<ffi.Int32> distanceBuffer;
+      late ffi.Pointer<ffi.Int32> traversalBuffer;
+      final pathfinder = _createPathfinder(
+        configureNativeDistance: (_, buffer, {required width}) {
+          distanceBuffer = buffer;
+        },
+        configureNativeTraversal: (_, buffer, {required width}) {
+          traversalBuffer = buffer;
+        },
+        computeNativePathfinder: () {
+          distanceBuffer[0] = 0;
+          distanceBuffer[2] = 6;
+          distanceBuffer[6] = 2;
+          _setTraversal(
+            traversalBuffer,
+            width: 3,
+            x: 0,
+            y: 0,
+            nextX: 0,
+            nextY: 0,
+          );
+          _setTraversal(
+            traversalBuffer,
+            width: 3,
+            x: 2,
+            y: 0,
+            nextX: 0,
+            nextY: 0,
+          );
+          _setTraversal(
+            traversalBuffer,
+            width: 3,
+            x: 0,
+            y: 2,
+            nextX: 0,
+            nextY: 0,
+          );
+        },
+      );
+
+      expect(
+        pathfinder_internal.createTcodPath2dForTest(
+          pathfinder: pathfinder,
+          start: (x: 0, y: 0),
+          goals: <TcodPathPoint>[(x: 2, y: 0), (x: 0, y: 2)],
+        ),
+        <TcodPathPoint>[(x: 0, y: 0), (x: 0, y: 2)],
+      );
+    });
+
+    test('path2d keeps goal order when distances tie', () {
+      late ffi.Pointer<ffi.Int32> distanceBuffer;
+      late ffi.Pointer<ffi.Int32> traversalBuffer;
+      final pathfinder = _createPathfinder(
+        configureNativeDistance: (_, buffer, {required width}) {
+          distanceBuffer = buffer;
+        },
+        configureNativeTraversal: (_, buffer, {required width}) {
+          traversalBuffer = buffer;
+        },
+        computeNativePathfinder: () {
+          distanceBuffer[0] = 0;
+          distanceBuffer[2] = 4;
+          distanceBuffer[6] = 4;
+          _setTraversal(
+            traversalBuffer,
+            width: 3,
+            x: 0,
+            y: 0,
+            nextX: 0,
+            nextY: 0,
+          );
+          _setTraversal(
+            traversalBuffer,
+            width: 3,
+            x: 2,
+            y: 0,
+            nextX: 0,
+            nextY: 0,
+          );
+          _setTraversal(
+            traversalBuffer,
+            width: 3,
+            x: 0,
+            y: 2,
+            nextX: 0,
+            nextY: 0,
+          );
+        },
+      );
+
+      expect(
+        pathfinder_internal.createTcodPath2dForTest(
+          pathfinder: pathfinder,
+          start: (x: 0, y: 0),
+          goals: <TcodPathPoint>[(x: 0, y: 2), (x: 2, y: 0)],
+        ),
+        <TcodPathPoint>[(x: 0, y: 0), (x: 0, y: 2)],
+      );
+    });
+
+    test('path2d returns an empty path when all goals are unreachable', () {
+      final pathfinder = _createPathfinder();
+
+      expect(
+        pathfinder_internal.createTcodPath2dForTest(
+          pathfinder: pathfinder,
+          start: (x: 0, y: 0),
+          goals: <TcodPathPoint>[(x: 2, y: 2)],
+        ),
+        isEmpty,
+      );
+      expect(
+        () => pathfinder.distanceAt(0, 0),
+        throwsA(isA<TcodDisposedException>()),
+      );
+    });
+
+    test('path2d validates goals and disposes after coordinate errors', () {
+      final emptyGoalsPathfinder = _createPathfinder();
+      expect(
+        () => pathfinder_internal.createTcodPath2dForTest(
+          pathfinder: emptyGoalsPathfinder,
+          start: (x: 0, y: 0),
+          goals: const <TcodPathPoint>[],
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(emptyGoalsPathfinder.distanceAt(0, 0), isNull);
+      emptyGoalsPathfinder.dispose();
+
+      final badStartPathfinder = _createPathfinder();
+      expect(
+        () => pathfinder_internal.createTcodPath2dForTest(
+          pathfinder: badStartPathfinder,
+          start: (x: -1, y: 0),
+          goals: <TcodPathPoint>[(x: 0, y: 0)],
+        ),
+        throwsA(isA<RangeError>()),
+      );
+      expect(
+        () => badStartPathfinder.distanceAt(0, 0),
+        throwsA(isA<TcodDisposedException>()),
+      );
+
+      final badGoalPathfinder = _createPathfinder();
+      expect(
+        () => pathfinder_internal.createTcodPath2dForTest(
+          pathfinder: badGoalPathfinder,
+          start: (x: 0, y: 0),
+          goals: <TcodPathPoint>[(x: 3, y: 0)],
+        ),
+        throwsA(isA<RangeError>()),
+      );
+      expect(
+        () => badGoalPathfinder.distanceAt(0, 0),
+        throwsA(isA<TcodDisposedException>()),
+      );
     });
 
     test('methods reject disposed pathfinder before callbacks', () {

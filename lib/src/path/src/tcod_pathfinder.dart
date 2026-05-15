@@ -75,6 +75,35 @@ final class TcodPathfinder extends OwnedNativeResource {
     );
   }
 
+  /// Return the shortest path from [start] to the nearest reachable goal.
+  ///
+  /// This is a single-call helper over [TcodPathfinder.create2d]. The returned
+  /// path includes [start] and the selected goal. Returns an empty list when no
+  /// goal is reachable.
+  static List<TcodPathPoint> path2d({
+    required int width,
+    required int height,
+    required List<int> costs,
+    required TcodPathPoint start,
+    required List<TcodPathPoint> goals,
+    int cardinalCost = 2,
+    int diagonalCost = 3,
+  }) {
+    _requireNonEmptyGoals(goals);
+    final pathfinder = TcodPathfinder.create2d(
+      width: width,
+      height: height,
+      costs: costs,
+      cardinalCost: cardinalCost,
+      diagonalCost: diagonalCost,
+    );
+    return _path2dWithPathfinder(
+      pathfinder: pathfinder,
+      start: start,
+      goals: goals,
+    );
+  }
+
   /// Grid width in public `(x, y)` coordinates.
   final int width;
 
@@ -283,6 +312,50 @@ TcodPathfinder createTcodPathfinderForTest({
   );
 }
 
+List<TcodPathPoint> createTcodPath2dForTest({
+  required TcodPathfinder pathfinder,
+  required TcodPathPoint start,
+  required List<TcodPathPoint> goals,
+}) {
+  return _path2dWithPathfinder(
+    pathfinder: pathfinder,
+    start: start,
+    goals: goals,
+  );
+}
+
+List<TcodPathPoint> _path2dWithPathfinder({
+  required TcodPathfinder pathfinder,
+  required TcodPathPoint start,
+  required List<TcodPathPoint> goals,
+}) {
+  _requireNonEmptyGoals(goals);
+  try {
+    pathfinder.addRoot(start.x, start.y);
+    pathfinder.resolve();
+
+    TcodPathPoint? bestGoal;
+    int? bestDistance;
+    for (final goal in goals) {
+      final distance = pathfinder.distanceAt(goal.x, goal.y);
+      if (distance == null) {
+        continue;
+      }
+      if (bestDistance == null || distance < bestDistance) {
+        bestGoal = goal;
+        bestDistance = distance;
+      }
+    }
+
+    if (bestGoal == null) {
+      return const <TcodPathPoint>[];
+    }
+    return pathfinder.pathTo(bestGoal.x, bestGoal.y);
+  } finally {
+    pathfinder.dispose();
+  }
+}
+
 TcodPathfinder _createTcodPathfinder({
   required int width,
   required int height,
@@ -356,6 +429,12 @@ TcodPathfinder _createTcodPathfinder({
     pkg_ffi.calloc.free(distanceBuffer.cast<ffi.Void>());
     pkg_ffi.calloc.free(traversalBuffer.cast<ffi.Void>());
     rethrow;
+  }
+}
+
+void _requireNonEmptyGoals(List<TcodPathPoint> goals) {
+  if (goals.isEmpty) {
+    throw ArgumentError.value(goals.length, 'goals.length', 'must be positive');
   }
 }
 

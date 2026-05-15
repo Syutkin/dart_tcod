@@ -427,6 +427,7 @@ column-major and should be accessed as `tiles[x][y]`.
 - [x] `TcodPathfinder.distanceAt(...)` -> Dart-owned distance buffer
 - [x] `TcodPathfinder.pathFrom(...)` -> Dart-owned traversal buffer
 - [x] `TcodPathfinder.pathTo(...)` -> Dart-owned traversal buffer
+- [x] `TcodPathfinder.path2d(...)` -> Dart helper over `TcodPathfinder.create2d(...)`
 - [x] `TcodPathfinder.dispose()` -> `TCOD_pf_delete`
 - [ ] `TcodPathfinder.setDistancePointer(...)` -> intentionally not public
 - [ ] `TcodPathfinder.setGraph2dPointer(...)` -> intentionally not public

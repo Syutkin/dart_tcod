@@ -444,7 +444,7 @@ Dart coverage summary:
 | [ ] | [ ] | `tcod.path.hillclimb2d` | function |  |
 | [ ] | [ ] | `tcod.path.maxarray` | function |  |
 | [ ] | [ ] | `tcod.path.NodeCostArray` | type alias |  |
-| [ ] | [ ] | `tcod.path.path2d` | function |  |
+| [x] | [ ] | `tcod.path.path2d` | function | TcodPathfinder.path2d(...) |
 | [ ] | [x] | `tcod.path.Pathfinder` | class | `TcodPathfinder.create2d(...)`; 2D grid-only v1. |
 | [x] | [ ] | `tcod.path.Pathfinder.add_root` | method | TcodPathfinder.addRoot(...). |
 | [x] | [ ] | `tcod.path.Pathfinder.clear` | method | TcodPathfinder.clear(). |

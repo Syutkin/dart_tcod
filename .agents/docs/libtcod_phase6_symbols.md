@@ -17,7 +17,7 @@ The raw generation pipeline uses the pinned root-level SDL checkout under
 This pin matches the SDL commit already referenced by
 [`libtcod/CMakeLists.txt`](/home/fizik/Development/dart-tcod/libtcod/CMakeLists.txt#L18).
 
-## P6-02/P6-03: Minimal SDL3 Event Queue Inventory
+## P6-02/P6-03: Minimal SDL3 Event Queue And Input Inventory
 
 ### Required Functions
 
@@ -25,6 +25,10 @@ This pin matches the SDL commit already referenced by
 - `SDL_PumpEvents`
 - `SDL_WaitEvent`
 - `SDL_WaitEventTimeout`
+- `SDL_GetKeyboardState`
+- `SDL_GetModState`
+- `SDL_GetMouseState`
+- `SDL_GetTicksNS`
 - `TCOD_context_convert_event_coordinates`
 
 ### Required Union And Payload Structs
@@ -59,6 +63,14 @@ This pin matches the SDL commit already referenced by
 - `SDL_EVENT_MOUSE_BUTTON_UP`
 - `SDL_EVENT_MOUSE_WHEEL`
 
+### Required Input State Helpers
+
+- `SDL_GetKeyboardState` state is copied into `TcodKeyboardState`.
+- `SDL_GetModState` is copied into `TcodModifierState`.
+- `SDL_GetMouseState` is converted through the active `TcodContext` into
+  `TcodMouseState` tile coordinates.
+- `SDL_GetTicksNS` supplies `TcodMouseState.timestampNs`.
+
 ### Explicitly Deferred
 
 These are outside the first event-loop slice and must not be treated as part
@@ -69,7 +81,7 @@ of the owned raw surface:
 - window-event payloads
 - controller or gamepad payloads
 - drop, clipboard, touch, pen, and sensor payloads
-- non-queue SDL helper APIs unrelated to polling/waiting
+- non-queue SDL helper APIs unrelated to polling, waiting, or input snapshots
 
 `SDL_Event` still keeps the upstream `padding[128]` member so the union
 retains the correct ABI size even though most payload variants are deferred.
@@ -77,8 +89,8 @@ retains the correct ABI size even though most payload variants are deferred.
 ### Boundaries With Neighbor Tasks
 
 - `P6-02` and `P6-03` own only raw event queue generation and inventory.
-- `P6-04` will own the internal native wrappers around polling, waiting, and
-  coordinate conversion.
+- `P6-04` owns the internal native wrappers around polling, waiting,
+  coordinate conversion, and input state snapshots.
 - `P6-05` will own Dart event value types and mapping logic.
 - The generated SDL3 surface remains internal-only and must not leak through
   the public package entrypoint.

@@ -41,6 +41,156 @@ enum TcodMouseButton {
   static TcodMouseButton? fromValue(int value) => _byValue[value];
 }
 
+/// Immutable snapshot of the currently pressed keyboard scancodes.
+final class TcodKeyboardState {
+  /// Create a keyboard state snapshot from pressed SDL scancode values.
+  TcodKeyboardState({Iterable<int> pressedScancodes = const <int>[]})
+    : _pressedScancodes = List<int>.unmodifiable(
+        _normalizeScancodes(pressedScancodes),
+      ) {
+    _pressedScancodeSet = Set<int>.unmodifiable(_pressedScancodes);
+  }
+
+  final List<int> _pressedScancodes;
+  late final Set<int> _pressedScancodeSet;
+
+  /// Pressed SDL scancode values in ascending order.
+  List<int> get pressedScancodes => _pressedScancodes;
+
+  /// Return `true` if [scancode] is currently pressed.
+  bool isPressed(TcodScancode scancode) => isScancodePressed(scancode.value);
+
+  /// Return `true` if raw SDL [scancode] is currently pressed.
+  bool isScancodePressed(int scancode) =>
+      _pressedScancodeSet.contains(scancode);
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodKeyboardState &&
+        _listEquals(other._pressedScancodes, _pressedScancodes);
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(TcodKeyboardState, Object.hashAll(_pressedScancodes));
+
+  @override
+  String toString() {
+    return 'TcodKeyboardState(pressedScancodes: $_pressedScancodes)';
+  }
+}
+
+/// Immutable snapshot of the current keyboard modifier bitmask.
+final class TcodModifierState {
+  /// Create a modifier state snapshot from SDL modifier [modifiers].
+  const TcodModifierState({required this.modifiers});
+
+  final int modifiers;
+
+  /// Return `true` if [modifierMask] is present in this snapshot.
+  bool hasModifier(int modifierMask) => (modifiers & modifierMask) != 0;
+
+  /// Return `true` if either Shift modifier bit is set.
+  bool get hasShift => hasModifier(TcodKeyModifier.shift);
+
+  /// Return `true` if either Control modifier bit is set.
+  bool get hasCtrl => hasModifier(TcodKeyModifier.ctrl);
+
+  /// Return `true` if either Alt modifier bit is set.
+  bool get hasAlt => hasModifier(TcodKeyModifier.alt);
+
+  /// Return `true` if either GUI modifier bit is set.
+  bool get hasGui => hasModifier(TcodKeyModifier.gui);
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodModifierState && other.modifiers == modifiers;
+  }
+
+  @override
+  int get hashCode => Object.hash(TcodModifierState, modifiers);
+
+  @override
+  String toString() => 'TcodModifierState(modifiers: $modifiers)';
+}
+
+/// Immutable snapshot of the current mouse state in context tile coordinates.
+final class TcodMouseState {
+  /// Create a mouse state snapshot.
+  const TcodMouseState({
+    required this.timestamp,
+    int? timestampNs,
+    this.windowId = 0,
+    this.which = 0,
+    required this.x,
+    required this.y,
+    required this.state,
+  }) : _timestampNs = timestampNs;
+
+  final Duration timestamp;
+  final int? _timestampNs;
+  final int windowId;
+  final int which;
+  final double x;
+  final double y;
+  final int state;
+
+  int get timestampNs => _timestampNs ?? timestamp.inMicroseconds * 1000;
+
+  ({double x, double y}) get position => (x: x, y: y);
+
+  ({int x, int y}) get integerPosition => (x: x.toInt(), y: y.toInt());
+
+  /// Return `true` if [button] is currently pressed.
+  bool hasButton(TcodMouseButton button) => (state & button.mask) != 0;
+
+  /// Return `true` if the left mouse button is currently pressed.
+  bool get isLeftButtonDown => hasButton(TcodMouseButton.left);
+
+  /// Return `true` if the middle mouse button is currently pressed.
+  bool get isMiddleButtonDown => hasButton(TcodMouseButton.middle);
+
+  /// Return `true` if the right mouse button is currently pressed.
+  bool get isRightButtonDown => hasButton(TcodMouseButton.right);
+
+  @override
+  bool operator ==(Object other) {
+    return other is TcodMouseState &&
+        other.timestamp == timestamp &&
+        other.timestampNs == timestampNs &&
+        other.windowId == windowId &&
+        other.which == which &&
+        other.x == x &&
+        other.y == y &&
+        other.state == state;
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    TcodMouseState,
+    timestamp,
+    timestampNs,
+    windowId,
+    which,
+    x,
+    y,
+    state,
+  );
+
+  @override
+  String toString() {
+    return 'TcodMouseState('
+        'timestamp: $timestamp, '
+        'timestampNs: $timestampNs, '
+        'windowId: $windowId, '
+        'which: $which, '
+        'x: $x, '
+        'y: $y, '
+        'state: $state'
+        ')';
+  }
+}
+
 /// Public mirror of the current SDL scancode surface used by the package.
 enum TcodScancode {
   unknown(0),
@@ -303,4 +453,23 @@ enum TcodScancode {
 
   /// Return the scancode matching [value], or `null` if it is unknown.
   static TcodScancode? fromValue(int value) => _byValue[value];
+}
+
+bool _listEquals<T>(List<T> a, List<T> b) {
+  if (identical(a, b)) {
+    return true;
+  }
+  if (a.length != b.length) {
+    return false;
+  }
+  for (var index = 0; index < a.length; index++) {
+    if (a[index] != b[index]) {
+      return false;
+    }
+  }
+  return true;
+}
+
+List<int> _normalizeScancodes(Iterable<int> scancodes) {
+  return (Set<int>.of(scancodes).toList()..sort());
 }

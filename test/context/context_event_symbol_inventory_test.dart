@@ -9,6 +9,15 @@ typedef _SdlPollEventNative = ffi.Int Function(ffi.Pointer<bindings.SDL_Event>);
 typedef _SdlWaitEventNative = ffi.Int Function(ffi.Pointer<bindings.SDL_Event>);
 typedef _SdlWaitEventTimeoutNative =
     ffi.Int Function(ffi.Pointer<bindings.SDL_Event>, ffi.Int32);
+typedef _SdlGetKeyboardStateNative =
+    ffi.Pointer<ffi.Int> Function(ffi.Pointer<ffi.Int>);
+typedef _SdlGetModStateNative = bindings.SDL_Keymod Function();
+typedef _SdlGetMouseStateNative =
+    bindings.SDL_MouseButtonFlags Function(
+      ffi.Pointer<ffi.Float>,
+      ffi.Pointer<ffi.Float>,
+    );
+typedef _SdlGetTicksNsNative = ffi.Uint64 Function();
 typedef _ContextConvertEventCoordinatesNative =
     ffi.Int Function(
       ffi.Pointer<bindings.TCOD_Context>,
@@ -17,40 +26,55 @@ typedef _ContextConvertEventCoordinatesNative =
 
 void main() {
   group('P6 event symbol inventory', () {
-    test('only queue symbols and coordinate conversion are needed', () {
+    test('only event queue and input state symbols are needed', () {
       final lookedUpSymbols = <String>[];
-      final bindingsLibrary = bindings.TcodBindings.fromLookup(
-        <T extends ffi.NativeType>(String symbolName) {
-          lookedUpSymbols.add(symbolName);
+      final bindingsLibrary = bindings.TcodBindings.fromLookup(<
+        T extends ffi.NativeType
+      >(String symbolName) {
+        lookedUpSymbols.add(symbolName);
 
-          return switch (symbolName) {
-            'SDL_PumpEvents' => ffi.Pointer.fromFunction<_SdlPumpEventsNative>(
-              _fakeSdlPumpEvents,
-            ).cast<T>(),
-            'SDL_PollEvent' => ffi.Pointer.fromFunction<_SdlPollEventNative>(
-              _fakeSdlPollEvent,
+        return switch (symbolName) {
+          'SDL_PumpEvents' => ffi.Pointer.fromFunction<_SdlPumpEventsNative>(
+            _fakeSdlPumpEvents,
+          ).cast<T>(),
+          'SDL_PollEvent' => ffi.Pointer.fromFunction<_SdlPollEventNative>(
+            _fakeSdlPollEvent,
+            0,
+          ).cast<T>(),
+          'SDL_WaitEvent' => ffi.Pointer.fromFunction<_SdlWaitEventNative>(
+            _fakeSdlWaitEvent,
+            0,
+          ).cast<T>(),
+          'SDL_WaitEventTimeout' =>
+            ffi.Pointer.fromFunction<_SdlWaitEventTimeoutNative>(
+              _fakeSdlWaitEventTimeout,
               0,
             ).cast<T>(),
-            'SDL_WaitEvent' => ffi.Pointer.fromFunction<_SdlWaitEventNative>(
-              _fakeSdlWaitEvent,
+          'SDL_GetKeyboardState' =>
+            ffi.Pointer.fromFunction<_SdlGetKeyboardStateNative>(
+              _fakeSdlGetKeyboardState,
+            ).cast<T>(),
+          'SDL_GetModState' => ffi.Pointer.fromFunction<_SdlGetModStateNative>(
+            _fakeSdlGetModState,
+            0,
+          ).cast<T>(),
+          'SDL_GetMouseState' =>
+            ffi.Pointer.fromFunction<_SdlGetMouseStateNative>(
+              _fakeSdlGetMouseState,
               0,
             ).cast<T>(),
-            'SDL_WaitEventTimeout' =>
-              ffi.Pointer.fromFunction<_SdlWaitEventTimeoutNative>(
-                _fakeSdlWaitEventTimeout,
-                0,
-              ).cast<T>(),
-            'TCOD_context_convert_event_coordinates' =>
-              ffi.Pointer.fromFunction<_ContextConvertEventCoordinatesNative>(
-                _fakeContextConvertEventCoordinates,
-                -1,
-              ).cast<T>(),
-            _ => throw UnsupportedError(
-              'Unexpected symbol lookup: $symbolName',
-            ),
-          };
-        },
-      );
+          'SDL_GetTicksNS' => ffi.Pointer.fromFunction<_SdlGetTicksNsNative>(
+            _fakeSdlGetTicksNs,
+            0,
+          ).cast<T>(),
+          'TCOD_context_convert_event_coordinates' =>
+            ffi.Pointer.fromFunction<_ContextConvertEventCoordinatesNative>(
+              _fakeContextConvertEventCoordinates,
+              -1,
+            ).cast<T>(),
+          _ => throw UnsupportedError('Unexpected symbol lookup: $symbolName'),
+        };
+      });
 
       final event = pkg_ffi.calloc<bindings.SDL_Event>();
       addTearDown(() => pkg_ffi.calloc.free(event));
@@ -59,6 +83,19 @@ void main() {
       final pollResult = bindingsLibrary.SDL_PollEvent(event);
       final waitResult = bindingsLibrary.SDL_WaitEvent(event);
       final waitTimeoutResult = bindingsLibrary.SDL_WaitEventTimeout(event, 16);
+      final keyboardCount = pkg_ffi.calloc<ffi.Int>();
+      final mouseX = pkg_ffi.calloc<ffi.Float>();
+      final mouseY = pkg_ffi.calloc<ffi.Float>();
+      addTearDown(() {
+        pkg_ffi.calloc
+          ..free(keyboardCount)
+          ..free(mouseX)
+          ..free(mouseY);
+      });
+      final keyboardState = bindingsLibrary.SDL_GetKeyboardState(keyboardCount);
+      final modifierState = bindingsLibrary.SDL_GetModState();
+      final mouseState = bindingsLibrary.SDL_GetMouseState(mouseX, mouseY);
+      final ticksNs = bindingsLibrary.SDL_GetTicksNS();
       final convertResult =
           bindingsLibrary.TCOD_context_convert_event_coordinates(
             ffi.nullptr,
@@ -68,6 +105,11 @@ void main() {
       expect(pollResult, 1);
       expect(waitResult, 1);
       expect(waitTimeoutResult, 0);
+      expect(keyboardState, isNot(ffi.nullptr));
+      expect(keyboardCount.value, 2);
+      expect(modifierState, 0x0001);
+      expect(mouseState, 1);
+      expect(ticksNs, 123);
       expect(convertResult, bindings.TCOD_Error.TCOD_E_OK);
       expect(
         lookedUpSymbols,
@@ -76,6 +118,10 @@ void main() {
           'SDL_PollEvent',
           'SDL_WaitEvent',
           'SDL_WaitEventTimeout',
+          'SDL_GetKeyboardState',
+          'SDL_GetModState',
+          'SDL_GetMouseState',
+          'SDL_GetTicksNS',
           'TCOD_context_convert_event_coordinates',
         ]),
       );
@@ -112,6 +158,25 @@ int _fakeSdlWaitEventTimeout(
   int timeout,
 ) {
   return 0;
+}
+
+ffi.Pointer<ffi.Int> _fakeSdlGetKeyboardState(ffi.Pointer<ffi.Int> count) {
+  count.value = 2;
+  return ffi.Pointer<ffi.Int>.fromAddress(0x1000);
+}
+
+int _fakeSdlGetModState() {
+  return 0x0001;
+}
+
+int _fakeSdlGetMouseState(ffi.Pointer<ffi.Float> x, ffi.Pointer<ffi.Float> y) {
+  x.value = 10;
+  y.value = 20;
+  return 1;
+}
+
+int _fakeSdlGetTicksNs() {
+  return 123;
 }
 
 int _fakeContextConvertEventCoordinates(

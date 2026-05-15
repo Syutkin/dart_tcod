@@ -4,6 +4,7 @@ export 'src/console_native_calls.dart';
 export 'src/bsp_native_calls.dart';
 export 'src/color_native_calls.dart';
 export 'src/context_event_native_calls.dart';
+export 'src/context_input_native_calls.dart';
 export 'src/context_native_calls.dart';
 export 'src/dijkstra_native_calls.dart';
 export 'src/heightmap_native_calls.dart';

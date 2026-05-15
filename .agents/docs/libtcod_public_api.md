@@ -161,6 +161,12 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodMouseWheelEvent.integerPosition` -> Dart-only convenience getter
   over converted coordinates
 - [x] `TcodTextInputEvent` -> `SDL_TextInputEvent`
+- [x] `TcodContext.keyboardState()` -> `SDL_PumpEvents` + `SDL_GetKeyboardState`
+- [x] `TcodKeyboardState` -> copied `SDL_GetKeyboardState` snapshot
+- [x] `TcodContext.modifierState()` -> `SDL_PumpEvents` + `SDL_GetModState`
+- [x] `TcodModifierState` -> `SDL_Keymod`
+- [x] `TcodContext.mouseState()` -> `SDL_PumpEvents` + `SDL_GetMouseState`
+- [x] `TcodMouseState` -> `SDL_GetMouseState` plus context tile conversion
 - [x] `TcodKeyModifier` -> `SDL_Keymod`
 - [x] `TcodMouseButton` -> `SDL_BUTTON_*`, `SDL_BUTTON_MASK`
 - [x] `TcodMouseButton.fromValue(...)` -> `SDL_BUTTON_*`

@@ -10845,6 +10845,46 @@ class TcodBindings {
         int Function(ffi.Pointer<SDL_Window>, int)
       >();
 
+  ffi.Pointer<ffi.Int> SDL_GetKeyboardState(ffi.Pointer<ffi.Int> numkeys) {
+    return _SDL_GetKeyboardState(numkeys);
+  }
+
+  late final _SDL_GetKeyboardStatePtr =
+      _lookup<
+        ffi.NativeFunction<ffi.Pointer<ffi.Int> Function(ffi.Pointer<ffi.Int>)>
+      >('SDL_GetKeyboardState');
+  late final _SDL_GetKeyboardState =
+      _SDL_GetKeyboardStatePtr.asFunction<
+        ffi.Pointer<ffi.Int> Function(ffi.Pointer<ffi.Int>)
+      >();
+
+  int SDL_GetModState() {
+    return _SDL_GetModState();
+  }
+
+  late final _SDL_GetModStatePtr =
+      _lookup<ffi.NativeFunction<SDL_Keymod Function()>>('SDL_GetModState');
+  late final _SDL_GetModState =
+      _SDL_GetModStatePtr.asFunction<int Function()>();
+
+  int SDL_GetMouseState(ffi.Pointer<ffi.Float> x, ffi.Pointer<ffi.Float> y) {
+    return _SDL_GetMouseState(x, y);
+  }
+
+  late final _SDL_GetMouseStatePtr =
+      _lookup<
+        ffi.NativeFunction<
+          SDL_MouseButtonFlags Function(
+            ffi.Pointer<ffi.Float>,
+            ffi.Pointer<ffi.Float>,
+          )
+        >
+      >('SDL_GetMouseState');
+  late final _SDL_GetMouseState =
+      _SDL_GetMouseStatePtr.asFunction<
+        int Function(ffi.Pointer<ffi.Float>, ffi.Pointer<ffi.Float>)
+      >();
+
   void SDL_PumpEvents() {
     return _SDL_PumpEvents();
   }
@@ -10887,6 +10927,14 @@ class TcodBindings {
       _SDL_WaitEventTimeoutPtr.asFunction<
         int Function(ffi.Pointer<SDL_Event>, int)
       >();
+
+  int SDL_GetTicksNS() {
+    return _SDL_GetTicksNS();
+  }
+
+  late final _SDL_GetTicksNSPtr =
+      _lookup<ffi.NativeFunction<ffi.Uint64 Function()>>('SDL_GetTicksNS');
+  late final _SDL_GetTicksNS = _SDL_GetTicksNSPtr.asFunction<int Function()>();
 }
 
 typedef TCOD_line_listener_tFunction = ffi.Bool Function(ffi.Int x, ffi.Int y);

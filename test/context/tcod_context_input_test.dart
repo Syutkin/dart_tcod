@@ -6,7 +6,13 @@ void main() {
   group('Tcod input exports', () {
     test('input helpers are available from the public package entrypoint', () {
       expect(TcodKeyModifier.shift, isA<int>());
+      expect(TcodKeyboardState(), isA<TcodKeyboardState>());
+      expect(TcodModifierState(modifiers: 0), isA<TcodModifierState>());
       expect(TcodMouseButton.left, isA<TcodMouseButton>());
+      expect(
+        TcodMouseState(timestamp: Duration.zero, x: 0, y: 0, state: 0),
+        isA<TcodMouseState>(),
+      );
       expect(TcodScancode.left, isA<TcodScancode>());
     });
   });
@@ -61,6 +67,103 @@ void main() {
       expect(TcodMouseButton.fromValue(1), TcodMouseButton.left);
       expect(TcodMouseButton.fromValue(5), TcodMouseButton.x2);
       expect(TcodMouseButton.fromValue(0), isNull);
+    });
+  });
+
+  group('TcodKeyboardState', () {
+    test('stores an immutable pressed scancode snapshot', () {
+      final source = <int>[TcodScancode.left.value, TcodScancode.up.value];
+      final state = TcodKeyboardState(pressedScancodes: source);
+      source.clear();
+
+      expect(state.pressedScancodes, <int>[80, 82]);
+      expect(() => state.pressedScancodes.add(1), throwsUnsupportedError);
+      expect(state.isPressed(TcodScancode.left), isTrue);
+      expect(state.isPressed(TcodScancode.right), isFalse);
+      expect(state.isScancodePressed(82), isTrue);
+      expect(state.isScancodePressed(999), isFalse);
+    });
+
+    test('implements equality and readable output', () {
+      final first = TcodKeyboardState(pressedScancodes: <int>[1, 3]);
+      final second = TcodKeyboardState(pressedScancodes: <int>[1, 3]);
+
+      expect(first, second);
+      expect(first.hashCode, second.hashCode);
+      expect(first.toString(), contains('TcodKeyboardState'));
+      expect(first.toString(), contains('pressedScancodes: [1, 3]'));
+    });
+  });
+
+  group('TcodModifierState', () {
+    test('exposes grouped modifier helpers', () {
+      const state = TcodModifierState(
+        modifiers:
+            TcodKeyModifier.leftShift |
+            TcodKeyModifier.rightCtrl |
+            TcodKeyModifier.leftAlt |
+            TcodKeyModifier.rightGui,
+      );
+
+      expect(state.hasModifier(TcodKeyModifier.leftShift), isTrue);
+      expect(state.hasShift, isTrue);
+      expect(state.hasCtrl, isTrue);
+      expect(state.hasAlt, isTrue);
+      expect(state.hasGui, isTrue);
+    });
+
+    test('implements equality and readable output', () {
+      const first = TcodModifierState(modifiers: TcodKeyModifier.ctrl);
+      const second = TcodModifierState(modifiers: TcodKeyModifier.ctrl);
+
+      expect(first, second);
+      expect(first.hashCode, second.hashCode);
+      expect(first.toString(), contains('TcodModifierState'));
+      expect(first.toString(), contains('modifiers: 192'));
+    });
+  });
+
+  group('TcodMouseState', () {
+    test('exposes position and pressed button helpers', () {
+      const state = TcodMouseState(
+        timestamp: Duration(microseconds: 12),
+        timestampNs: 12345,
+        x: 10.75,
+        y: -20.25,
+        state: (1 << 0) | (1 << 2),
+      );
+
+      expect(state.timestampNs, 12345);
+      expect(state.position, (x: 10.75, y: -20.25));
+      expect(state.integerPosition, (x: 10, y: -20));
+      expect(state.hasButton(TcodMouseButton.left), isTrue);
+      expect(state.hasButton(TcodMouseButton.middle), isFalse);
+      expect(state.hasButton(TcodMouseButton.right), isTrue);
+      expect(state.isLeftButtonDown, isTrue);
+      expect(state.isMiddleButtonDown, isFalse);
+      expect(state.isRightButtonDown, isTrue);
+    });
+
+    test('implements equality and readable output', () {
+      const first = TcodMouseState(
+        timestamp: Duration(microseconds: 10),
+        timestampNs: 10000,
+        x: 1.5,
+        y: 2.5,
+        state: 1,
+      );
+      const second = TcodMouseState(
+        timestamp: Duration(microseconds: 10),
+        timestampNs: 10000,
+        x: 1.5,
+        y: 2.5,
+        state: 1,
+      );
+
+      expect(first, second);
+      expect(first.hashCode, second.hashCode);
+      expect(first.toString(), contains('TcodMouseState'));
+      expect(first.toString(), contains('state: 1'));
     });
   });
 

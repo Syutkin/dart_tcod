@@ -848,6 +848,85 @@ void main() {
       );
     });
 
+    test('input state methods route through injected callbacks', () {
+      final keyboardState = TcodKeyboardState(pressedScancodes: <int>[80, 82]);
+      const modifierState = TcodModifierState(
+        modifiers: TcodKeyModifier.leftShift,
+      );
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x81A),
+        deleteNativeContext: (_) {},
+        readNativeKeyboardState: () => keyboardState,
+        readNativeModifierState: () => modifierState,
+      );
+
+      expect(context.keyboardState(), keyboardState);
+      expect(context.modifierState(), modifierState);
+    });
+
+    test('mouseState converts raw pixel coordinates to tile coordinates', () {
+      ({double x, double y})? capturedCoordinates;
+      final context = internal.createTcodContextForTest(
+        options: TcodContextOptions(columns: 80, rows: 25),
+        createNativeContext:
+            ({
+              required int columns,
+              required int rows,
+              required bindings.TCOD_renderer_t rendererType,
+              required bool vsync,
+              required int sdlWindowFlags,
+              required String windowTitle,
+              required List<String> argv,
+              required int windowX,
+              required int windowY,
+              required bool windowXyDefined,
+              required int pixelWidth,
+              required int pixelHeight,
+              required ffi.Pointer<bindings.TCOD_Console>? console,
+              required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+            }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x81B),
+        deleteNativeContext: (_) {},
+        readNativeMouseState: () => (
+          x: 24.0,
+          y: 40.0,
+          state: TcodMouseButton.left.mask,
+          timestampNs: 123456,
+        ),
+        screenPixelToTileDouble: ({required double x, required double y}) {
+          capturedCoordinates = (x: x, y: y);
+          return (x: x / 8, y: y / 8);
+        },
+      );
+
+      final state = context.mouseState();
+
+      expect(capturedCoordinates, (x: 24.0, y: 40.0));
+      expect(state.timestamp, const Duration(microseconds: 123));
+      expect(state.timestampNs, 123456);
+      expect(state.windowId, 0);
+      expect(state.which, 0);
+      expect(state.position, (x: 3.0, y: 5.0));
+      expect(state.state, TcodMouseButton.left.mask);
+      expect(state.isLeftButtonDown, isTrue);
+    });
+
     test('events emits waited events in order', () async {
       final first = const TcodQuitEvent(timestamp: Duration(microseconds: 903));
       final second = const TcodKeyboardEvent(
@@ -1213,6 +1292,15 @@ void main() {
         throwsA(isA<TcodDisposedException>()),
       );
       expect(() => context.events(), throwsA(isA<TcodDisposedException>()));
+      expect(
+        () => context.keyboardState(),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => context.modifierState(),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(() => context.mouseState(), throwsA(isA<TcodDisposedException>()));
       expect(() => context.isFullscreen, throwsA(isA<TcodDisposedException>()));
       expect(
         () => context.isHighPixelDensity,

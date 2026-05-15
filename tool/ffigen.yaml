@@ -25,6 +25,10 @@ functions:
     - SDL_PumpEvents
     - SDL_WaitEvent
     - SDL_WaitEventTimeout
+    - SDL_GetKeyboardState
+    - SDL_GetModState
+    - SDL_GetMouseState
+    - SDL_GetTicksNS
     - SDL_GetWindowFlags
     - SDL_SetWindowFullscreen
     - SDL_SetWindowResizable

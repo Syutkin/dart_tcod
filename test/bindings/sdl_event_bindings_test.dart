@@ -41,7 +41,7 @@ void main() {
       expect(event.ref.button.y, closeTo(21.25, 0.0001));
     });
 
-    test('generated bindings keep the Phase 6 SDL queue surface narrow', () {
+    test('generated bindings keep the Phase 6 SDL input surface narrow', () {
       final generatedBindings = File(
         'lib/src/bindings/tcod.g.dart',
       ).readAsStringSync();
@@ -81,6 +81,13 @@ void main() {
         contains("late final _SDL_WaitEventTimeoutPtr ="),
       );
       expect(generatedBindings, contains("late final _SDL_PumpEventsPtr ="));
+      expect(
+        generatedBindings,
+        contains("late final _SDL_GetKeyboardStatePtr ="),
+      );
+      expect(generatedBindings, contains("late final _SDL_GetModStatePtr ="));
+      expect(generatedBindings, contains("late final _SDL_GetMouseStatePtr ="));
+      expect(generatedBindings, contains("late final _SDL_GetTicksNSPtr ="));
       expect(generatedBindings, isNot(contains('SDL_PeepEvents')));
       expect(generatedBindings, isNot(contains('SDL_PushEvent')));
       expect(generatedBindings, isNot(contains('SDL_RegisterEvents')));

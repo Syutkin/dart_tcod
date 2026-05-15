@@ -22,9 +22,9 @@ Total modern Python API entries listed here: 412.
 
 Dart coverage summary:
 
-- checked `Implemented`: 323
+- checked `Implemented`: 334
 - checked `Partial`: 25
-- unchecked: 64
+- unchecked: 53
 
 ## tcod.bsp
 
@@ -152,9 +152,9 @@ Dart coverage summary:
 | [x] | [ ] | `tcod.event.Event.timestamp` | property | TcodContextEvent.timestamp |
 | [x] | [ ] | `tcod.event.Event.timestamp_ns` | property | TcodContextEvent.timestampNs |
 | [x] | [ ] | `tcod.event.get` | function | TcodContext.pollEvent() |
-| [ ] | [ ] | `tcod.event.get_keyboard_state` | function |  |
-| [ ] | [ ] | `tcod.event.get_modifier_state` | function |  |
-| [ ] | [ ] | `tcod.event.get_mouse_state` | function |  |
+| [x] | [ ] | `tcod.event.get_keyboard_state` | function | TcodContext.keyboardState() |
+| [x] | [ ] | `tcod.event.get_modifier_state` | function | TcodContext.modifierState() |
+| [x] | [ ] | `tcod.event.get_mouse_state` | function | TcodContext.mouseState() |
 | [x] | [ ] | `tcod.event.JoystickAxis` | class | TcodJoystickAxisEvent |
 | [x] | [ ] | `tcod.event.JoystickAxis.axis` | property | TcodJoystickAxisEvent.axis |
 | [x] | [ ] | `tcod.event.JoystickAxis.joystick` | property | TcodJoystickEvent.joystickId |
@@ -291,14 +291,14 @@ Dart coverage summary:
 | [x] | [ ] | `tcod.event.MouseMotion.timestamp_ns` | property | TcodMouseMotionEvent.timestampNs |
 | [x] | [ ] | `tcod.event.MouseMotion.which` | property | TcodMouseMotionEvent.which |
 | [x] | [ ] | `tcod.event.MouseMotion.window_id` | property | TcodMouseMotionEvent.windowId |
-| [ ] | [ ] | `tcod.event.MouseState` | class |  |
-| [ ] | [ ] | `tcod.event.MouseState.integer_position` | property |  |
-| [ ] | [ ] | `tcod.event.MouseState.position` | property |  |
-| [ ] | [ ] | `tcod.event.MouseState.state` | property |  |
-| [ ] | [ ] | `tcod.event.MouseState.timestamp` | property |  |
-| [ ] | [ ] | `tcod.event.MouseState.timestamp_ns` | property |  |
-| [ ] | [ ] | `tcod.event.MouseState.which` | property |  |
-| [ ] | [ ] | `tcod.event.MouseState.window_id` | property |  |
+| [x] | [ ] | `tcod.event.MouseState` | class | TcodMouseState |
+| [x] | [ ] | `tcod.event.MouseState.integer_position` | property | TcodMouseState.integerPosition |
+| [x] | [ ] | `tcod.event.MouseState.position` | property | TcodMouseState.position |
+| [x] | [ ] | `tcod.event.MouseState.state` | property | TcodMouseState.state / hasButton(...) |
+| [x] | [ ] | `tcod.event.MouseState.timestamp` | property | TcodMouseState.timestamp |
+| [x] | [ ] | `tcod.event.MouseState.timestamp_ns` | property | TcodMouseState.timestampNs |
+| [x] | [ ] | `tcod.event.MouseState.which` | property | TcodMouseState.which defaults to 0 because SDL_GetMouseState does not report a mouse id. |
+| [x] | [ ] | `tcod.event.MouseState.window_id` | property | TcodMouseState.windowId defaults to 0 because SDL_GetMouseState does not report a window id. |
 | [x] | [ ] | `tcod.event.MouseWheel` | class | TcodMouseWheelEvent |
 | [x] | [ ] | `tcod.event.MouseWheel.flipped` | property | TcodMouseWheelEvent.isFlipped |
 | [x] | [ ] | `tcod.event.MouseWheel.integer_position` | property | TcodMouseWheelEvent.integerPosition |

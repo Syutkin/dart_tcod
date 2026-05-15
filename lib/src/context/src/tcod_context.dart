@@ -7,6 +7,7 @@ import '../../tileset/src/tcod_tileset.dart';
 import '../../wrapper/wrapper.dart';
 import 'tcod_context_event.dart';
 import 'tcod_context_event_queue.dart';
+import 'tcod_context_input.dart';
 import 'tcod_context_options.dart';
 import 'tcod_renderer_type.dart';
 import 'tcod_viewport_options.dart';
@@ -45,6 +46,10 @@ typedef ChangeNativeTilesetCallback =
 typedef PollNativeContextEventCallback = TcodContextEvent? Function();
 typedef WaitForNativeContextEventCallback =
     TcodContextEvent? Function({Duration? timeout});
+typedef ReadNativeKeyboardStateCallback = TcodKeyboardState Function();
+typedef ReadNativeModifierStateCallback = TcodModifierState Function();
+typedef ReadNativeMouseStateCallback =
+    ({double x, double y, int state, int timestampNs}) Function();
 typedef GetNativeWindowFlagCallback = bool Function();
 typedef SetNativeWindowFlagCallback = void Function(bool enabled);
 typedef GetNativeWindowFlagsCallback = int Function();
@@ -65,6 +70,9 @@ final class TcodContext extends OwnedNativeResource {
     this._changeNativeTileset,
     this._pollNativeEvent,
     this._waitForNativeEvent,
+    this._readNativeKeyboardState,
+    this._readNativeModifierState,
+    this._readNativeMouseState,
     this._getNativeFullscreen,
     this._setNativeFullscreen,
     this._getNativeResizable,
@@ -86,9 +94,11 @@ final class TcodContext extends OwnedNativeResource {
   }) {
     final nativeCalls = TcodContextNativeCalls.forDefaultRuntime();
     final eventNativeCalls = TcodContextEventNativeCalls.forDefaultRuntime();
+    final inputNativeCalls = TcodContextInputNativeCalls.forDefaultRuntime();
     return _createTcodContext(
       nativeCalls: nativeCalls,
       eventNativeCalls: eventNativeCalls,
+      inputNativeCalls: inputNativeCalls,
       options: options,
       tileset: tileset,
       createNativeContext:
@@ -141,6 +151,9 @@ final class TcodContext extends OwnedNativeResource {
   final ChangeNativeTilesetCallback _changeNativeTileset;
   final PollNativeContextEventCallback _pollNativeEvent;
   final WaitForNativeContextEventCallback _waitForNativeEvent;
+  final ReadNativeKeyboardStateCallback _readNativeKeyboardState;
+  final ReadNativeModifierStateCallback _readNativeModifierState;
+  final ReadNativeMouseStateCallback _readNativeMouseState;
   final GetNativeWindowFlagCallback _getNativeFullscreen;
   final SetNativeWindowFlagCallback _setNativeFullscreen;
   final GetNativeWindowFlagCallback _getNativeResizable;
@@ -223,6 +236,32 @@ final class TcodContext extends OwnedNativeResource {
   TcodContextEvent? waitForEvent({Duration? timeout}) {
     ensureNotDisposed('waitForEvent');
     return _waitForNativeEvent(timeout: timeout);
+  }
+
+  /// Return a snapshot of the currently pressed keyboard scancodes.
+  TcodKeyboardState keyboardState() {
+    ensureNotDisposed('keyboardState');
+    return _readNativeKeyboardState();
+  }
+
+  /// Return a snapshot of the current keyboard modifier state.
+  TcodModifierState modifierState() {
+    ensureNotDisposed('modifierState');
+    return _readNativeModifierState();
+  }
+
+  /// Return a snapshot of the current mouse state in tile coordinates.
+  TcodMouseState mouseState() {
+    ensureNotDisposed('mouseState');
+    final raw = _readNativeMouseState();
+    final position = screenPixelToTileDouble(raw.x, raw.y);
+    return TcodMouseState(
+      timestamp: Duration(microseconds: raw.timestampNs ~/ 1000),
+      timestampNs: raw.timestampNs,
+      x: position.x,
+      y: position.y,
+      state: raw.state,
+    );
   }
 
   /// Return a live stream of context events.
@@ -392,6 +431,12 @@ TcodContext createTcodContextForTest({
   PollNativeContextEventCallback pollNativeEvent = _noopPollNativeEvent,
   WaitForNativeContextEventCallback waitForNativeEvent =
       _unsupportedWaitForNativeEvent,
+  ReadNativeKeyboardStateCallback readNativeKeyboardState =
+      _unsupportedReadNativeKeyboardState,
+  ReadNativeModifierStateCallback readNativeModifierState =
+      _unsupportedReadNativeModifierState,
+  ReadNativeMouseStateCallback readNativeMouseState =
+      _unsupportedReadNativeMouseState,
   GetNativeWindowFlagCallback getNativeFullscreen =
       _unsupportedGetNativeFullscreen,
   SetNativeWindowFlagCallback setNativeFullscreen =
@@ -430,6 +475,9 @@ TcodContext createTcodContextForTest({
     changeNativeTileset: changeNativeTileset,
     pollNativeEvent: pollNativeEvent,
     waitForNativeEvent: waitForNativeEvent,
+    readNativeKeyboardState: readNativeKeyboardState,
+    readNativeModifierState: readNativeModifierState,
+    readNativeMouseState: readNativeMouseState,
     getNativeFullscreen: getNativeFullscreen,
     setNativeFullscreen: setNativeFullscreen,
     getNativeResizable: getNativeResizable,
@@ -448,6 +496,7 @@ TcodContext createTcodContextForTest({
 TcodContext _createTcodContext({
   TcodContextNativeCalls? nativeCalls,
   TcodContextEventNativeCalls? eventNativeCalls,
+  TcodContextInputNativeCalls? inputNativeCalls,
   required TcodContextOptions options,
   TcodTileset? tileset,
   required CreateNativeContextCallback createNativeContext,
@@ -461,6 +510,9 @@ TcodContext _createTcodContext({
   ChangeNativeTilesetCallback? changeNativeTileset,
   PollNativeContextEventCallback? pollNativeEvent,
   WaitForNativeContextEventCallback? waitForNativeEvent,
+  ReadNativeKeyboardStateCallback? readNativeKeyboardState,
+  ReadNativeModifierStateCallback? readNativeModifierState,
+  ReadNativeMouseStateCallback? readNativeMouseState,
   GetNativeWindowFlagCallback? getNativeFullscreen,
   SetNativeWindowFlagCallback? setNativeFullscreen,
   GetNativeWindowFlagCallback? getNativeResizable,
@@ -540,6 +592,12 @@ TcodContext _createTcodContext({
         context: nativeContext,
         timeout: timeout,
       );
+  final readKeyboardStateCallback =
+      readNativeKeyboardState ?? () => inputNativeCalls!.keyboardState();
+  final readModifierStateCallback =
+      readNativeModifierState ?? () => inputNativeCalls!.modifierState();
+  final readMouseStateCallback =
+      readNativeMouseState ?? () => inputNativeCalls!.mouseState();
   final getFullscreenCallback =
       getNativeFullscreen ??
       () => nativeCalls!.isWindowFullscreen(nativeContext);
@@ -594,6 +652,9 @@ TcodContext _createTcodContext({
     changeTilesetCallback,
     pollEventCallback,
     waitForEventCallback,
+    readKeyboardStateCallback,
+    readModifierStateCallback,
+    readMouseStateCallback,
     getFullscreenCallback,
     setFullscreenCallback,
     getResizableCallback,
@@ -668,6 +729,19 @@ TcodContextEvent? _noopPollNativeEvent() => null;
 
 TcodContextEvent? _unsupportedWaitForNativeEvent({Duration? timeout}) {
   throw StateError('waitForEvent is not configured for this test context.');
+}
+
+TcodKeyboardState _unsupportedReadNativeKeyboardState() {
+  throw StateError('keyboardState is not configured for this test context.');
+}
+
+TcodModifierState _unsupportedReadNativeModifierState() {
+  throw StateError('modifierState is not configured for this test context.');
+}
+
+({double x, double y, int state, int timestampNs})
+_unsupportedReadNativeMouseState() {
+  throw StateError('mouseState is not configured for this test context.');
 }
 
 bool _unsupportedGetNativeFullscreen() {

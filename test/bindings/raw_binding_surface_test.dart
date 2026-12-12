@@ -65,7 +65,7 @@ void main() {
         'ffi.Pointer<TCOD_Map> TCOD_map_new(',
         'TCOD_path_t TCOD_path_new_using_map(',
         'ffi.Pointer<TCOD_Pathfinder> TCOD_pf_new(',
-        'int SDL_PollEvent(ffi.Pointer<SDL_Event> event)',
+        'bool SDL_PollEvent(ffi.Pointer<SDL_Event> event)',
       ];
 
       for (final signature in requiredSignatures) {

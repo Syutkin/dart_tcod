@@ -72,7 +72,7 @@ void main() {
         '/cwd/libtcod.so',
         '/cwd/libtcod.so.1',
         '/cwd/libtcod.so.2',
-        '/cwd/libtcod.so.2.2.2',
+        '/cwd/libtcod.so.2.3.4',
       ];
       final loader = RuntimeLoader(
         openDynamicLibrary: (path) {
@@ -98,7 +98,7 @@ void main() {
           '/cwd/libtcod.so',
           '/cwd/libtcod.so.1',
           '/cwd/libtcod.so.2',
-          '/cwd/libtcod.so.2.2.2',
+          '/cwd/libtcod.so.2.3.4',
           '/bundled/libtcod.so',
         ]),
       );
@@ -129,7 +129,7 @@ void main() {
                     'libtcod.so',
                     'libtcod.so.1',
                     'libtcod.so.2',
-                    'libtcod.so.2.2.2',
+                    'libtcod.so.2.3.4',
                   ]),
                 )
                 .having(
@@ -140,7 +140,7 @@ void main() {
                     'system fallback: libtcod.so',
                     'system fallback: libtcod.so.1',
                     'system fallback: libtcod.so.2',
-                    'system fallback: libtcod.so.2.2.2',
+                    'system fallback: libtcod.so.2.3.4',
                   ]),
                 )
                 .having(
@@ -162,7 +162,7 @@ void main() {
         '/cwd/libtcod.so',
         '/cwd/libtcod.so.1',
         '/cwd/libtcod.so.2',
-        '/cwd/libtcod.so.2.2.2',
+        '/cwd/libtcod.so.2.3.4',
       ];
       final loader = RuntimeLoader(
         openDynamicLibrary: (path) {
@@ -188,7 +188,7 @@ void main() {
           '/cwd/libtcod.so',
           '/cwd/libtcod.so.1',
           '/cwd/libtcod.so.2',
-          '/cwd/libtcod.so.2.2.2',
+          '/cwd/libtcod.so.2.3.4',
           '/workspace/build/bundle/bin/libtcod.so',
         ]),
       );
@@ -202,11 +202,11 @@ void main() {
           '/cwd/libtcod.so',
           '/cwd/libtcod.so.1',
           '/cwd/libtcod.so.2',
-          '/cwd/libtcod.so.2.2.2',
+          '/cwd/libtcod.so.2.3.4',
           '/workspace/build/bundle/bin/libtcod.so',
           '/workspace/build/bundle/bin/libtcod.so.1',
           '/workspace/build/bundle/bin/libtcod.so.2',
-          '/workspace/build/bundle/bin/libtcod.so.2.2.2',
+          '/workspace/build/bundle/bin/libtcod.so.2.3.4',
         ];
         final loader = RuntimeLoader(
           openDynamicLibrary: (path) {
@@ -232,11 +232,11 @@ void main() {
             '/cwd/libtcod.so',
             '/cwd/libtcod.so.1',
             '/cwd/libtcod.so.2',
-            '/cwd/libtcod.so.2.2.2',
+            '/cwd/libtcod.so.2.3.4',
             '/workspace/build/bundle/bin/libtcod.so',
             '/workspace/build/bundle/bin/libtcod.so.1',
             '/workspace/build/bundle/bin/libtcod.so.2',
-            '/workspace/build/bundle/bin/libtcod.so.2.2.2',
+            '/workspace/build/bundle/bin/libtcod.so.2.3.4',
             '/workspace/build/bundle/lib/libtcod.so',
           ]),
         );
@@ -364,7 +364,7 @@ void main() {
                     'libtcod.so',
                     'libtcod.so.1',
                     'libtcod.so.2',
-                    'libtcod.so.2.2.2',
+                    'libtcod.so.2.3.4',
                   ]),
                 )
                 .having(
@@ -381,7 +381,7 @@ void main() {
             'libtcod.so',
             'libtcod.so.1',
             'libtcod.so.2',
-            'libtcod.so.2.2.2',
+            'libtcod.so.2.3.4',
           ]),
         );
       },
@@ -419,7 +419,7 @@ void main() {
                     'libtcod.so',
                     'libtcod.so.1',
                     'libtcod.so.2',
-                    'libtcod.so.2.2.2',
+                    'libtcod.so.2.3.4',
                   ]),
                 )
                 .having(
@@ -473,7 +473,7 @@ void main() {
                 'libtcod.dylib',
                 'libtcod.1.dylib',
                 'libtcod.2.dylib',
-                'libtcod.2.2.2.dylib',
+                'libtcod.2.3.4.dylib',
               ]),
             ),
           ),
@@ -485,7 +485,7 @@ void main() {
             'libtcod.dylib',
             'libtcod.1.dylib',
             'libtcod.2.dylib',
-            'libtcod.2.2.2.dylib',
+            'libtcod.2.3.4.dylib',
           ]),
         );
       },
@@ -585,11 +585,11 @@ void main() {
               '/workspace/app/libtcod.so',
               '/workspace/app/libtcod.so.1',
               '/workspace/app/libtcod.so.2',
-              '/workspace/app/libtcod.so.2.2.2',
+              '/workspace/app/libtcod.so.2.3.4',
               'libtcod.so',
               'libtcod.so.1',
               'libtcod.so.2',
-              'libtcod.so.2.2.2',
+              'libtcod.so.2.3.4',
             ]),
           ),
         ),
@@ -601,11 +601,11 @@ void main() {
           '/workspace/app/libtcod.so',
           '/workspace/app/libtcod.so.1',
           '/workspace/app/libtcod.so.2',
-          '/workspace/app/libtcod.so.2.2.2',
+          '/workspace/app/libtcod.so.2.3.4',
           'libtcod.so',
           'libtcod.so.1',
           'libtcod.so.2',
-          'libtcod.so.2.2.2',
+          'libtcod.so.2.3.4',
         ]),
       );
     });
@@ -629,15 +629,15 @@ void main() {
         '/workspace/build/bundle/bin/libtcod.so',
         '/workspace/build/bundle/bin/libtcod.so.1',
         '/workspace/build/bundle/bin/libtcod.so.2',
-        '/workspace/build/bundle/bin/libtcod.so.2.2.2',
+        '/workspace/build/bundle/bin/libtcod.so.2.3.4',
         '/workspace/build/bundle/lib/libtcod.so',
         '/workspace/build/bundle/lib/libtcod.so.1',
         '/workspace/build/bundle/lib/libtcod.so.2',
-        '/workspace/build/bundle/lib/libtcod.so.2.2.2',
+        '/workspace/build/bundle/lib/libtcod.so.2.3.4',
         'libtcod.so',
         'libtcod.so.1',
         'libtcod.so.2',
-        'libtcod.so.2.2.2',
+        'libtcod.so.2.3.4',
       ];
 
       expect(

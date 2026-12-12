@@ -20,8 +20,8 @@ class TcodBindings {
     ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName) lookup,
   ) : _lookup = lookup;
 
-  /// Allocate and return a duplicate of string `s`. The returned memory must be
-  /// freed manually.
+  /// Allocate and return a duplicate of the input string. The returned memory
+  /// must be freed manually.
   ffi.Pointer<ffi.Char> TCOD_strdup(ffi.Pointer<ffi.Char> s) {
     return _TCOD_strdup(s);
   }
@@ -79,6 +79,7 @@ class TcodBindings {
         int Function(ffi.Pointer<ffi.Char>, ffi.Pointer<ffi.Char>, int)
       >();
 
+  /// Initialize a line using a global state.
   void TCOD_line_init(int xFrom, int yFrom, int xTo, int yTo) {
     return _TCOD_line_init(xFrom, yFrom, xTo, yTo);
   }
@@ -92,7 +93,7 @@ class TcodBindings {
   late final _TCOD_line_init =
       _TCOD_line_initPtr.asFunction<void Function(int, int, int, int)>();
 
-  /// advance one step. returns true if we reach destination
+  /// Advance to the next point in a line, returns true once the line has ended.
   bool TCOD_line_step(ffi.Pointer<ffi.Int> xCur, ffi.Pointer<ffi.Int> yCur) {
     return _TCOD_line_step(xCur, yCur);
   }
@@ -108,7 +109,7 @@ class TcodBindings {
         bool Function(ffi.Pointer<ffi.Int>, ffi.Pointer<ffi.Int>)
       >();
 
-  /// atomic callback function. Stops when the callback returns false
+  /// Iterate over a line using a callback.
   bool TCOD_line(
     int xFrom,
     int yFrom,
@@ -136,6 +137,7 @@ class TcodBindings {
         bool Function(int, int, int, int, TCOD_line_listener_t)
       >();
 
+  /// Initialize a TCOD_bresenham_data_t struct.
   void TCOD_line_init_mt(
     int xFrom,
     int yFrom,
@@ -163,6 +165,7 @@ class TcodBindings {
         void Function(int, int, int, int, ffi.Pointer<TCOD_bresenham_data_t>)
       >();
 
+  /// Get the next point on a line, returns true once the line has ended.
   bool TCOD_line_step_mt(
     ffi.Pointer<ffi.Int> xCur,
     ffi.Pointer<ffi.Int> yCur,
@@ -190,6 +193,7 @@ class TcodBindings {
         )
       >();
 
+  /// Iterate over a line using a callback.
   bool TCOD_line_mt(
     int xFrom,
     int yFrom,
@@ -627,7 +631,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_bsp_t>)
       >();
 
-  /// constructors
+  /// Return a new TCOD_color_t from RGB values.
   TCOD_color_t TCOD_color_RGB(int r, int g, int b) {
     return _TCOD_color_RGB(r, g, b);
   }
@@ -641,6 +645,7 @@ class TcodBindings {
   late final _TCOD_color_RGB =
       _TCOD_color_RGBPtr.asFunction<TCOD_color_t Function(int, int, int)>();
 
+  /// Return a new TCOD_color_t from HSV values.
   TCOD_color_t TCOD_color_HSV(double hue, double saturation, double value) {
     return _TCOD_color_HSV(hue, saturation, value);
   }
@@ -656,7 +661,7 @@ class TcodBindings {
         TCOD_color_t Function(double, double, double)
       >();
 
-  /// basic operations
+  /// Return true value if c1 and c2 are equal.
   bool TCOD_color_equals(TCOD_color_t c1, TCOD_color_t c2) {
     return _TCOD_color_equals(c1, c2);
   }
@@ -670,6 +675,7 @@ class TcodBindings {
         bool Function(TCOD_color_t, TCOD_color_t)
       >();
 
+  /// Add two colors together and return the result.
   TCOD_color_t TCOD_color_add(TCOD_color_t c1, TCOD_color_t c2) {
     return _TCOD_color_add(c1, c2);
   }
@@ -683,6 +689,7 @@ class TcodBindings {
         TCOD_color_t Function(TCOD_color_t, TCOD_color_t)
       >();
 
+  /// Subtract c2 from c1 and return the result.
   TCOD_color_t TCOD_color_subtract(TCOD_color_t c1, TCOD_color_t c2) {
     return _TCOD_color_subtract(c1, c2);
   }
@@ -696,6 +703,7 @@ class TcodBindings {
         TCOD_color_t Function(TCOD_color_t, TCOD_color_t)
       >();
 
+  /// Multiply two colors together and return the result.
   TCOD_color_t TCOD_color_multiply(TCOD_color_t c1, TCOD_color_t c2) {
     return _TCOD_color_multiply(c1, c2);
   }
@@ -709,6 +717,7 @@ class TcodBindings {
         TCOD_color_t Function(TCOD_color_t, TCOD_color_t)
       >();
 
+  /// Multiply a color with a scalar value and return the result.
   TCOD_color_t TCOD_color_multiply_scalar(TCOD_color_t c1, double value) {
     return _TCOD_color_multiply_scalar(c1, value);
   }
@@ -722,6 +731,7 @@ class TcodBindings {
         TCOD_color_t Function(TCOD_color_t, double)
       >();
 
+  /// Interpolate two colors together and return the result.
   TCOD_color_t TCOD_color_lerp(TCOD_color_t c1, TCOD_color_t c2, double coef) {
     return _TCOD_color_lerp(c1, c2, coef);
   }
@@ -737,8 +747,7 @@ class TcodBindings {
         TCOD_color_t Function(TCOD_color_t, TCOD_color_t, double)
       >();
 
-  /// Blend `src` into `dst` as an alpha blending operation. .. versionadded::
-  /// 1.16
+  /// Blend `src` into `dst` as an RGBA alpha blending operation.
   void TCOD_color_alpha_blend(
     ffi.Pointer<TCOD_ColorRGBA> dst,
     ffi.Pointer<TCOD_ColorRGBA> src,
@@ -760,7 +769,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_ColorRGBA>, ffi.Pointer<TCOD_ColorRGBA>)
       >();
 
-  /// HSV transformations
+  /// Sets a colors values from HSV values.
   void TCOD_color_set_HSV(
     ffi.Pointer<TCOD_color_t> color,
     double hue,
@@ -786,6 +795,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_color_t>, double, double, double)
       >();
 
+  /// Get a set of HSV values from a color.
   void TCOD_color_get_HSV(
     TCOD_color_t color,
     ffi.Pointer<ffi.Float> hue,
@@ -816,6 +826,7 @@ class TcodBindings {
         )
       >();
 
+  /// Return a colors hue.
   double TCOD_color_get_hue(TCOD_color_t color) {
     return _TCOD_color_get_hue(color);
   }
@@ -827,6 +838,7 @@ class TcodBindings {
   late final _TCOD_color_get_hue =
       _TCOD_color_get_huePtr.asFunction<double Function(TCOD_color_t)>();
 
+  /// Change a colors hue.
   void TCOD_color_set_hue(ffi.Pointer<TCOD_color_t> color, double hue) {
     return _TCOD_color_set_hue(color, hue);
   }
@@ -842,6 +854,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_color_t>, double)
       >();
 
+  /// Return a colors saturation.
   double TCOD_color_get_saturation(TCOD_color_t color) {
     return _TCOD_color_get_saturation(color);
   }
@@ -853,6 +866,7 @@ class TcodBindings {
   late final _TCOD_color_get_saturation =
       _TCOD_color_get_saturationPtr.asFunction<double Function(TCOD_color_t)>();
 
+  /// Change a colors saturation.
   void TCOD_color_set_saturation(
     ffi.Pointer<TCOD_color_t> color,
     double saturation,
@@ -871,6 +885,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_color_t>, double)
       >();
 
+  /// Get a colors value.
   double TCOD_color_get_value(TCOD_color_t color) {
     return _TCOD_color_get_value(color);
   }
@@ -882,6 +897,7 @@ class TcodBindings {
   late final _TCOD_color_get_value =
       _TCOD_color_get_valuePtr.asFunction<double Function(TCOD_color_t)>();
 
+  /// Change a colors value.
   void TCOD_color_set_value(ffi.Pointer<TCOD_color_t> color, double value) {
     return _TCOD_color_set_value(color, value);
   }
@@ -897,6 +913,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_color_t>, double)
       >();
 
+  /// Shift a colors hue by an amount.
   void TCOD_color_shift_hue(ffi.Pointer<TCOD_color_t> color, double shift) {
     return _TCOD_color_shift_hue(color, shift);
   }
@@ -912,6 +929,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_color_t>, double)
       >();
 
+  /// Scale a colors saturation and value.
   void TCOD_color_scale_HSV(
     ffi.Pointer<TCOD_color_t> color,
     double saturation_coef,
@@ -931,7 +949,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_color_t>, double, double)
       >();
 
-  /// color map
+  /// Generate an interpolated gradient of colors.
   void TCOD_color_gen_map(
     ffi.Pointer<TCOD_color_t> map,
     int nb_key,
@@ -1009,7 +1027,7 @@ class TcodBindings {
   late final _TCOD_clear_error =
       _TCOD_clear_errorPtr.asFunction<void Function()>();
 
-  /// Create a new tile-set with the given tile size. .. versionadded:: 1.19
+  /// Create a new tile-set with the given tile size. {1.19}
   ffi.Pointer<TCOD_Tileset> TCOD_tileset_new(int tile_width, int tile_height) {
     return _TCOD_tileset_new(tile_width, tile_height);
   }
@@ -1023,7 +1041,7 @@ class TcodBindings {
         ffi.Pointer<TCOD_Tileset> Function(int, int)
       >();
 
-  /// Delete a tile-set. .. versionadded:: 1.19
+  /// Delete a tile-set. {1.19}
   void TCOD_tileset_delete(ffi.Pointer<TCOD_Tileset> tileset) {
     return _TCOD_tileset_delete(tileset);
   }
@@ -1365,8 +1383,8 @@ class TcodBindings {
       >();
 
   /// Return a new console with a specific number of columns and rows.
-  ffi.Pointer<TCOD_Console> TCOD_console_new(int w, int h) {
-    return _TCOD_console_new(w, h);
+  ffi.Pointer<TCOD_Console> TCOD_console_new(int width, int height) {
+    return _TCOD_console_new(width, height);
   }
 
   late final _TCOD_console_newPtr =
@@ -2192,7 +2210,7 @@ class TcodBindings {
         ffi.Pointer<TCOD_ViewportOptions> Function()
       >();
 
-  /// Delete a viewport. .. versionadded:: 1.16
+  /// Delete a viewport. {1.16}
   void TCOD_viewport_delete(ffi.Pointer<TCOD_ViewportOptions> viewport) {
     return _TCOD_viewport_delete(viewport);
   }
@@ -3038,6 +3056,7 @@ class TcodBindings {
   late final _TCOD_list_new =
       _TCOD_list_newPtr.asFunction<ffi.Pointer<TCOD_List> Function()>();
 
+  /// Return a new list which can hold up to `nb_elements` items.
   ffi.Pointer<TCOD_List> TCOD_list_allocate(int nb_elements) {
     return _TCOD_list_allocate(nb_elements);
   }
@@ -3049,8 +3068,9 @@ class TcodBindings {
   late final _TCOD_list_allocate =
       _TCOD_list_allocatePtr.asFunction<ffi.Pointer<TCOD_List> Function(int)>();
 
-  ffi.Pointer<TCOD_List> TCOD_list_duplicate(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_duplicate(l);
+  /// Return a copy of `lst`.
+  ffi.Pointer<TCOD_List> TCOD_list_duplicate(ffi.Pointer<TCOD_List> lst) {
+    return _TCOD_list_duplicate(lst);
   }
 
   late final _TCOD_list_duplicatePtr =
@@ -3064,8 +3084,10 @@ class TcodBindings {
         ffi.Pointer<TCOD_List> Function(ffi.Pointer<TCOD_List>)
       >();
 
-  void TCOD_list_delete(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_delete(l);
+  /// Delete a list. This only frees the list itself, if the list contains any
+  /// pointers then those will need to be freed separately.
+  void TCOD_list_delete(ffi.Pointer<TCOD_List> lst) {
+    return _TCOD_list_delete(lst);
   }
 
   late final _TCOD_list_deletePtr =
@@ -3075,8 +3097,12 @@ class TcodBindings {
   late final _TCOD_list_delete =
       _TCOD_list_deletePtr.asFunction<void Function(ffi.Pointer<TCOD_List>)>();
 
-  void TCOD_list_push(ffi.Pointer<TCOD_List> l, ffi.Pointer<ffi.Void> elt) {
-    return _TCOD_list_push(l, elt);
+  /// Add `element` to the end of a list.
+  void TCOD_list_push(
+    ffi.Pointer<TCOD_List> lst,
+    ffi.Pointer<ffi.Void> element,
+  ) {
+    return _TCOD_list_push(lst, element);
   }
 
   late final _TCOD_list_pushPtr =
@@ -3090,8 +3116,10 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_List>, ffi.Pointer<ffi.Void>)
       >();
 
-  ffi.Pointer<ffi.Void> TCOD_list_pop(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_pop(l);
+  /// Remove the last item from a list and return it. If the list is empty this
+  /// will return NULL.
+  ffi.Pointer<ffi.Void> TCOD_list_pop(ffi.Pointer<TCOD_List> lst) {
+    return _TCOD_list_pop(lst);
   }
 
   late final _TCOD_list_popPtr =
@@ -3105,8 +3133,10 @@ class TcodBindings {
         ffi.Pointer<ffi.Void> Function(ffi.Pointer<TCOD_List>)
       >();
 
-  ffi.Pointer<ffi.Void> TCOD_list_peek(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_peek(l);
+  /// Return the list item from the list, without removing it. If the list is
+  /// empty this will return NULL.
+  ffi.Pointer<ffi.Void> TCOD_list_peek(ffi.Pointer<TCOD_List> lst) {
+    return _TCOD_list_peek(lst);
   }
 
   late final _TCOD_list_peekPtr =
@@ -3120,8 +3150,12 @@ class TcodBindings {
         ffi.Pointer<ffi.Void> Function(ffi.Pointer<TCOD_List>)
       >();
 
-  void TCOD_list_add_all(ffi.Pointer<TCOD_List> l, ffi.Pointer<TCOD_List> l2) {
-    return _TCOD_list_add_all(l, l2);
+  /// Add all items from `extend` to the end of `lst`.
+  void TCOD_list_add_all(
+    ffi.Pointer<TCOD_List> lst,
+    ffi.Pointer<TCOD_List> extend,
+  ) {
+    return _TCOD_list_add_all(lst, extend);
   }
 
   late final _TCOD_list_add_allPtr =
@@ -3135,8 +3169,9 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_List>, ffi.Pointer<TCOD_List>)
       >();
 
-  ffi.Pointer<ffi.Void> TCOD_list_get(ffi.Pointer<TCOD_List> l, int idx) {
-    return _TCOD_list_get(l, idx);
+  /// Return the item at `index`.
+  ffi.Pointer<ffi.Void> TCOD_list_get(ffi.Pointer<TCOD_List> lst, int index) {
+    return _TCOD_list_get(lst, index);
   }
 
   late final _TCOD_list_getPtr =
@@ -3150,12 +3185,14 @@ class TcodBindings {
         ffi.Pointer<ffi.Void> Function(ffi.Pointer<TCOD_List>, int)
       >();
 
+  /// Assign `element` to `lst` at `index`. The list will automatically resize
+  /// to fit an item at `index`.
   void TCOD_list_set(
-    ffi.Pointer<TCOD_List> l,
-    ffi.Pointer<ffi.Void> elt,
-    int idx,
+    ffi.Pointer<TCOD_List> lst,
+    ffi.Pointer<ffi.Void> element,
+    int index,
   ) {
-    return _TCOD_list_set(l, elt, idx);
+    return _TCOD_list_set(lst, element, index);
   }
 
   late final _TCOD_list_setPtr =
@@ -3173,8 +3210,11 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_List>, ffi.Pointer<ffi.Void>, int)
       >();
 
-  ffi.Pointer<ffi.Pointer<ffi.Void>> TCOD_list_begin(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_begin(l);
+  /// Return a pointer to the beginning of the list.
+  ffi.Pointer<ffi.Pointer<ffi.Void>> TCOD_list_begin(
+    ffi.Pointer<TCOD_List> lst,
+  ) {
+    return _TCOD_list_begin(lst);
   }
 
   late final _TCOD_list_beginPtr =
@@ -3188,8 +3228,9 @@ class TcodBindings {
         ffi.Pointer<ffi.Pointer<ffi.Void>> Function(ffi.Pointer<TCOD_List>)
       >();
 
-  ffi.Pointer<ffi.Pointer<ffi.Void>> TCOD_list_end(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_end(l);
+  /// Return a pointer to the end of the list.
+  ffi.Pointer<ffi.Pointer<ffi.Void>> TCOD_list_end(ffi.Pointer<TCOD_List> lst) {
+    return _TCOD_list_end(lst);
   }
 
   late final _TCOD_list_endPtr =
@@ -3203,8 +3244,9 @@ class TcodBindings {
         ffi.Pointer<ffi.Pointer<ffi.Void>> Function(ffi.Pointer<TCOD_List>)
       >();
 
-  void TCOD_list_reverse(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_reverse(l);
+  /// Reverse the order of elements in the list.
+  void TCOD_list_reverse(ffi.Pointer<TCOD_List> lst) {
+    return _TCOD_list_reverse(lst);
   }
 
   late final _TCOD_list_reversePtr =
@@ -3214,11 +3256,12 @@ class TcodBindings {
   late final _TCOD_list_reverse =
       _TCOD_list_reversePtr.asFunction<void Function(ffi.Pointer<TCOD_List>)>();
 
+  /// Remove `iter_element` from the list and return the next iterator element.
   ffi.Pointer<ffi.Pointer<ffi.Void>> TCOD_list_remove_iterator(
-    ffi.Pointer<TCOD_List> l,
-    ffi.Pointer<ffi.Pointer<ffi.Void>> elt,
+    ffi.Pointer<TCOD_List> lst,
+    ffi.Pointer<ffi.Pointer<ffi.Void>> iter_element,
   ) {
-    return _TCOD_list_remove_iterator(l, elt);
+    return _TCOD_list_remove_iterator(lst, iter_element);
   }
 
   late final _TCOD_list_remove_iteratorPtr =
@@ -3238,8 +3281,12 @@ class TcodBindings {
         )
       >();
 
-  void TCOD_list_remove(ffi.Pointer<TCOD_List> l, ffi.Pointer<ffi.Void> elt) {
-    return _TCOD_list_remove(l, elt);
+  /// Remove `element` from the list.
+  void TCOD_list_remove(
+    ffi.Pointer<TCOD_List> lst,
+    ffi.Pointer<ffi.Void> element,
+  ) {
+    return _TCOD_list_remove(lst, element);
   }
 
   late final _TCOD_list_removePtr =
@@ -3253,11 +3300,14 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_List>, ffi.Pointer<ffi.Void>)
       >();
 
+  /// Remove `iter_element` from the list and return a new iterator. This
+  /// replaces the element with the element from the end of the list instead of
+  /// preserving the order of elements.
   ffi.Pointer<ffi.Pointer<ffi.Void>> TCOD_list_remove_iterator_fast(
-    ffi.Pointer<TCOD_List> l,
-    ffi.Pointer<ffi.Pointer<ffi.Void>> elt,
+    ffi.Pointer<TCOD_List> lst,
+    ffi.Pointer<ffi.Pointer<ffi.Void>> iter_element,
   ) {
-    return _TCOD_list_remove_iterator_fast(l, elt);
+    return _TCOD_list_remove_iterator_fast(lst, iter_element);
   }
 
   late final _TCOD_list_remove_iterator_fastPtr =
@@ -3277,11 +3327,13 @@ class TcodBindings {
         )
       >();
 
+  /// Remove an item from the list. The removed item is replaced with an item
+  /// from the end of the list instead of preserving the order of items.
   void TCOD_list_remove_fast(
-    ffi.Pointer<TCOD_List> l,
-    ffi.Pointer<ffi.Void> elt,
+    ffi.Pointer<TCOD_List> lst,
+    ffi.Pointer<ffi.Void> element,
   ) {
-    return _TCOD_list_remove_fast(l, elt);
+    return _TCOD_list_remove_fast(lst, element);
   }
 
   late final _TCOD_list_remove_fastPtr =
@@ -3295,8 +3347,12 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_List>, ffi.Pointer<ffi.Void>)
       >();
 
-  bool TCOD_list_contains(ffi.Pointer<TCOD_List> l, ffi.Pointer<ffi.Void> elt) {
-    return _TCOD_list_contains(l, elt);
+  /// Return true if `element` is in the list.
+  bool TCOD_list_contains(
+    ffi.Pointer<TCOD_List> lst,
+    ffi.Pointer<ffi.Void> element,
+  ) {
+    return _TCOD_list_contains(lst, element);
   }
 
   late final _TCOD_list_containsPtr =
@@ -3310,8 +3366,9 @@ class TcodBindings {
         bool Function(ffi.Pointer<TCOD_List>, ffi.Pointer<ffi.Void>)
       >();
 
-  void TCOD_list_clear(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_clear(l);
+  /// Remove all items from a list.
+  void TCOD_list_clear(ffi.Pointer<TCOD_List> lst) {
+    return _TCOD_list_clear(lst);
   }
 
   late final _TCOD_list_clearPtr =
@@ -3321,8 +3378,9 @@ class TcodBindings {
   late final _TCOD_list_clear =
       _TCOD_list_clearPtr.asFunction<void Function(ffi.Pointer<TCOD_List>)>();
 
-  void TCOD_list_clear_and_delete(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_clear_and_delete(l);
+  /// Call ``free()`` on all items on the list, then remove them.
+  void TCOD_list_clear_and_delete(ffi.Pointer<TCOD_List> lst) {
+    return _TCOD_list_clear_and_delete(lst);
   }
 
   late final _TCOD_list_clear_and_deletePtr =
@@ -3334,8 +3392,9 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_List>)
       >();
 
-  int TCOD_list_size(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_size(l);
+  /// Return the current count of items in a list.
+  int TCOD_list_size(ffi.Pointer<TCOD_List> lst) {
+    return _TCOD_list_size(lst);
   }
 
   late final _TCOD_list_sizePtr =
@@ -3345,12 +3404,13 @@ class TcodBindings {
   late final _TCOD_list_size =
       _TCOD_list_sizePtr.asFunction<int Function(ffi.Pointer<TCOD_List>)>();
 
+  /// Insert `element` on the index before `index`.
   ffi.Pointer<ffi.Pointer<ffi.Void>> TCOD_list_insert_before(
-    ffi.Pointer<TCOD_List> l,
-    ffi.Pointer<ffi.Void> elt,
-    int before,
+    ffi.Pointer<TCOD_List> lst,
+    ffi.Pointer<ffi.Void> element,
+    int index,
   ) {
-    return _TCOD_list_insert_before(l, elt, before);
+    return _TCOD_list_insert_before(lst, element, index);
   }
 
   late final _TCOD_list_insert_beforePtr =
@@ -3372,8 +3432,9 @@ class TcodBindings {
         )
       >();
 
-  bool TCOD_list_is_empty(ffi.Pointer<TCOD_List> l) {
-    return _TCOD_list_is_empty(l);
+  /// Returns true if this list is empty.
+  bool TCOD_list_is_empty(ffi.Pointer<TCOD_List> lst) {
+    return _TCOD_list_is_empty(lst);
   }
 
   late final _TCOD_list_is_emptyPtr =
@@ -3559,21 +3620,25 @@ class TcodBindings {
       _TCOD_console_is_key_pressedPtr.asFunction<bool Function(int)>();
 
   /// ASCII paint file support
-  TCOD_console_t TCOD_console_from_file(ffi.Pointer<ffi.Char> filename) {
+  ffi.Pointer<TCOD_Console> TCOD_console_from_file(
+    ffi.Pointer<ffi.Char> filename,
+  ) {
     return _TCOD_console_from_file(filename);
   }
 
   late final _TCOD_console_from_filePtr =
       _lookup<
-        ffi.NativeFunction<TCOD_console_t Function(ffi.Pointer<ffi.Char>)>
+        ffi.NativeFunction<
+          ffi.Pointer<TCOD_Console> Function(ffi.Pointer<ffi.Char>)
+        >
       >('TCOD_console_from_file');
   late final _TCOD_console_from_file =
       _TCOD_console_from_filePtr.asFunction<
-        TCOD_console_t Function(ffi.Pointer<ffi.Char>)
+        ffi.Pointer<TCOD_Console> Function(ffi.Pointer<ffi.Char>)
       >();
 
   bool TCOD_console_load_asc(
-    TCOD_console_t con,
+    ffi.Pointer<TCOD_Console> con,
     ffi.Pointer<ffi.Char> filename,
   ) {
     return _TCOD_console_load_asc(con, filename);
@@ -3582,16 +3647,16 @@ class TcodBindings {
   late final _TCOD_console_load_ascPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_console_load_asc');
   late final _TCOD_console_load_asc =
       _TCOD_console_load_ascPtr.asFunction<
-        bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
       >();
 
   bool TCOD_console_load_apf(
-    TCOD_console_t con,
+    ffi.Pointer<TCOD_Console> con,
     ffi.Pointer<ffi.Char> filename,
   ) {
     return _TCOD_console_load_apf(con, filename);
@@ -3600,16 +3665,16 @@ class TcodBindings {
   late final _TCOD_console_load_apfPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_console_load_apf');
   late final _TCOD_console_load_apf =
       _TCOD_console_load_apfPtr.asFunction<
-        bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
       >();
 
   bool TCOD_console_save_asc(
-    TCOD_console_t con,
+    ffi.Pointer<TCOD_Console> con,
     ffi.Pointer<ffi.Char> filename,
   ) {
     return _TCOD_console_save_asc(con, filename);
@@ -3618,16 +3683,16 @@ class TcodBindings {
   late final _TCOD_console_save_ascPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_console_save_asc');
   late final _TCOD_console_save_asc =
       _TCOD_console_save_ascPtr.asFunction<
-        bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
       >();
 
   bool TCOD_console_save_apf(
-    TCOD_console_t con,
+    ffi.Pointer<TCOD_Console> con,
     ffi.Pointer<ffi.Char> filename,
   ) {
     return _TCOD_console_save_apf(con, filename);
@@ -3636,12 +3701,12 @@ class TcodBindings {
   late final _TCOD_console_save_apfPtr =
       _lookup<
         ffi.NativeFunction<
-          ffi.Bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+          ffi.Bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
         >
       >('TCOD_console_save_apf');
   late final _TCOD_console_save_apf =
       _TCOD_console_save_apfPtr.asFunction<
-        bool Function(TCOD_console_t, ffi.Pointer<ffi.Char>)
+        bool Function(ffi.Pointer<TCOD_Console>, ffi.Pointer<ffi.Char>)
       >();
 
   /// Return immediately with a recently pressed key.
@@ -6104,25 +6169,6 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_heightmap_t>)
       >();
 
-  double TCOD_heightmap_get_value(
-    ffi.Pointer<TCOD_heightmap_t> hm,
-    int x,
-    int y,
-  ) {
-    return _TCOD_heightmap_get_value(hm, x, y);
-  }
-
-  late final _TCOD_heightmap_get_valuePtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Float Function(ffi.Pointer<TCOD_heightmap_t>, ffi.Int, ffi.Int)
-        >
-      >('TCOD_heightmap_get_value');
-  late final _TCOD_heightmap_get_value =
-      _TCOD_heightmap_get_valuePtr.asFunction<
-        double Function(ffi.Pointer<TCOD_heightmap_t>, int, int)
-      >();
-
   double TCOD_heightmap_get_interpolated_value(
     ffi.Pointer<TCOD_heightmap_t> hm,
     double x,
@@ -6146,31 +6192,7 @@ class TcodBindings {
         double Function(ffi.Pointer<TCOD_heightmap_t>, double, double)
       >();
 
-  void TCOD_heightmap_set_value(
-    ffi.Pointer<TCOD_heightmap_t> hm,
-    int x,
-    int y,
-    double value,
-  ) {
-    return _TCOD_heightmap_set_value(hm, x, y, value);
-  }
-
-  late final _TCOD_heightmap_set_valuePtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Pointer<TCOD_heightmap_t>,
-            ffi.Int,
-            ffi.Int,
-            ffi.Float,
-          )
-        >
-      >('TCOD_heightmap_set_value');
-  late final _TCOD_heightmap_set_value =
-      _TCOD_heightmap_set_valuePtr.asFunction<
-        void Function(ffi.Pointer<TCOD_heightmap_t>, int, int, double)
-      >();
-
+  /// Return the maximum absolute inclination to the eight neighboring cells.
   double TCOD_heightmap_get_slope(
     ffi.Pointer<TCOD_heightmap_t> hm,
     int x,
@@ -6260,12 +6282,13 @@ class TcodBindings {
         bool Function(ffi.Pointer<TCOD_heightmap_t>, double)
       >();
 
+  /// Output the highest and lowest values in `heightmap` to `min` and `max`
   void TCOD_heightmap_get_minmax(
-    ffi.Pointer<TCOD_heightmap_t> hm,
-    ffi.Pointer<ffi.Float> min,
-    ffi.Pointer<ffi.Float> max,
+    ffi.Pointer<TCOD_heightmap_t> heightmap,
+    ffi.Pointer<ffi.Float> min_out,
+    ffi.Pointer<ffi.Float> max_out,
   ) {
-    return _TCOD_heightmap_get_minmax(hm, min, max);
+    return _TCOD_heightmap_get_minmax(heightmap, min_out, max_out);
   }
 
   late final _TCOD_heightmap_get_minmaxPtr =
@@ -6678,6 +6701,85 @@ class TcodBindings {
         )
       >();
 
+  /// Generate a mask from heightmap values within a threshold range.
+  void TCOD_heightmap_threshold_mask(
+    ffi.Pointer<TCOD_heightmap_t> hm,
+    ffi.Pointer<ffi.Uint8> mask,
+    double minLevel,
+    double maxLevel,
+  ) {
+    return _TCOD_heightmap_threshold_mask(hm, mask, minLevel, maxLevel);
+  }
+
+  late final _TCOD_heightmap_threshold_maskPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Pointer<TCOD_heightmap_t>,
+            ffi.Pointer<ffi.Uint8>,
+            ffi.Float,
+            ffi.Float,
+          )
+        >
+      >('TCOD_heightmap_threshold_mask');
+  late final _TCOD_heightmap_threshold_mask =
+      _TCOD_heightmap_threshold_maskPtr.asFunction<
+        void Function(
+          ffi.Pointer<TCOD_heightmap_t>,
+          ffi.Pointer<ffi.Uint8>,
+          double,
+          double,
+        )
+      >();
+
+  /// Apply a sparse kernel convolution from source to destination heightmap.
+  void TCOD_heightmap_kernel_transform_out(
+    ffi.Pointer<TCOD_heightmap_t> hm_src,
+    ffi.Pointer<TCOD_heightmap_t> hm_dst,
+    int kernel_size,
+    ffi.Pointer<ffi.Int> dx,
+    ffi.Pointer<ffi.Int> dy,
+    ffi.Pointer<ffi.Float> weight,
+    ffi.Pointer<ffi.Uint8> mask,
+  ) {
+    return _TCOD_heightmap_kernel_transform_out(
+      hm_src,
+      hm_dst,
+      kernel_size,
+      dx,
+      dy,
+      weight,
+      mask,
+    );
+  }
+
+  late final _TCOD_heightmap_kernel_transform_outPtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Void Function(
+            ffi.Pointer<TCOD_heightmap_t>,
+            ffi.Pointer<TCOD_heightmap_t>,
+            ffi.Int,
+            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.Int>,
+            ffi.Pointer<ffi.Float>,
+            ffi.Pointer<ffi.Uint8>,
+          )
+        >
+      >('TCOD_heightmap_kernel_transform_out');
+  late final _TCOD_heightmap_kernel_transform_out =
+      _TCOD_heightmap_kernel_transform_outPtr.asFunction<
+        void Function(
+          ffi.Pointer<TCOD_heightmap_t>,
+          ffi.Pointer<TCOD_heightmap_t>,
+          int,
+          ffi.Pointer<ffi.Int>,
+          ffi.Pointer<ffi.Int>,
+          ffi.Pointer<ffi.Float>,
+          ffi.Pointer<ffi.Uint8>,
+        )
+      >();
+
   void TCOD_heightmap_add_voronoi(
     ffi.Pointer<TCOD_heightmap_t> hm,
     int nbPoints,
@@ -6740,7 +6842,7 @@ class TcodBindings {
 
   void TCOD_heightmap_add_fbm(
     ffi.Pointer<TCOD_heightmap_t> hm,
-    TCOD_noise_t noise,
+    ffi.Pointer<TCOD_Noise> noise,
     double mul_x,
     double mul_y,
     double add_x,
@@ -6767,7 +6869,7 @@ class TcodBindings {
         ffi.NativeFunction<
           ffi.Void Function(
             ffi.Pointer<TCOD_heightmap_t>,
-            TCOD_noise_t,
+            ffi.Pointer<TCOD_Noise>,
             ffi.Float,
             ffi.Float,
             ffi.Float,
@@ -6782,7 +6884,7 @@ class TcodBindings {
       _TCOD_heightmap_add_fbmPtr.asFunction<
         void Function(
           ffi.Pointer<TCOD_heightmap_t>,
-          TCOD_noise_t,
+          ffi.Pointer<TCOD_Noise>,
           double,
           double,
           double,
@@ -6795,7 +6897,7 @@ class TcodBindings {
 
   void TCOD_heightmap_scale_fbm(
     ffi.Pointer<TCOD_heightmap_t> hm,
-    TCOD_noise_t noise,
+    ffi.Pointer<TCOD_Noise> noise,
     double mul_x,
     double mul_y,
     double add_x,
@@ -6822,7 +6924,7 @@ class TcodBindings {
         ffi.NativeFunction<
           ffi.Void Function(
             ffi.Pointer<TCOD_heightmap_t>,
-            TCOD_noise_t,
+            ffi.Pointer<TCOD_Noise>,
             ffi.Float,
             ffi.Float,
             ffi.Float,
@@ -6837,7 +6939,7 @@ class TcodBindings {
       _TCOD_heightmap_scale_fbmPtr.asFunction<
         void Function(
           ffi.Pointer<TCOD_heightmap_t>,
-          TCOD_noise_t,
+          ffi.Pointer<TCOD_Noise>,
           double,
           double,
           double,
@@ -8787,6 +8889,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_Dijkstra>)
       >();
 
+  /// Initialize a heap with the given data_size.
   int TCOD_heap_init(ffi.Pointer<TCOD_Heap> heap, int data_size) {
     return _TCOD_heap_init(heap, data_size);
   }
@@ -8800,6 +8903,7 @@ class TcodBindings {
         int Function(ffi.Pointer<TCOD_Heap>, int)
       >();
 
+  /// Clear a heap and free its data.
   void TCOD_heap_uninit(ffi.Pointer<TCOD_Heap> heap) {
     return _TCOD_heap_uninit(heap);
   }
@@ -8811,6 +8915,7 @@ class TcodBindings {
   late final _TCOD_heap_uninit =
       _TCOD_heap_uninitPtr.asFunction<void Function(ffi.Pointer<TCOD_Heap>)>();
 
+  /// Clear all elements from this heap.
   void TCOD_heap_clear(ffi.Pointer<TCOD_Heap> heap) {
     return _TCOD_heap_clear(heap);
   }
@@ -8822,6 +8927,7 @@ class TcodBindings {
   late final _TCOD_heap_clear =
       _TCOD_heap_clearPtr.asFunction<void Function(ffi.Pointer<TCOD_Heap>)>();
 
+  /// Push an element onto this minumum heap.
   int TCOD_minheap_push(
     ffi.Pointer<TCOD_Heap> minheap,
     int priority,
@@ -8845,6 +8951,7 @@ class TcodBindings {
         int Function(ffi.Pointer<TCOD_Heap>, int, ffi.Pointer<ffi.Void>)
       >();
 
+  /// Remove the smallest element from the heap and keep it sorted.
   void TCOD_minheap_pop(
     ffi.Pointer<TCOD_Heap> minheap,
     ffi.Pointer<ffi.Void> out,
@@ -8863,6 +8970,7 @@ class TcodBindings {
         void Function(ffi.Pointer<TCOD_Heap>, ffi.Pointer<ffi.Void>)
       >();
 
+  /// Sort the heap elements into a valid heap.
   void TCOD_minheap_heapify(ffi.Pointer<TCOD_Heap> minheap) {
     return _TCOD_minheap_heapify(minheap);
   }
@@ -10421,8 +10529,8 @@ class TcodBindings {
       _TCOD_zip_deletePtr.asFunction<void Function(TCOD_zip_t)>();
 
   /// output interface
-  void TCOD_zip_put_char(TCOD_zip_t zip, int val) {
-    return _TCOD_zip_put_char(zip, val);
+  void TCOD_zip_put_char(TCOD_zip_t zip, int value) {
+    return _TCOD_zip_put_char(zip, value);
   }
 
   late final _TCOD_zip_put_charPtr =
@@ -10432,8 +10540,8 @@ class TcodBindings {
   late final _TCOD_zip_put_char =
       _TCOD_zip_put_charPtr.asFunction<void Function(TCOD_zip_t, int)>();
 
-  void TCOD_zip_put_int(TCOD_zip_t zip, int val) {
-    return _TCOD_zip_put_int(zip, val);
+  void TCOD_zip_put_int(TCOD_zip_t zip, int value) {
+    return _TCOD_zip_put_int(zip, value);
   }
 
   late final _TCOD_zip_put_intPtr =
@@ -10443,8 +10551,8 @@ class TcodBindings {
   late final _TCOD_zip_put_int =
       _TCOD_zip_put_intPtr.asFunction<void Function(TCOD_zip_t, int)>();
 
-  void TCOD_zip_put_float(TCOD_zip_t zip, double val) {
-    return _TCOD_zip_put_float(zip, val);
+  void TCOD_zip_put_float(TCOD_zip_t zip, double value) {
+    return _TCOD_zip_put_float(zip, value);
   }
 
   late final _TCOD_zip_put_floatPtr =
@@ -10454,8 +10562,8 @@ class TcodBindings {
   late final _TCOD_zip_put_float =
       _TCOD_zip_put_floatPtr.asFunction<void Function(TCOD_zip_t, double)>();
 
-  void TCOD_zip_put_string(TCOD_zip_t zip, ffi.Pointer<ffi.Char> val) {
-    return _TCOD_zip_put_string(zip, val);
+  void TCOD_zip_put_string(TCOD_zip_t zip, ffi.Pointer<ffi.Char> value) {
+    return _TCOD_zip_put_string(zip, value);
   }
 
   late final _TCOD_zip_put_stringPtr =
@@ -10467,8 +10575,8 @@ class TcodBindings {
         void Function(TCOD_zip_t, ffi.Pointer<ffi.Char>)
       >();
 
-  void TCOD_zip_put_color(TCOD_zip_t zip, TCOD_color_t val) {
-    return _TCOD_zip_put_color(zip, val);
+  void TCOD_zip_put_color(TCOD_zip_t zip, TCOD_color_t value) {
+    return _TCOD_zip_put_color(zip, value);
   }
 
   late final _TCOD_zip_put_colorPtr =
@@ -10480,8 +10588,8 @@ class TcodBindings {
         void Function(TCOD_zip_t, TCOD_color_t)
       >();
 
-  void TCOD_zip_put_image(TCOD_zip_t zip, ffi.Pointer<TCOD_Image> val) {
-    return _TCOD_zip_put_image(zip, val);
+  void TCOD_zip_put_image(TCOD_zip_t zip, ffi.Pointer<TCOD_Image> value) {
+    return _TCOD_zip_put_image(zip, value);
   }
 
   late final _TCOD_zip_put_imagePtr =
@@ -10495,8 +10603,8 @@ class TcodBindings {
         void Function(TCOD_zip_t, ffi.Pointer<TCOD_Image>)
       >();
 
-  void TCOD_zip_put_console(TCOD_zip_t zip, ffi.Pointer<TCOD_Console> val) {
-    return _TCOD_zip_put_console(zip, val);
+  void TCOD_zip_put_console(TCOD_zip_t zip, ffi.Pointer<TCOD_Console> value) {
+    return _TCOD_zip_put_console(zip, value);
   }
 
   late final _TCOD_zip_put_consolePtr =
@@ -10510,9 +10618,9 @@ class TcodBindings {
         void Function(TCOD_zip_t, ffi.Pointer<TCOD_Console>)
       >();
 
-  /// Write a TCOD_Random* object. .. versionadded:: 1.16
-  void TCOD_zip_put_random(TCOD_zip_t zip, ffi.Pointer<TCOD_Random> val) {
-    return _TCOD_zip_put_random(zip, val);
+  /// Write a TCOD_Random* object. {1.16}
+  void TCOD_zip_put_random(TCOD_zip_t zip, ffi.Pointer<TCOD_Random> value) {
+    return _TCOD_zip_put_random(zip, value);
   }
 
   late final _TCOD_zip_put_randomPtr =
@@ -10666,7 +10774,7 @@ class TcodBindings {
         TCOD_console_t Function(TCOD_zip_t)
       >();
 
-  /// Read a TCOD_Random* object. .. versionadded:: 1.16
+  /// Read a TCOD_Random* object. {1.16}
   ffi.Pointer<TCOD_Random> TCOD_zip_get_random(TCOD_zip_t zip) {
     return _TCOD_zip_get_random(zip);
   }
@@ -10721,6 +10829,7 @@ class TcodBindings {
   late final _TCOD_zip_skip_bytes =
       _TCOD_zip_skip_bytesPtr.asFunction<void Function(TCOD_zip_t, int)>();
 
+  /// Get the window flags.
   int SDL_GetWindowFlags(ffi.Pointer<SDL_Window> window) {
     return _SDL_GetWindowFlags(window);
   }
@@ -10734,130 +10843,147 @@ class TcodBindings {
         int Function(ffi.Pointer<SDL_Window>)
       >();
 
-  int SDL_SetWindowBordered(ffi.Pointer<SDL_Window> window, int bordered) {
+  /// Set the border state of a window.
+  bool SDL_SetWindowBordered(ffi.Pointer<SDL_Window> window, bool bordered) {
     return _SDL_SetWindowBordered(window, bordered);
   }
 
   late final _SDL_SetWindowBorderedPtr =
       _lookup<
-        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>, ffi.Int)>
+        ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Window>, ffi.Bool)>
       >('SDL_SetWindowBordered');
   late final _SDL_SetWindowBordered =
       _SDL_SetWindowBorderedPtr.asFunction<
-        int Function(ffi.Pointer<SDL_Window>, int)
+        bool Function(ffi.Pointer<SDL_Window>, bool)
       >();
 
-  int SDL_SetWindowResizable(ffi.Pointer<SDL_Window> window, int resizable) {
+  /// Set the user-resizable state of a window.
+  bool SDL_SetWindowResizable(ffi.Pointer<SDL_Window> window, bool resizable) {
     return _SDL_SetWindowResizable(window, resizable);
   }
 
   late final _SDL_SetWindowResizablePtr =
       _lookup<
-        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>, ffi.Int)>
+        ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Window>, ffi.Bool)>
       >('SDL_SetWindowResizable');
   late final _SDL_SetWindowResizable =
       _SDL_SetWindowResizablePtr.asFunction<
-        int Function(ffi.Pointer<SDL_Window>, int)
+        bool Function(ffi.Pointer<SDL_Window>, bool)
       >();
 
-  int SDL_ShowWindow(ffi.Pointer<SDL_Window> window) {
+  /// Show a window.
+  bool SDL_ShowWindow(ffi.Pointer<SDL_Window> window) {
     return _SDL_ShowWindow(window);
   }
 
   late final _SDL_ShowWindowPtr =
-      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Window>)>>(
         'SDL_ShowWindow',
       );
   late final _SDL_ShowWindow =
-      _SDL_ShowWindowPtr.asFunction<int Function(ffi.Pointer<SDL_Window>)>();
+      _SDL_ShowWindowPtr.asFunction<bool Function(ffi.Pointer<SDL_Window>)>();
 
-  int SDL_HideWindow(ffi.Pointer<SDL_Window> window) {
+  /// Hide a window.
+  bool SDL_HideWindow(ffi.Pointer<SDL_Window> window) {
     return _SDL_HideWindow(window);
   }
 
   late final _SDL_HideWindowPtr =
-      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Window>)>>(
         'SDL_HideWindow',
       );
   late final _SDL_HideWindow =
-      _SDL_HideWindowPtr.asFunction<int Function(ffi.Pointer<SDL_Window>)>();
+      _SDL_HideWindowPtr.asFunction<bool Function(ffi.Pointer<SDL_Window>)>();
 
-  int SDL_MaximizeWindow(ffi.Pointer<SDL_Window> window) {
+  /// Request that the window be made as large as possible.
+  bool SDL_MaximizeWindow(ffi.Pointer<SDL_Window> window) {
     return _SDL_MaximizeWindow(window);
   }
 
   late final _SDL_MaximizeWindowPtr =
-      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Window>)>>(
         'SDL_MaximizeWindow',
       );
   late final _SDL_MaximizeWindow =
       _SDL_MaximizeWindowPtr.asFunction<
-        int Function(ffi.Pointer<SDL_Window>)
+        bool Function(ffi.Pointer<SDL_Window>)
       >();
 
-  int SDL_MinimizeWindow(ffi.Pointer<SDL_Window> window) {
+  /// Request that the window be minimized to an iconic representation.
+  bool SDL_MinimizeWindow(ffi.Pointer<SDL_Window> window) {
     return _SDL_MinimizeWindow(window);
   }
 
   late final _SDL_MinimizeWindowPtr =
-      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Window>)>>(
         'SDL_MinimizeWindow',
       );
   late final _SDL_MinimizeWindow =
       _SDL_MinimizeWindowPtr.asFunction<
-        int Function(ffi.Pointer<SDL_Window>)
+        bool Function(ffi.Pointer<SDL_Window>)
       >();
 
-  int SDL_RestoreWindow(ffi.Pointer<SDL_Window> window) {
+  /// Request that the size and position of a minimized or maximized window be
+  /// restored.
+  bool SDL_RestoreWindow(ffi.Pointer<SDL_Window> window) {
     return _SDL_RestoreWindow(window);
   }
 
   late final _SDL_RestoreWindowPtr =
-      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Window>)>>(
         'SDL_RestoreWindow',
       );
   late final _SDL_RestoreWindow =
-      _SDL_RestoreWindowPtr.asFunction<int Function(ffi.Pointer<SDL_Window>)>();
+      _SDL_RestoreWindowPtr.asFunction<
+        bool Function(ffi.Pointer<SDL_Window>)
+      >();
 
-  int SDL_SetWindowFullscreen(ffi.Pointer<SDL_Window> window, int fullscreen) {
+  /// Request that the window's fullscreen state be changed.
+  bool SDL_SetWindowFullscreen(
+    ffi.Pointer<SDL_Window> window,
+    bool fullscreen,
+  ) {
     return _SDL_SetWindowFullscreen(window, fullscreen);
   }
 
   late final _SDL_SetWindowFullscreenPtr =
       _lookup<
-        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>, ffi.Int)>
+        ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Window>, ffi.Bool)>
       >('SDL_SetWindowFullscreen');
   late final _SDL_SetWindowFullscreen =
       _SDL_SetWindowFullscreenPtr.asFunction<
-        int Function(ffi.Pointer<SDL_Window>, int)
+        bool Function(ffi.Pointer<SDL_Window>, bool)
       >();
 
-  int SDL_SetWindowMouseGrab(ffi.Pointer<SDL_Window> window, int grabbed) {
+  /// Set a window's mouse grab mode.
+  bool SDL_SetWindowMouseGrab(ffi.Pointer<SDL_Window> window, bool grabbed) {
     return _SDL_SetWindowMouseGrab(window, grabbed);
   }
 
   late final _SDL_SetWindowMouseGrabPtr =
       _lookup<
-        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Window>, ffi.Int)>
+        ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Window>, ffi.Bool)>
       >('SDL_SetWindowMouseGrab');
   late final _SDL_SetWindowMouseGrab =
       _SDL_SetWindowMouseGrabPtr.asFunction<
-        int Function(ffi.Pointer<SDL_Window>, int)
+        bool Function(ffi.Pointer<SDL_Window>, bool)
       >();
 
-  ffi.Pointer<ffi.Int> SDL_GetKeyboardState(ffi.Pointer<ffi.Int> numkeys) {
+  /// Get a snapshot of the current state of the keyboard.
+  ffi.Pointer<ffi.Bool> SDL_GetKeyboardState(ffi.Pointer<ffi.Int> numkeys) {
     return _SDL_GetKeyboardState(numkeys);
   }
 
   late final _SDL_GetKeyboardStatePtr =
       _lookup<
-        ffi.NativeFunction<ffi.Pointer<ffi.Int> Function(ffi.Pointer<ffi.Int>)>
+        ffi.NativeFunction<ffi.Pointer<ffi.Bool> Function(ffi.Pointer<ffi.Int>)>
       >('SDL_GetKeyboardState');
   late final _SDL_GetKeyboardState =
       _SDL_GetKeyboardStatePtr.asFunction<
-        ffi.Pointer<ffi.Int> Function(ffi.Pointer<ffi.Int>)
+        ffi.Pointer<ffi.Bool> Function(ffi.Pointer<ffi.Int>)
       >();
 
+  /// Get the current key modifier state for the keyboard.
   int SDL_GetModState() {
     return _SDL_GetModState();
   }
@@ -10867,6 +10993,8 @@ class TcodBindings {
   late final _SDL_GetModState =
       _SDL_GetModStatePtr.asFunction<int Function()>();
 
+  /// Query SDL's cache for the synchronous mouse button state and the
+  /// window-relative SDL-cursor position.
   int SDL_GetMouseState(ffi.Pointer<ffi.Float> x, ffi.Pointer<ffi.Float> y) {
     return _SDL_GetMouseState(x, y);
   }
@@ -10885,6 +11013,7 @@ class TcodBindings {
         int Function(ffi.Pointer<ffi.Float>, ffi.Pointer<ffi.Float>)
       >();
 
+  /// Pump the event loop, gathering events from the input devices.
   void SDL_PumpEvents() {
     return _SDL_PumpEvents();
   }
@@ -10893,41 +11022,46 @@ class TcodBindings {
       _lookup<ffi.NativeFunction<ffi.Void Function()>>('SDL_PumpEvents');
   late final _SDL_PumpEvents = _SDL_PumpEventsPtr.asFunction<void Function()>();
 
-  int SDL_PollEvent(ffi.Pointer<SDL_Event> event) {
+  /// Poll for currently pending events.
+  bool SDL_PollEvent(ffi.Pointer<SDL_Event> event) {
     return _SDL_PollEvent(event);
   }
 
   late final _SDL_PollEventPtr =
-      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Event>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Event>)>>(
         'SDL_PollEvent',
       );
   late final _SDL_PollEvent =
-      _SDL_PollEventPtr.asFunction<int Function(ffi.Pointer<SDL_Event>)>();
+      _SDL_PollEventPtr.asFunction<bool Function(ffi.Pointer<SDL_Event>)>();
 
-  int SDL_WaitEvent(ffi.Pointer<SDL_Event> event) {
+  /// Wait indefinitely for the next available event.
+  bool SDL_WaitEvent(ffi.Pointer<SDL_Event> event) {
     return _SDL_WaitEvent(event);
   }
 
   late final _SDL_WaitEventPtr =
-      _lookup<ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Event>)>>(
+      _lookup<ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Event>)>>(
         'SDL_WaitEvent',
       );
   late final _SDL_WaitEvent =
-      _SDL_WaitEventPtr.asFunction<int Function(ffi.Pointer<SDL_Event>)>();
+      _SDL_WaitEventPtr.asFunction<bool Function(ffi.Pointer<SDL_Event>)>();
 
-  int SDL_WaitEventTimeout(ffi.Pointer<SDL_Event> event, int timeoutMS) {
+  /// Wait until the specified timeout (in milliseconds) for the next available
+  /// event.
+  bool SDL_WaitEventTimeout(ffi.Pointer<SDL_Event> event, int timeoutMS) {
     return _SDL_WaitEventTimeout(event, timeoutMS);
   }
 
   late final _SDL_WaitEventTimeoutPtr =
       _lookup<
-        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<SDL_Event>, ffi.Int32)>
+        ffi.NativeFunction<ffi.Bool Function(ffi.Pointer<SDL_Event>, ffi.Int32)>
       >('SDL_WaitEventTimeout');
   late final _SDL_WaitEventTimeout =
       _SDL_WaitEventTimeoutPtr.asFunction<
-        int Function(ffi.Pointer<SDL_Event>, int)
+        bool Function(ffi.Pointer<SDL_Event>, int)
       >();
 
+  /// Get the number of nanoseconds since SDL library initialization.
   int SDL_GetTicksNS() {
     return _SDL_GetTicksNS();
   }
@@ -11818,7 +11952,7 @@ enum TCOD_renderer_t {
   };
 }
 
-/// Viewport options for the rendering context. .. versionadded:: 1.16
+/// Viewport options for the rendering context. {1.16}
 final class TCOD_ViewportOptions extends ffi.Struct {
   /// Must be set to `TCOD_COMPILEDVERSION`.
   @ffi.Int()
@@ -11933,6 +12067,7 @@ final class SDL_Window extends ffi.Opaque {}
 
 final class SDL_Renderer extends ffi.Opaque {}
 
+/// A rectangle, with the origin at the upper left (using integers).
 final class SDL_Rect extends ffi.Struct {
   @ffi.Int()
   external int x;
@@ -11947,137 +12082,390 @@ final class SDL_Rect extends ffi.Struct {
   external int h;
 }
 
+/// Fields shared by every event
 final class SDL_CommonEvent extends ffi.Struct {
+  /// Event type, shared with all events, Uint32 to cover user events which are
+  /// not in the SDL_EventType enumeration
   @ffi.Uint32()
   external int type;
 
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 }
 
+/// The types of events that can be delivered.
 enum SDL_EventType {
+  /// Unused (do not remove)
   SDL_EVENT_FIRST(0),
+
+  /// User-requested quit
   SDL_EVENT_QUIT(256),
+
+  /// The application is being terminated by the OS. This event must be handled
+  /// in a callback set with SDL_AddEventWatch(). Called on iOS in
+  /// applicationWillTerminate() Called on Android in onDestroy()
   SDL_EVENT_TERMINATING(257),
+
+  /// The application is low on memory, free memory if possible. This event must
+  /// be handled in a callback set with SDL_AddEventWatch(). Called on iOS in
+  /// applicationDidReceiveMemoryWarning() Called on Android in onTrimMemory()
   SDL_EVENT_LOW_MEMORY(258),
+
+  /// The application is about to enter the background. This event must be
+  /// handled in a callback set with SDL_AddEventWatch(). Called on iOS in
+  /// applicationWillResignActive() Called on Android in onPause()
   SDL_EVENT_WILL_ENTER_BACKGROUND(259),
+
+  /// The application did enter the background and may not get CPU for some
+  /// time. This event must be handled in a callback set with
+  /// SDL_AddEventWatch(). Called on iOS in applicationDidEnterBackground()
+  /// Called on Android in onPause()
   SDL_EVENT_DID_ENTER_BACKGROUND(260),
+
+  /// The application is about to enter the foreground. This event must be
+  /// handled in a callback set with SDL_AddEventWatch(). Called on iOS in
+  /// applicationWillEnterForeground() Called on Android in onResume()
   SDL_EVENT_WILL_ENTER_FOREGROUND(261),
+
+  /// The application is now interactive. This event must be handled in a
+  /// callback set with SDL_AddEventWatch(). Called on iOS in
+  /// applicationDidBecomeActive() Called on Android in onResume()
   SDL_EVENT_DID_ENTER_FOREGROUND(262),
+
+  /// The user's locale preferences have changed.
   SDL_EVENT_LOCALE_CHANGED(263),
+
+  /// The system theme changed
   SDL_EVENT_SYSTEM_THEME_CHANGED(264),
+
+  /// Display orientation has changed to data1
   SDL_EVENT_DISPLAY_ORIENTATION(337),
+
+  /// Display has been added to the system
   SDL_EVENT_DISPLAY_ADDED(338),
+
+  /// Display has been removed from the system
   SDL_EVENT_DISPLAY_REMOVED(339),
+
+  /// Display has changed position
   SDL_EVENT_DISPLAY_MOVED(340),
+
+  /// Display has changed desktop mode
   SDL_EVENT_DISPLAY_DESKTOP_MODE_CHANGED(341),
+
+  /// Display has changed current mode
   SDL_EVENT_DISPLAY_CURRENT_MODE_CHANGED(342),
+
+  /// Display has changed content scale
   SDL_EVENT_DISPLAY_CONTENT_SCALE_CHANGED(343),
+
+  /// Display has changed usable bounds
   SDL_EVENT_DISPLAY_USABLE_BOUNDS_CHANGED(344),
+
+  /// Window has been shown
   SDL_EVENT_WINDOW_SHOWN(514),
+
+  /// Window has been hidden
   SDL_EVENT_WINDOW_HIDDEN(515),
+
+  /// Window has been exposed and should be redrawn, and can be redrawn directly
+  /// from event watchers for this event. data1 is 1 for live-resize expose
+  /// events, 0 otherwise.
   SDL_EVENT_WINDOW_EXPOSED(516),
+
+  /// Window has been moved to data1, data2
   SDL_EVENT_WINDOW_MOVED(517),
+
+  /// Window has been resized to data1xdata2
   SDL_EVENT_WINDOW_RESIZED(518),
+
+  /// The pixel size of the window has changed to data1xdata2
   SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED(519),
+
+  /// The pixel size of a Metal view associated with the window has changed
   SDL_EVENT_WINDOW_METAL_VIEW_RESIZED(520),
+
+  /// Window has been minimized
   SDL_EVENT_WINDOW_MINIMIZED(521),
+
+  /// Window has been maximized
   SDL_EVENT_WINDOW_MAXIMIZED(522),
+
+  /// Window has been restored to normal size and position
   SDL_EVENT_WINDOW_RESTORED(523),
+
+  /// Window has gained mouse focus
   SDL_EVENT_WINDOW_MOUSE_ENTER(524),
+
+  /// Window has lost mouse focus
   SDL_EVENT_WINDOW_MOUSE_LEAVE(525),
+
+  /// Window has gained keyboard focus
   SDL_EVENT_WINDOW_FOCUS_GAINED(526),
+
+  /// Window has lost keyboard focus
   SDL_EVENT_WINDOW_FOCUS_LOST(527),
+
+  /// The window manager requests that the window be closed
   SDL_EVENT_WINDOW_CLOSE_REQUESTED(528),
+
+  /// Window had a hit test that wasn't SDL_HITTEST_NORMAL
   SDL_EVENT_WINDOW_HIT_TEST(529),
+
+  /// The ICC profile of the window's display has changed
   SDL_EVENT_WINDOW_ICCPROF_CHANGED(530),
+
+  /// Window has been moved to display data1
   SDL_EVENT_WINDOW_DISPLAY_CHANGED(531),
+
+  /// Window display scale has been changed
   SDL_EVENT_WINDOW_DISPLAY_SCALE_CHANGED(532),
+
+  /// The window safe area has been changed
   SDL_EVENT_WINDOW_SAFE_AREA_CHANGED(533),
+
+  /// The window has been occluded
   SDL_EVENT_WINDOW_OCCLUDED(534),
+
+  /// The window has entered fullscreen mode
   SDL_EVENT_WINDOW_ENTER_FULLSCREEN(535),
+
+  /// The window has left fullscreen mode
   SDL_EVENT_WINDOW_LEAVE_FULLSCREEN(536),
+
+  /// The window with the associated ID is being or has been destroyed. If this
+  /// message is being handled in an event watcher, the window handle is still
+  /// valid and can still be used to retrieve any properties associated with the
+  /// window. Otherwise, the handle has already been destroyed and all resources
+  /// associated with it are invalid
   SDL_EVENT_WINDOW_DESTROYED(537),
+
+  /// Window HDR properties have changed
   SDL_EVENT_WINDOW_HDR_STATE_CHANGED(538),
+
+  /// Key pressed
   SDL_EVENT_KEY_DOWN(768),
+
+  /// Key released
   SDL_EVENT_KEY_UP(769),
+
+  /// Keyboard text editing (composition)
   SDL_EVENT_TEXT_EDITING(770),
+
+  /// Keyboard text input
   SDL_EVENT_TEXT_INPUT(771),
+
+  /// Keymap changed due to a system event such as an input language or keyboard
+  /// layout change.
   SDL_EVENT_KEYMAP_CHANGED(772),
+
+  /// A new keyboard has been inserted into the system
   SDL_EVENT_KEYBOARD_ADDED(773),
+
+  /// A keyboard has been removed
   SDL_EVENT_KEYBOARD_REMOVED(774),
+
+  /// Keyboard text editing candidates
   SDL_EVENT_TEXT_EDITING_CANDIDATES(775),
+
+  /// The on-screen keyboard has been shown
   SDL_EVENT_SCREEN_KEYBOARD_SHOWN(776),
+
+  /// The on-screen keyboard has been hidden
   SDL_EVENT_SCREEN_KEYBOARD_HIDDEN(777),
+
+  /// Mouse moved
   SDL_EVENT_MOUSE_MOTION(1024),
+
+  /// Mouse button pressed
   SDL_EVENT_MOUSE_BUTTON_DOWN(1025),
+
+  /// Mouse button released
   SDL_EVENT_MOUSE_BUTTON_UP(1026),
+
+  /// Mouse wheel motion
   SDL_EVENT_MOUSE_WHEEL(1027),
+
+  /// A new mouse has been inserted into the system
   SDL_EVENT_MOUSE_ADDED(1028),
+
+  /// A mouse has been removed
   SDL_EVENT_MOUSE_REMOVED(1029),
+
+  /// Joystick axis motion
   SDL_EVENT_JOYSTICK_AXIS_MOTION(1536),
+
+  /// Joystick trackball motion
   SDL_EVENT_JOYSTICK_BALL_MOTION(1537),
+
+  /// Joystick hat position change
   SDL_EVENT_JOYSTICK_HAT_MOTION(1538),
+
+  /// Joystick button pressed
   SDL_EVENT_JOYSTICK_BUTTON_DOWN(1539),
+
+  /// Joystick button released
   SDL_EVENT_JOYSTICK_BUTTON_UP(1540),
+
+  /// A new joystick has been inserted into the system
   SDL_EVENT_JOYSTICK_ADDED(1541),
+
+  /// An opened joystick has been removed
   SDL_EVENT_JOYSTICK_REMOVED(1542),
+
+  /// Joystick battery level change
   SDL_EVENT_JOYSTICK_BATTERY_UPDATED(1543),
+
+  /// Joystick update is complete
   SDL_EVENT_JOYSTICK_UPDATE_COMPLETE(1544),
+
+  /// Gamepad axis motion
   SDL_EVENT_GAMEPAD_AXIS_MOTION(1616),
+
+  /// Gamepad button pressed
   SDL_EVENT_GAMEPAD_BUTTON_DOWN(1617),
+
+  /// Gamepad button released
   SDL_EVENT_GAMEPAD_BUTTON_UP(1618),
+
+  /// A new gamepad has been inserted into the system
   SDL_EVENT_GAMEPAD_ADDED(1619),
+
+  /// A gamepad has been removed
   SDL_EVENT_GAMEPAD_REMOVED(1620),
+
+  /// The gamepad mapping was updated
   SDL_EVENT_GAMEPAD_REMAPPED(1621),
+
+  /// Gamepad touchpad was touched
   SDL_EVENT_GAMEPAD_TOUCHPAD_DOWN(1622),
+
+  /// Gamepad touchpad finger was moved
   SDL_EVENT_GAMEPAD_TOUCHPAD_MOTION(1623),
+
+  /// Gamepad touchpad finger was lifted
   SDL_EVENT_GAMEPAD_TOUCHPAD_UP(1624),
+
+  /// Gamepad sensor was updated
   SDL_EVENT_GAMEPAD_SENSOR_UPDATE(1625),
+
+  /// Gamepad update is complete
   SDL_EVENT_GAMEPAD_UPDATE_COMPLETE(1626),
+
+  /// Gamepad Steam handle has changed
   SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED(1627),
+
+  /// Touch events
   SDL_EVENT_FINGER_DOWN(1792),
   SDL_EVENT_FINGER_UP(1793),
   SDL_EVENT_FINGER_MOTION(1794),
   SDL_EVENT_FINGER_CANCELED(1795),
+
+  /// Pinch gesture started
   SDL_EVENT_PINCH_BEGIN(1808),
+
+  /// Pinch gesture updated
   SDL_EVENT_PINCH_UPDATE(1809),
+
+  /// Pinch gesture ended
   SDL_EVENT_PINCH_END(1810),
+
+  /// The clipboard changed
   SDL_EVENT_CLIPBOARD_UPDATE(2304),
+
+  /// The system requests a file open
   SDL_EVENT_DROP_FILE(4096),
+
+  /// text/plain drag-and-drop event
   SDL_EVENT_DROP_TEXT(4097),
+
+  /// A new set of drops is beginning (NULL filename)
   SDL_EVENT_DROP_BEGIN(4098),
+
+  /// Current set of drops is now complete (NULL filename)
   SDL_EVENT_DROP_COMPLETE(4099),
+
+  /// Position while moving over the window
   SDL_EVENT_DROP_POSITION(4100),
+
+  /// A new audio device is available
   SDL_EVENT_AUDIO_DEVICE_ADDED(4352),
+
+  /// An audio device has been removed.
   SDL_EVENT_AUDIO_DEVICE_REMOVED(4353),
+
+  /// An audio device's format has been changed by the system.
   SDL_EVENT_AUDIO_DEVICE_FORMAT_CHANGED(4354),
+
+  /// A sensor was updated
   SDL_EVENT_SENSOR_UPDATE(4608),
+
+  /// Pressure-sensitive pen has become available
   SDL_EVENT_PEN_PROXIMITY_IN(4864),
+
+  /// Pressure-sensitive pen has become unavailable
   SDL_EVENT_PEN_PROXIMITY_OUT(4865),
+
+  /// Pressure-sensitive pen touched drawing surface
   SDL_EVENT_PEN_DOWN(4866),
+
+  /// Pressure-sensitive pen stopped touching drawing surface
   SDL_EVENT_PEN_UP(4867),
+
+  /// Pressure-sensitive pen button pressed
   SDL_EVENT_PEN_BUTTON_DOWN(4868),
+
+  /// Pressure-sensitive pen button released
   SDL_EVENT_PEN_BUTTON_UP(4869),
+
+  /// Pressure-sensitive pen is moving on the tablet
   SDL_EVENT_PEN_MOTION(4870),
+
+  /// Pressure-sensitive pen angle/pressure/etc changed
   SDL_EVENT_PEN_AXIS(4871),
+
+  /// A new camera device is available
   SDL_EVENT_CAMERA_DEVICE_ADDED(5120),
+
+  /// A camera device has been removed.
   SDL_EVENT_CAMERA_DEVICE_REMOVED(5121),
+
+  /// A camera device has been approved for use by the user.
   SDL_EVENT_CAMERA_DEVICE_APPROVED(5122),
+
+  /// A camera device has been denied for use by the user.
   SDL_EVENT_CAMERA_DEVICE_DENIED(5123),
+
+  /// The render targets have been reset and their contents need to be updated
   SDL_EVENT_RENDER_TARGETS_RESET(8192),
+
+  /// The device has been reset and all textures need to be recreated
   SDL_EVENT_RENDER_DEVICE_RESET(8193),
+
+  /// The device has been lost and can't be recovered.
   SDL_EVENT_RENDER_DEVICE_LOST(8194),
+
+  /// Reserved events for private platforms
   SDL_EVENT_PRIVATE0(16384),
   SDL_EVENT_PRIVATE1(16385),
   SDL_EVENT_PRIVATE2(16386),
   SDL_EVENT_PRIVATE3(16387),
+
+  /// Signals the end of an event poll cycle
   SDL_EVENT_POLL_SENTINEL(32512),
+
+  /// Events SDL_EVENT_USER through SDL_EVENT_LAST are for your use, and should
+  /// be allocated with SDL_RegisterEvents()
   SDL_EVENT_USER(32768),
+
+  /// This last event is only for bounding internal arrays
   SDL_EVENT_LAST(65535),
+
+  /// This just makes sure the enum is the size of Uint32
   SDL_EVENT_ENUM_PADDING(2147483647);
 
   static const SDL_EVENT_DISPLAY_FIRST = SDL_EVENT_DISPLAY_ORIENTATION;
@@ -12226,7 +12614,9 @@ enum SDL_EventType {
   }
 }
 
+/// Display state change event data (event.display.*)
 final class SDL_DisplayEvent extends ffi.Struct {
+  /// SDL_EVENT_DISPLAY_*
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -12235,22 +12625,29 @@ final class SDL_DisplayEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The associated display
   @ffi.Uint32()
   external int displayID;
 
+  /// event dependent data
   @ffi.Int32()
   external int data1;
 
+  /// event dependent data
   @ffi.Int32()
   external int data2;
 }
 
+/// This is a unique ID for a window.
 typedef SDL_WindowID = ffi.Uint32;
 
+/// Window state change event data (event.window.*)
 final class SDL_WindowEvent extends ffi.Struct {
+  /// SDL_EVENT_WINDOW_*
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -12259,22 +12656,30 @@ final class SDL_WindowEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The associated window
   @SDL_WindowID()
   external int windowID;
 
+  /// event dependent data
   @ffi.Int32()
   external int data1;
 
+  /// event dependent data
   @ffi.Int32()
   external int data2;
 }
 
+/// This is a unique ID for a keyboard for the time it is connected to the
+/// system, and is never reused for the lifetime of the application.
 typedef SDL_KeyboardID = ffi.Uint32;
 
+/// Keyboard device event structure (event.kdevice.*)
 final class SDL_KeyboardDeviceEvent extends ffi.Struct {
+  /// SDL_EVENT_KEYBOARD_ADDED or SDL_EVENT_KEYBOARD_REMOVED
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -12283,15 +12688,20 @@ final class SDL_KeyboardDeviceEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The keyboard instance id
   @SDL_KeyboardID()
   external int which;
 }
 
+/// The SDL keyboard scancode representation.
 enum SDL_Scancode {
   SDL_SCANCODE_UNKNOWN(0),
+
+  /// These values are from usage page 0x07 (USB keyboard page).
   SDL_SCANCODE_A(4),
   SDL_SCANCODE_B(5),
   SDL_SCANCODE_C(6),
@@ -12337,10 +12747,36 @@ enum SDL_Scancode {
   SDL_SCANCODE_EQUALS(46),
   SDL_SCANCODE_LEFTBRACKET(47),
   SDL_SCANCODE_RIGHTBRACKET(48),
+
+  /// Located at the lower left of the return key on ISO keyboards and at the
+  /// right end of the QWERTY row on ANSI keyboards. Produces REVERSE SOLIDUS
+  /// (backslash) and VERTICAL LINE in a US layout, REVERSE SOLIDUS and VERTICAL
+  /// LINE in a UK Mac layout, NUMBER SIGN and TILDE in a UK Windows layout,
+  /// DOLLAR SIGN and POUND SIGN in a Swiss German layout, NUMBER SIGN and
+  /// APOSTROPHE in a German layout, GRAVE ACCENT and POUND SIGN in a French Mac
+  /// layout, and ASTERISK and MICRO SIGN in a French Windows layout.
   SDL_SCANCODE_BACKSLASH(49),
+
+  /// ISO USB keyboards actually use this code instead of 49 for the same key,
+  /// but all OSes I've seen treat the two codes identically. So, as an
+  /// implementor, unless your keyboard generates both of those codes and your
+  /// OS treats them differently, you should generate SDL_SCANCODE_BACKSLASH
+  /// instead of this code. As a user, you should not rely on this code because
+  /// SDL will never generate it with most (all?) keyboards.
   SDL_SCANCODE_NONUSHASH(50),
   SDL_SCANCODE_SEMICOLON(51),
   SDL_SCANCODE_APOSTROPHE(52),
+
+  /// Located in the top left corner (on both ANSI and ISO keyboards). Produces
+  /// GRAVE ACCENT and TILDE in a US Windows layout and in US and UK Mac layouts
+  /// on ANSI keyboards, GRAVE ACCENT and NOT SIGN in a UK Windows layout,
+  /// SECTION SIGN and PLUS-MINUS SIGN in US and UK Mac layouts on ISO
+  /// keyboards, SECTION SIGN and DEGREE SIGN in a Swiss German layout (Mac:
+  /// only on ISO keyboards), CIRCUMFLEX ACCENT and DEGREE SIGN in a German
+  /// layout (Mac: only on ISO keyboards), SUPERSCRIPT TWO and TILDE in a French
+  /// Windows layout, COMMERCIAL AT and NUMBER SIGN in a French Mac layout on
+  /// ISO keyboards, and LESS-THAN SIGN and GREATER-THAN SIGN in a Swiss German,
+  /// German, or French Mac layout on ANSI keyboards.
   SDL_SCANCODE_GRAVE(53),
   SDL_SCANCODE_COMMA(54),
   SDL_SCANCODE_PERIOD(55),
@@ -12361,6 +12797,8 @@ enum SDL_Scancode {
   SDL_SCANCODE_PRINTSCREEN(70),
   SDL_SCANCODE_SCROLLLOCK(71),
   SDL_SCANCODE_PAUSE(72),
+
+  /// insert on PC, help on some Mac keyboards (but does send code 73, not 117)
   SDL_SCANCODE_INSERT(73),
   SDL_SCANCODE_HOME(74),
   SDL_SCANCODE_PAGEUP(75),
@@ -12371,6 +12809,8 @@ enum SDL_Scancode {
   SDL_SCANCODE_LEFT(80),
   SDL_SCANCODE_DOWN(81),
   SDL_SCANCODE_UP(82),
+
+  /// num lock on PC, clear on Mac keyboards
   SDL_SCANCODE_NUMLOCKCLEAR(83),
   SDL_SCANCODE_KP_DIVIDE(84),
   SDL_SCANCODE_KP_MULTIPLY(85),
@@ -12388,8 +12828,19 @@ enum SDL_Scancode {
   SDL_SCANCODE_KP_9(97),
   SDL_SCANCODE_KP_0(98),
   SDL_SCANCODE_KP_PERIOD(99),
+
+  /// This is the additional key that ISO keyboards have over ANSI ones, located
+  /// between left shift and Z. Produces GRAVE ACCENT and TILDE in a US or UK
+  /// Mac layout, REVERSE SOLIDUS (backslash) and VERTICAL LINE in a US or UK
+  /// Windows layout, and LESS-THAN SIGN and GREATER-THAN SIGN in a Swiss
+  /// German, German, or French layout.
   SDL_SCANCODE_NONUSBACKSLASH(100),
+
+  /// windows contextual menu, compose
   SDL_SCANCODE_APPLICATION(101),
+
+  /// The USB document says this is a status flag, not a physical key - but some
+  /// Mac keyboards do have a power key.
   SDL_SCANCODE_POWER(102),
   SDL_SCANCODE_KP_EQUALS(103),
   SDL_SCANCODE_F13(104),
@@ -12405,23 +12856,47 @@ enum SDL_Scancode {
   SDL_SCANCODE_F23(114),
   SDL_SCANCODE_F24(115),
   SDL_SCANCODE_EXECUTE(116),
+
+  /// AL Integrated Help Center
   SDL_SCANCODE_HELP(117),
+
+  /// Menu (show menu)
   SDL_SCANCODE_MENU(118),
   SDL_SCANCODE_SELECT(119),
+
+  /// AC Stop
   SDL_SCANCODE_STOP(120),
+
+  /// AC Redo/Repeat
   SDL_SCANCODE_AGAIN(121),
+
+  /// AC Undo
   SDL_SCANCODE_UNDO(122),
+
+  /// AC Cut
   SDL_SCANCODE_CUT(123),
+
+  /// AC Copy
   SDL_SCANCODE_COPY(124),
+
+  /// AC Paste
   SDL_SCANCODE_PASTE(125),
+
+  /// AC Find
   SDL_SCANCODE_FIND(126),
   SDL_SCANCODE_MUTE(127),
   SDL_SCANCODE_VOLUMEUP(128),
   SDL_SCANCODE_VOLUMEDOWN(129),
+
+  /// not sure whether there's a reason to enable these
   SDL_SCANCODE_KP_COMMA(133),
   SDL_SCANCODE_KP_EQUALSAS400(134),
+
+  /// used on Asian keyboards, see footnotes in USB doc
   SDL_SCANCODE_INTERNATIONAL1(135),
   SDL_SCANCODE_INTERNATIONAL2(136),
+
+  /// Yen
   SDL_SCANCODE_INTERNATIONAL3(137),
   SDL_SCANCODE_INTERNATIONAL4(138),
   SDL_SCANCODE_INTERNATIONAL5(139),
@@ -12429,17 +12904,39 @@ enum SDL_Scancode {
   SDL_SCANCODE_INTERNATIONAL7(141),
   SDL_SCANCODE_INTERNATIONAL8(142),
   SDL_SCANCODE_INTERNATIONAL9(143),
+
+  /// Hangul/English toggle
   SDL_SCANCODE_LANG1(144),
+
+  /// Hanja conversion
   SDL_SCANCODE_LANG2(145),
+
+  /// Katakana
   SDL_SCANCODE_LANG3(146),
+
+  /// Hiragana
   SDL_SCANCODE_LANG4(147),
+
+  /// Zenkaku/Hankaku
   SDL_SCANCODE_LANG5(148),
+
+  /// reserved
   SDL_SCANCODE_LANG6(149),
+
+  /// reserved
   SDL_SCANCODE_LANG7(150),
+
+  /// reserved
   SDL_SCANCODE_LANG8(151),
+
+  /// reserved
   SDL_SCANCODE_LANG9(152),
+
+  /// Erase-Eaze
   SDL_SCANCODE_ALTERASE(153),
   SDL_SCANCODE_SYSREQ(154),
+
+  /// AC Cancel
   SDL_SCANCODE_CANCEL(155),
   SDL_SCANCODE_CLEAR(156),
   SDL_SCANCODE_PRIOR(157),
@@ -12450,6 +12947,9 @@ enum SDL_Scancode {
   SDL_SCANCODE_CLEARAGAIN(162),
   SDL_SCANCODE_CRSEL(163),
   SDL_SCANCODE_EXSEL(164),
+
+  /// Front (Sun keyboards)
+  SDL_SCANCODE_FRONT(165),
   SDL_SCANCODE_KP_00(176),
   SDL_SCANCODE_KP_000(177),
   SDL_SCANCODE_THOUSANDSSEPARATOR(178),
@@ -12498,47 +12998,132 @@ enum SDL_Scancode {
   SDL_SCANCODE_KP_HEXADECIMAL(221),
   SDL_SCANCODE_LCTRL(224),
   SDL_SCANCODE_LSHIFT(225),
+
+  /// alt, option
   SDL_SCANCODE_LALT(226),
+
+  /// windows, command (apple), meta
   SDL_SCANCODE_LGUI(227),
   SDL_SCANCODE_RCTRL(228),
   SDL_SCANCODE_RSHIFT(229),
+
+  /// alt gr, option
   SDL_SCANCODE_RALT(230),
+
+  /// windows, command (apple), meta
   SDL_SCANCODE_RGUI(231),
+
+  /// I'm not sure if this is really not covered by any of the above, but since
+  /// there's a special SDL_KMOD_MODE for it I'm adding it here
   SDL_SCANCODE_MODE(257),
+
+  /// Sleep
   SDL_SCANCODE_SLEEP(258),
+
+  /// Wake
   SDL_SCANCODE_WAKE(259),
+
+  /// Channel Increment
   SDL_SCANCODE_CHANNEL_INCREMENT(260),
+
+  /// Channel Decrement
   SDL_SCANCODE_CHANNEL_DECREMENT(261),
+
+  /// Play
   SDL_SCANCODE_MEDIA_PLAY(262),
+
+  /// Pause
   SDL_SCANCODE_MEDIA_PAUSE(263),
+
+  /// Record
   SDL_SCANCODE_MEDIA_RECORD(264),
+
+  /// Fast Forward
   SDL_SCANCODE_MEDIA_FAST_FORWARD(265),
+
+  /// Rewind
   SDL_SCANCODE_MEDIA_REWIND(266),
+
+  /// Next Track
   SDL_SCANCODE_MEDIA_NEXT_TRACK(267),
+
+  /// Previous Track
   SDL_SCANCODE_MEDIA_PREVIOUS_TRACK(268),
+
+  /// Stop
   SDL_SCANCODE_MEDIA_STOP(269),
+
+  /// Eject
   SDL_SCANCODE_MEDIA_EJECT(270),
+
+  /// Play / Pause
   SDL_SCANCODE_MEDIA_PLAY_PAUSE(271),
+
+  /// Media Select
   SDL_SCANCODE_MEDIA_SELECT(272),
+
+  /// AC New
   SDL_SCANCODE_AC_NEW(273),
+
+  /// AC Open
   SDL_SCANCODE_AC_OPEN(274),
+
+  /// AC Close
   SDL_SCANCODE_AC_CLOSE(275),
+
+  /// AC Exit
   SDL_SCANCODE_AC_EXIT(276),
+
+  /// AC Save
   SDL_SCANCODE_AC_SAVE(277),
+
+  /// AC Print
   SDL_SCANCODE_AC_PRINT(278),
+
+  /// AC Properties
   SDL_SCANCODE_AC_PROPERTIES(279),
+
+  /// AC Search
   SDL_SCANCODE_AC_SEARCH(280),
+
+  /// AC Home
   SDL_SCANCODE_AC_HOME(281),
+
+  /// AC Back
   SDL_SCANCODE_AC_BACK(282),
+
+  /// AC Forward
   SDL_SCANCODE_AC_FORWARD(283),
+
+  /// AC Stop
   SDL_SCANCODE_AC_STOP(284),
+
+  /// AC Refresh
   SDL_SCANCODE_AC_REFRESH(285),
+
+  /// AC Bookmarks
   SDL_SCANCODE_AC_BOOKMARKS(286),
+
+  /// Usually situated below the display on phones and used as a multi-function
+  /// feature key for selecting a software defined function shown on the bottom
+  /// left of the display.
   SDL_SCANCODE_SOFTLEFT(287),
+
+  /// Usually situated below the display on phones and used as a multi-function
+  /// feature key for selecting a software defined function shown on the bottom
+  /// right of the display.
   SDL_SCANCODE_SOFTRIGHT(288),
+
+  /// Used for accepting phone calls.
   SDL_SCANCODE_CALL(289),
+
+  /// Used for rejecting phone calls.
   SDL_SCANCODE_ENDCALL(290),
+
+  /// 400-500 reserved for dynamic keycodes
   SDL_SCANCODE_RESERVED(400),
+
+  /// not a key, just marks the number of scancodes for array bounds
   SDL_SCANCODE_COUNT(512);
 
   final int value;
@@ -12704,6 +13289,7 @@ enum SDL_Scancode {
     162 => SDL_SCANCODE_CLEARAGAIN,
     163 => SDL_SCANCODE_CRSEL,
     164 => SDL_SCANCODE_EXSEL,
+    165 => SDL_SCANCODE_FRONT,
     176 => SDL_SCANCODE_KP_00,
     177 => SDL_SCANCODE_KP_000,
     178 => SDL_SCANCODE_THOUSANDSSEPARATOR,
@@ -12798,10 +13384,15 @@ enum SDL_Scancode {
   };
 }
 
+/// The SDL virtual key representation.
 typedef SDL_Keycode = ffi.Uint32;
+
+/// Valid key modifiers (possibly OR'd together).
 typedef SDL_Keymod = ffi.Uint16;
 
+/// Keyboard button event structure (event.key.*)
 final class SDL_KeyboardEvent extends ffi.Struct {
+  /// SDL_EVENT_KEY_DOWN or SDL_EVENT_KEY_UP
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -12810,37 +13401,48 @@ final class SDL_KeyboardEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with keyboard focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The keyboard instance id, or 0 if unknown or virtual
   @SDL_KeyboardID()
   external int which;
 
+  /// SDL physical key code
   @ffi.UnsignedInt()
   external int scancodeAsInt;
 
   SDL_Scancode get scancode => SDL_Scancode.fromValue(scancodeAsInt);
 
+  /// SDL virtual key code
   @SDL_Keycode()
   external int key;
 
+  /// current key modifiers
   @SDL_Keymod()
   external int mod;
 
+  /// The platform dependent scancode for this event
   @ffi.Uint16()
   external int raw;
 
-  @ffi.Int()
-  external int down;
+  /// true if the key is pressed
+  @ffi.Bool()
+  external bool down;
 
-  @ffi.Int()
-  external int repeat;
+  /// true if this is a key repeat
+  @ffi.Bool()
+  external bool repeat;
 }
 
+/// Keyboard text editing event structure (event.edit.*)
 final class SDL_TextEditingEvent extends ffi.Struct {
+  /// SDL_EVENT_TEXT_EDITING
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -12849,22 +13451,29 @@ final class SDL_TextEditingEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with keyboard focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The editing text
   external ffi.Pointer<ffi.Char> text;
 
+  /// The start cursor of selected editing text, or -1 if not set
   @ffi.Int32()
   external int start;
 
+  /// The length of selected editing text, or -1 if not set
   @ffi.Int32()
   external int length;
 }
 
+/// Keyboard IME candidates event structure (event.edit_candidates.*)
 final class SDL_TextEditingCandidatesEvent extends ffi.Struct {
+  /// SDL_EVENT_TEXT_EDITING_CANDIDATES
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -12873,22 +13482,28 @@ final class SDL_TextEditingCandidatesEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with keyboard focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The list of candidates, or NULL if there are no candidates available
   external ffi.Pointer<ffi.Pointer<ffi.Char>> candidates;
 
+  /// The number of strings in `candidates`
   @ffi.Int32()
   external int num_candidates;
 
+  /// The index of the selected candidate, or -1 if no candidate is selected
   @ffi.Int32()
   external int selected_candidate;
 
-  @ffi.Int()
-  external int horizontal;
+  /// true if the list is horizontal, false if it's vertical
+  @ffi.Bool()
+  external bool horizontal;
 
   @ffi.Uint8()
   external int padding1;
@@ -12900,7 +13515,9 @@ final class SDL_TextEditingCandidatesEvent extends ffi.Struct {
   external int padding3;
 }
 
+/// Keyboard text input event structure (event.text.*)
 final class SDL_TextInputEvent extends ffi.Struct {
+  /// SDL_EVENT_TEXT_INPUT
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -12909,18 +13526,25 @@ final class SDL_TextInputEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with keyboard focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The input text, UTF-8 encoded
   external ffi.Pointer<ffi.Char> text;
 }
 
+/// This is a unique ID for a mouse for the time it is connected to the system,
+/// and is never reused for the lifetime of the application.
 typedef SDL_MouseID = ffi.Uint32;
 
+/// Mouse device event structure (event.mdevice.*)
 final class SDL_MouseDeviceEvent extends ffi.Struct {
+  /// SDL_EVENT_MOUSE_ADDED or SDL_EVENT_MOUSE_REMOVED
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -12929,16 +13553,21 @@ final class SDL_MouseDeviceEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The mouse instance id
   @SDL_MouseID()
   external int which;
 }
 
+/// A bitmask of pressed mouse buttons, as reported by SDL_GetMouseState, etc.
 typedef SDL_MouseButtonFlags = ffi.Uint32;
 
+/// Mouse motion event structure (event.motion.*)
 final class SDL_MouseMotionEvent extends ffi.Struct {
+  /// SDL_EVENT_MOUSE_MOTION
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -12947,32 +13576,43 @@ final class SDL_MouseMotionEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with mouse focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The mouse instance id in relative mode, SDL_TOUCH_MOUSEID for touch
+  /// events, SDL_PEN_MOUSEID for pen events, or 0
   @SDL_MouseID()
   external int which;
 
+  /// The current button state
   @SDL_MouseButtonFlags()
   external int state;
 
+  /// X coordinate, relative to window
   @ffi.Float()
   external double x;
 
+  /// Y coordinate, relative to window
   @ffi.Float()
   external double y;
 
+  /// The relative motion in the X direction
   @ffi.Float()
   external double xrel;
 
+  /// The relative motion in the Y direction
   @ffi.Float()
   external double yrel;
 }
 
+/// Mouse button event structure (event.button.*)
 final class SDL_MouseButtonEvent extends ffi.Struct {
+  /// SDL_EVENT_MOUSE_BUTTON_DOWN or SDL_EVENT_MOUSE_BUTTON_UP
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -12981,36 +13621,49 @@ final class SDL_MouseButtonEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with mouse focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The mouse instance id in relative mode, SDL_TOUCH_MOUSEID for touch
+  /// events, or 0
   @SDL_MouseID()
   external int which;
 
+  /// The mouse button index
   @ffi.Uint8()
   external int button;
 
-  @ffi.Int()
-  external int down;
+  /// true if the button is pressed
+  @ffi.Bool()
+  external bool down;
 
+  /// 1 for single-click, 2 for double-click, etc.
   @ffi.Uint8()
   external int clicks;
 
   @ffi.Uint8()
   external int padding;
 
+  /// X coordinate, relative to window
   @ffi.Float()
   external double x;
 
+  /// Y coordinate, relative to window
   @ffi.Float()
   external double y;
 }
 
+/// Scroll direction types for the Scroll event
 enum SDL_MouseWheelDirection {
+  /// The scroll direction is normal
   SDL_MOUSEWHEEL_NORMAL(0),
+
+  /// The scroll direction is flipped / natural
   SDL_MOUSEWHEEL_FLIPPED(1);
 
   final int value;
@@ -13025,7 +13678,9 @@ enum SDL_MouseWheelDirection {
   };
 }
 
+/// Mouse wheel event structure (event.wheel.*)
 final class SDL_MouseWheelEvent extends ffi.Struct {
+  /// SDL_EVENT_MOUSE_WHEEL
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13034,41 +13689,59 @@ final class SDL_MouseWheelEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with mouse focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The mouse instance id in relative mode or 0
   @SDL_MouseID()
   external int which;
 
+  /// The amount scrolled horizontally, positive to the right and negative to
+  /// the left
   @ffi.Float()
   external double x;
 
+  /// The amount scrolled vertically, positive away from the user and negative
+  /// toward the user
   @ffi.Float()
   external double y;
 
+  /// Set to one of the SDL_MOUSEWHEEL_* defines. When FLIPPED the values in X
+  /// and Y will be opposite. Multiply by -1 to change them back
   @ffi.UnsignedInt()
   external int directionAsInt;
 
   SDL_MouseWheelDirection get direction =>
       SDL_MouseWheelDirection.fromValue(directionAsInt);
 
+  /// X coordinate, relative to window
   @ffi.Float()
   external double mouse_x;
 
+  /// Y coordinate, relative to window
   @ffi.Float()
   external double mouse_y;
 
+  /// The amount scrolled horizontally, accumulated to whole scroll "ticks"
+  /// (added in 3.2.12)
   @ffi.Int32()
   external int integer_x;
 
+  /// The amount scrolled vertically, accumulated to whole scroll "ticks" (added
+  /// in 3.2.12)
   @ffi.Int32()
   external int integer_y;
 }
 
+/// Joystick device event structure (event.jdevice.*)
 final class SDL_JoyDeviceEvent extends ffi.Struct {
+  /// SDL_EVENT_JOYSTICK_ADDED or SDL_EVENT_JOYSTICK_REMOVED or
+  /// SDL_EVENT_JOYSTICK_UPDATE_COMPLETE
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13077,14 +13750,18 @@ final class SDL_JoyDeviceEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 }
 
+/// Joystick axis motion event structure (event.jaxis.*)
 final class SDL_JoyAxisEvent extends ffi.Struct {
+  /// SDL_EVENT_JOYSTICK_AXIS_MOTION
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13093,12 +13770,15 @@ final class SDL_JoyAxisEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 
+  /// The joystick axis index
   @ffi.Uint8()
   external int axis;
 
@@ -13111,6 +13791,7 @@ final class SDL_JoyAxisEvent extends ffi.Struct {
   @ffi.Uint8()
   external int padding3;
 
+  /// The axis value (range: -32768 to 32767)
   @ffi.Int16()
   external int value;
 
@@ -13118,7 +13799,9 @@ final class SDL_JoyAxisEvent extends ffi.Struct {
   external int padding4;
 }
 
+/// Joystick trackball motion event structure (event.jball.*)
 final class SDL_JoyBallEvent extends ffi.Struct {
+  /// SDL_EVENT_JOYSTICK_BALL_MOTION
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13127,12 +13810,15 @@ final class SDL_JoyBallEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 
+  /// The joystick trackball index
   @ffi.Uint8()
   external int ball;
 
@@ -13145,14 +13831,18 @@ final class SDL_JoyBallEvent extends ffi.Struct {
   @ffi.Uint8()
   external int padding3;
 
+  /// The relative motion in the X direction
   @ffi.Int16()
   external int xrel;
 
+  /// The relative motion in the Y direction
   @ffi.Int16()
   external int yrel;
 }
 
+/// Joystick hat position change event structure (event.jhat.*)
 final class SDL_JoyHatEvent extends ffi.Struct {
+  /// SDL_EVENT_JOYSTICK_HAT_MOTION
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13161,15 +13851,19 @@ final class SDL_JoyHatEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 
+  /// The joystick hat index
   @ffi.Uint8()
   external int hat;
 
+  /// The hat position value.
   @ffi.Uint8()
   external int value;
 
@@ -13180,7 +13874,9 @@ final class SDL_JoyHatEvent extends ffi.Struct {
   external int padding2;
 }
 
+/// Joystick button event structure (event.jbutton.*)
 final class SDL_JoyButtonEvent extends ffi.Struct {
+  /// SDL_EVENT_JOYSTICK_BUTTON_DOWN or SDL_EVENT_JOYSTICK_BUTTON_UP
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13189,17 +13885,21 @@ final class SDL_JoyButtonEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 
+  /// The joystick button index
   @ffi.Uint8()
   external int button;
 
-  @ffi.Int()
-  external int down;
+  /// true if the button is pressed
+  @ffi.Bool()
+  external bool down;
 
   @ffi.Uint8()
   external int padding1;
@@ -13208,12 +13908,24 @@ final class SDL_JoyButtonEvent extends ffi.Struct {
   external int padding2;
 }
 
+/// The basic state for the system's power supply.
 enum SDL_PowerState {
+  /// error determining power status
   SDL_POWERSTATE_ERROR(-1),
+
+  /// cannot determine power status
   SDL_POWERSTATE_UNKNOWN(0),
+
+  /// Not plugged in, running on the battery
   SDL_POWERSTATE_ON_BATTERY(1),
+
+  /// Plugged in, no battery available
   SDL_POWERSTATE_NO_BATTERY(2),
+
+  /// Plugged in, charging battery
   SDL_POWERSTATE_CHARGING(3),
+
+  /// Plugged in, battery charged
   SDL_POWERSTATE_CHARGED(4);
 
   final int value;
@@ -13230,7 +13942,9 @@ enum SDL_PowerState {
   };
 }
 
+/// Joystick battery level change event structure (event.jbattery.*)
 final class SDL_JoyBatteryEvent extends ffi.Struct {
+  /// SDL_EVENT_JOYSTICK_BATTERY_UPDATED
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13239,22 +13953,30 @@ final class SDL_JoyBatteryEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 
+  /// The joystick battery state
   @ffi.Int()
   external int stateAsInt;
 
   SDL_PowerState get state => SDL_PowerState.fromValue(stateAsInt);
 
+  /// The joystick battery percent charge remaining
   @ffi.Int()
   external int percent;
 }
 
+/// Gamepad device event structure (event.gdevice.*)
 final class SDL_GamepadDeviceEvent extends ffi.Struct {
+  /// SDL_EVENT_GAMEPAD_ADDED, SDL_EVENT_GAMEPAD_REMOVED, or
+  /// SDL_EVENT_GAMEPAD_REMAPPED, SDL_EVENT_GAMEPAD_UPDATE_COMPLETE or
+  /// SDL_EVENT_GAMEPAD_STEAM_HANDLE_UPDATED
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13263,14 +13985,18 @@ final class SDL_GamepadDeviceEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 }
 
+/// Gamepad axis motion event structure (event.gaxis.*)
 final class SDL_GamepadAxisEvent extends ffi.Struct {
+  /// SDL_EVENT_GAMEPAD_AXIS_MOTION
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13279,12 +14005,15 @@ final class SDL_GamepadAxisEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 
+  /// The gamepad axis (SDL_GamepadAxis)
   @ffi.Uint8()
   external int axis;
 
@@ -13297,6 +14026,7 @@ final class SDL_GamepadAxisEvent extends ffi.Struct {
   @ffi.Uint8()
   external int padding3;
 
+  /// The axis value (range: -32768 to 32767)
   @ffi.Int16()
   external int value;
 
@@ -13304,7 +14034,9 @@ final class SDL_GamepadAxisEvent extends ffi.Struct {
   external int padding4;
 }
 
+/// Gamepad button event structure (event.gbutton.*)
 final class SDL_GamepadButtonEvent extends ffi.Struct {
+  /// SDL_EVENT_GAMEPAD_BUTTON_DOWN or SDL_EVENT_GAMEPAD_BUTTON_UP
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13313,17 +14045,21 @@ final class SDL_GamepadButtonEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 
+  /// The gamepad button (SDL_GamepadButton)
   @ffi.Uint8()
   external int button;
 
-  @ffi.Int()
-  external int down;
+  /// true if the button is pressed
+  @ffi.Bool()
+  external bool down;
 
   @ffi.Uint8()
   external int padding1;
@@ -13332,7 +14068,10 @@ final class SDL_GamepadButtonEvent extends ffi.Struct {
   external int padding2;
 }
 
+/// Gamepad touchpad event structure (event.gtouchpad.*)
 final class SDL_GamepadTouchpadEvent extends ffi.Struct {
+  /// SDL_EVENT_GAMEPAD_TOUCHPAD_DOWN or SDL_EVENT_GAMEPAD_TOUCHPAD_MOTION or
+  /// SDL_EVENT_GAMEPAD_TOUCHPAD_UP
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13341,29 +14080,38 @@ final class SDL_GamepadTouchpadEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 
+  /// The index of the touchpad
   @ffi.Int32()
   external int touchpad;
 
+  /// The index of the finger on the touchpad
   @ffi.Int32()
   external int finger;
 
+  /// Normalized in the range 0...1 with 0 being on the left
   @ffi.Float()
   external double x;
 
+  /// Normalized in the range 0...1 with 0 being at the top
   @ffi.Float()
   external double y;
 
+  /// Normalized in the range 0...1
   @ffi.Float()
   external double pressure;
 }
 
+/// Gamepad sensor event structure (event.gsensor.*)
 final class SDL_GamepadSensorEvent extends ffi.Struct {
+  /// SDL_EVENT_GAMEPAD_SENSOR_UPDATE
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13372,23 +14120,32 @@ final class SDL_GamepadSensorEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The joystick instance id
   @ffi.Uint32()
   external int which;
 
+  /// The type of the sensor, one of the values of SDL_SensorType
   @ffi.Int32()
   external int sensor;
 
+  /// Up to 3 values from the sensor, as defined in SDL_sensor.h
   @ffi.Array.multi([3])
   external ffi.Array<ffi.Float> data;
 
+  /// The timestamp of the sensor reading in nanoseconds, not necessarily
+  /// synchronized with the system clock
   @ffi.Uint64()
   external int sensor_timestamp;
 }
 
+/// Audio device event structure (event.adevice.*)
 final class SDL_AudioDeviceEvent extends ffi.Struct {
+  /// SDL_EVENT_AUDIO_DEVICE_ADDED, or SDL_EVENT_AUDIO_DEVICE_REMOVED, or
+  /// SDL_EVENT_AUDIO_DEVICE_FORMAT_CHANGED
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13397,14 +14154,17 @@ final class SDL_AudioDeviceEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// SDL_AudioDeviceID for the device being added or removed or changing
   @ffi.Uint32()
   external int which;
 
-  @ffi.Int()
-  external int recording;
+  /// false if a playback device, true if a recording device.
+  @ffi.Bool()
+  external bool recording;
 
   @ffi.Uint8()
   external int padding1;
@@ -13416,7 +14176,10 @@ final class SDL_AudioDeviceEvent extends ffi.Struct {
   external int padding3;
 }
 
+/// Camera device event structure (event.cdevice.*)
 final class SDL_CameraDeviceEvent extends ffi.Struct {
+  /// SDL_EVENT_CAMERA_DEVICE_ADDED, SDL_EVENT_CAMERA_DEVICE_REMOVED,
+  /// SDL_EVENT_CAMERA_DEVICE_APPROVED, SDL_EVENT_CAMERA_DEVICE_DENIED
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13425,14 +14188,18 @@ final class SDL_CameraDeviceEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// SDL_CameraID for the device being added or removed or changing
   @ffi.Uint32()
   external int which;
 }
 
+/// Sensor event structure (event.sensor.*)
 final class SDL_SensorEvent extends ffi.Struct {
+  /// SDL_EVENT_SENSOR_UPDATE
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13441,20 +14208,28 @@ final class SDL_SensorEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The instance ID of the sensor
   @ffi.Uint32()
   external int which;
 
+  /// Up to 6 values from the sensor - additional values can be queried using
+  /// SDL_GetSensorData()
   @ffi.Array.multi([6])
   external ffi.Array<ffi.Float> data;
 
+  /// The timestamp of the sensor reading in nanoseconds, not necessarily
+  /// synchronized with the system clock
   @ffi.Uint64()
   external int sensor_timestamp;
 }
 
+/// The "quit requested" event
 final class SDL_QuitEvent extends ffi.Struct {
+  /// SDL_EVENT_QUIT
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13463,32 +14238,44 @@ final class SDL_QuitEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 }
 
+/// A user-defined event type (event.user.*)
 final class SDL_UserEvent extends ffi.Struct {
+  /// SDL_EVENT_USER through SDL_EVENT_LAST, Uint32 because these are not in the
+  /// SDL_EventType enumeration
   @ffi.Uint32()
   external int type;
 
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The associated window if any
   @SDL_WindowID()
   external int windowID;
 
+  /// User defined event code
   @ffi.Int32()
   external int code;
 
+  /// User defined data pointer
   external ffi.Pointer<ffi.Void> data1;
 
+  /// User defined data pointer
   external ffi.Pointer<ffi.Void> data2;
 }
 
+/// Touch finger event structure (event.tfinger.*)
 final class SDL_TouchFingerEvent extends ffi.Struct {
+  /// SDL_EVENT_FINGER_DOWN, SDL_EVENT_FINGER_UP, SDL_EVENT_FINGER_MOTION, or
+  /// SDL_EVENT_FINGER_CANCELED
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13497,35 +14284,46 @@ final class SDL_TouchFingerEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The touch device id
   @ffi.Uint64()
   external int touchID;
 
   @ffi.Uint64()
   external int fingerID;
 
+  /// Normalized in the range 0...1
   @ffi.Float()
   external double x;
 
+  /// Normalized in the range 0...1
   @ffi.Float()
   external double y;
 
+  /// Normalized in the range -1...1
   @ffi.Float()
   external double dx;
 
+  /// Normalized in the range -1...1
   @ffi.Float()
   external double dy;
 
+  /// Normalized in the range 0...1
   @ffi.Float()
   external double pressure;
 
+  /// The window underneath the finger, if any
   @SDL_WindowID()
   external int windowID;
 }
 
+/// Pinch event structure (event.pinch.*)
 final class SDL_PinchFingerEvent extends ffi.Struct {
+  /// ::SDL_EVENT_PINCH_BEGIN or ::SDL_EVENT_PINCH_UPDATE or
+  /// ::SDL_EVENT_PINCH_END
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13534,17 +14332,49 @@ final class SDL_PinchFingerEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The scale change since the last SDL_EVENT_PINCH_UPDATE. Scale < 1 is "zoom
+  /// out". Scale > 1 is "zoom in".
   @ffi.Float()
   external double scale;
 
+  /// The window underneath the finger, if any
   @SDL_WindowID()
   external int windowID;
 }
 
+/// An enum that describes the type of a pen device.
+enum SDL_PenDeviceType {
+  /// Not a valid pen device.
+  SDL_PEN_DEVICE_TYPE_INVALID(-1),
+
+  /// Don't know specifics of this pen.
+  SDL_PEN_DEVICE_TYPE_UNKNOWN(0),
+
+  /// Pen touches display.
+  SDL_PEN_DEVICE_TYPE_DIRECT(1),
+
+  /// Pen touches something that isn't the display.
+  SDL_PEN_DEVICE_TYPE_INDIRECT(2);
+
+  final int value;
+  const SDL_PenDeviceType(this.value);
+
+  static SDL_PenDeviceType fromValue(int value) => switch (value) {
+    -1 => SDL_PEN_DEVICE_TYPE_INVALID,
+    0 => SDL_PEN_DEVICE_TYPE_UNKNOWN,
+    1 => SDL_PEN_DEVICE_TYPE_DIRECT,
+    2 => SDL_PEN_DEVICE_TYPE_INDIRECT,
+    _ => throw ArgumentError('Unknown value for SDL_PenDeviceType: $value'),
+  };
+}
+
+/// Pressure-sensitive pen proximity event structure (event.pproximity.*)
 final class SDL_PenProximityEvent extends ffi.Struct {
+  /// SDL_EVENT_PEN_PROXIMITY_IN or SDL_EVENT_PEN_PROXIMITY_OUT
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13553,17 +14383,33 @@ final class SDL_PenProximityEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with pen focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The pen instance id
   @ffi.Uint32()
   external int which;
+
+  /// Complete pen input state at time of event (added in 3.4.16).
+  @ffi.Uint32()
+  external int pen_state;
+
+  /// the device type of the pen, if known (added in 3.4.18).
+  @ffi.Int()
+  external int device_typeAsInt;
+
+  SDL_PenDeviceType get device_type =>
+      SDL_PenDeviceType.fromValue(device_typeAsInt);
 }
 
+/// Pressure-sensitive pen touched event structure (event.ptouch.*)
 final class SDL_PenTouchEvent extends ffi.Struct {
+  /// SDL_EVENT_PEN_DOWN or SDL_EVENT_PEN_UP
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13572,32 +14418,49 @@ final class SDL_PenTouchEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with pen focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The pen instance id
   @ffi.Uint32()
   external int which;
 
+  /// Complete pen input state at time of event
   @ffi.Uint32()
   external int pen_state;
 
+  /// X coordinate, relative to window
   @ffi.Float()
   external double x;
 
+  /// Y coordinate, relative to window
   @ffi.Float()
   external double y;
 
-  @ffi.Int()
-  external int eraser;
+  /// true if eraser end is used (not all pens support this).
+  @ffi.Bool()
+  external bool eraser;
 
+  /// true if the pen is touching or false if the pen is lifted off
+  @ffi.Bool()
+  external bool down;
+
+  /// the device type of the pen, if known (added in 3.4.18).
   @ffi.Int()
-  external int down;
+  external int device_typeAsInt;
+
+  SDL_PenDeviceType get device_type =>
+      SDL_PenDeviceType.fromValue(device_typeAsInt);
 }
 
+/// Pressure-sensitive pen motion event structure (event.pmotion.*)
 final class SDL_PenMotionEvent extends ffi.Struct {
+  /// SDL_EVENT_PEN_MOTION
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13606,26 +14469,41 @@ final class SDL_PenMotionEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with pen focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The pen instance id
   @ffi.Uint32()
   external int which;
 
+  /// Complete pen input state at time of event
   @ffi.Uint32()
   external int pen_state;
 
+  /// X coordinate, relative to window
   @ffi.Float()
   external double x;
 
+  /// Y coordinate, relative to window
   @ffi.Float()
   external double y;
+
+  /// the device type of the pen, if known (added in 3.4.18).
+  @ffi.Int()
+  external int device_typeAsInt;
+
+  SDL_PenDeviceType get device_type =>
+      SDL_PenDeviceType.fromValue(device_typeAsInt);
 }
 
+/// Pressure-sensitive pen button event structure (event.pbutton.*)
 final class SDL_PenButtonEvent extends ffi.Struct {
+  /// SDL_EVENT_PEN_BUTTON_DOWN or SDL_EVENT_PEN_BUTTON_UP
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13634,39 +14512,72 @@ final class SDL_PenButtonEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with mouse focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The pen instance id
   @ffi.Uint32()
   external int which;
 
+  /// Complete pen input state at time of event
   @ffi.Uint32()
   external int pen_state;
 
+  /// X coordinate, relative to window
   @ffi.Float()
   external double x;
 
+  /// Y coordinate, relative to window
   @ffi.Float()
   external double y;
 
+  /// The pen button index (first button is 1).
   @ffi.Uint8()
   external int button;
 
+  /// true if the button is pressed
+  @ffi.Bool()
+  external bool down;
+
+  /// the device type of the pen, if known (added in 3.4.18).
   @ffi.Int()
-  external int down;
+  external int device_typeAsInt;
+
+  SDL_PenDeviceType get device_type =>
+      SDL_PenDeviceType.fromValue(device_typeAsInt);
 }
 
+/// Pen axis indices.
 enum SDL_PenAxis {
+  /// Pen pressure. Unidirectional: 0 to 1.0
   SDL_PEN_AXIS_PRESSURE(0),
+
+  /// Pen horizontal tilt angle. Bidirectional: -90.0 to 90.0 (left-to-right).
   SDL_PEN_AXIS_XTILT(1),
+
+  /// Pen vertical tilt angle. Bidirectional: -90.0 to 90.0 (top-to-down).
   SDL_PEN_AXIS_YTILT(2),
+
+  /// Pen distance to drawing surface. Unidirectional: 0.0 to 1.0
   SDL_PEN_AXIS_DISTANCE(3),
+
+  /// Pen barrel rotation. Bidirectional: -180 to 179.9 (clockwise, 0 is facing
+  /// up, -180.0 is facing down).
   SDL_PEN_AXIS_ROTATION(4),
+
+  /// Pen finger wheel or slider (e.g., Airbrush Pen). Unidirectional: 0 to 1.0
   SDL_PEN_AXIS_SLIDER(5),
+
+  /// Pressure from squeezing the pen ("barrel pressure").
   SDL_PEN_AXIS_TANGENTIAL_PRESSURE(6),
+
+  /// Total known pen axis types in this version of SDL. This number may grow in
+  /// future releases!
   SDL_PEN_AXIS_COUNT(7);
 
   final int value;
@@ -13685,7 +14596,9 @@ enum SDL_PenAxis {
   };
 }
 
+/// Pressure-sensitive pen pressure / angle event structure (event.paxis.*)
 final class SDL_PenAxisEvent extends ffi.Struct {
+  /// SDL_EVENT_PEN_AXIS
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13694,34 +14607,52 @@ final class SDL_PenAxisEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window with pen focus, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// The pen instance id
   @ffi.Uint32()
   external int which;
 
+  /// Complete pen input state at time of event
   @ffi.Uint32()
   external int pen_state;
 
+  /// X coordinate, relative to window
   @ffi.Float()
   external double x;
 
+  /// Y coordinate, relative to window
   @ffi.Float()
   external double y;
 
+  /// Axis that has changed
   @ffi.UnsignedInt()
   external int axisAsInt;
 
   SDL_PenAxis get axis => SDL_PenAxis.fromValue(axisAsInt);
 
+  /// New value of axis
   @ffi.Float()
   external double value;
+
+  /// the device type of the pen, if known (added in 3.4.18).
+  @ffi.Int()
+  external int device_typeAsInt;
+
+  SDL_PenDeviceType get device_type =>
+      SDL_PenDeviceType.fromValue(device_typeAsInt);
 }
 
+/// Renderer event structure (event.render.*)
 final class SDL_RenderEvent extends ffi.Struct {
+  /// SDL_EVENT_RENDER_TARGETS_RESET, SDL_EVENT_RENDER_DEVICE_RESET,
+  /// SDL_EVENT_RENDER_DEVICE_LOST
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13730,14 +14661,20 @@ final class SDL_RenderEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window containing the renderer in question.
   @SDL_WindowID()
   external int windowID;
 }
 
+/// An event used to drop text or request a file open by the system
+/// (event.drop.*)
 final class SDL_DropEvent extends ffi.Struct {
+  /// SDL_EVENT_DROP_BEGIN or SDL_EVENT_DROP_FILE or SDL_EVENT_DROP_TEXT or
+  /// SDL_EVENT_DROP_COMPLETE or SDL_EVENT_DROP_POSITION
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13746,24 +14683,34 @@ final class SDL_DropEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
+  /// The window that was dropped on, if any
   @SDL_WindowID()
   external int windowID;
 
+  /// X coordinate, relative to window (not on begin)
   @ffi.Float()
   external double x;
 
+  /// Y coordinate, relative to window (not on begin)
   @ffi.Float()
   external double y;
 
+  /// The source app that sent this drop event, or NULL if that isn't available
   external ffi.Pointer<ffi.Char> source;
 
+  /// The text for SDL_EVENT_DROP_TEXT and the file name for
+  /// SDL_EVENT_DROP_FILE, NULL for other events
   external ffi.Pointer<ffi.Char> data;
 }
 
+/// An event triggered when the clipboard contents have changed
+/// (event.clipboard.*)
 final class SDL_ClipboardEvent extends ffi.Struct {
+  /// SDL_EVENT_CLIPBOARD_UPDATE
   @ffi.UnsignedInt()
   external int typeAsInt;
 
@@ -13772,103 +14719,154 @@ final class SDL_ClipboardEvent extends ffi.Struct {
   @ffi.Uint32()
   external int reserved;
 
+  /// In nanoseconds, populated using SDL_GetTicksNS()
   @ffi.Uint64()
   external int timestamp;
 
-  @ffi.Int()
-  external int owner;
+  /// are we owning the clipboard (internal update)
+  @ffi.Bool()
+  external bool owner;
 
+  /// number of mime types
   @ffi.Int32()
   external int num_mime_types;
 
+  /// current mime types
   external ffi.Pointer<ffi.Pointer<ffi.Char>> mime_types;
 }
 
+/// The structure for all events in SDL.
 final class SDL_Event extends ffi.Union {
+  /// Event type, shared with all events, Uint32 to cover user events which are
+  /// not in the SDL_EventType enumeration
   @ffi.Uint32()
   external int type;
 
+  /// Common event data
   external SDL_CommonEvent common;
 
+  /// Display event data
   external SDL_DisplayEvent display;
 
+  /// Window event data
   external SDL_WindowEvent window;
 
+  /// Keyboard device change event data
   external SDL_KeyboardDeviceEvent kdevice;
 
+  /// Keyboard event data
   external SDL_KeyboardEvent key;
 
+  /// Text editing event data
   external SDL_TextEditingEvent edit;
 
+  /// Text editing candidates event data
   external SDL_TextEditingCandidatesEvent edit_candidates;
 
+  /// Text input event data
   external SDL_TextInputEvent text;
 
+  /// Mouse device change event data
   external SDL_MouseDeviceEvent mdevice;
 
+  /// Mouse motion event data
   external SDL_MouseMotionEvent motion;
 
+  /// Mouse button event data
   external SDL_MouseButtonEvent button;
 
+  /// Mouse wheel event data
   external SDL_MouseWheelEvent wheel;
 
+  /// Joystick device change event data
   external SDL_JoyDeviceEvent jdevice;
 
+  /// Joystick axis event data
   external SDL_JoyAxisEvent jaxis;
 
+  /// Joystick ball event data
   external SDL_JoyBallEvent jball;
 
+  /// Joystick hat event data
   external SDL_JoyHatEvent jhat;
 
+  /// Joystick button event data
   external SDL_JoyButtonEvent jbutton;
 
+  /// Joystick battery event data
   external SDL_JoyBatteryEvent jbattery;
 
+  /// Gamepad device event data
   external SDL_GamepadDeviceEvent gdevice;
 
+  /// Gamepad axis event data
   external SDL_GamepadAxisEvent gaxis;
 
+  /// Gamepad button event data
   external SDL_GamepadButtonEvent gbutton;
 
+  /// Gamepad touchpad event data
   external SDL_GamepadTouchpadEvent gtouchpad;
 
+  /// Gamepad sensor event data
   external SDL_GamepadSensorEvent gsensor;
 
+  /// Audio device event data
   external SDL_AudioDeviceEvent adevice;
 
+  /// Camera device event data
   external SDL_CameraDeviceEvent cdevice;
 
+  /// Sensor event data
   external SDL_SensorEvent sensor;
 
+  /// Quit request event data
   external SDL_QuitEvent quit;
 
+  /// Custom event data
   external SDL_UserEvent user;
 
+  /// Touch finger event data
   external SDL_TouchFingerEvent tfinger;
 
+  /// Pinch event data
   external SDL_PinchFingerEvent pinch;
 
+  /// Pen proximity event data
   external SDL_PenProximityEvent pproximity;
 
+  /// Pen tip touching event data
   external SDL_PenTouchEvent ptouch;
 
+  /// Pen motion event data
   external SDL_PenMotionEvent pmotion;
 
+  /// Pen button event data
   external SDL_PenButtonEvent pbutton;
 
+  /// Pen axis event data
   external SDL_PenAxisEvent paxis;
 
+  /// Render event data
   external SDL_RenderEvent render;
 
+  /// Drag and drop event data
   external SDL_DropEvent drop;
 
+  /// Clipboard event data
   external SDL_ClipboardEvent clipboard;
 
+  /// This is necessary for ABI compatibility between Visual C++ and GCC. Visual
+  /// C++ will respect the push pack pragma and use 52 bytes (size of
+  /// SDL_TextEditingEvent, the largest structure for 32-bit and 64-bit
+  /// architectures) for this union, and GCC will use the alignment of the
+  /// largest datatype within the union, which is 8 bytes on 64-bit
+  /// architectures.
   @ffi.Array.multi([128])
   external ffi.Array<ffi.Uint8> padding;
 }
 
-/// A rendering context for libtcod. .. versionadded:: 1.16
+/// A rendering context for libtcod. {1.16}
 final class TCOD_Context extends ffi.Struct {
   /// All remaining members are private.
   @ffi.Int()
@@ -14361,13 +15359,18 @@ final class TCOD_Noise extends ffi.Struct {
 
 typedef TCOD_noise_t = ffi.Pointer<TCOD_Noise>;
 
+/// A contigious 2D array of float values.
 final class TCOD_heightmap_t extends ffi.Struct {
+  /// Width of this heightmap
   @ffi.Int()
   external int w;
 
+  /// Height of this heightmap
   @ffi.Int()
   external int h;
 
+  /// Contigious 2D array of float values. Access array elements with
+  /// `heightmap->values[y * heightmap-> w + x]`
   external ffi.Pointer<ffi.Float> values;
 }
 
@@ -14948,71 +15951,250 @@ enum TCOD_event_t {
   };
 }
 
+/// Pixel format.
 enum SDL_PixelFormat {
   SDL_PIXELFORMAT_UNKNOWN(0),
   SDL_PIXELFORMAT_INDEX1LSB(286261504),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_INDEX1, SDL_BITMAPORDER_4321, 0, 1,
+  /// 0),
   SDL_PIXELFORMAT_INDEX1MSB(287310080),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_INDEX1, SDL_BITMAPORDER_1234, 0, 1,
+  /// 0),
   SDL_PIXELFORMAT_INDEX2LSB(470811136),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_INDEX2, SDL_BITMAPORDER_4321, 0, 2,
+  /// 0),
   SDL_PIXELFORMAT_INDEX2MSB(471859712),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_INDEX2, SDL_BITMAPORDER_1234, 0, 2,
+  /// 0),
   SDL_PIXELFORMAT_INDEX4LSB(303039488),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_INDEX4, SDL_BITMAPORDER_4321, 0, 4,
+  /// 0),
   SDL_PIXELFORMAT_INDEX4MSB(304088064),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_INDEX4, SDL_BITMAPORDER_1234, 0, 4,
+  /// 0),
   SDL_PIXELFORMAT_INDEX8(318769153),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_INDEX8, 0, 0, 8, 1),
   SDL_PIXELFORMAT_RGB332(336660481),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED8, SDL_PACKEDORDER_XRGB,
+  /// SDL_PACKEDLAYOUT_332, 8, 1),
   SDL_PIXELFORMAT_XRGB4444(353504258),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_XRGB,
+  /// SDL_PACKEDLAYOUT_4444, 12, 2),
   SDL_PIXELFORMAT_XBGR4444(357698562),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_XBGR,
+  /// SDL_PACKEDLAYOUT_4444, 12, 2),
   SDL_PIXELFORMAT_XRGB1555(353570562),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_XRGB,
+  /// SDL_PACKEDLAYOUT_1555, 15, 2),
   SDL_PIXELFORMAT_XBGR1555(357764866),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_XBGR,
+  /// SDL_PACKEDLAYOUT_1555, 15, 2),
   SDL_PIXELFORMAT_ARGB4444(355602434),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_ARGB,
+  /// SDL_PACKEDLAYOUT_4444, 16, 2),
   SDL_PIXELFORMAT_RGBA4444(356651010),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_RGBA,
+  /// SDL_PACKEDLAYOUT_4444, 16, 2),
   SDL_PIXELFORMAT_ABGR4444(359796738),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_ABGR,
+  /// SDL_PACKEDLAYOUT_4444, 16, 2),
   SDL_PIXELFORMAT_BGRA4444(360845314),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_BGRA,
+  /// SDL_PACKEDLAYOUT_4444, 16, 2),
   SDL_PIXELFORMAT_ARGB1555(355667970),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_ARGB,
+  /// SDL_PACKEDLAYOUT_1555, 16, 2),
   SDL_PIXELFORMAT_RGBA5551(356782082),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_RGBA,
+  /// SDL_PACKEDLAYOUT_5551, 16, 2),
   SDL_PIXELFORMAT_ABGR1555(359862274),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_ABGR,
+  /// SDL_PACKEDLAYOUT_1555, 16, 2),
   SDL_PIXELFORMAT_BGRA5551(360976386),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_BGRA,
+  /// SDL_PACKEDLAYOUT_5551, 16, 2),
   SDL_PIXELFORMAT_RGB565(353701890),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_XRGB,
+  /// SDL_PACKEDLAYOUT_565, 16, 2),
   SDL_PIXELFORMAT_BGR565(357896194),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED16, SDL_PACKEDORDER_XBGR,
+  /// SDL_PACKEDLAYOUT_565, 16, 2),
   SDL_PIXELFORMAT_RGB24(386930691),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYU8, SDL_ARRAYORDER_RGB, 0, 24,
+  /// 3),
   SDL_PIXELFORMAT_BGR24(390076419),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYU8, SDL_ARRAYORDER_BGR, 0, 24,
+  /// 3),
   SDL_PIXELFORMAT_XRGB8888(370546692),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_XRGB,
+  /// SDL_PACKEDLAYOUT_8888, 24, 4),
   SDL_PIXELFORMAT_RGBX8888(371595268),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_RGBX,
+  /// SDL_PACKEDLAYOUT_8888, 24, 4),
   SDL_PIXELFORMAT_XBGR8888(374740996),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_XBGR,
+  /// SDL_PACKEDLAYOUT_8888, 24, 4),
   SDL_PIXELFORMAT_BGRX8888(375789572),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_BGRX,
+  /// SDL_PACKEDLAYOUT_8888, 24, 4),
   SDL_PIXELFORMAT_ARGB8888(372645892),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_ARGB,
+  /// SDL_PACKEDLAYOUT_8888, 32, 4),
   SDL_PIXELFORMAT_RGBA8888(373694468),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_RGBA,
+  /// SDL_PACKEDLAYOUT_8888, 32, 4),
   SDL_PIXELFORMAT_ABGR8888(376840196),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_ABGR,
+  /// SDL_PACKEDLAYOUT_8888, 32, 4),
   SDL_PIXELFORMAT_BGRA8888(377888772),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_BGRA,
+  /// SDL_PACKEDLAYOUT_8888, 32, 4),
   SDL_PIXELFORMAT_XRGB2101010(370614276),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_XRGB,
+  /// SDL_PACKEDLAYOUT_2101010, 32, 4),
   SDL_PIXELFORMAT_XBGR2101010(374808580),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_XBGR,
+  /// SDL_PACKEDLAYOUT_2101010, 32, 4),
   SDL_PIXELFORMAT_ARGB2101010(372711428),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_ARGB,
+  /// SDL_PACKEDLAYOUT_2101010, 32, 4),
   SDL_PIXELFORMAT_ABGR2101010(376905732),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_PACKED32, SDL_PACKEDORDER_ABGR,
+  /// SDL_PACKEDLAYOUT_2101010, 32, 4),
   SDL_PIXELFORMAT_RGB48(403714054),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYU16, SDL_ARRAYORDER_RGB, 0, 48,
+  /// 6),
   SDL_PIXELFORMAT_BGR48(406859782),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYU16, SDL_ARRAYORDER_BGR, 0, 48,
+  /// 6),
   SDL_PIXELFORMAT_RGBA64(404766728),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYU16, SDL_ARRAYORDER_RGBA, 0, 64,
+  /// 8),
   SDL_PIXELFORMAT_ARGB64(405815304),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYU16, SDL_ARRAYORDER_ARGB, 0, 64,
+  /// 8),
   SDL_PIXELFORMAT_BGRA64(407912456),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYU16, SDL_ARRAYORDER_BGRA, 0, 64,
+  /// 8),
   SDL_PIXELFORMAT_ABGR64(408961032),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYU16, SDL_ARRAYORDER_ABGR, 0, 64,
+  /// 8),
   SDL_PIXELFORMAT_RGB48_FLOAT(437268486),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF16, SDL_ARRAYORDER_RGB, 0, 48,
+  /// 6),
   SDL_PIXELFORMAT_BGR48_FLOAT(440414214),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF16, SDL_ARRAYORDER_BGR, 0, 48,
+  /// 6),
   SDL_PIXELFORMAT_RGBA64_FLOAT(438321160),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF16, SDL_ARRAYORDER_RGBA, 0, 64,
+  /// 8),
   SDL_PIXELFORMAT_ARGB64_FLOAT(439369736),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF16, SDL_ARRAYORDER_ARGB, 0, 64,
+  /// 8),
   SDL_PIXELFORMAT_BGRA64_FLOAT(441466888),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF16, SDL_ARRAYORDER_BGRA, 0, 64,
+  /// 8),
   SDL_PIXELFORMAT_ABGR64_FLOAT(442515464),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF16, SDL_ARRAYORDER_ABGR, 0, 64,
+  /// 8),
   SDL_PIXELFORMAT_RGB96_FLOAT(454057996),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF32, SDL_ARRAYORDER_RGB, 0, 96,
+  /// 12),
   SDL_PIXELFORMAT_BGR96_FLOAT(457203724),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF32, SDL_ARRAYORDER_BGR, 0, 96,
+  /// 12),
   SDL_PIXELFORMAT_RGBA128_FLOAT(455114768),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF32, SDL_ARRAYORDER_RGBA, 0,
+  /// 128, 16),
   SDL_PIXELFORMAT_ARGB128_FLOAT(456163344),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF32, SDL_ARRAYORDER_ARGB, 0,
+  /// 128, 16),
   SDL_PIXELFORMAT_BGRA128_FLOAT(458260496),
+
+  /// SDL_DEFINE_PIXELFORMAT(SDL_PIXELTYPE_ARRAYF32, SDL_ARRAYORDER_BGRA, 0,
+  /// 128, 16),
   SDL_PIXELFORMAT_ABGR128_FLOAT(459309072),
+
+  /// Planar mode: Y + V + U (3 planes)
   SDL_PIXELFORMAT_YV12(842094169),
+
+  /// Planar mode: Y + U + V (3 planes)
   SDL_PIXELFORMAT_IYUV(1448433993),
+
+  /// Packed mode: Y0+U0+Y1+V0 (1 plane)
   SDL_PIXELFORMAT_YUY2(844715353),
+
+  /// Packed mode: U0+Y0+V0+Y1 (1 plane)
   SDL_PIXELFORMAT_UYVY(1498831189),
+
+  /// Packed mode: Y0+V0+Y1+U0 (1 plane)
   SDL_PIXELFORMAT_YVYU(1431918169),
+
+  /// Planar mode: Y + U/V interleaved (2 planes)
   SDL_PIXELFORMAT_NV12(842094158),
+
+  /// Planar mode: Y + V/U interleaved (2 planes)
   SDL_PIXELFORMAT_NV21(825382478),
+
+  /// Planar mode: Y + U/V interleaved (2 planes)
   SDL_PIXELFORMAT_P010(808530000),
+
+  /// Android video texture format
   SDL_PIXELFORMAT_EXTERNAL_OES(542328143),
+
+  /// Motion JPEG
   SDL_PIXELFORMAT_MJPG(1196444237);
 
   static const SDL_PIXELFORMAT_RGBA32 = SDL_PIXELFORMAT_ABGR8888;
@@ -15118,29 +16300,39 @@ enum SDL_PixelFormat {
   }
 }
 
+/// A collection of pixels used in software blitting.
 final class SDL_Surface extends ffi.Struct {
+  /// The flags of the surface, read-only
   @ffi.Uint32()
   external int flags;
 
+  /// The format of the surface, read-only
   @ffi.UnsignedInt()
   external int formatAsInt;
 
   SDL_PixelFormat get format => SDL_PixelFormat.fromValue(formatAsInt);
 
+  /// The width of the surface, read-only.
   @ffi.Int()
   external int w;
 
+  /// The height of the surface, read-only.
   @ffi.Int()
   external int h;
 
+  /// The distance in bytes between rows of pixels, read-only
   @ffi.Int()
   external int pitch;
 
+  /// A pointer to the pixels of the surface, the pixels are writeable if
+  /// non-NULL
   external ffi.Pointer<ffi.Void> pixels;
 
+  /// Application reference count, used when freeing surface
   @ffi.Int()
   external int refcount;
 
+  /// Reserved for internal use
   external ffi.Pointer<ffi.Void> reserved;
 }
 
@@ -15160,25 +16352,27 @@ typedef TCOD_text_t = ffi.Pointer<TCOD_Text>;
 final class TCOD_Zip extends ffi.Opaque {}
 
 typedef TCOD_zip_t = ffi.Pointer<TCOD_Zip>;
+
+/// The flags on a window.
 typedef SDL_WindowFlags = ffi.Uint64;
 
 const int TCOD_FALLBACK_FONT_SIZE = 16;
 
 const int TCOD_MAJOR_VERSION = 2;
 
-const int TCOD_MINOR_VERSION = 2;
+const int TCOD_MINOR_VERSION = 3;
 
-const int TCOD_PATCHLEVEL = 2;
+const int TCOD_PATCHLEVEL = 4;
 
-const String TCOD_STRVERSION = '2.2.2';
+const String TCOD_STRVERSION = '2.3.4';
 
-const int TCOD_COMPILEDVERSION = 131586;
+const int TCOD_COMPILEDVERSION = 131844;
 
-const int TCOD_HEXVERSION = 131586;
+const int TCOD_HEXVERSION = 131844;
 
-const int TCOD_TECHVERSION = 33686016;
+const int TCOD_TECHVERSION = 33752064;
 
-const String TCOD_STRVERSIONNAME = 'libtcod 2.2.2';
+const String TCOD_STRVERSIONNAME = 'libtcod 2.3.4';
 
 const int TCOD_KEY_TEXT_SIZE = 32;
 

@@ -19,7 +19,7 @@ void main() {
       event.ref.button.windowID = 7;
       event.ref.button.which = 9;
       event.ref.button.button = 1;
-      event.ref.button.down = 1;
+      event.ref.button.down = true;
       event.ref.button.clicks = 2;
       event.ref.button.x = 13.5;
       event.ref.button.y = 21.25;
@@ -35,7 +35,7 @@ void main() {
       expect(event.ref.button.windowID, 7);
       expect(event.ref.button.which, 9);
       expect(event.ref.button.button, 1);
-      expect(event.ref.button.down, 1);
+      expect(event.ref.button.down, isTrue);
       expect(event.ref.button.clicks, 2);
       expect(event.ref.button.x, closeTo(13.5, 0.0001));
       expect(event.ref.button.y, closeTo(21.25, 0.0001));
@@ -88,11 +88,18 @@ void main() {
       expect(generatedBindings, contains("late final _SDL_GetModStatePtr ="));
       expect(generatedBindings, contains("late final _SDL_GetMouseStatePtr ="));
       expect(generatedBindings, contains("late final _SDL_GetTicksNSPtr ="));
-      expect(generatedBindings, isNot(contains('SDL_PeepEvents')));
-      expect(generatedBindings, isNot(contains('SDL_PushEvent')));
-      expect(generatedBindings, isNot(contains('SDL_RegisterEvents')));
-      expect(generatedBindings, isNot(contains('SDL_AddEventWatch')));
-      expect(generatedBindings, isNot(contains('SDL_RemoveEventWatch')));
+      for (final symbol in const [
+        'SDL_PeepEvents',
+        'SDL_PushEvent',
+        'SDL_RegisterEvents',
+        'SDL_AddEventWatch',
+        'SDL_RemoveEventWatch',
+      ]) {
+        expect(
+          generatedBindings,
+          isNot(contains('late final _${symbol}Ptr =')),
+        );
+      }
       expect(
         generatedBindings,
         contains('final class SDL_WindowEvent extends ffi.Struct'),

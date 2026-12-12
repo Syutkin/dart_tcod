@@ -420,8 +420,8 @@ void main() {
       event.ref.key.key = 97;
       event.ref.key.mod = 3;
       event.ref.key.raw = 30;
-      event.ref.key.down = 1;
-      event.ref.key.repeat = 1;
+      event.ref.key.down = true;
+      event.ref.key.repeat = true;
 
       final mapped = internal.mapContextEventFromSdl(event);
 
@@ -455,8 +455,8 @@ void main() {
       event.ref.key.key = 27;
       event.ref.key.mod = 0;
       event.ref.key.raw = 1;
-      event.ref.key.down = 0;
-      event.ref.key.repeat = 0;
+      event.ref.key.down = false;
+      event.ref.key.repeat = false;
 
       final mapped = internal.mapContextEventFromSdl(event);
 
@@ -520,7 +520,7 @@ void main() {
       event.ref.button.windowID = 87;
       event.ref.button.which = 88;
       event.ref.button.button = 1;
-      event.ref.button.down = 1;
+      event.ref.button.down = true;
       event.ref.button.clicks = 2;
       event.ref.button.x = 33.25;
       event.ref.button.y = 44.75;
@@ -553,7 +553,7 @@ void main() {
       event.ref.button.windowID = 89;
       event.ref.button.which = 90;
       event.ref.button.button = 3;
-      event.ref.button.down = 0;
+      event.ref.button.down = false;
       event.ref.button.clicks = 1;
       event.ref.button.x = 12.5;
       event.ref.button.y = 14.25;
@@ -763,14 +763,14 @@ void main() {
       down.ref.jbutton.timestamp = 704000;
       down.ref.jbutton.which = 34;
       down.ref.jbutton.button = 6;
-      down.ref.jbutton.down = 1;
+      down.ref.jbutton.down = true;
       up.ref.type = bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BUTTON_UP.value;
       up.ref.jbutton.typeAsInt =
           bindings.SDL_EventType.SDL_EVENT_JOYSTICK_BUTTON_UP.value;
       up.ref.jbutton.timestamp = 705000;
       up.ref.jbutton.which = 35;
       up.ref.jbutton.button = 7;
-      up.ref.jbutton.down = 0;
+      up.ref.jbutton.down = false;
 
       final mappedDown = internal.mapContextEventFromSdl(down);
       final mappedUp = internal.mapContextEventFromSdl(up);
@@ -904,14 +904,14 @@ void main() {
       down.ref.gbutton.timestamp = 802000;
       down.ref.gbutton.which = 42;
       down.ref.gbutton.button = 8;
-      down.ref.gbutton.down = 1;
+      down.ref.gbutton.down = true;
       up.ref.type = bindings.SDL_EventType.SDL_EVENT_GAMEPAD_BUTTON_UP.value;
       up.ref.gbutton.typeAsInt =
           bindings.SDL_EventType.SDL_EVENT_GAMEPAD_BUTTON_UP.value;
       up.ref.gbutton.timestamp = 803000;
       up.ref.gbutton.which = 43;
       up.ref.gbutton.button = 9;
-      up.ref.gbutton.down = 0;
+      up.ref.gbutton.down = false;
 
       final mappedDown = internal.mapContextEventFromSdl(down);
       final mappedUp = internal.mapContextEventFromSdl(up);

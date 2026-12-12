@@ -9,10 +9,12 @@ import 'package:ffi/ffi.dart' as pkg_ffi;
 import 'package:test/test.dart';
 
 typedef _SdlPumpEventsNative = ffi.Void Function();
-typedef _SdlPollEventNative = ffi.Int Function(ffi.Pointer<bindings.SDL_Event>);
-typedef _SdlWaitEventNative = ffi.Int Function(ffi.Pointer<bindings.SDL_Event>);
+typedef _SdlPollEventNative =
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Event>);
+typedef _SdlWaitEventNative =
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Event>);
 typedef _SdlWaitEventTimeoutNative =
-    ffi.Int Function(ffi.Pointer<bindings.SDL_Event>, ffi.Int32);
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Event>, ffi.Int32);
 typedef _ContextConvertEventCoordinatesNative =
     ffi.Int Function(
       ffi.Pointer<bindings.TCOD_Context>,
@@ -24,12 +26,12 @@ typedef _ClearErrorNative = ffi.Void Function();
 ffi.Pointer<ffi.Char> _fakeErrorPointer = ffi.nullptr;
 int _pumpEventsCalls = 0;
 ffi.Pointer<bindings.SDL_Event>? _capturedPollEventPointer;
-int _pollEventResult = 0;
+bool _pollEventResult = false;
 ffi.Pointer<bindings.SDL_Event>? _capturedWaitEventPointer;
-int _waitEventResult = 0;
+bool _waitEventResult = false;
 ({ffi.Pointer<bindings.SDL_Event> event, int timeoutMilliseconds})?
 _capturedWaitEventTimeoutArgs;
-int _waitEventTimeoutResult = 0;
+bool _waitEventTimeoutResult = false;
 ({
   ffi.Pointer<bindings.TCOD_Context> context,
   ffi.Pointer<bindings.SDL_Event> event,
@@ -67,7 +69,7 @@ void main() {
     });
 
     test('pollEvent forwards the exact pointer and returns true', () {
-      _pollEventResult = 1;
+      _pollEventResult = true;
       final calls = TcodContextEventNativeCalls(_fakeBindings);
       final event = ffi.Pointer<bindings.SDL_Event>.fromAddress(0x901);
 
@@ -88,7 +90,7 @@ void main() {
     });
 
     test('waitEvent forwards the exact pointer and returns true', () {
-      _waitEventResult = 1;
+      _waitEventResult = true;
       final calls = TcodContextEventNativeCalls(_fakeBindings);
       final event = ffi.Pointer<bindings.SDL_Event>.fromAddress(0x903);
 
@@ -129,7 +131,7 @@ void main() {
     });
 
     test('waitEventTimeout converts Duration to whole milliseconds', () {
-      _waitEventTimeoutResult = 1;
+      _waitEventTimeoutResult = true;
       final calls = TcodContextEventNativeCalls(_fakeBindings);
       final event = ffi.Pointer<bindings.SDL_Event>.fromAddress(0x905);
 
@@ -318,16 +320,16 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     ).cast<T>(),
     'SDL_PollEvent' => ffi.Pointer.fromFunction<_SdlPollEventNative>(
       _fakeSdlPollEvent,
-      0,
+      false,
     ).cast<T>(),
     'SDL_WaitEvent' => ffi.Pointer.fromFunction<_SdlWaitEventNative>(
       _fakeSdlWaitEvent,
-      0,
+      false,
     ).cast<T>(),
     'SDL_WaitEventTimeout' =>
       ffi.Pointer.fromFunction<_SdlWaitEventTimeoutNative>(
         _fakeSdlWaitEventTimeout,
-        0,
+        false,
       ).cast<T>(),
     'TCOD_context_convert_event_coordinates' =>
       ffi.Pointer.fromFunction<_ContextConvertEventCoordinatesNative>(
@@ -348,17 +350,17 @@ void _fakeSdlPumpEvents() {
   _pumpEventsCalls++;
 }
 
-int _fakeSdlPollEvent(ffi.Pointer<bindings.SDL_Event> event) {
+bool _fakeSdlPollEvent(ffi.Pointer<bindings.SDL_Event> event) {
   _capturedPollEventPointer = event;
   return _pollEventResult;
 }
 
-int _fakeSdlWaitEvent(ffi.Pointer<bindings.SDL_Event> event) {
+bool _fakeSdlWaitEvent(ffi.Pointer<bindings.SDL_Event> event) {
   _capturedWaitEventPointer = event;
   return _waitEventResult;
 }
 
-int _fakeSdlWaitEventTimeout(
+bool _fakeSdlWaitEventTimeout(
   ffi.Pointer<bindings.SDL_Event> event,
   int timeoutMilliseconds,
 ) {
@@ -397,11 +399,11 @@ void _resetFakeState() {
   _fakeClearError();
   _pumpEventsCalls = 0;
   _capturedPollEventPointer = null;
-  _pollEventResult = 0;
+  _pollEventResult = false;
   _capturedWaitEventPointer = null;
-  _waitEventResult = 0;
+  _waitEventResult = false;
   _capturedWaitEventTimeoutArgs = null;
-  _waitEventTimeoutResult = 0;
+  _waitEventTimeoutResult = false;
   _capturedConvertEventCoordinatesArgs = null;
   _convertEventCoordinatesResult = bindings.TCOD_Error.TCOD_E_OK;
   _nextConvertEventCoordinatesErrorMessage = null;

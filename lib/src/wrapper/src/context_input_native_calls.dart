@@ -41,7 +41,7 @@ final class TcodContextInputNativeCalls {
 
       final pressedScancodes = <int>[];
       for (var scancode = 0; scancode < count.value; scancode++) {
-        if ((state + scancode).value != 0) {
+        if ((state + scancode).value) {
           pressedScancodes.add(scancode);
         }
       }

@@ -56,7 +56,16 @@ final class TcodHeightmapNativeCalls {
       'get heightmap value',
       'TCOD_heightmap_get_value',
     );
-    return _bindingsLibrary.TCOD_heightmap_get_value(heightmap, x, y);
+    // libtcod 2.3 implements cell access inline in heightmap.h.
+    final map = heightmap.ref;
+    if (map.values == ffi.nullptr ||
+        x < 0 ||
+        y < 0 ||
+        x >= map.w ||
+        y >= map.h) {
+      return 0;
+    }
+    return map.values[y * map.w + x];
   }
 
   double getInterpolatedValue(
@@ -90,7 +99,15 @@ final class TcodHeightmapNativeCalls {
       'TCOD_heightmap_set_value',
     );
     requireFiniteTcodHeightmapValue(value, 'value');
-    _bindingsLibrary.TCOD_heightmap_set_value(heightmap, x, y, value);
+    final map = heightmap.ref;
+    if (map.values == ffi.nullptr ||
+        x < 0 ||
+        y < 0 ||
+        x >= map.w ||
+        y >= map.h) {
+      return;
+    }
+    map.values[y * map.w + x] = value;
   }
 
   double getSlope(

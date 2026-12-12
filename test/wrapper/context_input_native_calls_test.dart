@@ -8,7 +8,7 @@ import 'package:test/test.dart';
 
 typedef _SdlPumpEventsNative = ffi.Void Function();
 typedef _SdlGetKeyboardStateNative =
-    ffi.Pointer<ffi.Int> Function(ffi.Pointer<ffi.Int>);
+    ffi.Pointer<ffi.Bool> Function(ffi.Pointer<ffi.Int>);
 typedef _SdlGetModStateNative = bindings.SDL_Keymod Function();
 typedef _SdlGetMouseStateNative =
     bindings.SDL_MouseButtonFlags Function(
@@ -18,7 +18,7 @@ typedef _SdlGetMouseStateNative =
 typedef _SdlGetTicksNsNative = ffi.Uint64 Function();
 
 final List<String> _lookedUpSymbols = <String>[];
-ffi.Pointer<ffi.Int> _keyboardStatePointer = ffi.nullptr;
+ffi.Pointer<ffi.Bool> _keyboardStatePointer = ffi.nullptr;
 int _keyboardStateCount = 0;
 int _pumpEventsCalls = 0;
 ffi.Pointer<ffi.Int>? _capturedKeyboardCountPointer;
@@ -37,11 +37,11 @@ void main() {
 
   group('TcodContextInputNativeCalls', () {
     test('keyboardState pumps events and copies pressed scancodes', () {
-      _installKeyboardState(<int>[0, 1, 0, 1, 1]);
+      _installKeyboardState([false, true, false, true, true]);
       final calls = TcodContextInputNativeCalls(_fakeBindings());
 
       final state = calls.keyboardState();
-      (_keyboardStatePointer + 1).value = 0;
+      (_keyboardStatePointer + 1).value = false;
 
       expect(_pumpEventsCalls, 1);
       expect(_capturedKeyboardCountPointer, isNotNull);
@@ -143,7 +143,7 @@ void _fakeSdlPumpEvents() {
   _pumpEventsCalls++;
 }
 
-ffi.Pointer<ffi.Int> _fakeSdlGetKeyboardState(ffi.Pointer<ffi.Int> count) {
+ffi.Pointer<ffi.Bool> _fakeSdlGetKeyboardState(ffi.Pointer<ffi.Int> count) {
   _capturedKeyboardCountPointer = count;
   if (count != ffi.nullptr) {
     count.value = _keyboardStateCount;
@@ -168,8 +168,8 @@ int _fakeSdlGetTicksNs() {
   return _ticksNs;
 }
 
-void _installKeyboardState(List<int> values) {
-  _keyboardStatePointer = pkg_ffi.calloc<ffi.Int>(values.length);
+void _installKeyboardState(List<bool> values) {
+  _keyboardStatePointer = pkg_ffi.calloc<ffi.Bool>(values.length);
   _keyboardStateCount = values.length;
   for (var index = 0; index < values.length; index++) {
     (_keyboardStatePointer + index).value = values[index];

@@ -10,10 +10,12 @@ import 'package:ffi/ffi.dart' as pkg_ffi;
 import 'package:test/test.dart';
 
 typedef _SdlPumpEventsNative = ffi.Void Function();
-typedef _SdlPollEventNative = ffi.Int Function(ffi.Pointer<bindings.SDL_Event>);
-typedef _SdlWaitEventNative = ffi.Int Function(ffi.Pointer<bindings.SDL_Event>);
+typedef _SdlPollEventNative =
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Event>);
+typedef _SdlWaitEventNative =
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Event>);
 typedef _SdlWaitEventTimeoutNative =
-    ffi.Int Function(ffi.Pointer<bindings.SDL_Event>, ffi.Int32);
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Event>, ffi.Int32);
 typedef _ContextConvertEventCoordinatesNative =
     ffi.Int Function(
       ffi.Pointer<bindings.TCOD_Context>,
@@ -351,16 +353,16 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     ).cast<T>(),
     'SDL_PollEvent' => ffi.Pointer.fromFunction<_SdlPollEventNative>(
       _fakeSdlPollEvent,
-      0,
+      false,
     ).cast<T>(),
     'SDL_WaitEvent' => ffi.Pointer.fromFunction<_SdlWaitEventNative>(
       _fakeSdlWaitEvent,
-      0,
+      false,
     ).cast<T>(),
     'SDL_WaitEventTimeout' =>
       ffi.Pointer.fromFunction<_SdlWaitEventTimeoutNative>(
         _fakeSdlWaitEventTimeout,
-        0,
+        false,
       ).cast<T>(),
     'TCOD_context_convert_event_coordinates' =>
       ffi.Pointer.fromFunction<_ContextConvertEventCoordinatesNative>(
@@ -379,38 +381,38 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
 
 void _fakeSdlPumpEvents() {}
 
-int _fakeSdlPollEvent(ffi.Pointer<bindings.SDL_Event> event) {
+bool _fakeSdlPollEvent(ffi.Pointer<bindings.SDL_Event> event) {
   if (_pollQueue.isEmpty) {
-    return 0;
+    return false;
   }
   final writer = _pollQueue.removeAt(0);
   writer(event);
-  return 1;
+  return true;
 }
 
-int _fakeSdlWaitEvent(ffi.Pointer<bindings.SDL_Event> event) {
+bool _fakeSdlWaitEvent(ffi.Pointer<bindings.SDL_Event> event) {
   if (_waitQueue.isEmpty) {
-    return 0;
+    return false;
   }
   final writer = _waitQueue.removeAt(0);
   writer(event);
-  return 1;
+  return true;
 }
 
-int _fakeSdlWaitEventTimeout(
+bool _fakeSdlWaitEventTimeout(
   ffi.Pointer<bindings.SDL_Event> event,
   int timeoutMilliseconds,
 ) {
   _capturedWaitTimeoutMilliseconds.add(timeoutMilliseconds);
   if (_timedQueue.isEmpty) {
-    return 0;
+    return false;
   }
   final queuedEvent = _timedQueue.removeAt(0);
   if (queuedEvent.delay != Duration.zero) {
     sleep(queuedEvent.delay);
   }
   queuedEvent.writer(event);
-  return 1;
+  return true;
 }
 
 int _fakeConvertEventCoordinates(
@@ -478,7 +480,7 @@ _EventWriter _writeKeyDownEvent({
     event.ref.key.key = keycode;
     event.ref.key.mod = 0;
     event.ref.key.raw = 0;
-    event.ref.key.repeat = 0;
+    event.ref.key.repeat = false;
   };
 }
 
@@ -516,7 +518,7 @@ _EventWriter _writeMouseButtonEvent({
     event.ref.button.x = 10.0;
     event.ref.button.y = 20.0;
     event.ref.button.down =
-        type == bindings.SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN ? 1 : 0;
+        type == bindings.SDL_EventType.SDL_EVENT_MOUSE_BUTTON_DOWN;
   };
 }
 

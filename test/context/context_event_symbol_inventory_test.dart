@@ -5,12 +5,14 @@ import 'package:ffi/ffi.dart' as pkg_ffi;
 import 'package:test/test.dart';
 
 typedef _SdlPumpEventsNative = ffi.Void Function();
-typedef _SdlPollEventNative = ffi.Int Function(ffi.Pointer<bindings.SDL_Event>);
-typedef _SdlWaitEventNative = ffi.Int Function(ffi.Pointer<bindings.SDL_Event>);
+typedef _SdlPollEventNative =
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Event>);
+typedef _SdlWaitEventNative =
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Event>);
 typedef _SdlWaitEventTimeoutNative =
-    ffi.Int Function(ffi.Pointer<bindings.SDL_Event>, ffi.Int32);
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Event>, ffi.Int32);
 typedef _SdlGetKeyboardStateNative =
-    ffi.Pointer<ffi.Int> Function(ffi.Pointer<ffi.Int>);
+    ffi.Pointer<ffi.Bool> Function(ffi.Pointer<ffi.Int>);
 typedef _SdlGetModStateNative = bindings.SDL_Keymod Function();
 typedef _SdlGetMouseStateNative =
     bindings.SDL_MouseButtonFlags Function(
@@ -39,16 +41,16 @@ void main() {
           ).cast<T>(),
           'SDL_PollEvent' => ffi.Pointer.fromFunction<_SdlPollEventNative>(
             _fakeSdlPollEvent,
-            0,
+            false,
           ).cast<T>(),
           'SDL_WaitEvent' => ffi.Pointer.fromFunction<_SdlWaitEventNative>(
             _fakeSdlWaitEvent,
-            0,
+            false,
           ).cast<T>(),
           'SDL_WaitEventTimeout' =>
             ffi.Pointer.fromFunction<_SdlWaitEventTimeoutNative>(
               _fakeSdlWaitEventTimeout,
-              0,
+              false,
             ).cast<T>(),
           'SDL_GetKeyboardState' =>
             ffi.Pointer.fromFunction<_SdlGetKeyboardStateNative>(
@@ -102,9 +104,9 @@ void main() {
             event,
           );
 
-      expect(pollResult, 1);
-      expect(waitResult, 1);
-      expect(waitTimeoutResult, 0);
+      expect(pollResult, isTrue);
+      expect(waitResult, isTrue);
+      expect(waitTimeoutResult, isFalse);
       expect(keyboardState, isNot(ffi.nullptr));
       expect(keyboardCount.value, 2);
       expect(modifierState, 0x0001);
@@ -143,26 +145,26 @@ void main() {
 
 void _fakeSdlPumpEvents() {}
 
-int _fakeSdlPollEvent(ffi.Pointer<bindings.SDL_Event> event) {
+bool _fakeSdlPollEvent(ffi.Pointer<bindings.SDL_Event> event) {
   event.ref.type = bindings.SDL_EventType.SDL_EVENT_KEY_DOWN.value;
-  return 1;
+  return true;
 }
 
-int _fakeSdlWaitEvent(ffi.Pointer<bindings.SDL_Event> event) {
+bool _fakeSdlWaitEvent(ffi.Pointer<bindings.SDL_Event> event) {
   event.ref.type = bindings.SDL_EventType.SDL_EVENT_MOUSE_MOTION.value;
-  return 1;
+  return true;
 }
 
-int _fakeSdlWaitEventTimeout(
+bool _fakeSdlWaitEventTimeout(
   ffi.Pointer<bindings.SDL_Event> event,
   int timeout,
 ) {
-  return 0;
+  return false;
 }
 
-ffi.Pointer<ffi.Int> _fakeSdlGetKeyboardState(ffi.Pointer<ffi.Int> count) {
+ffi.Pointer<ffi.Bool> _fakeSdlGetKeyboardState(ffi.Pointer<ffi.Int> count) {
   count.value = 2;
-  return ffi.Pointer<ffi.Int>.fromAddress(0x1000);
+  return ffi.Pointer<ffi.Bool>.fromAddress(0x1000);
 }
 
 int _fakeSdlGetModState() {

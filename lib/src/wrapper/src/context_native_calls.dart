@@ -272,8 +272,7 @@ final class TcodContextNativeCalls {
     );
     callAndRequireTrueResult(
       _bindingsLibrary,
-      () =>
-          _bindingsLibrary.SDL_SetWindowFullscreen(window, fullscreen ? 1 : 0),
+      () => _bindingsLibrary.SDL_SetWindowFullscreen(window, fullscreen),
       operation: 'set fullscreen state',
       nativeSymbol: 'SDL_SetWindowFullscreen',
     );
@@ -295,7 +294,7 @@ final class TcodContextNativeCalls {
     );
     callAndRequireTrueResult(
       _bindingsLibrary,
-      () => _bindingsLibrary.SDL_SetWindowResizable(window, resizable ? 1 : 0),
+      () => _bindingsLibrary.SDL_SetWindowResizable(window, resizable),
       operation: 'set resizable state',
       nativeSymbol: 'SDL_SetWindowResizable',
     );
@@ -312,7 +311,7 @@ final class TcodContextNativeCalls {
     );
     callAndRequireTrueResult(
       _bindingsLibrary,
-      () => _bindingsLibrary.SDL_SetWindowBordered(window, borderless ? 0 : 1),
+      () => _bindingsLibrary.SDL_SetWindowBordered(window, !borderless),
       operation: 'set borderless state',
       nativeSymbol: 'SDL_SetWindowBordered',
     );
@@ -329,8 +328,7 @@ final class TcodContextNativeCalls {
     );
     callAndRequireTrueResult(
       _bindingsLibrary,
-      () =>
-          _bindingsLibrary.SDL_SetWindowMouseGrab(window, inputGrabbed ? 1 : 0),
+      () => _bindingsLibrary.SDL_SetWindowMouseGrab(window, inputGrabbed),
       operation: 'set input grabbed state',
       nativeSymbol: 'SDL_SetWindowMouseGrab',
     );
@@ -406,7 +404,7 @@ final class TcodContextNativeCalls {
     ffi.Pointer<bindings.TCOD_Context> context, {
     required String operation,
     required String nativeSymbol,
-    required int Function(ffi.Pointer<bindings.SDL_Window>) action,
+    required bool Function(ffi.Pointer<bindings.SDL_Window>) action,
   }) {
     final window = _sdlWindow(
       context,

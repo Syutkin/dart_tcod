@@ -168,7 +168,7 @@ TcodKeyboardEvent _mapKeyboardEvent(
     windowId: event.windowID,
     which: event.which,
     isDown: isDown,
-    isRepeat: event.repeat != 0,
+    isRepeat: event.repeat,
     keycode: event.key,
     scancode: event.scancodeAsInt,
     modifiers: event.mod,

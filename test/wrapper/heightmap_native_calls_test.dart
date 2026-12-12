@@ -22,13 +22,6 @@ typedef _HeightmapGetInterpolatedValueNative =
       ffi.Float,
       ffi.Float,
     );
-typedef _HeightmapSetValueNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_heightmap_t>,
-      ffi.Int,
-      ffi.Int,
-      ffi.Float,
-    );
 typedef _HeightmapGetNormalNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_heightmap_t>,
@@ -194,6 +187,27 @@ void main() {
       );
     });
 
+    test('cell access uses row-major float storage and checks bounds', () {
+      final calls = TcodHeightmapNativeCalls(_fakeBindings);
+      final map = pkg_ffi.calloc<bindings.TCOD_heightmap_t>();
+      final values = pkg_ffi.calloc<ffi.Float>(6);
+      addTearDown(() {
+        pkg_ffi.calloc.free(values);
+        pkg_ffi.calloc.free(map);
+      });
+      map.ref
+        ..w = 3
+        ..h = 2
+        ..values = values;
+      values[3] = 1.25;
+      expect(calls.getValue(map, 0, 1), 1.25);
+      calls.setValue(map, 2, 1, 5.5);
+      expect(values[5], 5.5);
+      calls.setValue(map, 3, 0, 7);
+      expect(values[3], 1.25);
+      expect(calls.getValue(map, -1, 1), 0);
+    });
+
     test('query methods route and marshal out values', () {
       _nextFloatResult = 1.25;
       _nextIntResult = 6;
@@ -201,22 +215,12 @@ void main() {
       final calls = TcodHeightmapNativeCalls(_fakeBindings);
       final heightmap = _heightmapPointer(0xA02);
 
-      expect(calls.getValue(heightmap, 1, 2), 1.25);
-      expect(_capturedArgs, (symbol: 'get_value', address: 0xA02, x: 1, y: 2));
       expect(calls.getInterpolatedValue(heightmap, 1.5, 2.5), 1.25);
       expect(_capturedArgs, (
         symbol: 'get_interpolated_value',
         address: 0xA02,
         x: 1.5,
         y: 2.5,
-      ));
-      calls.setValue(heightmap, 3, 4, 5.5);
-      expect(_capturedArgs, (
-        symbol: 'set_value',
-        address: 0xA02,
-        x: 3,
-        y: 4,
-        value: 5.5,
       ));
       expect(calls.getSlope(heightmap, 5, 6), 1.25);
       expect(_capturedArgs, (symbol: 'get_slope', address: 0xA02, x: 5, y: 6));
@@ -560,19 +564,10 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     'TCOD_heightmap_delete' => ffi.Pointer.fromFunction<_HeightmapDeleteNative>(
       _fakeHeightmapDelete,
     ).cast<T>(),
-    'TCOD_heightmap_get_value' =>
-      ffi.Pointer.fromFunction<_HeightmapGetValueNative>(
-        _fakeHeightmapGetValue,
-        0.0,
-      ).cast<T>(),
     'TCOD_heightmap_get_interpolated_value' =>
       ffi.Pointer.fromFunction<_HeightmapGetInterpolatedValueNative>(
         _fakeHeightmapGetInterpolatedValue,
         0.0,
-      ).cast<T>(),
-    'TCOD_heightmap_set_value' =>
-      ffi.Pointer.fromFunction<_HeightmapSetValueNative>(
-        _fakeHeightmapSetValue,
       ).cast<T>(),
     'TCOD_heightmap_get_slope' =>
       ffi.Pointer.fromFunction<_HeightmapGetValueNative>(
@@ -688,15 +683,6 @@ void _fakeHeightmapDelete(ffi.Pointer<bindings.TCOD_heightmap_t> heightmap) {
   _deletedHeightmap = heightmap;
 }
 
-double _fakeHeightmapGetValue(
-  ffi.Pointer<bindings.TCOD_heightmap_t> heightmap,
-  int x,
-  int y,
-) {
-  _capturedArgs = (symbol: 'get_value', address: heightmap.address, x: x, y: y);
-  return _nextFloatResult;
-}
-
 double _fakeHeightmapGetInterpolatedValue(
   ffi.Pointer<bindings.TCOD_heightmap_t> heightmap,
   double x,
@@ -709,21 +695,6 @@ double _fakeHeightmapGetInterpolatedValue(
     y: y,
   );
   return _nextFloatResult;
-}
-
-void _fakeHeightmapSetValue(
-  ffi.Pointer<bindings.TCOD_heightmap_t> heightmap,
-  int x,
-  int y,
-  double value,
-) {
-  _capturedArgs = (
-    symbol: 'set_value',
-    address: heightmap.address,
-    x: x,
-    y: y,
-    value: value,
-  );
 }
 
 double _fakeHeightmapGetSlope(

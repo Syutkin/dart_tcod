@@ -122,12 +122,12 @@ int callAndRequireNonNegativeResult(
 
 void requireTrueResult(
   bindings.TcodBindings bindingsLibrary,
-  int result, {
+  bool result, {
   required String operation,
   required String nativeSymbol,
   String? fallbackMessage,
 }) {
-  if (result != 0) {
+  if (result) {
     return;
   }
 
@@ -141,7 +141,7 @@ void requireTrueResult(
 
 void callAndRequireTrueResult(
   bindings.TcodBindings bindingsLibrary,
-  int Function() nativeCall, {
+  bool Function() nativeCall, {
   required String operation,
   required String nativeSymbol,
   String? fallbackMessage,

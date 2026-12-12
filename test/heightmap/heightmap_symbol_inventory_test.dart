@@ -20,13 +20,6 @@ typedef _HeightmapGetInterpolatedValueNative =
       ffi.Float,
       ffi.Float,
     );
-typedef _HeightmapSetValueNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_heightmap_t>,
-      ffi.Int,
-      ffi.Int,
-      ffi.Float,
-    );
 typedef _HeightmapGetNormalNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_heightmap_t>,
@@ -165,19 +158,10 @@ void main() {
             ffi.Pointer.fromFunction<_HeightmapDeleteNative>(
               _fakeHeightmapDelete,
             ).cast<T>(),
-          'TCOD_heightmap_get_value' =>
-            ffi.Pointer.fromFunction<_HeightmapGetValueNative>(
-              _fakeHeightmapGetValue,
-              0.0,
-            ).cast<T>(),
           'TCOD_heightmap_get_interpolated_value' =>
             ffi.Pointer.fromFunction<_HeightmapGetInterpolatedValueNative>(
               _fakeHeightmapGetInterpolatedValue,
               0.0,
-            ).cast<T>(),
-          'TCOD_heightmap_set_value' =>
-            ffi.Pointer.fromFunction<_HeightmapSetValueNative>(
-              _fakeHeightmapSetValue,
             ).cast<T>(),
           'TCOD_heightmap_get_slope' =>
             ffi.Pointer.fromFunction<_HeightmapGetValueNative>(
@@ -305,8 +289,6 @@ void main() {
       final heightmap = bindingsLibrary.TCOD_heightmap_new(4, 3);
       final other = bindingsLibrary.TCOD_heightmap_new(4, 3);
       final output = bindingsLibrary.TCOD_heightmap_new(4, 3);
-      bindingsLibrary.TCOD_heightmap_set_value(heightmap, 1, 2, 3.5);
-      final value = bindingsLibrary.TCOD_heightmap_get_value(heightmap, 1, 2);
       final interpolated =
           bindingsLibrary.TCOD_heightmap_get_interpolated_value(
             heightmap,
@@ -392,7 +374,6 @@ void main() {
       expect(heightmap.ref.w, 4);
       expect(heightmap.ref.h, 3);
       expect(heightmap.ref.values, isNot(ffi.nullptr));
-      expect(value, 1.25);
       expect(interpolated, 2.5);
       expect(slope, 3.75);
       expect(normal[0], closeTo(0.1, 0.000001));
@@ -405,8 +386,6 @@ void main() {
         lookedUpSymbols,
         equals(<String>[
           'TCOD_heightmap_new',
-          'TCOD_heightmap_set_value',
-          'TCOD_heightmap_get_value',
           'TCOD_heightmap_get_interpolated_value',
           'TCOD_heightmap_get_slope',
           'TCOD_heightmap_get_normal',
@@ -454,14 +433,6 @@ ffi.Pointer<bindings.TCOD_heightmap_t> _fakeHeightmapNew(
 
 void _fakeHeightmapDelete(ffi.Pointer<bindings.TCOD_heightmap_t> heightmap) {}
 
-double _fakeHeightmapGetValue(
-  ffi.Pointer<bindings.TCOD_heightmap_t> heightmap,
-  int x,
-  int y,
-) {
-  return 1.25;
-}
-
 double _fakeHeightmapGetInterpolatedValue(
   ffi.Pointer<bindings.TCOD_heightmap_t> heightmap,
   double x,
@@ -469,13 +440,6 @@ double _fakeHeightmapGetInterpolatedValue(
 ) {
   return 2.5;
 }
-
-void _fakeHeightmapSetValue(
-  ffi.Pointer<bindings.TCOD_heightmap_t> heightmap,
-  int x,
-  int y,
-  double value,
-) {}
 
 double _fakeHeightmapGetSlope(
   ffi.Pointer<bindings.TCOD_heightmap_t> heightmap,

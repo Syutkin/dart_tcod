@@ -352,6 +352,7 @@ enum TcodScancode {
   clearAgain(162),
   crSel(163),
   exSel(164),
+  front(165),
   keypad00(176),
   keypad000(177),
   thousandsSeparator(178),

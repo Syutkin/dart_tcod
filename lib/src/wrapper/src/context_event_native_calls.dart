@@ -37,7 +37,7 @@ final class TcodContextEventNativeCalls {
       operation: 'poll SDL event',
       nativeSymbol: 'SDL_PollEvent',
     );
-    return _bindingsLibrary.SDL_PollEvent(event) != 0;
+    return _bindingsLibrary.SDL_PollEvent(event);
   }
 
   bool waitEvent(ffi.Pointer<bindings.SDL_Event> event) {
@@ -46,7 +46,7 @@ final class TcodContextEventNativeCalls {
       operation: 'wait for SDL event',
       nativeSymbol: 'SDL_WaitEvent',
     );
-    if (_bindingsLibrary.SDL_WaitEvent(event) != 0) {
+    if (_bindingsLibrary.SDL_WaitEvent(event)) {
       return true;
     }
 
@@ -80,7 +80,7 @@ final class TcodContextEventNativeCalls {
       );
     }
 
-    return _bindingsLibrary.SDL_WaitEventTimeout(event, milliseconds) != 0;
+    return _bindingsLibrary.SDL_WaitEventTimeout(event, milliseconds);
   }
 
   void convertEventCoordinates({

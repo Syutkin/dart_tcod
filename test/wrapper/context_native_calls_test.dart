@@ -54,9 +54,9 @@ typedef _ContextGetSdlWindowNative =
 typedef _SdlGetWindowFlagsNative =
     bindings.SDL_WindowFlags Function(ffi.Pointer<bindings.SDL_Window>);
 typedef _SdlSetWindowFlagNative =
-    ffi.Int Function(ffi.Pointer<bindings.SDL_Window>, ffi.Int);
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Window>, ffi.Bool);
 typedef _SdlWindowActionNative =
-    ffi.Int Function(ffi.Pointer<bindings.SDL_Window>);
+    ffi.Bool Function(ffi.Pointer<bindings.SDL_Window>);
 typedef _GetErrorNative = ffi.Pointer<ffi.Char> Function();
 typedef _ClearErrorNative = ffi.Void Function();
 
@@ -96,17 +96,17 @@ String? _nextChangeTilesetErrorMessage;
 ffi.Pointer<bindings.SDL_Window> _sdlWindowPointer = ffi.nullptr;
 int _sdlWindowFlags = 0;
 ffi.Pointer<bindings.TCOD_Context>? _capturedGetSdlWindowContext;
-({int windowAddress, int enabled})? _capturedSetFullscreenArgs;
-({int windowAddress, int enabled})? _capturedSetResizableArgs;
-({int windowAddress, int enabled})? _capturedSetBorderedArgs;
-({int windowAddress, int enabled})? _capturedSetMouseGrabArgs;
+({int windowAddress, bool enabled})? _capturedSetFullscreenArgs;
+({int windowAddress, bool enabled})? _capturedSetResizableArgs;
+({int windowAddress, bool enabled})? _capturedSetBorderedArgs;
+({int windowAddress, bool enabled})? _capturedSetMouseGrabArgs;
 List<({String action, int windowAddress})> _capturedWindowActions =
     <({String action, int windowAddress})>[];
-int _sdlSetFullscreenResult = 1;
-int _sdlSetResizableResult = 1;
-int _sdlSetBorderedResult = 1;
-int _sdlSetMouseGrabResult = 1;
-int _sdlWindowActionResult = 1;
+bool _sdlSetFullscreenResult = true;
+bool _sdlSetResizableResult = true;
+bool _sdlSetBorderedResult = true;
+bool _sdlSetMouseGrabResult = true;
+bool _sdlWindowActionResult = true;
 
 void main() {
   setUp(_resetFakeState);
@@ -652,7 +652,7 @@ void main() {
       calls.setWindowFullscreen(context: contextPointer, fullscreen: true);
 
       expect(_capturedGetSdlWindowContext?.address, contextPointer.address);
-      expect(_capturedSetFullscreenArgs, (windowAddress: 0x708, enabled: 1));
+      expect(_capturedSetFullscreenArgs, (windowAddress: 0x708, enabled: true));
     });
 
     test('resizable setter routes to SDL_SetWindowResizable', () {
@@ -665,7 +665,7 @@ void main() {
       calls.setWindowResizable(context: contextPointer, resizable: false);
 
       expect(_capturedGetSdlWindowContext?.address, contextPointer.address);
-      expect(_capturedSetResizableArgs, (windowAddress: 0x709, enabled: 0));
+      expect(_capturedSetResizableArgs, (windowAddress: 0x709, enabled: false));
     });
 
     test(
@@ -680,7 +680,10 @@ void main() {
         calls.setWindowBorderless(context: contextPointer, borderless: true);
 
         expect(_capturedGetSdlWindowContext?.address, contextPointer.address);
-        expect(_capturedSetBorderedArgs, (windowAddress: 0x711, enabled: 0));
+        expect(_capturedSetBorderedArgs, (
+          windowAddress: 0x711,
+          enabled: false,
+        ));
       },
     );
 
@@ -694,7 +697,7 @@ void main() {
       calls.setWindowInputGrabbed(context: contextPointer, inputGrabbed: true);
 
       expect(_capturedGetSdlWindowContext?.address, contextPointer.address);
-      expect(_capturedSetMouseGrabArgs, (windowAddress: 0x712, enabled: 1));
+      expect(_capturedSetMouseGrabArgs, (windowAddress: 0x712, enabled: true));
     });
 
     test('window actions route to SDL window functions', () {
@@ -747,7 +750,7 @@ void main() {
         0x514,
       );
       _sdlWindowPointer = ffi.Pointer<bindings.SDL_Window>.fromAddress(0x714);
-      _sdlWindowActionResult = 0;
+      _sdlWindowActionResult = false;
 
       expect(
         () => calls.maximizeWindow(contextPointer),
@@ -775,7 +778,7 @@ void main() {
           0x50B,
         );
         _sdlWindowPointer = ffi.Pointer<bindings.SDL_Window>.fromAddress(0x70B);
-        _sdlSetFullscreenResult = 0;
+        _sdlSetFullscreenResult = false;
 
         expect(
           () => calls.setWindowFullscreen(
@@ -855,42 +858,42 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     'SDL_SetWindowBordered' =>
       ffi.Pointer.fromFunction<_SdlSetWindowFlagNative>(
         _fakeSdlSetWindowBordered,
-        0,
+        false,
       ).cast<T>(),
     'SDL_SetWindowFullscreen' =>
       ffi.Pointer.fromFunction<_SdlSetWindowFlagNative>(
         _fakeSdlSetWindowFullscreen,
-        0,
+        false,
       ).cast<T>(),
     'SDL_ShowWindow' => ffi.Pointer.fromFunction<_SdlWindowActionNative>(
       _fakeSdlShowWindow,
-      0,
+      false,
     ).cast<T>(),
     'SDL_HideWindow' => ffi.Pointer.fromFunction<_SdlWindowActionNative>(
       _fakeSdlHideWindow,
-      0,
+      false,
     ).cast<T>(),
     'SDL_MaximizeWindow' => ffi.Pointer.fromFunction<_SdlWindowActionNative>(
       _fakeSdlMaximizeWindow,
-      0,
+      false,
     ).cast<T>(),
     'SDL_MinimizeWindow' => ffi.Pointer.fromFunction<_SdlWindowActionNative>(
       _fakeSdlMinimizeWindow,
-      0,
+      false,
     ).cast<T>(),
     'SDL_RestoreWindow' => ffi.Pointer.fromFunction<_SdlWindowActionNative>(
       _fakeSdlRestoreWindow,
-      0,
+      false,
     ).cast<T>(),
     'SDL_SetWindowResizable' =>
       ffi.Pointer.fromFunction<_SdlSetWindowFlagNative>(
         _fakeSdlSetWindowResizable,
-        0,
+        false,
       ).cast<T>(),
     'SDL_SetWindowMouseGrab' =>
       ffi.Pointer.fromFunction<_SdlSetWindowFlagNative>(
         _fakeSdlSetWindowMouseGrab,
-        0,
+        false,
       ).cast<T>(),
     'TCOD_get_error' => ffi.Pointer.fromFunction<_GetErrorNative>(
       _fakeGetError,
@@ -1069,9 +1072,9 @@ int _fakeSdlGetWindowFlags(ffi.Pointer<bindings.SDL_Window> window) {
   return _sdlWindowFlags;
 }
 
-int _fakeSdlSetWindowFullscreen(
+bool _fakeSdlSetWindowFullscreen(
   ffi.Pointer<bindings.SDL_Window> window,
-  int enabled,
+  bool enabled,
 ) {
   _capturedSetFullscreenArgs = (
     windowAddress: window.address,
@@ -1080,51 +1083,51 @@ int _fakeSdlSetWindowFullscreen(
   return _sdlSetFullscreenResult;
 }
 
-int _fakeSdlSetWindowResizable(
+bool _fakeSdlSetWindowResizable(
   ffi.Pointer<bindings.SDL_Window> window,
-  int enabled,
+  bool enabled,
 ) {
   _capturedSetResizableArgs = (windowAddress: window.address, enabled: enabled);
   return _sdlSetResizableResult;
 }
 
-int _fakeSdlSetWindowBordered(
+bool _fakeSdlSetWindowBordered(
   ffi.Pointer<bindings.SDL_Window> window,
-  int enabled,
+  bool enabled,
 ) {
   _capturedSetBorderedArgs = (windowAddress: window.address, enabled: enabled);
   return _sdlSetBorderedResult;
 }
 
-int _fakeSdlSetWindowMouseGrab(
+bool _fakeSdlSetWindowMouseGrab(
   ffi.Pointer<bindings.SDL_Window> window,
-  int enabled,
+  bool enabled,
 ) {
   _capturedSetMouseGrabArgs = (windowAddress: window.address, enabled: enabled);
   return _sdlSetMouseGrabResult;
 }
 
-int _fakeSdlShowWindow(ffi.Pointer<bindings.SDL_Window> window) {
+bool _fakeSdlShowWindow(ffi.Pointer<bindings.SDL_Window> window) {
   return _captureWindowAction('show', window);
 }
 
-int _fakeSdlHideWindow(ffi.Pointer<bindings.SDL_Window> window) {
+bool _fakeSdlHideWindow(ffi.Pointer<bindings.SDL_Window> window) {
   return _captureWindowAction('hide', window);
 }
 
-int _fakeSdlMaximizeWindow(ffi.Pointer<bindings.SDL_Window> window) {
+bool _fakeSdlMaximizeWindow(ffi.Pointer<bindings.SDL_Window> window) {
   return _captureWindowAction('maximize', window);
 }
 
-int _fakeSdlMinimizeWindow(ffi.Pointer<bindings.SDL_Window> window) {
+bool _fakeSdlMinimizeWindow(ffi.Pointer<bindings.SDL_Window> window) {
   return _captureWindowAction('minimize', window);
 }
 
-int _fakeSdlRestoreWindow(ffi.Pointer<bindings.SDL_Window> window) {
+bool _fakeSdlRestoreWindow(ffi.Pointer<bindings.SDL_Window> window) {
   return _captureWindowAction('restore', window);
 }
 
-int _captureWindowAction(
+bool _captureWindowAction(
   String action,
   ffi.Pointer<bindings.SDL_Window> window,
 ) {
@@ -1192,11 +1195,11 @@ void _resetFakeState() {
   _capturedSetBorderedArgs = null;
   _capturedSetMouseGrabArgs = null;
   _capturedWindowActions = <({String action, int windowAddress})>[];
-  _sdlSetFullscreenResult = 1;
-  _sdlSetResizableResult = 1;
-  _sdlSetBorderedResult = 1;
-  _sdlSetMouseGrabResult = 1;
-  _sdlWindowActionResult = 1;
+  _sdlSetFullscreenResult = true;
+  _sdlSetResizableResult = true;
+  _sdlSetBorderedResult = true;
+  _sdlSetMouseGrabResult = true;
+  _sdlWindowActionResult = true;
 }
 
 final class _CapturedViewportOptions {

@@ -217,8 +217,8 @@ void _pushKeyDownEvent(
     event.ref.key.key = keycode;
     event.ref.key.mod = 0;
     event.ref.key.raw = 0;
-    event.ref.key.down = 1;
-    event.ref.key.repeat = 0;
+    event.ref.key.down = true;
+    event.ref.key.repeat = false;
 
     expect(pushEvent(event), isTrue);
   } finally {

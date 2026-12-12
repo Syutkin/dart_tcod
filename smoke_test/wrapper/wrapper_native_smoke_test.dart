@@ -16,6 +16,20 @@ void main() {
     'native wrapper smoke',
     skip: nativeSmokeEnabled ? false : nativeSmokeSkipMessage,
     () {
+      test('setTile allocates and replaces glyphs independently', () {
+        internal_runtime.debugResetDefaultTcodRuntimeForTest();
+        final tileset = TcodTileset.create(tileWidth: 1, tileHeight: 1);
+        addTearDown(tileset.dispose);
+        const first = [TcodRgbaColor(r: 1, g: 2, b: 3)];
+        const second = [TcodRgbaColor(r: 4, g: 5, b: 6)];
+        tileset.setTile(65, first);
+        tileset.setTile(66, first);
+        expect(tileset.getTile(65), first);
+        tileset.setTile(65, second);
+        expect(tileset.getTile(65), second);
+        expect(tileset.getTile(66), first);
+      });
+
       test('creates and disposes tileset console and context', () {
         final environment = resolveSmokeEnvironment();
         internal_runtime.debugResetDefaultTcodRuntimeForTest();

@@ -48,10 +48,6 @@ typedef _TilesetTileNative =
     );
 typedef _TilesetAssignNative =
     ffi.Int Function(ffi.Pointer<bindings.TCOD_Tileset>, ffi.Int, ffi.Int);
-typedef _TilesetNotifyNative =
-    ffi.Void Function(ffi.Pointer<bindings.TCOD_Tileset>, ffi.Int);
-typedef _TilesetReserveNative =
-    ffi.Int Function(ffi.Pointer<bindings.TCOD_Tileset>, ffi.Int);
 typedef _TilesetFallbackNative =
     ffi.Pointer<bindings.TCOD_Tileset> Function(ffi.Int, ffi.Int);
 typedef _TilesetTrueTypeNative =
@@ -75,8 +71,6 @@ ffi.Pointer<bindings.TCOD_Tileset> _createdTilesetPointer = ffi.nullptr;
 ({int width, int height, int columns, int rows, int n})? _capturedLoadRawArgs;
 ({String path, int tileWidth, int tileHeight})? _capturedTrueTypeArgs;
 ({int tileId, int codePoint})? _capturedAssignArgs;
-({int address, int tileId})? _capturedNotifyArgs;
-({int address, int desired})? _capturedReserveArgs;
 List<int> _capturedCharmap = <int>[];
 List<int> _capturedBytes = <int>[];
 List<TcodRgbaColor> _capturedPixels = <TcodRgbaColor>[];
@@ -85,10 +79,8 @@ ffi.Pointer<bindings.TCOD_Tileset>? _defaultTileset;
 ffi.Pointer<bindings.TCOD_Tileset>? _setDefaultTileset;
 String? _nextTilesetLoadErrorMessage;
 String? _nextTilesetTileErrorMessage;
-String? _nextTilesetReserveErrorMessage;
 int _nextTileResult = 0;
 int _nextAssignResult = 0;
-int _nextReserveResult = bindings.TCOD_Error.TCOD_E_OK.value;
 
 void main() {
   setUp(_resetFakeState);
@@ -331,38 +323,25 @@ void main() {
       );
     });
 
-    test(
-      'setTile, assignTile, notifyTileChanged, and reserve route native calls',
-      () {
-        final calls = TcodTilesetNativeCalls(_fakeBindings);
+    test('setTile and assignTile route native calls', () {
+      final calls = TcodTilesetNativeCalls(_fakeBindings);
 
-        calls.setTile(
-          ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C),
-          66,
-          const <TcodRgbaColor>[TcodRgbaColor(r: 9, g: 8, b: 7, a: 6)],
-        );
-        calls.assignTile(
-          ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C),
-          tileId: 3,
-          codePoint: 66,
-        );
-        calls.notifyTileChanged(
-          ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C),
-          tileId: 3,
-        );
-        calls.reserve(
-          ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C),
-          desired: 32,
-        );
+      calls.setTile(
+        ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C),
+        66,
+        const <TcodRgbaColor>[TcodRgbaColor(r: 9, g: 8, b: 7, a: 6)],
+      );
+      calls.assignTile(
+        ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C),
+        tileId: 3,
+        codePoint: 66,
+      );
 
-        expect(_capturedPixels, <TcodRgbaColor>[
-          const TcodRgbaColor(r: 9, g: 8, b: 7, a: 6),
-        ]);
-        expect(_capturedAssignArgs, (tileId: 3, codePoint: 66));
-        expect(_capturedNotifyArgs, (address: 0x90C, tileId: 3));
-        expect(_capturedReserveArgs, (address: 0x90C, desired: 32));
-      },
-    );
+      expect(_capturedPixels, <TcodRgbaColor>[
+        const TcodRgbaColor(r: 9, g: 8, b: 7, a: 6),
+      ]);
+      expect(_capturedAssignArgs, (tileId: 3, codePoint: 66));
+    });
 
     test('assignTile converts negative results to TcodNativeException', () {
       _nextAssignResult = -1;
@@ -375,37 +354,6 @@ void main() {
           codePoint: 65,
         ),
         throwsA(isA<TcodNativeException>()),
-      );
-    });
-
-    test('reserve converts native errors to TcodNativeException', () {
-      _nextReserveResult = bindings.TCOD_Error.TCOD_E_ERROR.value;
-      _nextTilesetReserveErrorMessage = 'Could not reserve tiles.';
-      final calls = TcodTilesetNativeCalls(_fakeBindings);
-
-      expect(
-        () => calls.reserve(
-          ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90D),
-          desired: 12,
-        ),
-        throwsA(
-          isA<TcodNativeException>()
-              .having(
-                (error) => error.operation,
-                'operation',
-                'reserve tileset tiles',
-              )
-              .having(
-                (error) => error.nativeSymbol,
-                'nativeSymbol',
-                'TCOD_tileset_reserve',
-              )
-              .having(
-                (error) => error.nativeMessage,
-                'nativeMessage',
-                'Could not reserve tiles.',
-              ),
-        ),
       );
     });
 
@@ -463,14 +411,6 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
         _fakeTilesetAssignTile,
         -1,
       ).cast<T>(),
-    'TCOD_tileset_notify_tile_changed' =>
-      ffi.Pointer.fromFunction<_TilesetNotifyNative>(
-        _fakeTilesetNotifyTileChanged,
-      ).cast<T>(),
-    'TCOD_tileset_reserve' => ffi.Pointer.fromFunction<_TilesetReserveNative>(
-      _fakeTilesetReserve,
-      -1,
-    ).cast<T>(),
     'TCOD_tileset_load_fallback_font_' =>
       ffi.Pointer.fromFunction<_TilesetFallbackNative>(
         _fakeTilesetFallback,
@@ -633,24 +573,6 @@ int _fakeTilesetAssignTile(
   return _nextAssignResult;
 }
 
-void _fakeTilesetNotifyTileChanged(
-  ffi.Pointer<bindings.TCOD_Tileset> tileset,
-  int tileId,
-) {
-  _capturedNotifyArgs = (address: tileset.address, tileId: tileId);
-}
-
-int _fakeTilesetReserve(
-  ffi.Pointer<bindings.TCOD_Tileset> tileset,
-  int desired,
-) {
-  if (_nextTilesetReserveErrorMessage case final String message) {
-    _setFakeErrorMessage(message);
-  }
-  _capturedReserveArgs = (address: tileset.address, desired: desired);
-  return _nextReserveResult;
-}
-
 ffi.Pointer<bindings.TCOD_Tileset> _fakeTilesetFallback(
   int tileWidth,
   int tileHeight,
@@ -709,8 +631,6 @@ void _resetFakeState() {
   _capturedLoadRawArgs = null;
   _capturedTrueTypeArgs = null;
   _capturedAssignArgs = null;
-  _capturedNotifyArgs = null;
-  _capturedReserveArgs = null;
   _capturedCharmap = <int>[];
   _capturedBytes = <int>[];
   _capturedPixels = <TcodRgbaColor>[];
@@ -719,8 +639,6 @@ void _resetFakeState() {
   _setDefaultTileset = null;
   _nextTilesetLoadErrorMessage = null;
   _nextTilesetTileErrorMessage = null;
-  _nextTilesetReserveErrorMessage = null;
   _nextTileResult = 0;
   _nextAssignResult = 0;
-  _nextReserveResult = bindings.TCOD_Error.TCOD_E_OK.value;
 }

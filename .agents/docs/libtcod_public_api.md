@@ -231,7 +231,6 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodConsole.getChar(...)` -> `TCOD_console_get_char`
 - [x] `TcodConsole.getForeground(...)` -> `TCOD_console_get_char_foreground`
 - [x] `TcodConsole.getBackground(...)` -> `TCOD_console_get_char_background`
-- [ ] `TcodConsole.resize(...)` -> `TCOD_console_resize_`
 - [x] `TcodConsole.rect(...)` -> `TCOD_console_rect`
 - [x] `TcodConsole.hLine(...)` -> `TCOD_console_hline`
 - [x] `TcodConsole.vLine(...)` -> `TCOD_console_vline`
@@ -321,8 +320,6 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodTileset.loadRaw(...)` -> `TCOD_tileset_load_raw`
 - [x] `TcodTileset.assignTile(...)` -> `TCOD_tileset_assign_tile`
 - [x] `TcodTileset.getTile(...)` -> `TCOD_tileset_get_tile_`
-- [x] `TcodTileset.notifyTileChanged(...)` -> `TCOD_tileset_notify_tile_changed`
-- [x] `TcodTileset.reserve(...)` -> `TCOD_tileset_reserve`
 - [x] `TcodTileset.defaultTileset` -> `TCOD_get_default_tileset`
 - [x] `TcodTileset.setDefaultTileset(...)` -> `TCOD_set_default_tileset`
 - [x] `TcodTileset.loadFallbackFont(...)` -> `TCOD_tileset_load_fallback_font_`
@@ -331,7 +328,6 @@ Future public wrapper decisions should follow the ownership rules in
 ### Platform / Raw
 
 - [ ] `TcodTileset.renderToSurface(...)` -> `TCOD_tileset_render_to_surface`
-- [ ] `TcodTilesetObserver.create(...)` -> `TCOD_tileset_observer_new`
 
 ## Random
 
@@ -710,7 +706,6 @@ Dart-friendly `TcodLine.bresenham(...)` helper instead.
 - [ ] `TcodSys.saveScreenshot(...)` -> `TCOD_sys_save_screenshot`
 - [ ] `TcodSys.shutdown()` -> `TCOD_sys_shutdown`
 - [ ] `TcodSys.sleepMilliseconds(...)` -> `TCOD_sys_sleep_milli`
-- [ ] `TcodSys.startup()` -> `TCOD_sys_startup`
 - [ ] `TcodSys.updateChar(...)` -> `TCOD_sys_update_char`
 - [ ] `TcodSys.waitForEvent(...)` -> `TCOD_sys_wait_for_event`
 - [ ] `TcodSys.writeFile(...)` -> `TCOD_sys_write_file`

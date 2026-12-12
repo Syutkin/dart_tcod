@@ -747,28 +747,6 @@ class TcodBindings {
         TCOD_color_t Function(TCOD_color_t, TCOD_color_t, double)
       >();
 
-  /// Blend `src` into `dst` as an RGBA alpha blending operation.
-  void TCOD_color_alpha_blend(
-    ffi.Pointer<TCOD_ColorRGBA> dst,
-    ffi.Pointer<TCOD_ColorRGBA> src,
-  ) {
-    return _TCOD_color_alpha_blend(dst, src);
-  }
-
-  late final _TCOD_color_alpha_blendPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Pointer<TCOD_ColorRGBA>,
-            ffi.Pointer<TCOD_ColorRGBA>,
-          )
-        >
-      >('TCOD_color_alpha_blend');
-  late final _TCOD_color_alpha_blend =
-      _TCOD_color_alpha_blendPtr.asFunction<
-        void Function(ffi.Pointer<TCOD_ColorRGBA>, ffi.Pointer<TCOD_ColorRGBA>)
-      >();
-
   /// Sets a colors values from HSV values.
   void TCOD_color_set_HSV(
     ffi.Pointer<TCOD_color_t> color,
@@ -1309,77 +1287,6 @@ class TcodBindings {
   late final _TCOD_tileset_get_tile =
       _TCOD_tileset_get_tilePtr.asFunction<
         ffi.Pointer<TCOD_ColorRGBA> Function(ffi.Pointer<TCOD_Tileset>, int)
-      >();
-
-  /// Return a new observer to this tileset.
-  ffi.Pointer<TCOD_TilesetObserver> TCOD_tileset_observer_new(
-    ffi.Pointer<TCOD_Tileset> tileset,
-  ) {
-    return _TCOD_tileset_observer_new(tileset);
-  }
-
-  late final _TCOD_tileset_observer_newPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Pointer<TCOD_TilesetObserver> Function(ffi.Pointer<TCOD_Tileset>)
-        >
-      >('TCOD_tileset_observer_new');
-  late final _TCOD_tileset_observer_new =
-      _TCOD_tileset_observer_newPtr.asFunction<
-        ffi.Pointer<TCOD_TilesetObserver> Function(ffi.Pointer<TCOD_Tileset>)
-      >();
-
-  /// Delete an existing observer.
-  void TCOD_tileset_observer_delete(
-    ffi.Pointer<TCOD_TilesetObserver> observer,
-  ) {
-    return _TCOD_tileset_observer_delete(observer);
-  }
-
-  late final _TCOD_tileset_observer_deletePtr =
-      _lookup<
-        ffi.NativeFunction<ffi.Void Function(ffi.Pointer<TCOD_TilesetObserver>)>
-      >('TCOD_tileset_observer_delete');
-  late final _TCOD_tileset_observer_delete =
-      _TCOD_tileset_observer_deletePtr.asFunction<
-        void Function(ffi.Pointer<TCOD_TilesetObserver>)
-      >();
-
-  /// Called to notify any observers that a tile has been changed. This may
-  /// cause running atlases to update or mark cache consoles as dirty.
-  void TCOD_tileset_notify_tile_changed(
-    ffi.Pointer<TCOD_Tileset> tileset,
-    int tile_id,
-  ) {
-    return _TCOD_tileset_notify_tile_changed(tileset, tile_id);
-  }
-
-  late final _TCOD_tileset_notify_tile_changedPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(ffi.Pointer<TCOD_Tileset>, ffi.Int)
-        >
-      >('TCOD_tileset_notify_tile_changed');
-  late final _TCOD_tileset_notify_tile_changed =
-      _TCOD_tileset_notify_tile_changedPtr.asFunction<
-        void Function(ffi.Pointer<TCOD_Tileset>, int)
-      >();
-
-  /// Reserve memory for a specific amount of tiles.
-  TCOD_Error TCOD_tileset_reserve(
-    ffi.Pointer<TCOD_Tileset> tileset,
-    int desired,
-  ) {
-    return TCOD_Error.fromValue(_TCOD_tileset_reserve(tileset, desired));
-  }
-
-  late final _TCOD_tileset_reservePtr =
-      _lookup<
-        ffi.NativeFunction<ffi.Int Function(ffi.Pointer<TCOD_Tileset>, ffi.Int)>
-      >('TCOD_tileset_reserve');
-  late final _TCOD_tileset_reserve =
-      _TCOD_tileset_reservePtr.asFunction<
-        int Function(ffi.Pointer<TCOD_Tileset>, int)
       >();
 
   /// Return a new console with a specific number of columns and rows.
@@ -1928,25 +1835,6 @@ class TcodBindings {
         int Function(ffi.Pointer<TCOD_Console>, int, int)
       >();
 
-  void TCOD_console_resize_(
-    ffi.Pointer<TCOD_Console> console,
-    int width,
-    int height,
-  ) {
-    return _TCOD_console_resize_(console, width, height);
-  }
-
-  late final _TCOD_console_resize_Ptr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(ffi.Pointer<TCOD_Console>, ffi.Int, ffi.Int)
-        >
-      >('TCOD_console_resize_');
-  late final _TCOD_console_resize_ =
-      _TCOD_console_resize_Ptr.asFunction<
-        void Function(ffi.Pointer<TCOD_Console>, int, int)
-      >();
-
   /// Draw a rectangle onto a console.
   void TCOD_console_rect(
     ffi.Pointer<TCOD_Console> con,
@@ -2237,18 +2125,6 @@ class TcodBindings {
       _TCOD_context_deletePtr.asFunction<
         void Function(ffi.Pointer<TCOD_Context>)
       >();
-
-  /// Create an uninitialized rendering context.
-  ffi.Pointer<TCOD_Context> TCOD_context_new_() {
-    return _TCOD_context_new_();
-  }
-
-  late final _TCOD_context_new_Ptr =
-      _lookup<ffi.NativeFunction<ffi.Pointer<TCOD_Context> Function()>>(
-        'TCOD_context_new_',
-      );
-  late final _TCOD_context_new_ =
-      _TCOD_context_new_Ptr.asFunction<ffi.Pointer<TCOD_Context> Function()>();
 
   /// Present a console to the screen, using a rendering context.
   TCOD_Error TCOD_context_present(
@@ -3557,21 +3433,6 @@ class TcodBindings {
         void Function(ffi.Pointer<ffi.WChar>, int, int)
       >();
 
-  void TCOD_console_set_dirty(int x, int y, int w, int h) {
-    return _TCOD_console_set_dirty(x, y, w, h);
-  }
-
-  late final _TCOD_console_set_dirtyPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(ffi.Int, ffi.Int, ffi.Int, ffi.Int)
-        >
-      >('TCOD_console_set_dirty');
-  late final _TCOD_console_set_dirty =
-      _TCOD_console_set_dirtyPtr.asFunction<
-        void Function(int, int, int, int)
-      >();
-
   /// Render and present a console with optional viewport options.
   TCOD_Error TCOD_console_flush_ex(
     ffi.Pointer<TCOD_Console> console,
@@ -3797,30 +3658,6 @@ class TcodBindings {
       _TCOD_console_credits_render_exPtr.asFunction<
         bool Function(ffi.Pointer<TCOD_Console>, int, int, bool, double)
       >();
-
-  void TCOD_console_set_keyboard_repeat(int initial_delay, int interval) {
-    return _TCOD_console_set_keyboard_repeat(initial_delay, interval);
-  }
-
-  late final _TCOD_console_set_keyboard_repeatPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Int, ffi.Int)>>(
-        'TCOD_console_set_keyboard_repeat',
-      );
-  late final _TCOD_console_set_keyboard_repeat =
-      _TCOD_console_set_keyboard_repeatPtr.asFunction<
-        void Function(int, int)
-      >();
-
-  void TCOD_console_disable_keyboard_repeat() {
-    return _TCOD_console_disable_keyboard_repeat();
-  }
-
-  late final _TCOD_console_disable_keyboard_repeatPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function()>>(
-        'TCOD_console_disable_keyboard_repeat',
-      );
-  late final _TCOD_console_disable_keyboard_repeat =
-      _TCOD_console_disable_keyboard_repeatPtr.asFunction<void Function()>();
 
   /// Fade the color of the display.
   void TCOD_console_set_fade(int val, TCOD_color_t fade_color) {
@@ -6950,33 +6787,6 @@ class TcodBindings {
         )
       >();
 
-  void TCOD_heightmap_islandify(
-    ffi.Pointer<TCOD_heightmap_t> hm,
-    double seaLevel,
-    ffi.Pointer<TCOD_Random> rnd,
-  ) {
-    return _TCOD_heightmap_islandify(hm, seaLevel, rnd);
-  }
-
-  late final _TCOD_heightmap_islandifyPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Pointer<TCOD_heightmap_t>,
-            ffi.Float,
-            ffi.Pointer<TCOD_Random>,
-          )
-        >
-      >('TCOD_heightmap_islandify');
-  late final _TCOD_heightmap_islandify =
-      _TCOD_heightmap_islandifyPtr.asFunction<
-        void Function(
-          ffi.Pointer<TCOD_heightmap_t>,
-          double,
-          ffi.Pointer<TCOD_Random>,
-        )
-      >();
-
   ffi.Pointer<TCOD_lex_t> TCOD_lex_new_intern() {
     return _TCOD_lex_new_intern();
   }
@@ -7646,17 +7456,6 @@ class TcodBindings {
       );
   late final _TCOD_mouse_move =
       _TCOD_mouse_movePtr.asFunction<void Function(int, int)>();
-
-  void TCOD_mouse_includes_touch(bool enable) {
-    return _TCOD_mouse_includes_touch(enable);
-  }
-
-  late final _TCOD_mouse_includes_touchPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Bool)>>(
-        'TCOD_mouse_includes_touch',
-      );
-  late final _TCOD_mouse_includes_touch =
-      _TCOD_mouse_includes_touchPtr.asFunction<void Function(bool)>();
 
   /// parse a file with syllable sets
   void TCOD_namegen_parse(
@@ -9437,15 +9236,6 @@ class TcodBindings {
           ffi.Pointer<SDL_Texture>,
         )
       >();
-
-  void TCOD_sys_startup() {
-    return _TCOD_sys_startup();
-  }
-
-  late final _TCOD_sys_startupPtr =
-      _lookup<ffi.NativeFunction<ffi.Void Function()>>('TCOD_sys_startup');
-  late final _TCOD_sys_startup =
-      _TCOD_sys_startupPtr.asFunction<void Function()>();
 
   void TCOD_sys_shutdown() {
     return _TCOD_sys_shutdown();

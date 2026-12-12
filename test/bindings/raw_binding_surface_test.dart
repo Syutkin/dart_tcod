@@ -6,6 +6,27 @@ import 'package:test/test.dart';
 
 void main() {
   group('P3 raw binding surface', () {
+    test('excludes unavailable functions and no-ops', () {
+      final source = File('lib/src/bindings/tcod.g.dart').readAsStringSync();
+      for (final name in const [
+        'TCOD_color_alpha_blend',
+        'TCOD_console_resize_',
+        'TCOD_context_new_',
+        'TCOD_tileset_notify_tile_changed',
+        'TCOD_tileset_observer_delete',
+        'TCOD_tileset_observer_new',
+        'TCOD_tileset_reserve',
+        'TCOD_sys_startup',
+        'TCOD_console_disable_keyboard_repeat',
+        'TCOD_console_set_keyboard_repeat',
+        'TCOD_console_set_dirty',
+        'TCOD_heightmap_islandify',
+        'TCOD_mouse_includes_touch',
+      ]) {
+        expect(source, isNot(contains("'$name'")), reason: name);
+      }
+    });
+
     test('excludes deprecated libtcod language binding helpers', () {
       final generatedBindings = File(
         'lib/src/bindings/tcod.g.dart',

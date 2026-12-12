@@ -14,6 +14,22 @@ void main() {
     () {
       tearDown(internal_runtime.debugResetDefaultTcodRuntimeForTest);
 
+      test('legacy lines draw box glyphs and rect clears its area', () {
+        _configureNativeRuntime();
+        final console = TcodConsole.create(width: 3, height: 3);
+        addTearDown(console.dispose);
+        console.hLine(0, 0, 2);
+        console.vLine(2, 0, 3);
+        expect(console.getChar(0, 0), 0x2500);
+        expect(console.getChar(1, 0), 0x2500);
+        expect(console.getChar(2, 2), 0x2502);
+        console.rect(1, 0, 2, 1);
+        expect(console.getChar(0, 0), 0x2500);
+        expect(console.getChar(1, 0), 0x20);
+        expect(console.getChar(2, 0), 0x20);
+        expect(console.getChar(2, 1), 0x2502);
+      });
+
       test('prints text and draws colored shapes into a native console', () {
         _configureNativeRuntime();
 

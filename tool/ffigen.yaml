@@ -38,6 +38,22 @@ functions:
     - SDL_MaximizeWindow
     - SDL_MinimizeWindow
     - SDL_RestoreWindow
+  exclude:
+    # Missing from libtcod 2.3.4 release binaries.
+    - TCOD_color_alpha_blend
+    - TCOD_console_resize_
+    - TCOD_context_new_
+    - TCOD_tileset_notify_tile_changed
+    - TCOD_tileset_observer_delete
+    - TCOD_tileset_observer_new
+    - TCOD_tileset_reserve
+    # Empty implementations, including non-deprecated TCOD_sys_startup.
+    - TCOD_sys_startup
+    - TCOD_console_disable_keyboard_repeat
+    - TCOD_console_set_keyboard_repeat
+    - TCOD_console_set_dirty
+    - TCOD_heightmap_islandify
+    - TCOD_mouse_includes_touch
 structs:
   include:
     - TCOD_.*

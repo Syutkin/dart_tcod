@@ -8,7 +8,8 @@ import 'package:test/test.dart';
 void main() {
   group('P6 SDL event bindings', () {
     test('SDL_Event is a usable union with addressable payload fields', () {
-      expect(ffi.sizeOf<bindings.SDL_Event>(), greaterThan(0));
+      // SDL_events.h reserves 128 bytes for the union on every target.
+      expect(ffi.sizeOf<bindings.SDL_Event>(), 128);
 
       final event = pkg_ffi.calloc<bindings.SDL_Event>();
       addTearDown(() => pkg_ffi.calloc.free(event));
@@ -39,6 +40,26 @@ void main() {
       expect(event.ref.button.clicks, 2);
       expect(event.ref.button.x, closeTo(13.5, 0.0001));
       expect(event.ref.button.y, closeTo(21.25, 0.0001));
+    });
+
+    test('SDL event Boolean fields match offsets in SDL_events.h', () {
+      final event = pkg_ffi.calloc<bindings.SDL_Event>();
+      addTearDown(() => pkg_ffi.calloc.free(event));
+      final bytes = event.cast<ffi.Uint8>().asTypedList(
+        ffi.sizeOf<bindings.SDL_Event>(),
+      );
+
+      // Offsets verified with offsetof on the SDL 3.4.22 headers.
+      event.ref.button.down = true;
+      event.ref.button.clicks = 2;
+      expect(bytes.sublist(25, 27), [1, 2]);
+
+      event.ref.key.down = true;
+      event.ref.key.repeat = false;
+      expect(bytes.sublist(36, 38), [1, 0]);
+      event.ref.key.down = false;
+      event.ref.key.repeat = true;
+      expect(bytes.sublist(36, 38), [0, 1]);
     });
 
     test('generated bindings keep the Phase 6 SDL input surface narrow', () {

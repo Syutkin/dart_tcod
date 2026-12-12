@@ -16,7 +16,7 @@ in the generated file.
   `TCOD_context_new`, `TCOD_console_put_rgb`, and `SDL_PollEvent`.
 - Use subsystem symbol inventory tests as review boundaries for wrapper-owned
   symbols.
-- Do not hand-edit generated bindings. Change `tool/ffigen.yaml` or the shim
+- Do not hand-edit generated bindings. Change `tool/generate_raw_bindings.dart` or the shim
   headers, then regenerate with `dart run tool/generate_raw_bindings.dart`.
 
 ## Accepted Type Mappings

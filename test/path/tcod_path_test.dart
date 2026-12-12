@@ -6,6 +6,8 @@ import 'package:dart_tcod/src/map/src/tcod_map.dart' as map_internal;
 import 'package:dart_tcod/src/path/src/tcod_path.dart' as path_internal;
 import 'package:test/test.dart';
 
+import '../support/fake_map_operations.dart';
+
 void main() {
   group('TcodPath', () {
     test('is available from the public package entrypoint', () {
@@ -348,9 +350,7 @@ map_internal.TcodMap _createMap({
   return map_internal.createTcodMapForTest(
     width: width,
     height: height,
-    createNativeMap: ({required width, required height}) =>
-        ffi.Pointer<bindings.TCOD_Map>.fromAddress(nativeAddress),
-    deleteNativeMap: (_) {},
+    nativeCalls: FakeMapOperations(address: nativeAddress),
   );
 }
 

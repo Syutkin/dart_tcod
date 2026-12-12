@@ -4,7 +4,10 @@ import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
 import 'package:dart_tcod/src/map/src/tcod_map.dart' as internal;
 import 'package:dart_tcod/src/map/src/tcod_map_validation.dart' as validation;
+import 'package:dart_tcod/src/runtime/src/tcod_library.dart' as runtime;
 import 'package:test/test.dart';
+
+import '../support/fake_map_operations.dart';
 
 void main() {
   group('TcodMap', () {
@@ -12,10 +15,7 @@ void main() {
       final map = internal.createTcodMapForTest(
         width: 10,
         height: 8,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB11);
-        },
-        deleteNativeMap: (_) {},
+        nativeCalls: FakeMapOperations(address: 0xB11),
       );
 
       expect(map, isA<TcodMap>());
@@ -33,15 +33,17 @@ void main() {
       final map = internal.createTcodMapForTest(
         width: 12,
         height: 9,
-        createNativeMap: ({required int width, required int height}) {
-          expect(width, 12);
-          expect(height, 9);
-          return createdPointer;
-        },
-        deleteNativeMap: (nativeMap) {
-          deleteCalls++;
-          deletedPointer = nativeMap;
-        },
+        nativeCalls: FakeMapOperations(
+          address: createdPointer.address,
+          onCreate: (width, height) {
+            expect(width, 12);
+            expect(height, 9);
+          },
+          onDelete: (nativeMap) {
+            deleteCalls++;
+            deletedPointer = nativeMap;
+          },
+        ),
       );
 
       expect(map.width, 12);
@@ -55,39 +57,24 @@ void main() {
       expect(deletedPointer?.address, createdPointer.address);
     });
 
-    test('rejects invalid dimensions before native callbacks', () {
-      var createCalls = 0;
+    test('rejects invalid dimensions before loading the native runtime', () {
+      addTearDown(runtime.debugResetDefaultTcodRuntimeForTest);
+      runtime.debugSetDefaultTcodLibraryLoaderForTest(
+        () => throw StateError('The map must validate dimensions first.'),
+      );
 
       expect(
-        () => internal.createTcodMapForTest(
-          width: 0,
-          height: 8,
-          createNativeMap: ({required int width, required int height}) {
-            createCalls++;
-            return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB13);
-          },
-          deleteNativeMap: (_) {},
-        ),
+        () => TcodMap.create(width: 0, height: 8),
         throwsA(
           isA<RangeError>().having((error) => error.name, 'name', 'width'),
         ),
       );
       expect(
-        () => internal.createTcodMapForTest(
-          width: 10,
-          height: -1,
-          createNativeMap: ({required int width, required int height}) {
-            createCalls++;
-            return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB14);
-          },
-          deleteNativeMap: (_) {},
-        ),
+        () => TcodMap.create(width: 10, height: -1),
         throwsA(
           isA<RangeError>().having((error) => error.name, 'name', 'height'),
         ),
       );
-
-      expect(createCalls, 0);
     });
 
     test('coordinate validation rejects out-of-bounds cells', () {
@@ -136,18 +123,17 @@ void main() {
       );
     });
 
-    test('clear routes through the injected callback', () {
+    test('clear routes through the injected operations', () {
       ({bool transparent, bool walkable})? capturedClear;
       final map = internal.createTcodMapForTest(
         width: 10,
         height: 8,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB16);
-        },
-        deleteNativeMap: (_) {},
-        clearNativeMap: ({required transparent, required walkable}) {
-          capturedClear = (transparent: transparent, walkable: walkable);
-        },
+        nativeCalls: FakeMapOperations(
+          address: 0xB16,
+          onClear: ({required transparent, required walkable}) {
+            capturedClear = (transparent: transparent, walkable: walkable);
+          },
+        ),
       );
 
       map.clear(transparent: true, walkable: false);
@@ -159,22 +145,19 @@ void main() {
       final source = internal.createTcodMapForTest(
         width: 6,
         height: 5,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB1B);
-        },
-        deleteNativeMap: (_) {},
+        nativeCalls: FakeMapOperations(address: 0xB1B),
       );
       ffi.Pointer<bindings.TCOD_Map>? capturedSource;
       final dest = internal.createTcodMapForTest(
         width: 4,
         height: 3,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB1C);
-        },
-        deleteNativeMap: (_) {},
-        copyNativeMap: (sourceNativeMap) {
-          capturedSource = sourceNativeMap;
-        },
+        nativeCalls: FakeMapOperations(
+          address: 0xB1C,
+          onCopy: (sourceNativeMap, destNativeMap) {
+            expect(destNativeMap.address, 0xB1C);
+            capturedSource = sourceNativeMap;
+          },
+        ),
       );
 
       dest.copyFrom(source);
@@ -190,21 +173,17 @@ void main() {
       final source = internal.createTcodMapForTest(
         width: 4,
         height: 3,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB1D);
-        },
-        deleteNativeMap: (_) {},
+        nativeCalls: FakeMapOperations(address: 0xB1D),
       );
       final dest = internal.createTcodMapForTest(
         width: 4,
         height: 3,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB1E);
-        },
-        deleteNativeMap: (_) {},
-        copyNativeMap: (_) {
-          copyCalls++;
-        },
+        nativeCalls: FakeMapOperations(
+          address: 0xB1E,
+          onCopy: (_, _) {
+            copyCalls++;
+          },
+        ),
       );
 
       source.dispose();
@@ -221,23 +200,22 @@ void main() {
       expect(copyCalls, 0);
     });
 
-    test('setProperties validates coordinates and routes callback', () {
+    test('setProperties validates coordinates and routes native arguments', () {
       ({int x, int y, bool transparent, bool walkable})? capturedProperties;
       final map = internal.createTcodMapForTest(
         width: 4,
         height: 3,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB17);
-        },
-        deleteNativeMap: (_) {},
-        setNativeProperties: (x, y, {required transparent, required walkable}) {
-          capturedProperties = (
-            x: x,
-            y: y,
-            transparent: transparent,
-            walkable: walkable,
-          );
-        },
+        nativeCalls: FakeMapOperations(
+          address: 0xB17,
+          onSetProperties: (x, y, {required transparent, required walkable}) {
+            capturedProperties = (
+              x: x,
+              y: y,
+              transparent: transparent,
+              walkable: walkable,
+            );
+          },
+        ),
       );
 
       map.setProperties(3, 2, transparent: true, walkable: false);
@@ -258,38 +236,37 @@ void main() {
       );
     });
 
-    test('computeFov validates inputs and routes callback', () {
+    test('computeFov validates inputs and routes native arguments', () {
       ({
         int x,
         int y,
         int maxRadius,
         bool lightWalls,
-        TcodFovAlgorithm algorithm,
+        bindings.TCOD_fov_algorithm_t algorithm,
       })?
       capturedFov;
       final map = internal.createTcodMapForTest(
         width: 5,
         height: 4,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB18);
-        },
-        deleteNativeMap: (_) {},
-        computeNativeFov:
-            (
-              x,
-              y, {
-              required maxRadius,
-              required lightWalls,
-              required algorithm,
-            }) {
-              capturedFov = (
-                x: x,
-                y: y,
-                maxRadius: maxRadius,
-                lightWalls: lightWalls,
-                algorithm: algorithm,
-              );
-            },
+        nativeCalls: FakeMapOperations(
+          address: 0xB18,
+          onComputeFov:
+              (
+                x,
+                y, {
+                required maxRadius,
+                required lightWalls,
+                required algorithm,
+              }) {
+                capturedFov = (
+                  x: x,
+                  y: y,
+                  maxRadius: maxRadius,
+                  lightWalls: lightWalls,
+                  algorithm: algorithm,
+                );
+              },
+        ),
       );
 
       map.computeFov(
@@ -305,7 +282,7 @@ void main() {
         y: 1,
         maxRadius: 7,
         lightWalls: false,
-        algorithm: TcodFovAlgorithm.symmetricShadowcast,
+        algorithm: bindings.TCOD_fov_algorithm_t.FOV_SYMMETRIC_SHADOWCAST,
       ));
       expect(
         () => map.computeFov(-1, 1),
@@ -329,37 +306,36 @@ void main() {
         int y,
         int maxRadius,
         bool lightWalls,
-        TcodFovAlgorithm algorithm,
+        bindings.TCOD_fov_algorithm_t algorithm,
       })?
       capturedFov;
       final queriedCells = <({int x, int y})>[];
       final map = internal.createTcodMapForTest(
         width: 3,
         height: 2,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB34);
-        },
-        deleteNativeMap: (_) {},
-        computeNativeFov:
-            (
-              x,
-              y, {
-              required maxRadius,
-              required lightWalls,
-              required algorithm,
-            }) {
-              capturedFov = (
-                x: x,
-                y: y,
-                maxRadius: maxRadius,
-                lightWalls: lightWalls,
-                algorithm: algorithm,
-              );
-            },
-        isNativeInFov: (x, y) {
-          queriedCells.add((x: x, y: y));
-          return (x == 0 && y == 1) || (x == 2 && y == 0);
-        },
+        nativeCalls: FakeMapOperations(
+          address: 0xB34,
+          onComputeFov:
+              (
+                x,
+                y, {
+                required maxRadius,
+                required lightWalls,
+                required algorithm,
+              }) {
+                capturedFov = (
+                  x: x,
+                  y: y,
+                  maxRadius: maxRadius,
+                  lightWalls: lightWalls,
+                  algorithm: algorithm,
+                );
+              },
+          onIsInFov: (x, y) {
+            queriedCells.add((x: x, y: y));
+            return (x == 0 && y == 1) || (x == 2 && y == 0);
+          },
+        ),
       );
 
       final visible = map.computeVisibleFov(
@@ -375,7 +351,7 @@ void main() {
         y: 1,
         maxRadius: 5,
         lightWalls: false,
-        algorithm: TcodFovAlgorithm.symmetricShadowcast,
+        algorithm: bindings.TCOD_fov_algorithm_t.FOV_SYMMETRIC_SHADOWCAST,
       ));
       expect(visible, hasLength(3));
       expect(visible.map((column) => column.length), everyElement(2));
@@ -400,20 +376,19 @@ void main() {
       final map = internal.createTcodMapForTest(
         width: 3,
         height: 2,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB35);
-        },
-        deleteNativeMap: (_) {},
-        computeNativeFov:
-            (
-              _,
-              _, {
-              required maxRadius,
-              required lightWalls,
-              required algorithm,
-            }) {
-              computeCalls++;
-            },
+        nativeCalls: FakeMapOperations(
+          address: 0xB35,
+          onComputeFov:
+              (
+                _,
+                _, {
+                required maxRadius,
+                required lightWalls,
+                required algorithm,
+              }) {
+                computeCalls++;
+              },
+        ),
       );
 
       expect(
@@ -433,19 +408,18 @@ void main() {
       expect(computeCalls, 0);
     });
 
-    test('isInFov validates coordinates and returns callback result', () {
+    test('isInFov validates coordinates and returns native result', () {
       ({int x, int y})? capturedQuery;
       final map = internal.createTcodMapForTest(
         width: 4,
         height: 3,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB19);
-        },
-        deleteNativeMap: (_) {},
-        isNativeInFov: (x, y) {
-          capturedQuery = (x: x, y: y);
-          return x == 2 && y == 1;
-        },
+        nativeCalls: FakeMapOperations(
+          address: 0xB19,
+          onIsInFov: (x, y) {
+            capturedQuery = (x: x, y: y);
+            return x == 2 && y == 1;
+          },
+        ),
       );
 
       expect(map.isInFov(2, 1), isTrue);
@@ -460,18 +434,17 @@ void main() {
       );
     });
 
-    test('setInFov validates coordinates and routes callback', () {
+    test('setInFov validates coordinates and routes native arguments', () {
       ({int x, int y, bool fov})? capturedFov;
       final map = internal.createTcodMapForTest(
         width: 4,
         height: 3,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB20);
-        },
-        deleteNativeMap: (_) {},
-        setNativeInFov: (x, y, {required fov}) {
-          capturedFov = (x: x, y: y, fov: fov);
-        },
+        nativeCalls: FakeMapOperations(
+          address: 0xB20,
+          onSetInFov: (x, y, {required fov}) {
+            capturedFov = (x: x, y: y, fov: fov);
+          },
+        ),
       );
 
       map.setInFov(2, 1, fov: true);
@@ -487,19 +460,18 @@ void main() {
       );
     });
 
-    test('isTransparent validates coordinates and returns callback result', () {
+    test('isTransparent validates coordinates and returns native result', () {
       ({int x, int y})? capturedQuery;
       final map = internal.createTcodMapForTest(
         width: 4,
         height: 3,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB32);
-        },
-        deleteNativeMap: (_) {},
-        isNativeTransparent: (x, y) {
-          capturedQuery = (x: x, y: y);
-          return x == 1 && y == 2;
-        },
+        nativeCalls: FakeMapOperations(
+          address: 0xB32,
+          onIsTransparent: (x, y) {
+            capturedQuery = (x: x, y: y);
+            return x == 1 && y == 2;
+          },
+        ),
       );
 
       expect(map.isTransparent(1, 2), isTrue);
@@ -514,19 +486,18 @@ void main() {
       );
     });
 
-    test('isWalkable validates coordinates and returns callback result', () {
+    test('isWalkable validates coordinates and returns native result', () {
       ({int x, int y})? capturedQuery;
       final map = internal.createTcodMapForTest(
         width: 4,
         height: 3,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB33);
-        },
-        deleteNativeMap: (_) {},
-        isNativeWalkable: (x, y) {
-          capturedQuery = (x: x, y: y);
-          return x == 3 && y == 0;
-        },
+        nativeCalls: FakeMapOperations(
+          address: 0xB33,
+          onIsWalkable: (x, y) {
+            capturedQuery = (x: x, y: y);
+            return x == 3 && y == 0;
+          },
+        ),
       );
 
       expect(map.isWalkable(3, 0), isTrue);
@@ -545,10 +516,7 @@ void main() {
       final map = internal.createTcodMapForTest(
         width: 4,
         height: 3,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB1A);
-        },
-        deleteNativeMap: (_) {},
+        nativeCalls: FakeMapOperations(address: 0xB1A),
       );
 
       map.dispose();
@@ -580,10 +548,7 @@ void main() {
       final map = internal.createTcodMapForTest(
         width: 10,
         height: 8,
-        createNativeMap: ({required int width, required int height}) {
-          return ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB15);
-        },
-        deleteNativeMap: (_) {},
+        nativeCalls: FakeMapOperations(address: 0xB15),
       );
 
       expect(

@@ -17,6 +17,8 @@ import 'package:dart_tcod/src/tileset/src/tcod_tileset.dart'
 import 'package:dart_tcod/src/wrapper/wrapper.dart';
 import 'package:test/test.dart';
 
+import '../support/fake_map_operations.dart';
+
 void main() {
   group('OwnedNativeResource', () {
     late FakeNativeResourceFinalizerRegistry finalizerRegistry;
@@ -197,9 +199,7 @@ void main() {
       final map = map_internal.createTcodMapForTest(
         width: 2,
         height: 2,
-        createNativeMap: ({required int width, required int height}) =>
-            ffi.Pointer<bindings.TCOD_Map>.fromAddress(0x204),
-        deleteNativeMap: (_) {},
+        nativeCalls: FakeMapOperations(address: 0x204),
       );
       final random = random_internal.createTcodRandomForTest(
         createNativeRandom:

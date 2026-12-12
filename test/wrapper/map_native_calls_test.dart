@@ -268,25 +268,6 @@ void main() {
       );
     });
 
-    test('createMap rejects invalid dimensions before native FFI calls', () {
-      final calls = TcodMapNativeCalls(_fakeBindings);
-
-      expect(
-        () => calls.createMap(width: 0, height: 8),
-        throwsA(
-          isA<RangeError>().having((error) => error.name, 'name', 'width'),
-        ),
-      );
-      expect(
-        () => calls.createMap(width: 10, height: -1),
-        throwsA(
-          isA<RangeError>().having((error) => error.name, 'name', 'height'),
-        ),
-      );
-
-      expect(_capturedCreateArgs, isNull);
-    });
-
     test('deleteMap rejects null pointers', () {
       final calls = TcodMapNativeCalls(_fakeBindings);
 
@@ -368,19 +349,6 @@ void main() {
           isA<ArgumentError>().having((error) => error.name, 'name', 'pointer'),
         ),
       );
-    });
-
-    test('computeFov rejects negative radius before FFI calls', () {
-      final calls = TcodMapNativeCalls(_fakeBindings);
-      final mapPointer = ffi.Pointer<bindings.TCOD_Map>.fromAddress(0xB28);
-
-      expect(
-        () => calls.computeFov(mapPointer, 0, 0, maxRadius: -1),
-        throwsA(
-          isA<RangeError>().having((error) => error.name, 'name', 'maxRadius'),
-        ),
-      );
-      expect(_capturedComputeFovArgs, isNull);
     });
   });
 }

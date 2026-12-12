@@ -1,13 +1,59 @@
 import 'dart:ffi' as ffi;
 
 import '../../bindings/tcod.g.dart' as bindings;
-import '../../map/src/tcod_map_validation.dart';
 import '../../runtime/src/tcod_library.dart';
 import 'native_error.dart';
 import 'native_pointer_guard.dart';
 
-/// Internal low-level marshalling layer for map create/delete calls.
-final class TcodMapNativeCalls {
+/// Native operations used by TcodMap.
+abstract interface class TcodMapOperations {
+  ffi.Pointer<bindings.TCOD_Map> createMap({
+    required int width,
+    required int height,
+  });
+
+  void deleteMap(ffi.Pointer<bindings.TCOD_Map> map);
+
+  void clearMap(
+    ffi.Pointer<bindings.TCOD_Map> map, {
+    required bool transparent,
+    required bool walkable,
+  });
+
+  void copyMap(
+    ffi.Pointer<bindings.TCOD_Map> source,
+    ffi.Pointer<bindings.TCOD_Map> dest,
+  );
+
+  void setProperties(
+    ffi.Pointer<bindings.TCOD_Map> map,
+    int x,
+    int y, {
+    required bool transparent,
+    required bool walkable,
+  });
+
+  void computeFov(
+    ffi.Pointer<bindings.TCOD_Map> map,
+    int x,
+    int y, {
+    int maxRadius = 0,
+    bool lightWalls = true,
+    bindings.TCOD_fov_algorithm_t algorithm =
+        bindings.TCOD_fov_algorithm_t.FOV_BASIC,
+  });
+
+  bool isInFov(ffi.Pointer<bindings.TCOD_Map> map, int x, int y);
+
+  void setInFov(ffi.Pointer<bindings.TCOD_Map> map, int x, int y, bool fov);
+
+  bool isTransparent(ffi.Pointer<bindings.TCOD_Map> map, int x, int y);
+
+  bool isWalkable(ffi.Pointer<bindings.TCOD_Map> map, int x, int y);
+}
+
+/// Marshals native map calls and converts libtcod errors.
+final class TcodMapNativeCalls implements TcodMapOperations {
   TcodMapNativeCalls(this._bindingsLibrary);
 
   factory TcodMapNativeCalls.forDefaultRuntime() {
@@ -20,13 +66,11 @@ final class TcodMapNativeCalls {
 
   final bindings.TcodBindings _bindingsLibrary;
 
+  @override
   ffi.Pointer<bindings.TCOD_Map> createMap({
     required int width,
     required int height,
   }) {
-    requirePositiveTcodMapDimension(width, 'width');
-    requirePositiveTcodMapDimension(height, 'height');
-
     return callAndRequirePointer(
       _bindingsLibrary,
       () => _bindingsLibrary.TCOD_map_new(width, height),
@@ -36,6 +80,7 @@ final class TcodMapNativeCalls {
     );
   }
 
+  @override
   void deleteMap(ffi.Pointer<bindings.TCOD_Map> map) {
     requireNonNullPointer(
       map,
@@ -45,6 +90,7 @@ final class TcodMapNativeCalls {
     _bindingsLibrary.TCOD_map_delete(map);
   }
 
+  @override
   void clearMap(
     ffi.Pointer<bindings.TCOD_Map> map, {
     required bool transparent,
@@ -58,6 +104,7 @@ final class TcodMapNativeCalls {
     _bindingsLibrary.TCOD_map_clear(map, transparent, walkable);
   }
 
+  @override
   void copyMap(
     ffi.Pointer<bindings.TCOD_Map> source,
     ffi.Pointer<bindings.TCOD_Map> dest,
@@ -80,6 +127,7 @@ final class TcodMapNativeCalls {
     );
   }
 
+  @override
   void setProperties(
     ffi.Pointer<bindings.TCOD_Map> map,
     int x,
@@ -95,6 +143,7 @@ final class TcodMapNativeCalls {
     _bindingsLibrary.TCOD_map_set_properties(map, x, y, transparent, walkable);
   }
 
+  @override
   void computeFov(
     ffi.Pointer<bindings.TCOD_Map> map,
     int x,
@@ -109,7 +158,6 @@ final class TcodMapNativeCalls {
       operation: 'compute map FOV',
       nativeSymbol: 'TCOD_map_compute_fov',
     );
-    requireNonNegativeTcodMapRadius(maxRadius, 'maxRadius');
     callAndRequireSuccess(
       _bindingsLibrary,
       () => _bindingsLibrary.TCOD_map_compute_fov(
@@ -125,6 +173,7 @@ final class TcodMapNativeCalls {
     );
   }
 
+  @override
   bool isInFov(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
     requireNonNullPointer(
       map,
@@ -134,6 +183,7 @@ final class TcodMapNativeCalls {
     return _bindingsLibrary.TCOD_map_is_in_fov(map, x, y);
   }
 
+  @override
   void setInFov(ffi.Pointer<bindings.TCOD_Map> map, int x, int y, bool fov) {
     requireNonNullPointer(
       map,
@@ -143,6 +193,7 @@ final class TcodMapNativeCalls {
     _bindingsLibrary.TCOD_map_set_in_fov(map, x, y, fov);
   }
 
+  @override
   bool isTransparent(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
     requireNonNullPointer(
       map,
@@ -152,6 +203,7 @@ final class TcodMapNativeCalls {
     return _bindingsLibrary.TCOD_map_is_transparent(map, x, y);
   }
 
+  @override
   bool isWalkable(ffi.Pointer<bindings.TCOD_Map> map, int x, int y) {
     requireNonNullPointer(
       map,

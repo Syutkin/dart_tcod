@@ -18,6 +18,65 @@ const int _sdlWindowHighPixelDensity = 0x0000000000002000;
 
 void main() {
   group('TcodContext', () {
+    group('sdlRenderer', () {
+      late TcodContext context;
+      late ffi.Pointer<bindings.SDL_Renderer> nativeRenderer;
+      late int rendererQueries;
+      late int contextDeletes;
+
+      setUp(() {
+        nativeRenderer = ffi.nullptr;
+        rendererQueries = 0;
+        contextDeletes = 0;
+        context = internal.createTcodContextForTest(
+          options: TcodContextOptions(columns: 2, rows: 2),
+          createNativeContext:
+              ({
+                required int columns,
+                required int rows,
+                required bindings.TCOD_renderer_t rendererType,
+                required bool vsync,
+                required int sdlWindowFlags,
+                required String windowTitle,
+                required List<String> argv,
+                required int windowX,
+                required int windowY,
+                required bool windowXyDefined,
+                required int pixelWidth,
+                required int pixelHeight,
+                required ffi.Pointer<bindings.TCOD_Console>? console,
+                required ffi.Pointer<bindings.TCOD_Tileset>? tileset,
+              }) => ffi.Pointer<bindings.TCOD_Context>.fromAddress(0x801),
+          deleteNativeContext: (_) => contextDeletes++,
+          getNativeSdlRenderer: () {
+            rendererQueries++;
+            return nativeRenderer;
+          },
+        );
+        addTearDown(context.dispose);
+      });
+
+      test('returns null when the native context has no SDL renderer', () {
+        expect(context.sdlRenderer, isNull);
+        expect(rendererQueries, 1);
+      });
+
+      test('invalidates an existing descriptor when its owner is disposed', () {
+        nativeRenderer = ffi.Pointer<bindings.SDL_Renderer>.fromAddress(0x802);
+        final TcodSdlRenderer renderer = context.sdlRenderer!;
+        expect(renderer.address, nativeRenderer.address);
+        expect(contextDeletes, 0);
+
+        context.dispose();
+        context.dispose();
+        final disposed = throwsA(isA<TcodDisposedException>());
+        expect(() => renderer.address, disposed);
+        expect(() => context.sdlRenderer, disposed);
+        expect(rendererQueries, 1);
+        expect(contextDeletes, 1);
+      });
+    });
+
     test('is available from the public package entrypoint', () {
       final context = internal.createTcodContextForTest(
         options: TcodContextOptions(columns: 80, rows: 25),

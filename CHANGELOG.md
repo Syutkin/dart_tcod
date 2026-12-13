@@ -1,5 +1,7 @@
 ## Unreleased
 
+- Added `TcodContext.sdlRenderer` for borrowed access to an SDL renderer.
+
 - Added `TcodTileset.renderToRgba(console)` to render a console to a packed
   RGBA pixel buffer without opening a window.
 

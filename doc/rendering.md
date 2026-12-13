@@ -137,6 +137,12 @@ After creation, `TcodContext` exposes matching read-only state getters such as
 `setInputGrabbed(...)`, `show()`, `hide()`, `maximize()`, `minimize()`, and
 `restore()`.
 
+For SDL interoperability, `context.sdlRenderer` returns a borrowed
+`TcodSdlRenderer` when the context has an SDL renderer and `null` otherwise.
+Use its `address` only while the context is alive. The context releases the
+renderer when disposed. Reading the address after disposal throws
+`TcodDisposedException`.
+
 Create a drawable console with `TcodConsole.create(width: ..., height: ...)`.
 Console APIs use zero-based `(x, y)` tile coordinates. `x` is the horizontal
 column and `y` is the vertical row.

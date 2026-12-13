@@ -35,6 +35,7 @@ export 'src/context/context.dart'
         TcodModifierState,
         TcodQuitEvent,
         TcodScancode,
+        TcodSdlRenderer,
         TcodTextInputEvent,
         TcodViewportOptions,
         TcodWindowEvent,

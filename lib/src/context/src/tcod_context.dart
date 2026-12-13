@@ -36,6 +36,8 @@ typedef PresentNativeConsoleCallback =
 typedef RecommendedNativeConsoleSizeCallback =
     ({int columns, int rows}) Function({required double magnification});
 typedef GetNativeRendererTypeCallback = TcodRendererType Function();
+typedef GetNativeSdlRendererCallback =
+    ffi.Pointer<bindings.SDL_Renderer> Function();
 typedef ScreenPixelToTileDoubleCallback =
     ({double x, double y}) Function({required double x, required double y});
 typedef ScreenPixelToTileIntCallback =
@@ -64,6 +66,7 @@ final class TcodContext extends OwnedNativeResource {
     this._presentNativeConsole,
     this._recommendedNativeConsoleSize,
     this._getNativeRendererType,
+    this._getNativeSdlRenderer,
     this._screenPixelToTileDouble,
     this._screenPixelToTileInt,
     this._saveNativeScreenshot,
@@ -145,6 +148,7 @@ final class TcodContext extends OwnedNativeResource {
   final PresentNativeConsoleCallback _presentNativeConsole;
   final RecommendedNativeConsoleSizeCallback _recommendedNativeConsoleSize;
   final GetNativeRendererTypeCallback _getNativeRendererType;
+  final GetNativeSdlRendererCallback _getNativeSdlRenderer;
   final ScreenPixelToTileDoubleCallback _screenPixelToTileDouble;
   final ScreenPixelToTileIntCallback _screenPixelToTileInt;
   final SaveNativeScreenshotCallback _saveNativeScreenshot;
@@ -192,6 +196,15 @@ final class TcodContext extends OwnedNativeResource {
   TcodRendererType get rendererType {
     ensureNotDisposed('rendererType');
     return _getNativeRendererType();
+  }
+
+  /// The context's borrowed SDL renderer, or `null` if it has no SDL renderer.
+  ///
+  /// Throws a [TcodDisposedException] after this context has been disposed.
+  TcodSdlRenderer? get sdlRenderer {
+    ensureNotDisposed('sdlRenderer');
+    final renderer = _getNativeSdlRenderer();
+    return renderer == ffi.nullptr ? null : TcodSdlRenderer._(this, renderer);
   }
 
   /// Convert screen pixel coordinates to fractional tile coordinates.
@@ -411,6 +424,25 @@ final class TcodContext extends OwnedNativeResource {
   }
 }
 
+/// A borrowed SDL renderer owned by a [TcodContext].
+final class TcodSdlRenderer {
+  TcodSdlRenderer._(this._context, this._renderer);
+
+  final TcodContext _context;
+  final ffi.Pointer<bindings.SDL_Renderer> _renderer;
+
+  /// The native SDL renderer address for interoperability with SDL.
+  ///
+  /// Use the address only while the owning context is alive and has not been
+  /// disposed. The context is responsible for destroying the renderer.
+  /// Accessing this getter after the context was disposed throws a
+  /// [TcodDisposedException].
+  int get address {
+    _context.ensureNotDisposed('sdlRenderer.address');
+    return _renderer.address;
+  }
+}
+
 TcodContext createTcodContextForTest({
   required TcodContextOptions options,
   required CreateNativeContextCallback createNativeContext,
@@ -420,6 +452,7 @@ TcodContext createTcodContextForTest({
       _unsupportedRecommendedNativeConsoleSize,
   GetNativeRendererTypeCallback getNativeRendererType =
       _unsupportedGetNativeRendererType,
+  GetNativeSdlRendererCallback getNativeSdlRenderer = _noNativeSdlRenderer,
   ScreenPixelToTileDoubleCallback screenPixelToTileDouble =
       _unsupportedScreenPixelToTileDouble,
   ScreenPixelToTileIntCallback screenPixelToTileInt =
@@ -469,6 +502,7 @@ TcodContext createTcodContextForTest({
     presentNativeConsole: presentNativeConsole,
     recommendedNativeConsoleSize: recommendedNativeConsoleSize,
     getNativeRendererType: getNativeRendererType,
+    getNativeSdlRenderer: getNativeSdlRenderer,
     screenPixelToTileDouble: screenPixelToTileDouble,
     screenPixelToTileInt: screenPixelToTileInt,
     saveNativeScreenshot: saveNativeScreenshot,
@@ -504,6 +538,7 @@ TcodContext _createTcodContext({
   PresentNativeConsoleCallback? presentNativeConsole,
   RecommendedNativeConsoleSizeCallback? recommendedNativeConsoleSize,
   GetNativeRendererTypeCallback? getNativeRendererType,
+  GetNativeSdlRendererCallback? getNativeSdlRenderer,
   ScreenPixelToTileDoubleCallback? screenPixelToTileDouble,
   ScreenPixelToTileIntCallback? screenPixelToTileInt,
   SaveNativeScreenshotCallback? saveNativeScreenshot,
@@ -562,6 +597,8 @@ TcodContext _createTcodContext({
   final rendererTypeCallback =
       getNativeRendererType ??
       () => _mapNativeRendererType(nativeCalls!.rendererType(nativeContext));
+  final sdlRendererCallback =
+      getNativeSdlRenderer ?? () => nativeCalls!.sdlRenderer(nativeContext);
   final screenPixelToTileDoubleCallback =
       screenPixelToTileDouble ??
       ({required double x, required double y}) => nativeCalls!
@@ -646,6 +683,7 @@ TcodContext _createTcodContext({
     presentCallback,
     recommendedConsoleSizeCallback,
     rendererTypeCallback,
+    sdlRendererCallback,
     screenPixelToTileDoubleCallback,
     screenPixelToTileIntCallback,
     saveScreenshotCallback,
@@ -679,6 +717,8 @@ ffi.Pointer<bindings.TCOD_Context> nativeContextHandleForContext(
   context.ensureNotDisposed(operation);
   return context._nativeContext;
 }
+
+ffi.Pointer<bindings.SDL_Renderer> _noNativeSdlRenderer() => ffi.nullptr;
 
 void _noopPresentNativeConsole(
   TcodConsole console, {

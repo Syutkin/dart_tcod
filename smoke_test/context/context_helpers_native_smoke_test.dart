@@ -2,6 +2,8 @@ import 'dart:ffi' as ffi;
 import 'dart:io';
 
 import 'package:dart_tcod/dart_tcod.dart';
+import 'package:dart_tcod/src/context/src/tcod_context.dart'
+    as internal_context;
 import 'package:dart_tcod/src/runtime/src/tcod_library.dart'
     as internal_runtime;
 import 'package:test/test.dart';
@@ -60,6 +62,16 @@ void main() {
           context.present(console);
 
           expect(context.rendererType, TcodRendererType.sdl);
+          final renderer = context.sdlRenderer!;
+          final nativeContext = internal_context.nativeContextHandleForContext(
+            context,
+            operation: 'check smoke SDL renderer',
+          );
+          final nativeRenderer = internal_runtime
+              .tcodDefaultBindings()
+              .TCOD_context_get_sdl_renderer(nativeContext);
+          expect(nativeRenderer, isNot(ffi.nullptr));
+          expect(renderer.address, nativeRenderer.address);
           final fractionalTile = context.screenPixelToTileDouble(16, 24);
           expect(fractionalTile.x, closeTo(2, 0.0001));
           expect(fractionalTile.y, closeTo(3, 0.0001));
@@ -78,6 +90,8 @@ void main() {
 
           expect(screenshotFile.existsSync(), isTrue);
           expect(screenshotFile.lengthSync(), greaterThan(0));
+          context.dispose();
+          expect(() => renderer.address, throwsA(isA<TcodDisposedException>()));
         } finally {
           tempDirectory?.deleteSync(recursive: true);
           context?.dispose();

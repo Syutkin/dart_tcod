@@ -159,6 +159,17 @@ final class TcodContextNativeCalls {
     );
   }
 
+  ffi.Pointer<bindings.SDL_Renderer> sdlRenderer(
+    ffi.Pointer<bindings.TCOD_Context> context,
+  ) {
+    requireNonNullPointer(
+      context,
+      operation: 'get SDL renderer',
+      nativeSymbol: 'TCOD_context_get_sdl_renderer',
+    );
+    return _bindingsLibrary.TCOD_context_get_sdl_renderer(context);
+  }
+
   ({double x, double y}) screenPixelToTileDouble({
     required ffi.Pointer<bindings.TCOD_Context> context,
     required double x,

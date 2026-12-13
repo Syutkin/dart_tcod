@@ -24,8 +24,8 @@ Total modern Python API entries listed here: 425.
 Dart coverage summary:
 
 - checked `Implemented`: 325
-- checked `Partial`: 24
-- unchecked: 76
+- checked `Partial`: 25
+- unchecked: 75
 
 ## tcod.bsp
 
@@ -96,7 +96,7 @@ Dart coverage summary:
 | [x] | [ ] | `tcod.context.Context.renderer_type` | property | TcodContext.rendererType |
 | [x] | [ ] | `tcod.context.Context.save_screenshot` | method | TcodContext.saveScreenshot(...) |
 | [ ] | [ ] | `tcod.context.Context.sdl_atlas` | property |  |
-| [ ] | [ ] | `tcod.context.Context.sdl_renderer` | property |  |
+| [ ] | [x] | `tcod.context.Context.sdl_renderer` | property | `TcodContext.sdlRenderer` provides a borrowed address for SDL interoperability. Python returns a [Renderer object](https://python-tcod.readthedocs.io/en/latest/tcod/context.html#tcod.context.Context.sdl_renderer). |
 | [ ] | [ ] | `tcod.context.Context.sdl_window` | property |  |
 | [ ] | [ ] | `tcod.context.Context.sdl_window_p` | property |  |
 | [x] | [ ] | `tcod.context.new` | function | TcodContext.create(...) |

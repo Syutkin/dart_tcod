@@ -126,7 +126,8 @@ Future public wrapper decisions should follow the ownership rules in
 ### Context Platform / Raw
 
 - [ ] `TcodContext.sdlWindow` -> `TCOD_context_get_sdl_window`
-- [ ] `TcodContext.sdlRenderer` -> `TCOD_context_get_sdl_renderer`
+- [x] `TcodContext.sdlRenderer` -> `TCOD_context_get_sdl_renderer`.
+  Returns a borrowed `TcodSdlRenderer` or `null` when there is no SDL renderer.
 
 ### Context Events / Input
 

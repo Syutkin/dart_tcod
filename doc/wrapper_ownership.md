@@ -49,6 +49,11 @@ Public APIs must not expose raw `ffi.Pointer` handles. Raw handles stay inside
 `lib/src/` and should only cross wrapper boundaries through internal helper
 functions that enforce disposal checks.
 
+For SDL interoperability, `TcodSdlRenderer.address` exposes the integer
+address of a borrowed renderer after checking its owner. Callers must keep
+the context alive while using the address and release the renderer through
+the context's `dispose()`.
+
 Destructor-only native functions should normally remain internal. Public Dart
 APIs should express lifecycle through owned resource wrappers and `dispose()`
 rather than one public method per native destructor.

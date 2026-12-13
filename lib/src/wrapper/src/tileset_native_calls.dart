@@ -135,6 +135,27 @@ final class TcodTilesetNativeCalls {
     );
   }
 
+  ffi.Pointer<bindings.TCOD_Tileset> loadBdfFromMemory({
+    required Uint8List bytes,
+  }) {
+    return withNativeAllocationScope((scope) {
+      // The BDF parser uses strtol. Terminate the buffer even when the file
+      // ends inside a number, while passing only the original byte count.
+      final buffer = scope.allocateArray<ffi.Uint8>(bytes.length + 1);
+      buffer.asTypedList(bytes.length).setAll(0, bytes);
+      return callAndRequirePointer(
+        _bindingsLibrary,
+        () => _bindingsLibrary.TCOD_load_bdf_memory(
+          bytes.length,
+          buffer.cast<ffi.UnsignedChar>(),
+        ),
+        operation: 'load BDF tileset',
+        nativeSymbol: 'TCOD_load_bdf_memory',
+        fallbackMessage: 'BDF tileset load returned NULL.',
+      );
+    });
+  }
+
   ffi.Pointer<bindings.TCOD_Tileset> loadTrueType({
     required String path,
     required int tileWidth,

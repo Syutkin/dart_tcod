@@ -1,5 +1,15 @@
 ## Unreleased
 
+- **Breaking** Replaced `TcodMap.computeVisibleFov()` with the top-level
+  `computeFov(transparency, origin)` for visibility masks indexed as `[x][y]`.
+  Use `TcodMap.computeFov()` and `isInFov()` to update and query an existing map.
+
+- **Breaking** Removed `TcodConsole.rect()`, `hLine()`, and `vLine()`.
+  Use `drawRect()` with explicit colors and code points. See the
+  [migration examples](doc/rendering.md#migrating-legacy-rectangle-and-line-calls).
+
+- Added `TcodTileset.loadBdf()` and `loadBdfFromMemory()` for BDF bitmap fonts.
+
 - **Breaking** Removed `TcodTileset.reserve()` and `notifyTileChanged()`.
   libtcod 2.3.4 keeps both operations internal. Drop preallocation calls and
   write changes with `setTile(codePoint, pixels)`. It grows storage and

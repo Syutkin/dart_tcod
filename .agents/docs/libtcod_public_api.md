@@ -231,9 +231,6 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodConsole.getChar(...)` -> `TCOD_console_get_char`
 - [x] `TcodConsole.getForeground(...)` -> `TCOD_console_get_char_foreground`
 - [x] `TcodConsole.getBackground(...)` -> `TCOD_console_get_char_background`
-- [x] `TcodConsole.rect(...)` -> `TCOD_console_rect`
-- [x] `TcodConsole.hLine(...)` -> `TCOD_console_hline`
-- [x] `TcodConsole.vLine(...)` -> `TCOD_console_vline`
 - [ ] `TcodConsole.putChar(...)` -> `TCOD_console_put_char`
 - [ ] `TcodConsole.put(...)` -> `TCOD_console_put_rgb`
 - [ ] `TcodConsole.printFrame(...)` -> `TCOD_console_print_frame`
@@ -261,8 +258,6 @@ Future public wrapper decisions should follow the ownership rules in
 - [ ] `TcodConsole.flush()` -> `TCOD_console_flush`
 - [ ] `TcodConsole.flushEx(...)` -> `TCOD_console_flush_ex`
 - [ ] `TcodConsole.isKeyPressed(...)` -> `TCOD_console_is_key_pressed`
-- [ ] `TcodConsole.loadBdf(...)` -> `TCOD_load_bdf`
-- [ ] `TcodConsole.loadBdfFromMemory(...)` -> `TCOD_load_bdf_memory`
 - [ ] `TcodConsole.loadTruetypeFont(...)` -> `TCOD_load_truetype_font_`
 - [ ] `TcodConsole.setCustomFont(...)` -> `TCOD_console_set_custom_font`
 - [ ] `TcodConsole.mapAsciiCodeToFont(...)` -> `TCOD_console_map_ascii_code_to_font`
@@ -324,6 +319,8 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodTileset.setDefaultTileset(...)` -> `TCOD_set_default_tileset`
 - [x] `TcodTileset.loadFallbackFont(...)` -> `TCOD_tileset_load_fallback_font_`
 - [x] `TcodTileset.loadTrueType(...)` -> `TCOD_load_truetype_font_`
+- [x] `TcodTileset.loadBdf(...)` -> Dart file read and `TCOD_load_bdf_memory`
+- [x] `TcodTileset.loadBdfFromMemory(...)` -> `TCOD_load_bdf_memory`
 
 ### Platform / Raw
 
@@ -372,7 +369,7 @@ column-major and should be accessed as `tiles[x][y]`.
 - [x] `TcodMap.copyFrom(...)` -> `TCOD_map_copy`
 - [x] `TcodMap.setProperties(...)` -> `TCOD_map_set_properties`
 - [x] `TcodMap.computeFov(...)` -> `TCOD_map_compute_fov`
-- [x] `TcodMap.computeVisibleFov(...)` -> `TCOD_map_compute_fov`,
+- [x] `computeFov(transparency, origin)` -> `TCOD_map_compute_fov`,
   `TCOD_map_is_in_fov`
 - [x] `TcodMap.isInFov(...)` -> `TCOD_map_is_in_fov`
 - [x] `TcodMap.setInFov(...)` -> `TCOD_map_set_in_fov`

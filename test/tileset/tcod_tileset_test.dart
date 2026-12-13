@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:ffi' as ffi;
+import 'dart:typed_data';
 
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
@@ -8,6 +9,14 @@ import 'package:test/test.dart';
 
 void main() {
   group('TcodTileset', () {
+    test('rejects a blank BDF path and empty BDF data', () {
+      expect(() => TcodTileset.loadBdf(path: '   '), throwsArgumentError);
+      expect(
+        () => TcodTileset.loadBdfFromMemory(bytes: Uint8List(0)),
+        throwsRangeError,
+      );
+    });
+
     test('is available from the public package entrypoint', () {
       final tileset = internal.loadTcodTilesetForTest(
         path: 'terminal.png',

@@ -1,10 +1,10 @@
 # `python-tcod` API vs Current `dart_tcod`
 
-Reference inventory of the modern public API exposed by the official `python-tcod` documentation, annotated with the closest currently implemented public `dart_tcod` API where one exists.
+Reference inventory for the documented public APIs in the libtcod-facing modules below, with the closest public `dart_tcod` API where one exists.
 
 Sources:
 
-- `python-tcod 21.2` Sphinx inventory: `https://python-tcod.readthedocs.io/en/latest/objects.inv`
+- `python-tcod 21.2.5` module documentation and its `21.2` Sphinx inventory: `https://python-tcod.readthedocs.io/en/latest/objects.inv`
 - API index: `https://python-tcod.readthedocs.io/en/latest/`
 - General index: `https://python-tcod.readthedocs.io/en/latest/genindex.html`
 - Module pages under `https://python-tcod.readthedocs.io/en/latest/tcod/`
@@ -12,19 +12,20 @@ Sources:
 Inventory rules:
 
 - Entries are generated from documented Sphinx `py:*` objects in the official inventory.
-- Deprecated and legacy compatibility APIs are intentionally omitted.
+- Deprecated objects and members of deprecated classes are omitted.
+- Standalone `tcod.sdl.*` modules are outside the scope of this inventory.
 - Python `__dunder__` protocol methods are intentionally omitted.
 - `Implemented` and `Partial` are checkbox columns. Rows with both boxes empty
   are either not implemented or not applicable; the note explains which case
   applies when needed.
 
-Total modern Python API entries listed here: 412.
+Total modern Python API entries listed here: 425.
 
 Dart coverage summary:
 
-- checked `Implemented`: 334
-- checked `Partial`: 25
-- unchecked: 53
+- checked `Implemented`: 325
+- checked `Partial`: 24
+- unchecked: 76
 
 ## tcod.bsp
 
@@ -68,16 +69,10 @@ Dart coverage summary:
 | [ ] | [x] | `tcod.console.Console.fg` | property | Use TcodConsole.getForeground(...), setForeground(...), or tilesRgb. |
 | [x] | [ ] | `tcod.console.Console.get_height_rect` | method | TcodConsole.getHeightRect(...) |
 | [x] | [ ] | `tcod.console.Console.height` | property | TcodConsole.height |
-| [x] | [ ] | `tcod.console.Console.hline` | method | TcodConsole.hLine(...) |
 | [x] | [ ] | `tcod.console.Console.print` | method | TcodConsole.print(...) |
-| [x] | [ ] | `tcod.console.Console.print_` | method | Covered by TcodConsole.print(...). |
-| [x] | [ ] | `tcod.console.Console.print_frame` | method | TcodConsole.drawFrame(...) |
-| [x] | [ ] | `tcod.console.Console.print_rect` | method | TcodConsole.printRect(...) |
 | [x] | [ ] | `tcod.console.Console.put_char` | method | TcodConsole.putCharEx(...) / setChar(...) |
-| [x] | [ ] | `tcod.console.Console.rect` | method | TcodConsole.rect(...) |
 | [ ] | [x] | `tcod.console.Console.rgb` | property | Use TcodConsole.tilesRgb. |
 | [ ] | [x] | `tcod.console.Console.rgba` | property | Dart exposes RGB tiles without alpha as TcodConsole.tilesRgb. |
-| [x] | [ ] | `tcod.console.Console.vline` | method | TcodConsole.vLine(...) |
 | [x] | [ ] | `tcod.console.Console.width` | property | TcodConsole.width |
 | [x] | [ ] | `tcod.console.get_height_rect` | function | TcodConsole.getHeightRect(...) |
 | [ ] | [ ] | `tcod.console.load_xp` | function |  |
@@ -390,14 +385,7 @@ Dart coverage summary:
 
 | Implemented | Partial | Python API | Kind | Dart API / Note |
 | --- | --- | --- | --- | --- |
-| [x] | [ ] | `tcod.map.compute_fov` | function | TcodMap.computeVisibleFov(...) |
-| [x] | [ ] | `tcod.map.Map` | class | TcodMap.create(...) |
-| [x] | [ ] | `tcod.map.Map.compute_fov` | method | TcodMap.computeVisibleFov(...) / computeFov(...) |
-| [ ] | [x] | `tcod.map.Map.fov` | property | Use TcodMap.isInFov(...) after computeFov(...). |
-| [x] | [ ] | `tcod.map.Map.height` | property | TcodMap.height |
-| [ ] | [x] | `tcod.map.Map.transparent` | property | Use TcodMap.isTransparent(...) / setProperties(...). |
-| [ ] | [x] | `tcod.map.Map.walkable` | property | Use TcodMap.isWalkable(...) / setProperties(...). |
-| [x] | [ ] | `tcod.map.Map.width` | property | TcodMap.width |
+| [x] | [ ] | `tcod.map.compute_fov` | function | `computeFov(transparency, (x: x, y: y))` takes and returns grids indexed as `[x][y]`. |
 
 ## tcod.noise
 
@@ -444,20 +432,20 @@ Dart coverage summary:
 | [ ] | [ ] | `tcod.path.hillclimb2d` | function |  |
 | [ ] | [ ] | `tcod.path.maxarray` | function |  |
 | [ ] | [ ] | `tcod.path.NodeCostArray` | type alias |  |
-| [x] | [ ] | `tcod.path.path2d` | function | TcodPathfinder.path2d(...) |
-| [ ] | [x] | `tcod.path.Pathfinder` | class | `TcodPathfinder.create2d(...)`; 2D grid-only v1. |
-| [x] | [ ] | `tcod.path.Pathfinder.add_root` | method | TcodPathfinder.addRoot(...). |
+| [ ] | [x] | `tcod.path.path2d` | function | `TcodPathfinder.path2d(...)` handles one start and multiple goals. |
+| [ ] | [x] | `tcod.path.Pathfinder` | class | `TcodPathfinder(TcodSimpleGraph(...))` supports weighted 2D grids. |
+| [x] | [ ] | `tcod.path.Pathfinder.add_root` | method | `TcodPathfinder.addRoot((x: x, y: y), distance: value)`. |
 | [x] | [ ] | `tcod.path.Pathfinder.clear` | method | TcodPathfinder.clear(). |
-| [ ] | [x] | `tcod.path.Pathfinder.distance` | property | `TcodPathfinder.distanceAt(...)`; no public raw array view. |
-| [x] | [ ] | `tcod.path.Pathfinder.path_from` | method | TcodPathfinder.pathFrom(...). |
-| [x] | [ ] | `tcod.path.Pathfinder.path_to` | method | TcodPathfinder.pathTo(...). |
+| [ ] | [x] | `tcod.path.Pathfinder.distance` | property | `TcodPathfinder.distance` returns a snapshot indexed as `[x][y]`. Read a single value with `distanceAt(x, y)`. |
+| [x] | [ ] | `tcod.path.Pathfinder.path_from` | method | `TcodPathfinder.pathFrom((x: x, y: y))`. |
+| [x] | [ ] | `tcod.path.Pathfinder.path_to` | method | `TcodPathfinder.pathTo((x: x, y: y))`. |
 | [x] | [ ] | `tcod.path.Pathfinder.rebuild_frontier` | method | TcodPathfinder.rebuildFrontier(). |
-| [x] | [ ] | `tcod.path.Pathfinder.resolve` | method | TcodPathfinder.resolve(); computeStep() is also available for incremental native stepping. |
-| [ ] | [x] | `tcod.path.Pathfinder.traversal` | property | Internal Dart-owned traversal buffer; no public raw array view. |
-| [ ] | [x] | `tcod.path.SimpleGraph` | class | `TcodPathfinder.create2d(...)` accepts a flat 2D cost grid. |
-| [ ] | [x] | `tcod.path.SimpleGraph.ndim` | property | Fixed to 2D for `TcodPathfinder` v1. |
+| [ ] | [x] | `tcod.path.Pathfinder.resolve` | method | `TcodPathfinder.resolve(goal: ...)` runs Dijkstra to the goal or computes the full field. `computeStep()` expands one cell. |
+| [ ] | [x] | `tcod.path.Pathfinder.traversal` | property | `TcodPathfinder.traversal` returns a snapshot of predecessors indexed as `[x][y]`. |
+| [ ] | [x] | `tcod.path.SimpleGraph` | class | `TcodSimpleGraph(cost: ..., cardinal: ..., diagonal: ...)` copies a weighted grid indexed as `[x][y]`. |
+| [ ] | [x] | `tcod.path.SimpleGraph.ndim` | property | `TcodSimpleGraph` is always two-dimensional. |
 | [ ] | [ ] | `tcod.path.SimpleGraph.set_heuristic` | method |  |
-| [ ] | [ ] | `tcod.path.SimpleGraph.shape` | property |  |
+| [ ] | [x] | `tcod.path.SimpleGraph.shape` | property | Use `TcodSimpleGraph.width` and `height`. |
 
 ## tcod.random
 
@@ -486,7 +474,7 @@ Dart coverage summary:
 | --- | --- | --- | --- | --- |
 | [x] | [ ] | `tcod.tileset.CHARMAP_CP437` | constant | TcodTilesetCharmap.cp437 |
 | [x] | [ ] | `tcod.tileset.CHARMAP_TCOD` | constant | TcodTilesetCharmap.tcod |
-| [ ] | [x] | `tcod.tileset.load_bdf` | function | TcodTileset.loadFallbackFont(...) loads libtcod fallback fonts. |
+| [x] | [ ] | `tcod.tileset.load_bdf` | function | `TcodTileset.loadBdf(path: ...)`. Dart also supports `loadBdfFromMemory(bytes: ...)`. |
 | [x] | [ ] | `tcod.tileset.load_tilesheet` | function | TcodTileset.loadTilesheet(...) |
 | [x] | [ ] | `tcod.tileset.load_truetype_font` | function | TcodTileset.loadTrueType(...) |
 | [ ] | [ ] | `tcod.tileset.procedural_block_elements` | function |  |
@@ -497,3 +485,38 @@ Dart coverage summary:
 | [x] | [ ] | `tcod.tileset.Tileset.tile_height` | property | TcodTileset.tileHeight |
 | [x] | [ ] | `tcod.tileset.Tileset.tile_shape` | property | TcodTileset.tileWidth / tileHeight |
 | [x] | [ ] | `tcod.tileset.Tileset.tile_width` | property | TcodTileset.tileWidth |
+
+## Newly listed methods and properties
+
+These entries were missing from the previous inventory. The event classes
+below document the native SDL event pointer as an inherited attribute.
+See the [Python event reference](https://python-tcod.readthedocs.io/en/latest/tcod/event.html#tcod.event.Event.sdl_event).
+
+| Implemented | Partial | Python API | Kind | Dart API / Note |
+| --- | --- | --- | --- | --- |
+| [ ] | [ ] | `tcod.event.ControllerAxis.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.ControllerButton.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.ControllerDevice.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.ControllerEvent.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.Event.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.JoystickAxis.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.JoystickBall.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.JoystickButton.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.JoystickDevice.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.JoystickEvent.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.JoystickHat.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.KeyDown.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.KeyUp.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.KeyboardEvent.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.MouseButtonDown.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.MouseButtonEvent.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.MouseButtonUp.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.MouseMotion.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.MouseState.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.MouseWheel.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.Quit.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.TextInput.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.Undefined.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.WindowEvent.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.WindowMoved.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
+| [ ] | [ ] | `tcod.event.WindowResized.sdl_event` | attribute | The SDL event pointer is internal in Dart. |

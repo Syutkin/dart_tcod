@@ -111,6 +111,12 @@ path. Pass the number of tile columns and rows in the image, plus a charmap
 that maps Unicode codepoints to tiles. The built-in libtcod tilesheet mapping is
 available as `TcodTilesetCharmap.tcod`.
 
+Load BDF bitmap fonts with `TcodTileset.loadBdf(path: 'font.bdf')` or
+`TcodTileset.loadBdfFromMemory(bytes: bytes)`. The font supplies its tile
+dimensions and glyph code points. File access failures raise
+`FileSystemException`, and libtcod reports font decoding failures through
+`TcodNativeException`.
+
 The returned `TcodTileset` owns a native resource. Keep it alive for any context
 that was created with it, and call `dispose()` when finished.
 
@@ -159,6 +165,68 @@ for ASCII literals, `'#'.codeUnitAt(0)` is usually enough.
 
 For image blitting and semigraphic pixel-grid examples, read
 [`images.md`](images.md) and [`semigraphics.md`](semigraphics.md).
+
+### Migrating legacy rectangle and line calls
+
+Use `drawRect()` for the former `rect()`, `hLine()`, and `vLine()` calls.
+Pass the colors the old calls drew with. The examples use libtcod's initial
+console colors, white and black.
+
+```dart
+const foreground = TcodColor(r: 255, g: 255, b: 255);
+const background = TcodColor(r: 0, g: 0, b: 0);
+
+// rect(x, y, width, height) clears characters and paints the background.
+console.drawRect(x, y, width, height, codePoint: 0x20, background: background);
+
+// rect(x, y, width, height, clear: false) paints only the background.
+console.drawRect(x, y, width, height, background: background);
+
+// hLine(x, y, length) draws ─ across a one-cell-high rectangle.
+console.drawRect(
+  x, y, length, 1,
+  codePoint: 0x2500, foreground: foreground, background: background,
+);
+
+// vLine(x, y, length) draws │ down a one-cell-wide rectangle.
+console.drawRect(
+  x, y, 1, length,
+  codePoint: 0x2502, foreground: foreground, background: background,
+);
+```
+
+Pass the same `backgroundFlag` if the original call used a custom blend mode.
+Omitting a color preserves that channel. Omitting `codePoint` preserves
+characters. The origin must be inside the console. The right and bottom edges
+are clipped to the console bounds. Validate the full area before calling if
+your code relied on the old exception for an area extending beyond the console.
+
+## Field of view from a transparency grid
+
+`computeFov()` takes a rectangular grid indexed as `transparency[x][y]`.
+Each inner list is a column. Use `true` for cells that let light through.
+The result is a separate visibility mask indexed as `visible[x][y]`.
+
+```dart
+const transparency = [
+  [true, true],
+  [true, false],
+  [true, true],
+];
+final visible = computeFov(
+  transparency,
+  (x: 0, y: 1),
+  maxRadius: 8,
+  algorithm: TcodFovAlgorithm.symmetricShadowcast,
+);
+final canSeeWall = visible[1][1];
+```
+
+Replace `map.computeVisibleFov(x, y)` with
+`computeFov(transparency, (x: x, y: y))` when you only need a visibility mask.
+When you already have a `TcodMap`, call `map.computeFov(x, y)` and read each
+cell with `map.isInFov(x, y)`. This updates the map in place and lets you
+reuse it for several viewpoints.
 
 ## Presenting
 

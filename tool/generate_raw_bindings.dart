@@ -41,9 +41,7 @@ Future<void> main() async {
         func: (node) {
           final name = node.originalName;
           node.isIncluded =
-              (_isTcod(name) &&
-                  !name.startsWith('TCOD_pf_') &&
-                  !_excludedFunctions.contains(name)) ||
+              (_isTcod(name) && !_isExcludedFunction(name)) ||
               _sdlFunctions.contains(name);
         },
         struct: (node) {
@@ -84,7 +82,20 @@ Future<void> main() async {
 
 bool _isTcod(String name) => name.startsWith('TCOD_');
 
+bool _isExcludedFunction(String name) =>
+    _excludedFunctions.contains(name) ||
+    _excludedFunctionPrefixes.any(name.startsWith);
+
+const _excludedFunctionPrefixes = {
+  // TcodPathfinder now uses TCOD_frontier_* from libtcod.
+  'TCOD_pf_',
+};
+
 const _excludedFunctions = {
+  // Deprecated drawing helpers replaced by TCOD_console_draw_rect_rgb.
+  'TCOD_console_rect',
+  'TCOD_console_hline',
+  'TCOD_console_vline',
   // Internal functions missing from the libtcod 2.3.4 release binaries.
   'TCOD_color_alpha_blend',
   'TCOD_console_resize_',

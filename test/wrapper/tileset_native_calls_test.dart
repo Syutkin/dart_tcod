@@ -26,6 +26,11 @@ typedef _TilesetLoadMemNative =
       ffi.Int,
       ffi.Pointer<ffi.Int>,
     );
+typedef _TilesetLoadBdfNative =
+    ffi.Pointer<bindings.TCOD_Tileset> Function(
+      ffi.Int,
+      ffi.Pointer<ffi.UnsignedChar>,
+    );
 typedef _TilesetLoadRawNative =
     ffi.Pointer<bindings.TCOD_Tileset> Function(
       ffi.Int,
@@ -73,6 +78,7 @@ ffi.Pointer<bindings.TCOD_Tileset> _createdTilesetPointer = ffi.nullptr;
 ({int tileId, int codePoint})? _capturedAssignArgs;
 List<int> _capturedCharmap = <int>[];
 List<int> _capturedBytes = <int>[];
+int? _capturedBdfTerminator;
 List<TcodRgbaColor> _capturedPixels = <TcodRgbaColor>[];
 ffi.Pointer<bindings.TCOD_Tileset>? _deletedTileset;
 ffi.Pointer<bindings.TCOD_Tileset>? _defaultTileset;
@@ -199,6 +205,42 @@ void main() {
       expect(_capturedLoadMemArgs, (length: 3, columns: 4, rows: 5, n: 2));
       expect(_capturedBytes, <int>[1, 2, 3]);
       expect(_capturedCharmap, <int>[65, 66]);
+    });
+
+    test('loadBdfFromMemory sends the original bytes and a trailing zero', () {
+      _createdTilesetPointer = ffi.Pointer.fromAddress(0x910);
+      final calls = TcodTilesetNativeCalls(_fakeBindings);
+
+      final bytes = Uint8List.view(
+        Uint8List.fromList([0, 0x41, 0x32, 0xff]).buffer,
+        1,
+        2,
+      );
+      expect(calls.loadBdfFromMemory(bytes: bytes).address, 0x910);
+      expect(_capturedBytes, [0x41, 0x32]);
+      expect(_capturedBdfTerminator, 0);
+    });
+
+    test('loadBdfFromMemory preserves the native diagnostic on failure', () {
+      _nextTilesetLoadErrorMessage = 'Invalid font.';
+      final calls = TcodTilesetNativeCalls(_fakeBindings);
+
+      expect(
+        () => calls.loadBdfFromMemory(bytes: Uint8List.fromList([1])),
+        throwsA(
+          isA<TcodNativeException>()
+              .having(
+                (error) => error.nativeSymbol,
+                'symbol',
+                'TCOD_load_bdf_memory',
+              )
+              .having(
+                (error) => error.nativeMessage,
+                'message',
+                'Invalid font.',
+              ),
+        ),
+      );
     });
 
     test('loadRaw marshals row-major RGBA pixels', () {
@@ -382,6 +424,9 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
     'TCOD_tileset_load_mem' => ffi.Pointer.fromFunction<_TilesetLoadMemNative>(
       _fakeTilesetLoadMem,
     ).cast<T>(),
+    'TCOD_load_bdf_memory' => ffi.Pointer.fromFunction<_TilesetLoadBdfNative>(
+      _fakeTilesetLoadBdf,
+    ).cast<T>(),
     'TCOD_tileset_load_raw' => ffi.Pointer.fromFunction<_TilesetLoadRawNative>(
       _fakeTilesetLoadRaw,
     ).cast<T>(),
@@ -482,6 +527,18 @@ ffi.Pointer<bindings.TCOD_Tileset> _fakeTilesetLoadMem(
   _capturedCharmap = <int>[
     for (var index = 0; index < n; index++) charmap[index],
   ];
+  return _createdTilesetPointer;
+}
+
+ffi.Pointer<bindings.TCOD_Tileset> _fakeTilesetLoadBdf(
+  int length,
+  ffi.Pointer<ffi.UnsignedChar> bytes,
+) {
+  _capturedBytes = [for (var index = 0; index < length; index++) bytes[index]];
+  _capturedBdfTerminator = bytes[length];
+  if (_nextTilesetLoadErrorMessage case final String message) {
+    _setFakeErrorMessage(message);
+  }
   return _createdTilesetPointer;
 }
 
@@ -633,6 +690,7 @@ void _resetFakeState() {
   _capturedAssignArgs = null;
   _capturedCharmap = <int>[];
   _capturedBytes = <int>[];
+  _capturedBdfTerminator = null;
   _capturedPixels = <TcodRgbaColor>[];
   _deletedTileset = null;
   _defaultTileset = null;

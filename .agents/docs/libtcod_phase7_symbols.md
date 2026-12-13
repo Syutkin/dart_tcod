@@ -117,9 +117,6 @@ slice:
 - `TcodConsole.getChar(...)`
 - `TcodConsole.getForeground(...)`
 - `TcodConsole.getBackground(...)`
-- `TcodConsole.rect(...)`
-- `TcodConsole.hLine(...)`
-- `TcodConsole.vLine(...)`
 - `TcodConsole.blit(...)`
 - `TcodConsole.blitWithKeyColor(...)`
 - `TcodImage.blit2x(...)`

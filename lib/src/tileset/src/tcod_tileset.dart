@@ -1,5 +1,6 @@
 import 'dart:collection';
 import 'dart:ffi' as ffi;
+import 'dart:io';
 import 'dart:typed_data';
 
 import '../../bindings/tcod.g.dart' as bindings;
@@ -198,6 +199,29 @@ final class TcodTileset extends OwnedNativeResource {
       assignNativeTile: nativeCalls.assignTile,
     );
   }
+
+  /// Load a BDF font file as an owned tileset.
+  ///
+  /// File access errors are reported as [FileSystemException].
+  factory TcodTileset.loadBdf({required String path}) {
+    _requireNonBlankPath(path);
+    final file = File(path).openSync();
+    final Uint8List bytes;
+    try {
+      final length = file.lengthSync();
+      _requireBdfLength(length);
+      bytes = file.readSync(length);
+    } finally {
+      file.closeSync();
+    }
+    return _loadBdfTcodTileset(bytes, path: path);
+  }
+
+  /// Load BDF font [bytes] as an owned tileset.
+  ///
+  /// The font supplies the tile dimensions and glyph code points.
+  factory TcodTileset.loadBdfFromMemory({required Uint8List bytes}) =>
+      _loadBdfTcodTileset(bytes);
 
   /// Load a TrueType font file as a tileset.
   factory TcodTileset.loadTrueType({
@@ -650,6 +674,37 @@ TcodTileset _loadTrueTypeTcodTileset({
     setNativeTile: setNativeTile,
     assignNativeTile: assignNativeTile,
   );
+}
+
+TcodTileset _loadBdfTcodTileset(Uint8List bytes, {String? path}) {
+  _requireBdfLength(bytes.length);
+  final calls = TcodTilesetNativeCalls.forDefaultRuntime();
+  final nativeTileset = calls.loadBdfFromMemory(bytes: bytes);
+  try {
+    return _wrapNativeTileset(
+      path: path,
+      columns: null,
+      rows: null,
+      charmap: null,
+      nativeTileset: nativeTileset,
+      deleteNativeTileset: calls.deleteTileset,
+      getNativeTileWidth: calls.getTileWidth,
+      getNativeTileHeight: calls.getTileHeight,
+      getNativeTile: calls.getTileInto,
+      setNativeTile: calls.setTile,
+      assignNativeTile: calls.assignTile,
+    );
+  } catch (_) {
+    calls.deleteTileset(nativeTileset);
+    rethrow;
+  }
+}
+
+void _requireBdfLength(int length) {
+  // The native BDF parser takes a signed C int byte count.
+  if (length <= 0 || length > 0x7fffffff) {
+    throw RangeError.range(length, 1, 0x7fffffff, 'bytes.length');
+  }
 }
 
 TcodTileset? _getDefaultTcodTileset({

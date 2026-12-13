@@ -1842,35 +1842,6 @@ class TcodBindings {
   late final _TCOD_console_has_mouse_focus =
       _TCOD_console_has_mouse_focusPtr.asFunction<bool Function()>();
 
-  /// Draw a horizontal line using the default colors.
-  @Deprecated('Use TCOD_console_draw_rect_rgb instead.')
-  void TCOD_console_hline(
-    ffi.Pointer<TCOD_Console> con,
-    int x,
-    int y,
-    int l,
-    TCOD_bkgnd_flag_t flag,
-  ) {
-    return _TCOD_console_hline(con, x, y, l, flag.value);
-  }
-
-  late final _TCOD_console_hlinePtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Pointer<TCOD_Console>,
-            ffi.Int,
-            ffi.Int,
-            ffi.Int,
-            ffi.UnsignedInt,
-          )
-        >
-      >('TCOD_console_hline');
-  late final _TCOD_console_hline =
-      _TCOD_console_hlinePtr.asFunction<
-        void Function(ffi.Pointer<TCOD_Console>, int, int, int, int)
-      >();
-
   /// Initialize the libtcod graphical engine.
   @Deprecated(
     'This way of initializing libtcod is deprecated.  See the documentation for how to use TCOD_context_new.',
@@ -3073,39 +3044,6 @@ class TcodBindings {
         )
       >();
 
-  /// Draw a rectangle onto a console.
-  @Deprecated('Use TCOD_console_draw_rect_rgb instead.')
-  void TCOD_console_rect(
-    ffi.Pointer<TCOD_Console> con,
-    int x,
-    int y,
-    int rw,
-    int rh,
-    bool clear,
-    TCOD_bkgnd_flag_t flag,
-  ) {
-    return _TCOD_console_rect(con, x, y, rw, rh, clear, flag.value);
-  }
-
-  late final _TCOD_console_rectPtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Pointer<TCOD_Console>,
-            ffi.Int,
-            ffi.Int,
-            ffi.Int,
-            ffi.Int,
-            ffi.Bool,
-            ffi.UnsignedInt,
-          )
-        >
-      >('TCOD_console_rect');
-  late final _TCOD_console_rect =
-      _TCOD_console_rectPtr.asFunction<
-        void Function(ffi.Pointer<TCOD_Console>, int, int, int, int, bool, int)
-      >();
-
   bool TCOD_console_save_apf(
     ffi.Pointer<TCOD_Console> con,
     ffi.Pointer<ffi.Char> filename,
@@ -3438,35 +3376,6 @@ class TcodBindings {
   late final _TCOD_console_set_window_title =
       _TCOD_console_set_window_titlePtr.asFunction<
         void Function(ffi.Pointer<ffi.Char>)
-      >();
-
-  /// Draw a vertical line using the default colors.
-  @Deprecated('Use TCOD_console_draw_rect_rgb instead.')
-  void TCOD_console_vline(
-    ffi.Pointer<TCOD_Console> con,
-    int x,
-    int y,
-    int l,
-    TCOD_bkgnd_flag_t flag,
-  ) {
-    return _TCOD_console_vline(con, x, y, l, flag.value);
-  }
-
-  late final _TCOD_console_vlinePtr =
-      _lookup<
-        ffi.NativeFunction<
-          ffi.Void Function(
-            ffi.Pointer<TCOD_Console>,
-            ffi.Int,
-            ffi.Int,
-            ffi.Int,
-            ffi.UnsignedInt,
-          )
-        >
-      >('TCOD_console_vline');
-  late final _TCOD_console_vline =
-      _TCOD_console_vlinePtr.asFunction<
-        void Function(ffi.Pointer<TCOD_Console>, int, int, int, int)
       >();
 
   /// Print a formatted string using a va_list.

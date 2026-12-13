@@ -57,6 +57,18 @@ void main() {
       expect(source, isNot(contains('TCOD_Pathfinder')));
     });
 
+    test('keeps RGB drawing and excludes deprecated drawing helpers', () {
+      final source = File('lib/src/bindings/tcod.g.dart').readAsStringSync();
+      expect(source, contains("'TCOD_console_draw_rect_rgb'"));
+      for (final symbol in const [
+        'TCOD_console_rect',
+        'TCOD_console_hline',
+        'TCOD_console_vline',
+      ]) {
+        expect(source, isNot(contains("'$symbol'")), reason: symbol);
+      }
+    });
+
     test('keeps representative owned libtcod and SDL event symbols', () {
       final generatedBindings = File(
         'lib/src/bindings/tcod.g.dart',

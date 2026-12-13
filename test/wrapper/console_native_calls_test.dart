@@ -92,24 +92,6 @@ typedef _ConsoleDrawFrameRgbNative =
       ffi.UnsignedInt,
       ffi.Bool,
     );
-typedef _ConsoleRectNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_Console>,
-      ffi.Int,
-      ffi.Int,
-      ffi.Int,
-      ffi.Int,
-      ffi.Bool,
-      ffi.UnsignedInt,
-    );
-typedef _ConsoleLineNative =
-    ffi.Void Function(
-      ffi.Pointer<bindings.TCOD_Console>,
-      ffi.Int,
-      ffi.Int,
-      ffi.Int,
-      ffi.UnsignedInt,
-    );
 typedef _ConsoleBlitNative =
     ffi.Void Function(
       ffi.Pointer<bindings.TCOD_Console>,
@@ -209,10 +191,6 @@ _capturedDrawRectArgs;
   bool clear,
 })?
 _capturedDrawFrameArgs;
-({int x, int y, int width, int height, bool clear, int flag})?
-_capturedRectArgs;
-({int x, int y, int length, int flag})? _capturedHLineArgs;
-({int x, int y, int length, int flag})? _capturedVLineArgs;
 ({
   int sourceAddress,
   int destinationAddress,
@@ -821,58 +799,6 @@ void main() {
       expect(_capturedPrintnCalls, isEmpty);
     });
 
-    test('legacy rect and line helpers route to TCOD_console functions', () {
-      final calls = TcodConsoleNativeCalls(_fakeBindings);
-      final consolePointer = ffi.Pointer<bindings.TCOD_Console>.fromAddress(
-        0x814,
-      );
-
-      calls.rect(
-        consolePointer,
-        1,
-        2,
-        3,
-        4,
-        clear: false,
-        backgroundFlag: TcodBackgroundFlag.overlay,
-      );
-      calls.hLine(
-        consolePointer,
-        5,
-        6,
-        7,
-        backgroundFlag: TcodBackgroundFlag.add,
-      );
-      calls.vLine(
-        consolePointer,
-        8,
-        9,
-        10,
-        backgroundFlag: TcodBackgroundFlag.lighten,
-      );
-
-      expect(_capturedRectArgs, (
-        x: 1,
-        y: 2,
-        width: 3,
-        height: 4,
-        clear: false,
-        flag: TcodBackgroundFlag.overlay.value,
-      ));
-      expect(_capturedHLineArgs, (
-        x: 5,
-        y: 6,
-        length: 7,
-        flag: TcodBackgroundFlag.add.value,
-      ));
-      expect(_capturedVLineArgs, (
-        x: 8,
-        y: 9,
-        length: 10,
-        flag: TcodBackgroundFlag.lighten.value,
-      ));
-    });
-
     test(
       'drawFrame preserves title whitespace and truncates by frame width',
       () {
@@ -1038,7 +964,7 @@ void main() {
       );
     });
 
-    test('query and legacy drawing helpers reject null console pointers', () {
+    test('query and drawRect helpers reject null console pointers', () {
       final calls = TcodConsoleNativeCalls(_fakeBindings);
 
       expect(
@@ -1054,24 +980,14 @@ void main() {
         throwsA(isA<ArgumentError>()),
       );
       expect(
-        () => calls.rect(ffi.nullptr, 0, 0, 1, 1),
-        throwsA(isA<ArgumentError>()),
-      );
-      expect(
-        () => calls.hLine(ffi.nullptr, 0, 0, 1),
-        throwsA(isA<ArgumentError>()),
-      );
-      expect(
-        () => calls.vLine(ffi.nullptr, 0, 0, 1),
+        () => calls.drawRect(ffi.nullptr, 0, 0, 1, 1),
         throwsA(isA<ArgumentError>()),
       );
 
       expect(_capturedGetCharArgs, isNull);
       expect(_capturedGetForegroundArgs, isNull);
       expect(_capturedGetBackgroundArgs, isNull);
-      expect(_capturedRectArgs, isNull);
-      expect(_capturedHLineArgs, isNull);
-      expect(_capturedVLineArgs, isNull);
+      expect(_capturedDrawRectArgs, isNull);
     });
   });
 }
@@ -1126,15 +1042,6 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
         _fakeConsoleDrawFrameRgb,
         -1,
       ).cast<T>(),
-    'TCOD_console_rect' => ffi.Pointer.fromFunction<_ConsoleRectNative>(
-      _fakeConsoleRect,
-    ).cast<T>(),
-    'TCOD_console_hline' => ffi.Pointer.fromFunction<_ConsoleLineNative>(
-      _fakeConsoleHLine,
-    ).cast<T>(),
-    'TCOD_console_vline' => ffi.Pointer.fromFunction<_ConsoleLineNative>(
-      _fakeConsoleVLine,
-    ).cast<T>(),
     'TCOD_console_blit' => ffi.Pointer.fromFunction<_ConsoleBlitNative>(
       _fakeConsoleBlit,
     ).cast<T>(),
@@ -1354,45 +1261,6 @@ int _fakeConsoleDrawFrameRgb(
   return _nextDrawFrameResult;
 }
 
-void _fakeConsoleRect(
-  ffi.Pointer<bindings.TCOD_Console> console,
-  int x,
-  int y,
-  int width,
-  int height,
-  bool clear,
-  int flag,
-) {
-  _capturedRectArgs = (
-    x: x,
-    y: y,
-    width: width,
-    height: height,
-    clear: clear,
-    flag: flag,
-  );
-}
-
-void _fakeConsoleHLine(
-  ffi.Pointer<bindings.TCOD_Console> console,
-  int x,
-  int y,
-  int length,
-  int flag,
-) {
-  _capturedHLineArgs = (x: x, y: y, length: length, flag: flag);
-}
-
-void _fakeConsoleVLine(
-  ffi.Pointer<bindings.TCOD_Console> console,
-  int x,
-  int y,
-  int length,
-  int flag,
-) {
-  _capturedVLineArgs = (x: x, y: y, length: length, flag: flag);
-}
-
 void _fakeConsoleBlit(
   ffi.Pointer<bindings.TCOD_Console> source,
   int sourceX,
@@ -1491,9 +1359,6 @@ void _resetFakeState() {
   _capturedGetHeightRectArgs = null;
   _capturedDrawRectArgs = null;
   _capturedDrawFrameArgs = null;
-  _capturedRectArgs = null;
-  _capturedHLineArgs = null;
-  _capturedVLineArgs = null;
   _capturedBlitArgs = null;
   _capturedBlitKeyColorArgs = null;
   _nextConsoleErrorMessage = null;

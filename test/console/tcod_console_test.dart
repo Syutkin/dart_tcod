@@ -892,36 +892,19 @@ void main() {
       );
     });
 
-    test(
-      'query and legacy drawing helpers route through injected callbacks',
-      () {
-        final calls = <Object>[];
-        final console = _createConsoleWithCapturedCalls(calls);
+    test('query helpers route through injected callbacks', () {
+      final calls = <Object>[];
+      final console = _createConsoleWithCapturedCalls(calls);
 
-        expect(console.getChar(1, 2), 64);
-        expect(console.getForeground(3, 4), const TcodColor(r: 1, g: 2, b: 3));
-        expect(console.getBackground(5, 6), const TcodColor(r: 4, g: 5, b: 6));
-        console.rect(
-          7,
-          8,
-          9,
-          10,
-          clear: false,
-          backgroundFlag: TcodBackgroundFlag.overlay,
-        );
-        console.hLine(11, 12, 13, backgroundFlag: TcodBackgroundFlag.multiply);
-        console.vLine(14, 15, 5, backgroundFlag: TcodBackgroundFlag.lighten);
-
-        expect(calls, <Object>[
-          ('getChar', 1, 2),
-          ('getForeground', 3, 4),
-          ('getBackground', 5, 6),
-          ('rect', 7, 8, 9, 10, false, TcodBackgroundFlag.overlay),
-          ('hLine', 11, 12, 13, TcodBackgroundFlag.multiply),
-          ('vLine', 14, 15, 5, TcodBackgroundFlag.lighten),
-        ]);
-      },
-    );
+      expect(console.getChar(1, 2), 64);
+      expect(console.getForeground(3, 4), const TcodColor(r: 1, g: 2, b: 3));
+      expect(console.getBackground(5, 6), const TcodColor(r: 4, g: 5, b: 6));
+      expect(calls, <Object>[
+        ('getChar', 1, 2),
+        ('getForeground', 3, 4),
+        ('getBackground', 5, 6),
+      ]);
+    });
 
     test('query helpers reject out-of-bounds coordinates', () {
       final calls = <Object>[];
@@ -947,87 +930,7 @@ void main() {
       expect(calls, isEmpty);
     });
 
-    test('legacy drawing helpers reject invalid rectangles and spans', () {
-      final calls = <Object>[];
-      final console = _createConsoleWithCapturedCalls(calls);
-
-      expect(
-        () => console.rect(-1, 0, 1, 1),
-        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'x')),
-      );
-      expect(
-        () => console.rect(0, -1, 1, 1),
-        throwsA(isA<RangeError>().having((error) => error.name, 'name', 'y')),
-      );
-      expect(
-        () => console.rect(0, 0, 0, 1),
-        throwsA(
-          isA<RangeError>().having((error) => error.name, 'name', 'width'),
-        ),
-      );
-      expect(
-        () => console.rect(0, 0, 1, 0),
-        throwsA(
-          isA<RangeError>().having((error) => error.name, 'name', 'height'),
-        ),
-      );
-      expect(
-        () => console.rect(79, 0, 2, 1),
-        throwsA(
-          isA<RangeError>().having(
-            (error) => error.name,
-            'name',
-            'x + width - 1',
-          ),
-        ),
-      );
-      expect(
-        () => console.rect(0, 24, 1, 2),
-        throwsA(
-          isA<RangeError>().having(
-            (error) => error.name,
-            'name',
-            'y + height - 1',
-          ),
-        ),
-      );
-      expect(
-        () => console.hLine(0, 0, 0),
-        throwsA(
-          isA<RangeError>().having((error) => error.name, 'name', 'length'),
-        ),
-      );
-      expect(
-        () => console.hLine(79, 0, 2),
-        throwsA(
-          isA<RangeError>().having(
-            (error) => error.name,
-            'name',
-            'x + length - 1',
-          ),
-        ),
-      );
-      expect(
-        () => console.vLine(0, 0, 0),
-        throwsA(
-          isA<RangeError>().having((error) => error.name, 'name', 'length'),
-        ),
-      );
-      expect(
-        () => console.vLine(0, 24, 2),
-        throwsA(
-          isA<RangeError>().having(
-            (error) => error.name,
-            'name',
-            'y + length - 1',
-          ),
-        ),
-      );
-
-      expect(calls, isEmpty);
-    });
-
-    test('query and legacy drawing helpers reject disposed consoles', () {
+    test('query and drawRect helpers reject disposed consoles', () {
       final console = _createConsoleWithCapturedCalls(<Object>[]);
 
       console.dispose();
@@ -1045,15 +948,7 @@ void main() {
         throwsA(isA<TcodDisposedException>()),
       );
       expect(
-        () => console.rect(0, 0, 1, 1),
-        throwsA(isA<TcodDisposedException>()),
-      );
-      expect(
-        () => console.hLine(0, 0, 1),
-        throwsA(isA<TcodDisposedException>()),
-      );
-      expect(
-        () => console.vLine(0, 0, 1),
+        () => console.drawRect(0, 0, 1, 1),
         throwsA(isA<TcodDisposedException>()),
       );
     });
@@ -1744,21 +1639,6 @@ TcodConsole _createConsoleWithCapturedCalls(List<Object> calls) {
           backgroundFlag,
           clear,
         )),
-    rectNativeConsole:
-        (
-          x,
-          y,
-          width,
-          height, {
-          clear = true,
-          backgroundFlag = TcodBackgroundFlag.set,
-        }) => calls.add(('rect', x, y, width, height, clear, backgroundFlag)),
-    hLineNativeConsole:
-        (x, y, length, {backgroundFlag = TcodBackgroundFlag.set}) =>
-            calls.add(('hLine', x, y, length, backgroundFlag)),
-    vLineNativeConsole:
-        (x, y, length, {backgroundFlag = TcodBackgroundFlag.set}) =>
-            calls.add(('vLine', x, y, length, backgroundFlag)),
   );
 }
 

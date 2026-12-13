@@ -62,22 +62,6 @@ typedef DrawRectNativeConsoleCallback =
       TcodColor? background,
       TcodBackgroundFlag backgroundFlag,
     });
-typedef RectNativeConsoleCallback =
-    void Function(
-      int x,
-      int y,
-      int width,
-      int height, {
-      bool clear,
-      TcodBackgroundFlag backgroundFlag,
-    });
-typedef LineNativeConsoleCallback =
-    void Function(
-      int x,
-      int y,
-      int length, {
-      TcodBackgroundFlag backgroundFlag,
-    });
 typedef DrawFrameNativeConsoleCallback =
     void Function(
       int x,
@@ -295,9 +279,6 @@ final class TcodConsole extends OwnedNativeResource {
     this._printRectNativeText,
     this._getHeightRectNativeText,
     this._drawNativeRect,
-    this._rectNativeConsole,
-    this._hLineNativeConsole,
-    this._vLineNativeConsole,
     this._drawNativeFrame,
     this._blitNativeConsole,
     this._blitKeyColorNativeConsole,
@@ -333,9 +314,6 @@ final class TcodConsole extends OwnedNativeResource {
   final PrintRectNativeConsoleTextCallback _printRectNativeText;
   final GetHeightRectNativeConsoleTextCallback _getHeightRectNativeText;
   final DrawRectNativeConsoleCallback _drawNativeRect;
-  final RectNativeConsoleCallback _rectNativeConsole;
-  final LineNativeConsoleCallback _hLineNativeConsole;
-  final LineNativeConsoleCallback _vLineNativeConsole;
   final DrawFrameNativeConsoleCallback _drawNativeFrame;
   final BlitNativeConsoleCallback _blitNativeConsole;
   final BlitKeyColorNativeConsoleCallback _blitKeyColorNativeConsole;
@@ -478,7 +456,11 @@ final class TcodConsole extends OwnedNativeResource {
     return _getHeightRectNativeText(x, y, width, height, text);
   }
 
-  /// Draw a rectangle on this console using the given shape and colors.
+  /// Draw a filled rectangle or a one-cell-wide line.
+  ///
+  /// A [codePoint] of zero preserves existing characters. Omitted colors
+  /// preserve their respective channels. The origin must be inside the console
+  /// and the rectangle is clipped at the right and bottom edges.
   void drawRect(
     int x,
     int y,
@@ -506,68 +488,6 @@ final class TcodConsole extends OwnedNativeResource {
       background: background,
       backgroundFlag: backgroundFlag,
     );
-  }
-
-  /// Draw a rectangle using the console's default colors.
-  ///
-  /// This is a thin wrapper over libtcod's legacy default-state drawing API.
-  /// Prefer [drawRect] when explicit colors are needed.
-  void rect(
-    int x,
-    int y,
-    int width,
-    int height, {
-    bool clear = true,
-    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
-  }) {
-    ensureNotDisposed('rect');
-    _requireCoordinates(width: this.width, height: this.height, x: x, y: y);
-    _requirePositiveDimension(width, 'width');
-    _requirePositiveDimension(height, 'height');
-    _requireRectWithinConsole(
-      x: x,
-      y: y,
-      width: width,
-      height: height,
-      maxWidth: this.width,
-      maxHeight: this.height,
-    );
-    _rectNativeConsole(
-      x,
-      y,
-      width,
-      height,
-      clear: clear,
-      backgroundFlag: backgroundFlag,
-    );
-  }
-
-  /// Draw a horizontal line using the console's default colors.
-  void hLine(
-    int x,
-    int y,
-    int length, {
-    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
-  }) {
-    ensureNotDisposed('hLine');
-    _requireCoordinates(width: width, height: height, x: x, y: y);
-    _requirePositiveDimension(length, 'length');
-    _requireHorizontalLineFits(x: x, length: length, maxWidth: width);
-    _hLineNativeConsole(x, y, length, backgroundFlag: backgroundFlag);
-  }
-
-  /// Draw a vertical line using the console's default colors.
-  void vLine(
-    int x,
-    int y,
-    int length, {
-    TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
-  }) {
-    ensureNotDisposed('vLine');
-    _requireCoordinates(width: width, height: height, x: x, y: y);
-    _requirePositiveDimension(length, 'length');
-    _requireVerticalLineFits(y: y, length: length, maxHeight: height);
-    _vLineNativeConsole(x, y, length, backgroundFlag: backgroundFlag);
   }
 
   /// Draw a decorated frame on this console.
@@ -705,9 +625,6 @@ TcodConsole createTcodConsoleForTest({
   GetHeightRectNativeConsoleTextCallback getHeightRectNativeText =
       _noopGetHeightRectNativeText,
   DrawRectNativeConsoleCallback drawNativeRect = _noopDrawNativeRect,
-  RectNativeConsoleCallback rectNativeConsole = _noopRectNativeConsole,
-  LineNativeConsoleCallback hLineNativeConsole = _noopLineNativeConsole,
-  LineNativeConsoleCallback vLineNativeConsole = _noopLineNativeConsole,
   DrawFrameNativeConsoleCallback drawNativeFrame = _noopDrawNativeFrame,
   BlitNativeConsoleCallback blitNativeConsole = _noopBlitNativeConsole,
   BlitKeyColorNativeConsoleCallback blitKeyColorNativeConsole =
@@ -730,9 +647,6 @@ TcodConsole createTcodConsoleForTest({
     printRectNativeText: printRectNativeText,
     getHeightRectNativeText: getHeightRectNativeText,
     drawNativeRect: drawNativeRect,
-    rectNativeConsole: rectNativeConsole,
-    hLineNativeConsole: hLineNativeConsole,
-    vLineNativeConsole: vLineNativeConsole,
     drawNativeFrame: drawNativeFrame,
     blitNativeConsole: blitNativeConsole,
     blitKeyColorNativeConsole: blitKeyColorNativeConsole,
@@ -757,9 +671,6 @@ TcodConsole _createTcodConsole({
   PrintRectNativeConsoleTextCallback? printRectNativeText,
   GetHeightRectNativeConsoleTextCallback? getHeightRectNativeText,
   DrawRectNativeConsoleCallback? drawNativeRect,
-  RectNativeConsoleCallback? rectNativeConsole,
-  LineNativeConsoleCallback? hLineNativeConsole,
-  LineNativeConsoleCallback? vLineNativeConsole,
   DrawFrameNativeConsoleCallback? drawNativeFrame,
   BlitNativeConsoleCallback? blitNativeConsole,
   BlitKeyColorNativeConsoleCallback? blitKeyColorNativeConsole,
@@ -869,41 +780,6 @@ TcodConsole _createTcodConsole({
           background: background,
           backgroundFlag: backgroundFlag,
         )),
-    rectNativeConsole ??
-        ((
-          x,
-          y,
-          width,
-          height, {
-          clear = true,
-          backgroundFlag = TcodBackgroundFlag.set,
-        }) => nativeCalls!.rect(
-          nativeConsole,
-          x,
-          y,
-          width,
-          height,
-          clear: clear,
-          backgroundFlag: backgroundFlag,
-        )),
-    hLineNativeConsole ??
-        ((x, y, length, {backgroundFlag = TcodBackgroundFlag.set}) =>
-            nativeCalls!.hLine(
-              nativeConsole,
-              x,
-              y,
-              length,
-              backgroundFlag: backgroundFlag,
-            )),
-    vLineNativeConsole ??
-        ((x, y, length, {backgroundFlag = TcodBackgroundFlag.set}) =>
-            nativeCalls!.vLine(
-              nativeConsole,
-              x,
-              y,
-              length,
-              backgroundFlag: backgroundFlag,
-            )),
     drawNativeFrame ??
         ((
           x,
@@ -1063,22 +939,6 @@ void _noopDrawNativeRect(
   int codePoint = 0,
   TcodColor? foreground,
   TcodColor? background,
-  TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
-}) {}
-
-void _noopRectNativeConsole(
-  int x,
-  int y,
-  int width,
-  int height, {
-  bool clear = true,
-  TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
-}) {}
-
-void _noopLineNativeConsole(
-  int x,
-  int y,
-  int length, {
   TcodBackgroundFlag backgroundFlag = TcodBackgroundFlag.set,
 }) {}
 
@@ -1258,42 +1118,6 @@ void _requireBlitRectFits({
       maxHeight - 1,
       'sourceY + height - 1',
     );
-  }
-}
-
-void _requireRectWithinConsole({
-  required int x,
-  required int y,
-  required int width,
-  required int height,
-  required int maxWidth,
-  required int maxHeight,
-}) {
-  if (x + width > maxWidth) {
-    throw RangeError.range(x + width - 1, 0, maxWidth - 1, 'x + width - 1');
-  }
-  if (y + height > maxHeight) {
-    throw RangeError.range(y + height - 1, 0, maxHeight - 1, 'y + height - 1');
-  }
-}
-
-void _requireHorizontalLineFits({
-  required int x,
-  required int length,
-  required int maxWidth,
-}) {
-  if (x + length > maxWidth) {
-    throw RangeError.range(x + length - 1, 0, maxWidth - 1, 'x + length - 1');
-  }
-}
-
-void _requireVerticalLineFits({
-  required int y,
-  required int length,
-  required int maxHeight,
-}) {
-  if (y + length > maxHeight) {
-    throw RangeError.range(y + length - 1, 0, maxHeight - 1, 'y + length - 1');
   }
 }
 

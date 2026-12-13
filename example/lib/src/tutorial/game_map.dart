@@ -119,10 +119,10 @@ final class GameMap implements EntityParent {
         }
       }
 
-      final visibleFov = fovMap.computeVisibleFov(
-        originX,
-        originY,
-        maxRadius: radius,
+      fovMap.computeFov(originX, originY, maxRadius: radius);
+      final visibleFov = List.generate(
+        width,
+        (x) => List.generate(height, (y) => fovMap.isInFov(x, y)),
       );
 
       for (var x = 0; x < width; x++) {
@@ -140,15 +140,11 @@ final class GameMap implements EntityParent {
           continue;
         }
 
-        final lightFov = fovMap.computeVisibleFov(
-          source.x,
-          source.y,
-          maxRadius: source.radius,
-        );
+        fovMap.computeFov(source.x, source.y, maxRadius: source.radius);
 
         for (var x = 0; x < width; x++) {
           for (var y = 0; y < height; y++) {
-            if (!lightFov[x][y]) {
+            if (!fovMap.isInFov(x, y)) {
               continue;
             }
 

@@ -14,20 +14,75 @@ void main() {
     () {
       tearDown(internal_runtime.debugResetDefaultTcodRuntimeForTest);
 
-      test('legacy lines draw box glyphs and rect clears its area', () {
+      test('drawRect draws and clears lines with explicit colors', () {
         _configureNativeRuntime();
         final console = TcodConsole.create(width: 3, height: 3);
         addTearDown(console.dispose);
-        console.hLine(0, 0, 2);
-        console.vLine(2, 0, 3);
+        const foreground = TcodColor(r: 245, g: 220, b: 200);
+        const background = TcodColor(r: 20, g: 40, b: 60);
+        const fill = TcodColor(r: 70, g: 80, b: 90);
+
+        console.drawRect(
+          0,
+          0,
+          2,
+          1,
+          codePoint: 0x2500,
+          foreground: foreground,
+          background: background,
+        );
+        console.drawRect(
+          2,
+          0,
+          1,
+          5,
+          codePoint: 0x2502,
+          foreground: foreground,
+          background: background,
+        );
         expect(console.getChar(0, 0), 0x2500);
         expect(console.getChar(1, 0), 0x2500);
-        expect(console.getChar(2, 2), 0x2502);
-        console.rect(1, 0, 2, 1);
-        expect(console.getChar(0, 0), 0x2500);
-        expect(console.getChar(1, 0), 0x20);
-        expect(console.getChar(2, 0), 0x20);
-        expect(console.getChar(2, 1), 0x2502);
+        expect(
+          console.tilesRgb[2][2],
+          const TcodConsoleTile(
+            codePoint: 0x2502,
+            foreground: foreground,
+            background: background,
+          ),
+        );
+        expect(console.getChar(1, 1), 0x20);
+
+        // Extending beyond the right edge still clears only the selected cells.
+        console.drawRect(1, 0, 5, 1, codePoint: 0x20, background: fill);
+        expect(
+          console.tilesRgb[0][0],
+          const TcodConsoleTile(
+            codePoint: 0x2500,
+            foreground: foreground,
+            background: background,
+          ),
+        );
+        for (final x in [1, 2]) {
+          expect(
+            console.tilesRgb[x][0],
+            const TcodConsoleTile(
+              codePoint: 0x20,
+              foreground: foreground,
+              background: fill,
+            ),
+          );
+        }
+
+        console.drawRect(2, 1, 1, 1, background: fill);
+        expect(
+          console.tilesRgb[2][1],
+          const TcodConsoleTile(
+            codePoint: 0x2502,
+            foreground: foreground,
+            background: fill,
+          ),
+        );
+        expect(console.getBackground(2, 2), background);
       });
 
       test('prints text and draws colored shapes into a native console', () {

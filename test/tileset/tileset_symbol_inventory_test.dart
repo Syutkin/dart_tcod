@@ -23,6 +23,11 @@ typedef _TilesetLoadMemNative =
       ffi.Int,
       ffi.Pointer<ffi.Int>,
     );
+typedef _TilesetLoadBdfNative =
+    ffi.Pointer<bindings.TCOD_Tileset> Function(
+      ffi.Int,
+      ffi.Pointer<ffi.UnsignedChar>,
+    );
 typedef _TilesetLoadRawNative =
     ffi.Pointer<bindings.TCOD_Tileset> Function(
       ffi.Int,
@@ -73,7 +78,6 @@ void main() {
         'TCOD_tileset_notify_tile_changed',
         'TCOD_tileset_reserve',
         'TCOD_load_bdf',
-        'TCOD_load_bdf_memory',
         'TCOD_tileset_load_truetype_',
         'TCOD_tileset_render_to_surface',
       ];
@@ -91,6 +95,10 @@ void main() {
             'TCOD_tileset_load_mem' =>
               ffi.Pointer.fromFunction<_TilesetLoadMemNative>(
                 _fakeTilesetLoadMem,
+              ).cast<T>(),
+            'TCOD_load_bdf_memory' =>
+              ffi.Pointer.fromFunction<_TilesetLoadBdfNative>(
+                _fakeTilesetLoadBdf,
               ).cast<T>(),
             'TCOD_tileset_load_raw' =>
               ffi.Pointer.fromFunction<_TilesetLoadRawNative>(
@@ -184,6 +192,10 @@ void main() {
         4,
         charmap,
       );
+      bindingsLibrary.TCOD_load_bdf_memory(
+        4,
+        filename.cast<ffi.UnsignedChar>(),
+      );
       bindingsLibrary.TCOD_tileset_load_raw(1, 1, pixels, 1, 1, 1, charmap);
       bindingsLibrary.TCOD_tileset_get_tile_width_(tileset);
       bindingsLibrary.TCOD_tileset_get_tile_height_(tileset);
@@ -205,6 +217,7 @@ void main() {
           'TCOD_tileset_load',
           'TCOD_tileset_load_mem',
           'TCOD_tileset_load_raw',
+          'TCOD_load_bdf_memory',
           'TCOD_tileset_get_tile_width_',
           'TCOD_tileset_get_tile_height_',
           'TCOD_tileset_get_tile_',
@@ -310,3 +323,8 @@ ffi.Pointer<bindings.TCOD_Tileset> _fakeGetDefaultTileset() {
 }
 
 void _fakeSetDefaultTileset(ffi.Pointer<bindings.TCOD_Tileset> tileset) {}
+
+ffi.Pointer<bindings.TCOD_Tileset> _fakeTilesetLoadBdf(
+  int size,
+  ffi.Pointer<ffi.UnsignedChar> bytes,
+) => ffi.Pointer.fromAddress(0x404);

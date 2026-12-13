@@ -14,6 +14,45 @@ void main() {
     () {
       tearDown(internal_runtime.debugResetDefaultTcodRuntimeForTest);
 
+      test('computeFov returns an independent mask indexed by x and y', () {
+        _configureNativeRuntime();
+        const transparency = [
+          [true, true, true],
+          [true, true, true],
+          [true, false, true],
+          [true, true, true],
+          [true, true, true],
+        ];
+        const origin = (x: 0, y: 1);
+        const algorithm = TcodFovAlgorithm.symmetricShadowcast;
+
+        final visible = computeFov(transparency, origin, algorithm: algorithm);
+        expect(visible, hasLength(5));
+        expect(visible.map((column) => column.length), everyElement(3));
+        expect(visible[0][1], isTrue);
+        expect(visible[2][1], isTrue);
+        expect(visible[3][1], isFalse);
+
+        final darkWalls = computeFov(
+          transparency,
+          origin,
+          lightWalls: false,
+          algorithm: algorithm,
+        );
+        expect(darkWalls[2][1], isFalse);
+
+        final near = computeFov(
+          transparency,
+          origin,
+          maxRadius: 2,
+          algorithm: algorithm,
+        );
+        expect(near[1][1], isTrue);
+        expect(near[2][1], isFalse);
+        expect(visible[2][1], isTrue);
+        expect(transparency[2][1], isFalse);
+      });
+
       test('open map FOV reaches every cell with unlimited radius', () {
         _configureNativeRuntime();
 

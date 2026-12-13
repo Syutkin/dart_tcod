@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Added `TcodTileset.renderToRgba(console)` to render a console to a packed
+  RGBA pixel buffer without opening a window.
+
 - **Breaking** Replaced `TcodMap.computeVisibleFov()` with the top-level
   `computeFov(transparency, origin)` for visibility masks indexed as `[x][y]`.
   Use `TcodMap.computeFov()` and `isInFov()` to update and query an existing map.

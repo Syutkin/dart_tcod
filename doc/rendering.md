@@ -228,6 +228,20 @@ When you already have a `TcodMap`, call `map.computeFov(x, y)` and read each
 cell with `map.isInFov(x, y)`. This updates the map in place and lets you
 reuse it for several viewpoints.
 
+## Rendering to RGBA without a window
+
+Call `tileset.renderToRgba(console)` to render a console in software.
+The result contains `width` and `height` in pixels and a Dart-owned
+`Uint8List pixels`. Each pixel takes four bytes in RGBA order. Rows are packed
+from top to bottom, with no padding between rows.
+
+```dart
+final (:width, :height, :pixels) = tileset.renderToRgba(console);
+final firstPixel = pixels.sublist(0, 4);
+```
+
+The buffer remains usable after disposing the tileset and console.
+
 ## Presenting
 
 Call `context.present(console)` to render a console to the context window. Pass

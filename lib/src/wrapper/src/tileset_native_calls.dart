@@ -1,6 +1,8 @@
 import 'dart:ffi' as ffi;
 import 'dart:typed_data';
 
+import 'package:ffi/ffi.dart' as pkg_ffi;
+
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../color/color.dart';
 import '../../runtime/src/tcod_exception.dart';
@@ -185,6 +187,72 @@ final class TcodTilesetNativeCalls {
       nativeSymbol: 'TCOD_tileset_delete',
     );
     _bindingsLibrary.TCOD_tileset_delete(tileset);
+  }
+
+  ({int width, int height, Uint8List pixels}) renderToRgba(
+    ffi.Pointer<bindings.TCOD_Tileset> tileset,
+    ffi.Pointer<bindings.TCOD_Console> console, {
+    required int width,
+    required int height,
+  }) {
+    const operation = 'render console to RGBA';
+    // libtcod calculates pixel offsets with signed C ints.
+    const maxSurfaceBytes = 0x7fffffff;
+    if (width <= 0 || height <= 0 || width > maxSurfaceBytes ~/ 4 ~/ height) {
+      throw RangeError(
+        'RGBA surface dimensions out of range: ${width}x$height.',
+      );
+    }
+
+    return withNativeAllocationScope((scope) {
+      final surfaceOut = scope.allocateOutPointer<bindings.SDL_Surface>();
+      // libtcod 2.3.4 assumes surface allocation succeeds. Supply a checked
+      // surface in the same format so that libtcod can reuse it.
+      final format = Endian.host == Endian.little
+          ? bindings.SDL_PixelFormat.SDL_PIXELFORMAT_ABGR8888
+          : bindings.SDL_PixelFormat.SDL_PIXELFORMAT_RGBA8888;
+      surfaceOut.value = _bindingsLibrary.SDL_CreateSurface(
+        width,
+        height,
+        format,
+      );
+      if (surfaceOut.value == ffi.nullptr) {
+        final error = _bindingsLibrary.SDL_GetError();
+        throw TcodNativeException(
+          operation: operation,
+          nativeSymbol: 'SDL_CreateSurface',
+          nativeMessage: error == ffi.nullptr
+              ? null
+              : error.cast<pkg_ffi.Utf8>().toDartString(),
+          fallbackMessage: 'SDL could not allocate the RGBA surface.',
+        );
+      }
+
+      try {
+        callAndRequireSuccess(
+          _bindingsLibrary,
+          () => _bindingsLibrary.TCOD_tileset_render_to_surface(
+            tileset,
+            console,
+            ffi.nullptr,
+            surfaceOut,
+          ),
+          operation: operation,
+          nativeSymbol: 'TCOD_tileset_render_to_surface',
+        );
+        final surface = surfaceOut.value.ref;
+        final rowBytes = width * 4;
+        final pixels = Uint8List(rowBytes * height);
+        final nativePixels = surface.pixels.cast<ffi.Uint8>();
+        for (var y = 0; y < height; y++) {
+          final row = (nativePixels + y * surface.pitch).asTypedList(rowBytes);
+          pixels.setRange(y * rowBytes, (y + 1) * rowBytes, row);
+        }
+        return (width: width, height: height, pixels: pixels);
+      } finally {
+        _bindingsLibrary.SDL_DestroySurface(surfaceOut.value);
+      }
+    });
   }
 
   int getTileWidth(ffi.Pointer<bindings.TCOD_Tileset> tileset) {

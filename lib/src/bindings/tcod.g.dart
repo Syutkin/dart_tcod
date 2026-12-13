@@ -20,6 +20,53 @@ class TcodBindings {
     ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName) lookup,
   ) : _lookup = lookup;
 
+  /// Allocate a new surface with a specific pixel format.
+  ffi.Pointer<SDL_Surface> SDL_CreateSurface(
+    int width,
+    int height,
+    SDL_PixelFormat format,
+  ) {
+    return _SDL_CreateSurface(width, height, format.value);
+  }
+
+  late final _SDL_CreateSurfacePtr =
+      _lookup<
+        ffi.NativeFunction<
+          ffi.Pointer<SDL_Surface> Function(ffi.Int, ffi.Int, ffi.UnsignedInt)
+        >
+      >('SDL_CreateSurface');
+  late final _SDL_CreateSurface =
+      _SDL_CreateSurfacePtr.asFunction<
+        ffi.Pointer<SDL_Surface> Function(int, int, int)
+      >();
+
+  /// Free a surface.
+  void SDL_DestroySurface(ffi.Pointer<SDL_Surface> surface) {
+    return _SDL_DestroySurface(surface);
+  }
+
+  late final _SDL_DestroySurfacePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<SDL_Surface>)>>(
+        'SDL_DestroySurface',
+      );
+  late final _SDL_DestroySurface =
+      _SDL_DestroySurfacePtr.asFunction<
+        void Function(ffi.Pointer<SDL_Surface>)
+      >();
+
+  /// Retrieve a message about the last error that occurred on the current
+  /// thread.
+  ffi.Pointer<ffi.Char> SDL_GetError() {
+    return _SDL_GetError();
+  }
+
+  late final _SDL_GetErrorPtr =
+      _lookup<ffi.NativeFunction<ffi.Pointer<ffi.Char> Function()>>(
+        'SDL_GetError',
+      );
+  late final _SDL_GetError =
+      _SDL_GetErrorPtr.asFunction<ffi.Pointer<ffi.Char> Function()>();
+
   /// Get a snapshot of the current state of the keyboard.
   ffi.Pointer<ffi.Bool> SDL_GetKeyboardState(ffi.Pointer<ffi.Int> numkeys) {
     return _SDL_GetKeyboardState(numkeys);

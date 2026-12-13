@@ -322,9 +322,8 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodTileset.loadBdf(...)` -> Dart file read and `TCOD_load_bdf_memory`
 - [x] `TcodTileset.loadBdfFromMemory(...)` -> `TCOD_load_bdf_memory`
 
-### Platform / Raw
-
-- [ ] `TcodTileset.renderToSurface(...)` -> `TCOD_tileset_render_to_surface`
+- [x] `TcodTileset.renderToRgba(console)` -> `TCOD_tileset_render_to_surface`.
+  Returns pixel dimensions and a packed Dart-owned RGBA buffer.
 
 ## Random
 

@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../color/color.dart';
+import '../../console/src/tcod_console.dart';
 import '../../wrapper/wrapper.dart';
 
 typedef CreateNativeTilesetCallback =
@@ -294,6 +295,29 @@ final class TcodTileset extends OwnedNativeResource {
   List<int>? get charmap {
     final charmap = _charmap;
     return charmap == null ? null : UnmodifiableListView<int>(charmap);
+  }
+
+  /// Render [console] in software without opening a window.
+  ///
+  /// The result contains pixel dimensions and a Dart-owned buffer. Pixels
+  /// are packed as four bytes (R, G, B, A) per pixel, left to right and top to
+  /// bottom. The buffer remains usable after the tileset and console are
+  /// disposed.
+  ({int width, int height, Uint8List pixels}) renderToRgba(
+    TcodConsole console,
+  ) {
+    const operation = 'renderToRgba';
+    ensureNotDisposed(operation);
+    final nativeConsole = nativeConsoleHandleForOperation(
+      console,
+      operation: operation,
+    );
+    return TcodTilesetNativeCalls.forDefaultRuntime().renderToRgba(
+      _nativeTileset,
+      nativeConsole,
+      width: console.width * tileWidth,
+      height: console.height * tileHeight,
+    );
   }
 
   /// Return a copied row-major RGBA tile for [codePoint], or `null`.

@@ -19,13 +19,13 @@ Inventory rules:
   are either not implemented or not applicable; the note explains which case
   applies when needed.
 
-Total modern Python API entries listed here: 425.
+Total modern Python API entries listed here: 399.
 
 Dart coverage summary:
 
 - checked `Implemented`: 325
 - checked `Partial`: 25
-- unchecked: 75
+- unchecked: 49
 
 ## tcod.bsp
 
@@ -485,38 +485,3 @@ Dart coverage summary:
 | [x] | [ ] | `tcod.tileset.Tileset.tile_height` | property | TcodTileset.tileHeight |
 | [x] | [ ] | `tcod.tileset.Tileset.tile_shape` | property | TcodTileset.tileWidth / tileHeight |
 | [x] | [ ] | `tcod.tileset.Tileset.tile_width` | property | TcodTileset.tileWidth |
-
-## Newly listed methods and properties
-
-These entries were missing from the previous inventory. The event classes
-below document the native SDL event pointer as an inherited attribute.
-See the [Python event reference](https://python-tcod.readthedocs.io/en/latest/tcod/event.html#tcod.event.Event.sdl_event).
-
-| Implemented | Partial | Python API | Kind | Dart API / Note |
-| --- | --- | --- | --- | --- |
-| [ ] | [ ] | `tcod.event.ControllerAxis.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.ControllerButton.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.ControllerDevice.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.ControllerEvent.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.Event.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.JoystickAxis.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.JoystickBall.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.JoystickButton.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.JoystickDevice.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.JoystickEvent.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.JoystickHat.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.KeyDown.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.KeyUp.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.KeyboardEvent.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.MouseButtonDown.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.MouseButtonEvent.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.MouseButtonUp.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.MouseMotion.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.MouseState.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.MouseWheel.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.Quit.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.TextInput.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.Undefined.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.WindowEvent.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.WindowMoved.sdl_event` | attribute | The SDL event pointer is internal in Dart. |
-| [ ] | [ ] | `tcod.event.WindowResized.sdl_event` | attribute | The SDL event pointer is internal in Dart. |

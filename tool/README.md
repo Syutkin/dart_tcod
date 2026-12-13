@@ -25,6 +25,17 @@ Current tooling:
 
 ## Regenerating Raw Bindings
 
+### Symbol selection
+
+When changing the ffigen filters, keep exported public libtcod functions,
+including those without Dart wrappers. Exclude internal functions, symbols
+unavailable in the bundled libraries, and no-op implementations. Before
+excluding a deprecated function, check its callers and verify that the
+replacement preserves the behavior they need. Keep the FFI types required
+transitively by the retained symbols.
+
+### Generation and checks
+
 Regenerate the raw bindings after changes to the generator, either shim header,
 or the pinned upstream headers.
 
@@ -39,6 +50,9 @@ their native C Boolean types.
 The command updates `lib/src/bindings/tcod.g.dart`. The SDL event binding test
 checks the layout of `SDL_Event`, and the native smoke suite exercises the
 event queue and resolves every generated function in the packaged libraries.
+Add native behavior tests for changed wrappers. The Runtime layout CI workflow
+checks packaged library loading and runs the native smoke suite on Linux,
+Windows, and macOS.
 
 ```bash
 dart test test/bindings

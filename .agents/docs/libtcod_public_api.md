@@ -414,20 +414,18 @@ column-major and should be accessed as `tiles[x][y]`.
 
 ### Pathfinder / Frontier Low-Level
 
-- [x] `TcodPathfinder.create2d(...)` -> `TCOD_pf_new`
-- [x] `TcodPathfinder.resolve()` -> `TCOD_pf_compute`
-- [x] `TcodPathfinder.computeStep(...)` -> `TCOD_pf_compute_step`
-- [x] `TcodPathfinder.rebuildFrontier()` -> `TCOD_pf_recompile`
-- [x] `TcodPathfinder.addRoot(...)` -> Dart-owned distance buffer + `TCOD_pf_recompile`
-- [x] `TcodPathfinder.clear()` -> Dart-owned distance/traversal buffers
+- [x] `TcodSimpleGraph(...)` -> Dart-owned weighted grid
+- [x] `TcodPathfinder(graph)` and `create2d(...)` -> `TCOD_frontier_new`
+- [x] `TcodPathfinder.resolve(goal: ...)` -> Dart search using `TCOD_frontier_pop` and `TCOD_frontier_push`
+- [x] `TcodPathfinder.computeStep()` -> one expansion using the native frontier
+- [x] `TcodPathfinder.rebuildFrontier()` -> `TCOD_frontier_clear` and `TCOD_frontier_push`
+- [x] `TcodPathfinder.addRoot(...)` -> Dart-owned distance field and `TCOD_frontier_push`
+- [x] `TcodPathfinder.clear()` -> Dart-owned distance and traversal fields and `TCOD_frontier_clear`
 - [x] `TcodPathfinder.distanceAt(...)` -> Dart-owned distance buffer
 - [x] `TcodPathfinder.pathFrom(...)` -> Dart-owned traversal buffer
 - [x] `TcodPathfinder.pathTo(...)` -> Dart-owned traversal buffer
 - [x] `TcodPathfinder.path2d(...)` -> Dart helper over `TcodPathfinder.create2d(...)`
-- [x] `TcodPathfinder.dispose()` -> `TCOD_pf_delete`
-- [ ] `TcodPathfinder.setDistancePointer(...)` -> intentionally not public
-- [ ] `TcodPathfinder.setGraph2dPointer(...)` -> intentionally not public
-- [ ] `TcodPathfinder.setTraversalPointer(...)` -> intentionally not public
+- [x] `TcodPathfinder.dispose()` -> `TCOD_frontier_delete`
 - [ ] `TcodFrontier.create(...)` -> intentionally not public
 - [ ] `TcodFrontier.clear()` -> intentionally not public
 - [ ] `TcodFrontier.pop(...)` -> intentionally not public

@@ -1,85 +1,154 @@
-import 'dart:ffi' as ffi;
+import 'dart:typed_data';
 
-import 'package:ffi/ffi.dart' as pkg_ffi;
-
-import '../../bindings/tcod.g.dart' as bindings;
 import '../../map/src/tcod_map_validation.dart';
+import '../../runtime/src/tcod_library.dart';
 import '../../wrapper/src/owned_native_resource.dart';
 import '../../wrapper/src/pathfinder_native_calls.dart';
 import 'tcod_path_types.dart';
 
-const int _maxDistance = 0x7fffffff;
+const _maxDistance = 0x7fffffff;
 
-typedef CreateNativePathfinderCallback =
-    ffi.Pointer<bindings.TCOD_Pathfinder> Function({
-      required int width,
-      required int height,
-    });
-typedef DeleteNativePathfinderCallback =
-    void Function(ffi.Pointer<bindings.TCOD_Pathfinder> nativePathfinder);
-typedef ConfigureNativePathfinderCallback =
-    void Function(
-      ffi.Pointer<bindings.TCOD_Pathfinder> nativePathfinder,
-      ffi.Pointer<ffi.Int32> buffer, {
-      required int width,
-    });
-typedef ConfigureNativeGraph2dCallback =
-    void Function(
-      ffi.Pointer<bindings.TCOD_Pathfinder> nativePathfinder,
-      ffi.Pointer<ffi.Int32> costs, {
-      required int width,
-      required int cardinalCost,
-      required int diagonalCost,
-    });
-typedef NativePathfinderVoidCallback = void Function();
+/// A rectangular, weighted 2D grid for [TcodPathfinder].
+final class TcodSimpleGraph {
+  /// Copy a rectangular cost grid indexed as `cost[x][y]`.
+  factory TcodSimpleGraph({
+    required List<List<int>> cost,
+    int cardinal = 2,
+    int diagonal = 3,
+  }) {
+    final width = cost.length;
+    final height = cost.isEmpty ? 0 : cost.first.length;
+    if (cost.any((column) => column.length != height)) {
+      throw ArgumentError.value(cost, 'cost', 'must be rectangular');
+    }
+    return TcodSimpleGraph.fromFlat(
+      width: width,
+      height: height,
+      costs: [
+        for (var y = 0; y < height; y++)
+          for (var x = 0; x < width; x++) cost[x][y],
+      ],
+      cardinal: cardinal,
+      diagonal: diagonal,
+    );
+  }
 
-/// Safe owner for a native libtcod 2D pathfinder.
-final class TcodPathfinder extends OwnedNativeResource {
-  TcodPathfinder._(
+  /// Copy a flat grid in row-major order.
+  factory TcodSimpleGraph.fromFlat({
+    required int width,
+    required int height,
+    required List<int> costs,
+    int cardinal = 2,
+    int diagonal = 3,
+  }) {
+    requirePositiveTcodMapDimension(width, 'width');
+    requirePositiveTcodMapDimension(height, 'height');
+    if (width > _maxDistance ~/ height || costs.length != width * height) {
+      throw ArgumentError.value(
+        costs.length,
+        'costs.length',
+        'must match a supported grid size',
+      );
+    }
+    if (cardinal < 0) throw RangeError.value(cardinal, 'cardinal');
+    if (diagonal < 0) throw RangeError.value(diagonal, 'diagonal');
+    for (var i = 0; i < costs.length; i++) {
+      if (costs[i] < -0x80000000 || costs[i] > _maxDistance) {
+        throw RangeError.range(
+          costs[i],
+          -0x80000000,
+          _maxDistance,
+          'costs[$i]',
+        );
+      }
+    }
+    return TcodSimpleGraph._(
+      width,
+      height,
+      Int32List.fromList(costs),
+      cardinal,
+      diagonal,
+    );
+  }
+
+  TcodSimpleGraph._(
     this.width,
     this.height,
-    this._nativePathfinder,
-    this._costs,
-    this._distance,
-    this._traversal,
-    this._deleteNativePathfinder,
-    this._rebuildNativeFrontier,
-    this._computeNativePathfinder,
-    this._computeStepNativePathfinder,
+    this._cost,
+    this.cardinal,
+    this.diagonal,
   );
 
-  /// Create a 2D grid pathfinder from row-major movement [costs].
+  final int width;
+  final int height;
+  final Int32List _cost;
+
+  /// Move multipliers. Zero disables that direction.
+  final int cardinal;
+  final int diagonal;
+
+  /// The cost to enter [point]. Zero or negative values block movement.
+  int costAt(TcodPathPoint point) => _cost[_checkedOffset(point)];
+
+  int _checkedOffset(TcodPathPoint point) {
+    requireValidTcodMapCoordinates(
+      width: width,
+      height: height,
+      x: point.x,
+      y: point.y,
+    );
+    return _offset(point);
+  }
+
+  int _offset(TcodPathPoint point) => point.y * width + point.x;
+
+  TcodPathPoint _point(int offset) => (x: offset % width, y: offset ~/ width);
+}
+
+/// An incremental, multi-root search using libtcod's native priority queue.
+final class TcodPathfinder extends OwnedNativeResource {
+  /// Create a search over [graph], initially without roots.
+  factory TcodPathfinder(TcodSimpleGraph graph) {
+    final distance = Int32List(graph._cost.length);
+    final traversal = Int32List(distance.length);
+    return TcodPathfinder._(
+      graph,
+      TcodNativeFrontier(tcodDefaultBindings()),
+      distance,
+      traversal,
+    );
+  }
+
+  TcodPathfinder._(
+    this.graph,
+    this._frontier,
+    this._distance,
+    this._traversal,
+  ) {
+    _resetFields();
+  }
+
+  /// Create a pathfinder from a row-major cost grid.
   factory TcodPathfinder.create2d({
     required int width,
     required int height,
     required List<int> costs,
     int cardinalCost = 2,
     int diagonalCost = 3,
-  }) {
-    final nativeCalls = TcodPathfinderNativeCalls.forDefaultRuntime();
-    return _createTcodPathfinder(
+  }) => TcodPathfinder(
+    TcodSimpleGraph.fromFlat(
       width: width,
       height: height,
       costs: costs,
-      cardinalCost: cardinalCost,
-      diagonalCost: diagonalCost,
-      nativeCalls: nativeCalls,
-      createNativePathfinder: nativeCalls.createPathfinder2d,
-      deleteNativePathfinder: nativeCalls.deletePathfinder,
-      configureNativeDistance: nativeCalls.setDistanceBuffer2d,
-      configureNativeGraph2d: nativeCalls.setGraph2dBuffer,
-      configureNativeTraversal: nativeCalls.setTraversalBuffer2d,
-      rebuildNativeFrontier: null,
-      computeNativePathfinder: null,
-      computeStepNativePathfinder: null,
-    );
-  }
+      cardinal: cardinalCost,
+      diagonal: diagonalCost,
+    ),
+  );
 
-  /// Return the shortest path from [start] to the nearest reachable goal.
+  /// Find an inclusive path to the cheapest reachable goal.
   ///
-  /// This is a single-call helper over [TcodPathfinder.create2d]. The returned
-  /// path includes [start] and the selected goal. Returns an empty list when no
-  /// goal is reachable.
+  /// Goals of equal cost are selected in input order. Returns an empty list
+  /// when all goals are unreachable.
   static List<TcodPathPoint> path2d({
     required int width,
     required int height,
@@ -89,7 +158,9 @@ final class TcodPathfinder extends OwnedNativeResource {
     int cardinalCost = 2,
     int diagonalCost = 3,
   }) {
-    _requireNonEmptyGoals(goals);
+    if (goals.isEmpty) {
+      throw ArgumentError.value(goals, 'goals', 'must not be empty');
+    }
     final pathfinder = TcodPathfinder.create2d(
       width: width,
       height: height,
@@ -97,402 +168,202 @@ final class TcodPathfinder extends OwnedNativeResource {
       cardinalCost: cardinalCost,
       diagonalCost: diagonalCost,
     );
-    return _path2dWithPathfinder(
-      pathfinder: pathfinder,
-      start: start,
-      goals: goals,
-    );
-  }
-
-  /// Grid width in public `(x, y)` coordinates.
-  final int width;
-
-  /// Grid height in public `(x, y)` coordinates.
-  final int height;
-
-  ffi.Pointer<bindings.TCOD_Pathfinder> _nativePathfinder;
-  ffi.Pointer<ffi.Int32> _costs;
-  ffi.Pointer<ffi.Int32> _distance;
-  ffi.Pointer<ffi.Int32> _traversal;
-  final DeleteNativePathfinderCallback _deleteNativePathfinder;
-  final NativePathfinderVoidCallback _rebuildNativeFrontier;
-  final NativePathfinderVoidCallback _computeNativePathfinder;
-  final NativePathfinderVoidCallback _computeStepNativePathfinder;
-  bool _frontierDirty = true;
-  bool _resolved = false;
-
-  /// Add a root node used as a source for distance and path queries.
-  void addRoot(int x, int y, {int distance = 0}) {
-    ensureReady('addRoot');
-    _requireCoordinates(x, y);
-    _requireRootDistance(distance);
-    final offset = _offset(x, y);
-    _distance[offset] = distance;
-    _setTraversalPoint(x, y, x, y);
-    _frontierDirty = true;
-    _resolved = false;
-  }
-
-  /// Reset all distances and traversal data.
-  void clear() {
-    ensureReady('clear');
-    _initializeDistanceAndTraversal();
-    _frontierDirty = true;
-    _resolved = false;
-  }
-
-  /// Rebuild the native frontier from the current distance buffer.
-  void rebuildFrontier() {
-    ensureReady('rebuildFrontier');
-    _rebuildNativeFrontier();
-    _frontierDirty = false;
-    _resolved = false;
-  }
-
-  /// Fully compute the distance and traversal fields.
-  void resolve() {
-    ensureReady('resolve');
-    _rebuildFrontierIfNeeded();
-    _computeNativePathfinder();
-    _resolved = true;
-  }
-
-  /// Compute one incremental pathfinder step.
-  ///
-  /// This keeps the pathfinder unresolved; [pathFrom] and [pathTo] will still
-  /// perform a full [resolve] before returning paths.
-  void computeStep() {
-    ensureReady('computeStep');
-    _rebuildFrontierIfNeeded();
-    _computeStepNativePathfinder();
-    _resolved = false;
-  }
-
-  /// Return the computed distance at [x], [y], or `null` when unreachable.
-  int? distanceAt(int x, int y) {
-    ensureReady('distanceAt');
-    _requireCoordinates(x, y);
-    final value = _distance[_offset(x, y)];
-    if (value == _maxDistance) {
-      return null;
-    }
-    return value;
-  }
-
-  /// Return an inclusive path from [x], [y] to the nearest root.
-  List<TcodPathPoint> pathFrom(int x, int y) {
-    ensureReady('pathFrom');
-    _requireCoordinates(x, y);
-    _resolveIfNeeded();
-
-    final start = (x: x, y: y);
-    if (distanceAt(x, y) == null) {
-      return <TcodPathPoint>[start];
-    }
-
-    final path = <TcodPathPoint>[start];
-    var currentX = x;
-    var currentY = y;
-    for (var i = 0; i < width * height; i++) {
-      final next = _traversalPoint(currentX, currentY);
-      if (next.x == currentX && next.y == currentY) {
-        return path;
+    try {
+      for (final goal in goals) {
+        pathfinder.graph._checkedOffset(goal);
       }
-      path.add(next);
-      currentX = next.x;
-      currentY = next.y;
+      pathfinder.addRoot(start);
+      pathfinder.resolve();
+      TcodPathPoint? best;
+      var bestDistance = _maxDistance;
+      for (final goal in goals) {
+        final distance = pathfinder._distance[pathfinder.graph._offset(goal)];
+        if (distance < bestDistance) {
+          best = goal;
+          bestDistance = distance;
+        }
+      }
+      return best == null ? const [] : pathfinder.pathTo(best);
+    } finally {
+      pathfinder.dispose();
     }
-
-    throw StateError('Pathfinder traversal contains a cycle.');
   }
 
-  /// Return an inclusive path from the nearest root to [x], [y].
-  List<TcodPathPoint> pathTo(int x, int y) {
-    final path = pathFrom(x, y);
-    return path.reversed.toList(growable: false);
+  final TcodSimpleGraph graph;
+  final PathfinderFrontier _frontier;
+  final Int32List _distance;
+  final Int32List _traversal;
+  PathfinderNode? _pending;
+  bool _needsRebuild = false;
+
+  int get width => graph.width;
+  int get height => graph.height;
+
+  /// Snapshot of the distance field, indexed as `distance[x][y]`.
+  ///
+  /// Undiscovered cells are null. Values may be tentative during a search.
+  List<List<int?>> get distance {
+    ensureNotDisposed('distance');
+    return [
+      for (var x = 0; x < width; x++)
+        [for (var y = 0; y < height; y++) _distanceOrNull(y * width + x)],
+    ];
   }
+
+  /// Snapshot of the predecessors, indexed as `traversal[x][y]`.
+  ///
+  /// A root or an undiscovered cell points to itself.
+  List<List<TcodPathPoint>> get traversal {
+    ensureNotDisposed('traversal');
+    return [
+      for (var x = 0; x < width; x++)
+        [
+          for (var y = 0; y < height; y++)
+            graph._point(_traversal[y * width + x]),
+        ],
+    ];
+  }
+
+  /// Seed [point] if [distance] improves the current distance at that cell.
+  void addRoot(TcodPathPoint point, {int distance = 0}) {
+    ensureNotDisposed('addRoot');
+    final offset = graph._checkedOffset(point);
+    if (distance < 0 || distance >= _maxDistance) {
+      throw RangeError.range(distance, 0, _maxDistance - 1, 'distance');
+    }
+    if (distance >= _distance[offset]) return;
+    if (_needsRebuild) rebuildFrontier();
+    if (_pending case final node?) {
+      _frontier.push(node.point, node.distance);
+      _pending = null;
+    }
+    _frontier.push(point, distance);
+    _distance[offset] = distance;
+    _traversal[offset] = offset;
+  }
+
+  /// Reset the search, including all roots.
+  void clear() {
+    ensureNotDisposed('clear');
+    _frontier.clear();
+    _pending = null;
+    _needsRebuild = false;
+    _resetFields();
+  }
+
+  /// Requeue all finite distances while keeping their predecessors.
+  void rebuildFrontier() {
+    ensureNotDisposed('rebuildFrontier');
+    _needsRebuild = true;
+    _pending = null;
+    _frontier.clear();
+    for (var i = 0; i < _distance.length; i++) {
+      final distance = _distance[i];
+      if (distance != _maxDistance) _frontier.push(graph._point(i), distance);
+    }
+    _needsRebuild = false;
+  }
+
+  /// Settle the distance to [goal], or compute the whole field if omitted.
+  void resolve({TcodPathPoint? goal}) {
+    ensureNotDisposed('resolve');
+    final goalOffset = goal == null ? null : graph._checkedOffset(goal);
+    while (true) {
+      final node = _nextNode();
+      if (node == null) return;
+      if (goalOffset != null && node.distance >= _distance[goalOffset]) return;
+      _expand(node);
+    }
+  }
+
+  /// Expand one cell of the pending search, if any.
+  void computeStep() {
+    ensureNotDisposed('computeStep');
+    if (_nextNode() case final node?) _expand(node);
+  }
+
+  /// Return the current distance at (x, y), or null if undiscovered.
+  int? distanceAt(int x, int y) {
+    ensureNotDisposed('distanceAt');
+    return _distanceOrNull(graph._checkedOffset((x: x, y: y)));
+  }
+
+  /// Return the inclusive path from [point] to its cheapest root.
+  ///
+  /// Returns only [point] when no root can reach it.
+  List<TcodPathPoint> pathFrom(TcodPathPoint point) {
+    ensureNotDisposed('pathFrom');
+    resolve(goal: point);
+    var offset = graph._offset(point);
+    final path = [point];
+    while (_traversal[offset] != offset) {
+      offset = _traversal[offset];
+      path.add(graph._point(offset));
+    }
+    return path;
+  }
+
+  /// Return the inclusive path from the cheapest root to [point].
+  List<TcodPathPoint> pathTo(TcodPathPoint point) =>
+      pathFrom(point).reversed.toList(growable: false);
 
   @override
-  void disposeResource() {
-    final nativePathfinder = _nativePathfinder;
-    final costs = _costs;
-    final distance = _distance;
-    final traversal = _traversal;
-    _nativePathfinder = ffi.nullptr;
-    _costs = ffi.nullptr;
-    _distance = ffi.nullptr;
-    _traversal = ffi.nullptr;
+  void disposeResource() => _frontier.dispose();
 
-    _deleteNativePathfinder(nativePathfinder);
-    pkg_ffi.calloc.free(costs.cast<ffi.Void>());
-    pkg_ffi.calloc.free(distance.cast<ffi.Void>());
-    pkg_ffi.calloc.free(traversal.cast<ffi.Void>());
+  int? _distanceOrNull(int offset) {
+    final value = _distance[offset];
+    return value == _maxDistance ? null : value;
   }
 
-  void ensureReady(String operation) {
-    ensureNotDisposed(operation);
-  }
-
-  void _resolveIfNeeded() {
-    if (!_resolved) {
-      resolve();
+  void _resetFields() {
+    _distance.fillRange(0, _distance.length, _maxDistance);
+    for (var i = 0; i < _traversal.length; i++) {
+      _traversal[i] = i;
     }
   }
 
-  void _rebuildFrontierIfNeeded() {
-    if (_frontierDirty) {
-      rebuildFrontier();
+  PathfinderNode? _nextNode() {
+    if (_needsRebuild) rebuildFrontier();
+    while (true) {
+      final node = _pending ??= _frontier.pop();
+      if (node == null) return null;
+      if (_distance[graph._offset(node.point)] == node.distance) return node;
+      _pending = null;
     }
   }
 
-  int _offset(int x, int y) => y * width + x;
-
-  int _traversalOffset(int x, int y) => (y * width + x) * 2;
-
-  void _setTraversalPoint(int x, int y, int nextX, int nextY) {
-    final offset = _traversalOffset(x, y);
-    _traversal[offset] = nextY;
-    _traversal[offset + 1] = nextX;
-  }
-
-  TcodPathPoint _traversalPoint(int x, int y) {
-    final offset = _traversalOffset(x, y);
-    return (x: _traversal[offset + 1], y: _traversal[offset]);
-  }
-
-  void _initializeDistanceAndTraversal() {
-    for (var y = 0; y < height; y++) {
-      for (var x = 0; x < width; x++) {
-        _distance[_offset(x, y)] = _maxDistance;
-        _setTraversalPoint(x, y, x, y);
+  void _expand(PathfinderNode node) {
+    final point = node.point;
+    final parent = graph._offset(point);
+    final maxEdgeCost = _maxDistance - 1 - node.distance;
+    for (var dy = -1; dy <= 1; dy++) {
+      final y = point.y + dy;
+      if (y < 0 || y >= height) continue;
+      for (var dx = -1; dx <= 1; dx++) {
+        final x = point.x + dx;
+        if ((dx == 0 && dy == 0) || x < 0 || x >= width) continue;
+        final multiplier = dx != 0 && dy != 0 ? graph.diagonal : graph.cardinal;
+        if (multiplier == 0) continue;
+        final offset = y * width + x;
+        final cost = graph._cost[offset];
+        if (cost <= 0 || cost > maxEdgeCost ~/ multiplier) continue;
+        final distance = node.distance + cost * multiplier;
+        if (distance >= _distance[offset]) continue;
+        _frontier.push((x: x, y: y), distance);
+        _distance[offset] = distance;
+        _traversal[offset] = parent;
       }
     }
-  }
-
-  void _requireCoordinates(int x, int y) {
-    requireValidTcodMapCoordinates(width: width, height: height, x: x, y: y);
+    _pending = null;
   }
 }
 
-TcodPathfinder createTcodPathfinderForTest({
-  required int width,
-  required int height,
-  required List<int> costs,
-  int cardinalCost = 2,
-  int diagonalCost = 3,
-  required CreateNativePathfinderCallback createNativePathfinder,
-  required DeleteNativePathfinderCallback deleteNativePathfinder,
-  ConfigureNativePathfinderCallback configureNativeDistance =
-      _noopConfigureNativePathfinder,
-  ConfigureNativeGraph2dCallback configureNativeGraph2d =
-      _noopConfigureNativeGraph2d,
-  ConfigureNativePathfinderCallback configureNativeTraversal =
-      _noopConfigureNativePathfinder,
-  NativePathfinderVoidCallback rebuildNativeFrontier =
-      _noopNativePathfinderVoid,
-  NativePathfinderVoidCallback computeNativePathfinder =
-      _noopNativePathfinderVoid,
-  NativePathfinderVoidCallback computeStepNativePathfinder =
-      _noopNativePathfinderVoid,
-}) {
-  return _createTcodPathfinder(
-    width: width,
-    height: height,
-    costs: costs,
-    cardinalCost: cardinalCost,
-    diagonalCost: diagonalCost,
-    createNativePathfinder: createNativePathfinder,
-    deleteNativePathfinder: deleteNativePathfinder,
-    configureNativeDistance: configureNativeDistance,
-    configureNativeGraph2d: configureNativeGraph2d,
-    configureNativeTraversal: configureNativeTraversal,
-    rebuildNativeFrontier: rebuildNativeFrontier,
-    computeNativePathfinder: computeNativePathfinder,
-    computeStepNativePathfinder: computeStepNativePathfinder,
-  );
-}
-
-List<TcodPathPoint> createTcodPath2dForTest({
-  required TcodPathfinder pathfinder,
-  required TcodPathPoint start,
-  required List<TcodPathPoint> goals,
-}) {
-  return _path2dWithPathfinder(
-    pathfinder: pathfinder,
-    start: start,
-    goals: goals,
-  );
-}
-
-List<TcodPathPoint> _path2dWithPathfinder({
-  required TcodPathfinder pathfinder,
-  required TcodPathPoint start,
-  required List<TcodPathPoint> goals,
-}) {
-  _requireNonEmptyGoals(goals);
-  try {
-    pathfinder.addRoot(start.x, start.y);
-    pathfinder.resolve();
-
-    TcodPathPoint? bestGoal;
-    int? bestDistance;
-    for (final goal in goals) {
-      final distance = pathfinder.distanceAt(goal.x, goal.y);
-      if (distance == null) {
-        continue;
-      }
-      if (bestDistance == null || distance < bestDistance) {
-        bestGoal = goal;
-        bestDistance = distance;
-      }
-    }
-
-    if (bestGoal == null) {
-      return const <TcodPathPoint>[];
-    }
-    return pathfinder.pathTo(bestGoal.x, bestGoal.y);
-  } finally {
-    pathfinder.dispose();
-  }
-}
-
-TcodPathfinder _createTcodPathfinder({
-  required int width,
-  required int height,
-  required List<int> costs,
-  required int cardinalCost,
-  required int diagonalCost,
-  TcodPathfinderNativeCalls? nativeCalls,
-  required CreateNativePathfinderCallback createNativePathfinder,
-  required DeleteNativePathfinderCallback deleteNativePathfinder,
-  required ConfigureNativePathfinderCallback configureNativeDistance,
-  required ConfigureNativeGraph2dCallback configureNativeGraph2d,
-  required ConfigureNativePathfinderCallback configureNativeTraversal,
-  NativePathfinderVoidCallback? rebuildNativeFrontier,
-  NativePathfinderVoidCallback? computeNativePathfinder,
-  NativePathfinderVoidCallback? computeStepNativePathfinder,
-}) {
-  _requirePositiveDimension(width, 'width');
-  _requirePositiveDimension(height, 'height');
-  _requireCostLength(costs, width: width, height: height);
-  _requireMovementCosts(cardinalCost, diagonalCost);
-  for (var i = 0; i < costs.length; i++) {
-    _requireInt32(costs[i], 'costs[$i]');
-  }
-
-  final nativePathfinder = createNativePathfinder(width: width, height: height);
-  final cellCount = width * height;
-  final costBuffer = pkg_ffi.calloc<ffi.Int32>(cellCount);
-  final distanceBuffer = pkg_ffi.calloc<ffi.Int32>(cellCount);
-  final traversalBuffer = pkg_ffi.calloc<ffi.Int32>(cellCount * 2);
-
-  try {
-    for (var i = 0; i < costs.length; i++) {
-      costBuffer[i] = costs[i];
-    }
-
-    configureNativeDistance(nativePathfinder, distanceBuffer, width: width);
-    configureNativeGraph2d(
-      nativePathfinder,
-      costBuffer,
-      width: width,
-      cardinalCost: cardinalCost,
-      diagonalCost: diagonalCost,
-    );
-    configureNativeTraversal(nativePathfinder, traversalBuffer, width: width);
-
-    final pathfinder = TcodPathfinder._(
-      width,
-      height,
-      nativePathfinder,
-      costBuffer,
-      distanceBuffer,
-      traversalBuffer,
-      deleteNativePathfinder,
-      rebuildNativeFrontier ??
-          () => nativeCalls!.rebuildFrontier(nativePathfinder),
-      computeNativePathfinder ?? (() => nativeCalls!.compute(nativePathfinder)),
-      computeStepNativePathfinder ??
-          (() => nativeCalls!.computeStep(nativePathfinder)),
-    );
-    pathfinder._initializeDistanceAndTraversal();
-    pathfinder.registerNativeFinalizer(nativePathfinder, (pointer) {
-      deleteNativePathfinder(pointer);
-      pkg_ffi.calloc.free(costBuffer.cast<ffi.Void>());
-      pkg_ffi.calloc.free(distanceBuffer.cast<ffi.Void>());
-      pkg_ffi.calloc.free(traversalBuffer.cast<ffi.Void>());
-    });
-    return pathfinder;
-  } catch (_) {
-    deleteNativePathfinder(nativePathfinder);
-    pkg_ffi.calloc.free(costBuffer.cast<ffi.Void>());
-    pkg_ffi.calloc.free(distanceBuffer.cast<ffi.Void>());
-    pkg_ffi.calloc.free(traversalBuffer.cast<ffi.Void>());
-    rethrow;
-  }
-}
-
-void _requireNonEmptyGoals(List<TcodPathPoint> goals) {
-  if (goals.isEmpty) {
-    throw ArgumentError.value(goals.length, 'goals.length', 'must be positive');
-  }
-}
-
-void _requirePositiveDimension(int value, String name) {
-  if (value <= 0) {
-    throw RangeError.range(value, 1, null, name);
-  }
-}
-
-void _requireCostLength(
-  List<int> costs, {
-  required int width,
-  required int height,
-}) {
-  final expectedLength = width * height;
-  if (costs.length != expectedLength) {
-    throw ArgumentError.value(
-      costs.length,
-      'costs',
-      'must contain exactly $expectedLength entries',
-    );
-  }
-}
-
-void _requireMovementCosts(int cardinalCost, int diagonalCost) {
-  if (cardinalCost <= 0) {
-    throw RangeError.range(cardinalCost, 1, null, 'cardinalCost');
-  }
-  if (diagonalCost < 0) {
-    throw RangeError.range(diagonalCost, 0, null, 'diagonalCost');
-  }
-}
-
-void _requireRootDistance(int distance) {
-  _requireInt32(distance, 'distance');
-  if (distance < 0) {
-    throw RangeError.range(distance, 0, _maxDistance, 'distance');
-  }
-}
-
-void _requireInt32(int value, String name) {
-  if (value < -0x80000000 || value > _maxDistance) {
-    throw RangeError.range(value, -0x80000000, _maxDistance, name);
-  }
-}
-
-void _noopConfigureNativePathfinder(
-  ffi.Pointer<bindings.TCOD_Pathfinder> nativePathfinder,
-  ffi.Pointer<ffi.Int32> buffer, {
-  required int width,
-}) {}
-
-void _noopConfigureNativeGraph2d(
-  ffi.Pointer<bindings.TCOD_Pathfinder> nativePathfinder,
-  ffi.Pointer<ffi.Int32> costs, {
-  required int width,
-  required int cardinalCost,
-  required int diagonalCost,
-}) {}
-
-void _noopNativePathfinderVoid() {}
+TcodPathfinder createTcodPathfinderForTest(
+  TcodSimpleGraph graph,
+  PathfinderFrontier frontier,
+) => TcodPathfinder._(
+  graph,
+  frontier,
+  Int32List(graph._cost.length),
+  Int32List(graph._cost.length),
+);

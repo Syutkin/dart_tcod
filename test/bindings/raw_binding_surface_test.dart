@@ -51,6 +51,12 @@ void main() {
       }
     });
 
+    test('excludes the retired libtcod pathfinder API', () {
+      final source = File('lib/src/bindings/tcod.g.dart').readAsStringSync();
+      expect(source, isNot(contains('TCOD_pf_')));
+      expect(source, isNot(contains('TCOD_Pathfinder')));
+    });
+
     test('keeps representative owned libtcod and SDL event symbols', () {
       final generatedBindings = File(
         'lib/src/bindings/tcod.g.dart',
@@ -63,7 +69,6 @@ void main() {
         'TCOD_image_new',
         'TCOD_map_new',
         'TCOD_path_new_using_map',
-        'TCOD_pf_new',
         'TCOD_random_new',
         'SDL_PollEvent',
         'final class SDL_Event extends ffi.Union',
@@ -85,7 +90,6 @@ void main() {
         'ffi.Pointer<TCOD_Tileset> TCOD_tileset_load(',
         'ffi.Pointer<TCOD_Map> TCOD_map_new(',
         'TCOD_path_t TCOD_path_new_using_map(',
-        'ffi.Pointer<TCOD_Pathfinder> TCOD_pf_new(',
         'bool SDL_PollEvent(ffi.Pointer<SDL_Event> event)',
       ];
 

@@ -9,8 +9,6 @@ import 'package:dart_tcod/src/context/src/tcod_context.dart'
 import 'package:dart_tcod/src/image/src/tcod_image.dart' as image_internal;
 import 'package:dart_tcod/src/map/src/tcod_map.dart' as map_internal;
 import 'package:dart_tcod/src/path/src/tcod_path.dart' as path_internal;
-import 'package:dart_tcod/src/path/src/tcod_pathfinder.dart'
-    as pathfinder_internal;
 import 'package:dart_tcod/src/random/src/tcod_random.dart' as random_internal;
 import 'package:dart_tcod/src/tileset/src/tcod_tileset.dart'
     as tileset_internal;
@@ -213,13 +211,25 @@ void main() {
             ffi.Pointer<bindings.TCOD_Path>.fromAddress(0x206),
         deleteNativePath: (_) {},
       );
-      final pathfinder = pathfinder_internal.createTcodPathfinderForTest(
-        width: 1,
-        height: 1,
-        costs: const <int>[1],
-        createNativePathfinder: ({required int width, required int height}) =>
-            ffi.Pointer<bindings.TCOD_Pathfinder>.fromAddress(0x207),
-        deleteNativePathfinder: (_) {},
+      final frontier = TcodNativeFrontier(
+        bindings.TcodBindings.fromLookup(
+          <T extends ffi.NativeType>(String symbol) => switch (symbol) {
+            'TCOD_clear_error' => ffi.Pointer.fromFunction<ffi.Void Function()>(
+              _clearFrontierError,
+            ).cast<T>(),
+            'TCOD_frontier_new' =>
+              ffi.Pointer.fromFunction<
+                    ffi.Pointer<bindings.TCOD_Frontier> Function(ffi.Int)
+                  >(_createFrontier)
+                  .cast<T>(),
+            'TCOD_frontier_delete' =>
+              ffi.Pointer.fromFunction<
+                    ffi.Void Function(ffi.Pointer<bindings.TCOD_Frontier>)
+                  >(_deleteFrontier)
+                  .cast<T>(),
+            _ => throw StateError('Unexpected symbol: $symbol'),
+          },
+        ),
       );
       final image = image_internal.createTcodImageForTest(
         width: 1,
@@ -235,7 +245,7 @@ void main() {
       addTearDown(map.dispose);
       addTearDown(random.dispose);
       addTearDown(path.dispose);
-      addTearDown(pathfinder.dispose);
+      addTearDown(frontier.dispose);
       addTearDown(image.dispose);
 
       expect(
@@ -321,3 +331,8 @@ final class FakeNativeResourceFinalizerRegistry
     attached[index].token.release();
   }
 }
+
+void _clearFrontierError() {}
+ffi.Pointer<bindings.TCOD_Frontier> _createFrontier(int _) =>
+    ffi.Pointer.fromAddress(0x207);
+void _deleteFrontier(ffi.Pointer<bindings.TCOD_Frontier> _) {}

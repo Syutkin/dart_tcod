@@ -59,7 +59,7 @@ export 'src/map/map.dart' show TcodFovAlgorithm, TcodMap;
 export 'src/noise/noise.dart'
     show TcodNoise, TcodNoiseAlgorithm, TcodNoiseImplementation;
 export 'src/path/path.dart'
-    show TcodDijkstra, TcodPath, TcodPathfinder, TcodPathPoint;
+    show TcodDijkstra, TcodPath, TcodPathfinder, TcodPathPoint, TcodSimpleGraph;
 export 'src/random/random.dart'
     show
         TcodRandom,

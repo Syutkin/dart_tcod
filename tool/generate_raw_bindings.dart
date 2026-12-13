@@ -41,13 +41,17 @@ Future<void> main() async {
         func: (node) {
           final name = node.originalName;
           node.isIncluded =
-              (_isTcod(name) && !_excludedFunctions.contains(name)) ||
+              (_isTcod(name) &&
+                  !name.startsWith('TCOD_pf_') &&
+                  !_excludedFunctions.contains(name)) ||
               _sdlFunctions.contains(name);
         },
         struct: (node) {
           final name = node.originalName;
           node.isIncluded =
-              (_isTcod(name) && !name.contains('Internal')) ||
+              (_isTcod(name) &&
+                  name != 'TCOD_Pathfinder' &&
+                  !name.contains('Internal')) ||
               _sdlStructs.contains(name);
         },
         union: (node) {

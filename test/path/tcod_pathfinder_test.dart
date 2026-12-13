@@ -1,655 +1,192 @@
-import 'dart:ffi' as ffi;
-
 import 'package:dart_tcod/dart_tcod.dart';
-import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
-import 'package:dart_tcod/src/path/src/tcod_pathfinder.dart'
-    as pathfinder_internal;
+import 'package:dart_tcod/src/path/src/tcod_pathfinder.dart' as internal;
+import 'package:dart_tcod/src/wrapper/src/pathfinder_native_calls.dart';
 import 'package:test/test.dart';
 
 void main() {
-  group('TcodPathfinder', () {
-    test('is available from the public package entrypoint', () {
-      final pathfinder = _createPathfinder();
-
-      expect(pathfinder, isA<TcodPathfinder>());
-      expect(TcodPathfinder.path2d, isA<Function>());
-
-      pathfinder.dispose();
-    });
-
-    test(
-      'create seam configures native buffers and dispose cleans up once',
-      () {
-        final calls = <String>[];
-        ffi.Pointer<bindings.TCOD_Pathfinder>? deletedPathfinder;
-
-        final pathfinder = pathfinder_internal.createTcodPathfinderForTest(
-          width: 3,
-          height: 2,
-          costs: <int>[1, 2, 3, 4, 5, 6],
-          cardinalCost: 2,
-          diagonalCost: 3,
-          createNativePathfinder: ({required width, required height}) {
-            calls.add('create:$width:$height');
-            return ffi.Pointer<bindings.TCOD_Pathfinder>.fromAddress(0xD11);
-          },
-          deleteNativePathfinder: (nativePathfinder) {
-            calls.add('delete:${nativePathfinder.address}');
-            deletedPathfinder = nativePathfinder;
-          },
-          configureNativeDistance:
-              (nativePathfinder, buffer, {required width}) {
-                calls.add('distance:${nativePathfinder.address}:$width');
-              },
-          configureNativeGraph2d:
-              (
-                nativePathfinder,
-                costs, {
-                required width,
-                required cardinalCost,
-                required diagonalCost,
-              }) {
-                calls.add(
-                  'graph:${nativePathfinder.address}:$width:'
-                  '$cardinalCost:$diagonalCost:${costs[4]}',
-                );
-              },
-          configureNativeTraversal:
-              (nativePathfinder, buffer, {required width}) {
-                calls.add('traversal:${nativePathfinder.address}:$width');
-              },
-        );
-
-        pathfinder.dispose();
-        pathfinder.dispose();
-
-        expect(deletedPathfinder?.address, 0xD11);
-        expect(calls, <String>[
-          'create:3:2',
-          'distance:3345:3',
-          'graph:3345:3:2:3:5',
-          'traversal:3345:3',
-          'delete:3345',
-        ]);
-      },
-    );
-
-    test(
-      'validates dimensions, costs, and movement weights before creation',
-      () {
-        var createCalls = 0;
-
-        pathfinder_internal.TcodPathfinder create({
-          int width = 2,
-          int height = 2,
-          List<int> costs = const <int>[1, 1, 1, 1],
-          int cardinalCost = 2,
-          int diagonalCost = 3,
-        }) {
-          return pathfinder_internal.createTcodPathfinderForTest(
-            width: width,
-            height: height,
-            costs: costs,
-            cardinalCost: cardinalCost,
-            diagonalCost: diagonalCost,
-            createNativePathfinder: ({required width, required height}) {
-              createCalls++;
-              return ffi.Pointer<bindings.TCOD_Pathfinder>.fromAddress(0xD12);
-            },
-            deleteNativePathfinder: (_) {},
-          );
-        }
-
-        expect(() => create(width: 0), throwsA(isA<RangeError>()));
-        expect(() => create(height: 0), throwsA(isA<RangeError>()));
-        expect(
-          () => create(costs: const <int>[1, 1, 1]),
-          throwsA(
-            isA<ArgumentError>().having((error) => error.name, 'name', 'costs'),
-          ),
-        );
-        expect(() => create(cardinalCost: 0), throwsA(isA<RangeError>()));
-        expect(() => create(diagonalCost: -1), throwsA(isA<RangeError>()));
-        expect(
-          () => create(costs: const <int>[0x80000000, 1, 1, 1]),
-          throwsA(isA<RangeError>()),
-        );
-        expect(createCalls, 0);
-      },
-    );
-
-    test('addRoot, clear, rebuildFrontier, and resolve route native calls', () {
-      final calls = <String>[];
-      late ffi.Pointer<ffi.Int32> distanceBuffer;
-      final pathfinder = _createPathfinder(
-        configureNativeDistance: (_, buffer, {required width}) {
-          distanceBuffer = buffer;
-        },
-        rebuildNativeFrontier: () {
-          calls.add('rebuild');
-        },
-        computeNativePathfinder: () {
-          calls.add('compute');
-        },
-      );
-
-      pathfinder.addRoot(1, 1, distance: 7);
-      expect(distanceBuffer[4], 7);
-
-      pathfinder.resolve();
-      pathfinder.resolve();
-      pathfinder.rebuildFrontier();
-      pathfinder.clear();
-      expect(pathfinder.distanceAt(1, 1), isNull);
-      pathfinder.resolve();
-
-      expect(calls, <String>[
-        'rebuild',
-        'compute',
-        'compute',
-        'rebuild',
-        'rebuild',
-        'compute',
-      ]);
-
-      pathfinder.dispose();
-    });
-
-    test('computeStep rebuilds dirty frontier and stays unresolved', () {
-      final calls = <String>[];
-      final pathfinder = _createPathfinder(
-        rebuildNativeFrontier: () {
-          calls.add('rebuild');
-        },
-        computeNativePathfinder: () {
-          calls.add('compute');
-        },
-        computeStepNativePathfinder: () {
-          calls.add('step');
-        },
-      );
-
-      pathfinder.addRoot(0, 0);
-      pathfinder.computeStep();
-      pathfinder.computeStep();
-      pathfinder.addRoot(1, 1);
-      pathfinder.computeStep();
-      pathfinder.rebuildFrontier();
-      pathfinder.computeStep();
-      pathfinder.clear();
-      pathfinder.computeStep();
-      pathfinder.pathFrom(0, 0);
-
-      expect(calls, <String>[
-        'rebuild',
-        'step',
-        'step',
-        'rebuild',
-        'step',
-        'rebuild',
-        'step',
-        'rebuild',
-        'step',
-        'compute',
-      ]);
-
-      pathfinder.dispose();
-    });
-
-    test('validates public coordinates and root distance', () {
-      final pathfinder = _createPathfinder(width: 3, height: 2);
-
-      expect(() => pathfinder.addRoot(-1, 0), throwsA(isA<RangeError>()));
-      expect(() => pathfinder.addRoot(3, 0), throwsA(isA<RangeError>()));
-      expect(() => pathfinder.addRoot(0, -1), throwsA(isA<RangeError>()));
-      expect(() => pathfinder.addRoot(0, 2), throwsA(isA<RangeError>()));
+  test(
+    'cost, distance, and traversal use column order on a rectangular map',
+    () {
+      final cost = [
+        [1, 4],
+        [2, 5],
+        [3, 6],
+      ];
+      final graph = TcodSimpleGraph(cost: cost, cardinal: 0, diagonal: 1);
+      cost[2][1] = 9;
+      expect(graph.width, 3);
+      expect(graph.height, 2);
+      expect(graph.costAt((x: 2, y: 1)), 6);
+      expect(graph.cardinal, 0);
+      expect(graph.diagonal, 1);
       expect(
-        () => pathfinder.addRoot(0, 0, distance: -1),
-        throwsA(isA<RangeError>()),
+        () => TcodSimpleGraph(
+          cost: [
+            [1],
+            [1, 2],
+          ],
+        ),
+        throwsArgumentError,
       );
-      expect(() => pathfinder.distanceAt(3, 0), throwsA(isA<RangeError>()));
-      expect(() => pathfinder.pathFrom(3, 0), throwsA(isA<RangeError>()));
-      expect(() => pathfinder.pathTo(3, 0), throwsA(isA<RangeError>()));
-
-      pathfinder.dispose();
-    });
-
-    test('distanceAt maps max distance to null', () {
-      late ffi.Pointer<ffi.Int32> distanceBuffer;
-      final pathfinder = _createPathfinder(
-        configureNativeDistance: (_, buffer, {required width}) {
-          distanceBuffer = buffer;
-        },
+      expect(() => TcodSimpleGraph(cost: []), throwsRangeError);
+      expect(
+        () => TcodSimpleGraph(
+          cost: [
+            [1],
+          ],
+          diagonal: -1,
+        ),
+        throwsRangeError,
       );
+      expect(() => graph.costAt((x: 3, y: 0)), throwsRangeError);
 
-      distanceBuffer[5] = 12;
-
-      expect(pathfinder.distanceAt(2, 1), 12);
-      expect(pathfinder.distanceAt(0, 0), isNull);
-
-      pathfinder.dispose();
-    });
-
-    test('pathFrom and pathTo reconstruct inclusive traversal paths', () {
-      late ffi.Pointer<ffi.Int32> distanceBuffer;
-      late ffi.Pointer<ffi.Int32> traversalBuffer;
-      final pathfinder = _createPathfinder(
-        configureNativeDistance: (_, buffer, {required width}) {
-          distanceBuffer = buffer;
-        },
-        configureNativeTraversal: (_, buffer, {required width}) {
-          traversalBuffer = buffer;
-        },
-        computeNativePathfinder: () {
-          distanceBuffer[0] = 0;
-          distanceBuffer[4] = 3;
-          distanceBuffer[8] = 6;
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 0,
-            y: 0,
-            nextX: 0,
-            nextY: 0,
-          );
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 1,
-            y: 1,
-            nextX: 0,
-            nextY: 0,
-          );
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 2,
-            y: 2,
-            nextX: 1,
-            nextY: 1,
-          );
-        },
-      );
-
-      pathfinder.addRoot(0, 0);
-
-      expect(pathfinder.pathFrom(2, 2), <TcodPathPoint>[
-        (x: 2, y: 2),
-        (x: 1, y: 1),
-        (x: 0, y: 0),
+      final path = internal.createTcodPathfinderForTest(graph, _FakeFrontier());
+      addTearDown(path.dispose);
+      path.addRoot((x: 0, y: 0));
+      path.resolve();
+      expect(path.distance, [
+        [0, null],
+        [null, 5],
+        [8, null],
       ]);
-      expect(pathfinder.pathTo(2, 2), <TcodPathPoint>[
-        (x: 0, y: 0),
-        (x: 1, y: 1),
-        (x: 2, y: 2),
-      ]);
-      expect(pathfinder.pathFrom(0, 2), <TcodPathPoint>[(x: 0, y: 2)]);
+      expect(path.traversal[2][0], (x: 1, y: 1));
+      expect(path.traversal[1][1], (x: 0, y: 0));
+    },
+  );
 
-      pathfinder.dispose();
-    });
+  test('resolve up to a goal preserves work for another search', () {
+    final path = _pathfinder([1, 1, 1, 1, 1]);
+    path.addRoot((x: 0, y: 0));
+    path.resolve(goal: (x: 1, y: 0));
 
-    test('pathFrom rejects traversal cycles', () {
-      late ffi.Pointer<ffi.Int32> distanceBuffer;
-      late ffi.Pointer<ffi.Int32> traversalBuffer;
-      final pathfinder = _createPathfinder(
-        configureNativeDistance: (_, buffer, {required width}) {
-          distanceBuffer = buffer;
-        },
-        configureNativeTraversal: (_, buffer, {required width}) {
-          traversalBuffer = buffer;
-        },
-        computeNativePathfinder: () {
-          distanceBuffer[0] = 1;
-          distanceBuffer[1] = 2;
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 0,
-            y: 0,
-            nextX: 1,
-            nextY: 0,
-          );
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 1,
-            y: 0,
-            nextX: 0,
-            nextY: 0,
-          );
-        },
-      );
+    expect(path.distance, [
+      [0],
+      [2],
+      [null],
+      [null],
+      [null],
+    ]);
+    expect(path.pathTo((x: 2, y: 0)), [
+      (x: 0, y: 0),
+      (x: 1, y: 0),
+      (x: 2, y: 0),
+    ]);
+    path.resolve();
+    expect(path.distance, [
+      [0],
+      [2],
+      [4],
+      [6],
+      [8],
+    ]);
+    expect(path.traversal[4][0], (x: 3, y: 0));
 
-      expect(() => pathfinder.pathFrom(0, 0), throwsA(isA<StateError>()));
+    final snapshot = path.distance;
+    snapshot[0][0] = 100;
+    expect(path.distanceAt(0, 0), 0);
+  });
 
-      pathfinder.dispose();
-    });
+  test('a new cheaper root improves an earlier route', () {
+    final path = _pathfinder([1, 1, 1, 1, 1]);
+    path.addRoot((x: 0, y: 0));
+    expect(path.pathTo((x: 3, y: 0)).first, (x: 0, y: 0));
+    path.addRoot((x: 4, y: 0));
+    expect(path.pathTo((x: 3, y: 0)), [(x: 4, y: 0), (x: 3, y: 0)]);
+    expect(path.distanceAt(3, 0), 2);
 
-    test('path2d returns a path from start to a reachable goal', () {
-      late ffi.Pointer<ffi.Int32> distanceBuffer;
-      late ffi.Pointer<ffi.Int32> traversalBuffer;
-      final pathfinder = _createPathfinder(
-        configureNativeDistance: (_, buffer, {required width}) {
-          distanceBuffer = buffer;
-        },
-        configureNativeTraversal: (_, buffer, {required width}) {
-          traversalBuffer = buffer;
-        },
-        computeNativePathfinder: () {
-          distanceBuffer[0] = 0;
-          distanceBuffer[1] = 2;
-          distanceBuffer[2] = 4;
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 0,
-            y: 0,
-            nextX: 0,
-            nextY: 0,
-          );
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 1,
-            y: 0,
-            nextX: 0,
-            nextY: 0,
-          );
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 2,
-            y: 0,
-            nextX: 1,
-            nextY: 0,
-          );
-        },
-      );
+    path.addRoot((x: 3, y: 0), distance: 4);
+    expect(path.pathFrom((x: 3, y: 0)).last, (x: 4, y: 0));
+  });
 
-      final path = pathfinder_internal.createTcodPath2dForTest(
-        pathfinder: pathfinder,
+  test('skips stale queue entries before expanding a cell', () {
+    final path = _pathfinder([1, 1, 1, 1]);
+    path.addRoot((x: 0, y: 0), distance: 4);
+    path.addRoot((x: 0, y: 0));
+    path.computeStep();
+    path.computeStep();
+    path.computeStep();
+    expect(path.distanceAt(3, 0), 6);
+  });
+
+  test('frontier rebuild preserves paths and clear drops the roots', () {
+    final path = _pathfinder([1, 3, 0, 1]);
+    path.addRoot((x: 0, y: 0));
+    path.computeStep();
+    path.rebuildFrontier();
+    path.resolve();
+    expect(path.distance, [
+      [0],
+      [6],
+      [null],
+      [null],
+    ]);
+    expect(path.pathFrom((x: 3, y: 0)), [(x: 3, y: 0)]);
+    path.clear();
+    path.resolve();
+    expect(path.distance, [
+      [null],
+      [null],
+      [null],
+      [null],
+    ]);
+  });
+
+  test('validates roots and releases the frontier exactly once', () {
+    final frontier = _FakeFrontier();
+    final path = _pathfinder([1, 1], frontier: frontier);
+    expect(() => path.addRoot((x: 2, y: 0)), throwsRangeError);
+    expect(() => path.addRoot((x: 0, y: 0), distance: -1), throwsRangeError);
+    expect(() => path.resolve(goal: (x: -1, y: 0)), throwsRangeError);
+    path.dispose();
+    path.dispose();
+    expect(frontier.disposeCount, 1);
+    expect(path.resolve, throwsA(isA<TcodDisposedException>()));
+    expect(() => path.distance, throwsA(isA<TcodDisposedException>()));
+    expect(
+      () => path.pathTo((x: 0, y: 0)),
+      throwsA(isA<TcodDisposedException>()),
+    );
+  });
+
+  test('path2d rejects an empty goal list before loading libtcod', () {
+    expect(
+      () => TcodPathfinder.path2d(
+        width: 1,
+        height: 1,
+        costs: [1],
         start: (x: 0, y: 0),
-        goals: <TcodPathPoint>[(x: 2, y: 0)],
-      );
-
-      expect(path, <TcodPathPoint>[(x: 0, y: 0), (x: 1, y: 0), (x: 2, y: 0)]);
-      expect(
-        () => pathfinder.distanceAt(0, 0),
-        throwsA(isA<TcodDisposedException>()),
-      );
-    });
-
-    test('path2d selects the nearest reachable goal', () {
-      late ffi.Pointer<ffi.Int32> distanceBuffer;
-      late ffi.Pointer<ffi.Int32> traversalBuffer;
-      final pathfinder = _createPathfinder(
-        configureNativeDistance: (_, buffer, {required width}) {
-          distanceBuffer = buffer;
-        },
-        configureNativeTraversal: (_, buffer, {required width}) {
-          traversalBuffer = buffer;
-        },
-        computeNativePathfinder: () {
-          distanceBuffer[0] = 0;
-          distanceBuffer[2] = 6;
-          distanceBuffer[6] = 2;
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 0,
-            y: 0,
-            nextX: 0,
-            nextY: 0,
-          );
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 2,
-            y: 0,
-            nextX: 0,
-            nextY: 0,
-          );
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 0,
-            y: 2,
-            nextX: 0,
-            nextY: 0,
-          );
-        },
-      );
-
-      expect(
-        pathfinder_internal.createTcodPath2dForTest(
-          pathfinder: pathfinder,
-          start: (x: 0, y: 0),
-          goals: <TcodPathPoint>[(x: 2, y: 0), (x: 0, y: 2)],
-        ),
-        <TcodPathPoint>[(x: 0, y: 0), (x: 0, y: 2)],
-      );
-    });
-
-    test('path2d keeps goal order when distances tie', () {
-      late ffi.Pointer<ffi.Int32> distanceBuffer;
-      late ffi.Pointer<ffi.Int32> traversalBuffer;
-      final pathfinder = _createPathfinder(
-        configureNativeDistance: (_, buffer, {required width}) {
-          distanceBuffer = buffer;
-        },
-        configureNativeTraversal: (_, buffer, {required width}) {
-          traversalBuffer = buffer;
-        },
-        computeNativePathfinder: () {
-          distanceBuffer[0] = 0;
-          distanceBuffer[2] = 4;
-          distanceBuffer[6] = 4;
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 0,
-            y: 0,
-            nextX: 0,
-            nextY: 0,
-          );
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 2,
-            y: 0,
-            nextX: 0,
-            nextY: 0,
-          );
-          _setTraversal(
-            traversalBuffer,
-            width: 3,
-            x: 0,
-            y: 2,
-            nextX: 0,
-            nextY: 0,
-          );
-        },
-      );
-
-      expect(
-        pathfinder_internal.createTcodPath2dForTest(
-          pathfinder: pathfinder,
-          start: (x: 0, y: 0),
-          goals: <TcodPathPoint>[(x: 0, y: 2), (x: 2, y: 0)],
-        ),
-        <TcodPathPoint>[(x: 0, y: 0), (x: 0, y: 2)],
-      );
-    });
-
-    test('path2d returns an empty path when all goals are unreachable', () {
-      final pathfinder = _createPathfinder();
-
-      expect(
-        pathfinder_internal.createTcodPath2dForTest(
-          pathfinder: pathfinder,
-          start: (x: 0, y: 0),
-          goals: <TcodPathPoint>[(x: 2, y: 2)],
-        ),
-        isEmpty,
-      );
-      expect(
-        () => pathfinder.distanceAt(0, 0),
-        throwsA(isA<TcodDisposedException>()),
-      );
-    });
-
-    test('path2d validates goals and disposes after coordinate errors', () {
-      final emptyGoalsPathfinder = _createPathfinder();
-      expect(
-        () => pathfinder_internal.createTcodPath2dForTest(
-          pathfinder: emptyGoalsPathfinder,
-          start: (x: 0, y: 0),
-          goals: const <TcodPathPoint>[],
-        ),
-        throwsA(isA<ArgumentError>()),
-      );
-      expect(emptyGoalsPathfinder.distanceAt(0, 0), isNull);
-      emptyGoalsPathfinder.dispose();
-
-      final badStartPathfinder = _createPathfinder();
-      expect(
-        () => pathfinder_internal.createTcodPath2dForTest(
-          pathfinder: badStartPathfinder,
-          start: (x: -1, y: 0),
-          goals: <TcodPathPoint>[(x: 0, y: 0)],
-        ),
-        throwsA(isA<RangeError>()),
-      );
-      expect(
-        () => badStartPathfinder.distanceAt(0, 0),
-        throwsA(isA<TcodDisposedException>()),
-      );
-
-      final badGoalPathfinder = _createPathfinder();
-      expect(
-        () => pathfinder_internal.createTcodPath2dForTest(
-          pathfinder: badGoalPathfinder,
-          start: (x: 0, y: 0),
-          goals: <TcodPathPoint>[(x: 3, y: 0)],
-        ),
-        throwsA(isA<RangeError>()),
-      );
-      expect(
-        () => badGoalPathfinder.distanceAt(0, 0),
-        throwsA(isA<TcodDisposedException>()),
-      );
-    });
-
-    test('methods reject disposed pathfinder before callbacks', () {
-      var rebuildCalls = 0;
-      var computeCalls = 0;
-      var computeStepCalls = 0;
-      final pathfinder = _createPathfinder(
-        rebuildNativeFrontier: () {
-          rebuildCalls++;
-        },
-        computeNativePathfinder: () {
-          computeCalls++;
-        },
-        computeStepNativePathfinder: () {
-          computeStepCalls++;
-        },
-      );
-
-      pathfinder.dispose();
-
-      expect(
-        () => pathfinder.addRoot(0, 0),
-        throwsA(isA<TcodDisposedException>()),
-      );
-      expect(() => pathfinder.clear(), throwsA(isA<TcodDisposedException>()));
-      expect(
-        () => pathfinder.rebuildFrontier(),
-        throwsA(isA<TcodDisposedException>()),
-      );
-      expect(() => pathfinder.resolve(), throwsA(isA<TcodDisposedException>()));
-      expect(
-        () => pathfinder.computeStep(),
-        throwsA(isA<TcodDisposedException>()),
-      );
-      expect(
-        () => pathfinder.distanceAt(0, 0),
-        throwsA(isA<TcodDisposedException>()),
-      );
-      expect(
-        () => pathfinder.pathFrom(0, 0),
-        throwsA(isA<TcodDisposedException>()),
-      );
-      expect(
-        () => pathfinder.pathTo(0, 0),
-        throwsA(isA<TcodDisposedException>()),
-      );
-      expect(rebuildCalls, 0);
-      expect(computeCalls, 0);
-      expect(computeStepCalls, 0);
-    });
+        goals: [],
+      ),
+      throwsArgumentError,
+    );
   });
 }
 
-pathfinder_internal.TcodPathfinder _createPathfinder({
-  int width = 3,
-  int height = 3,
-  pathfinder_internal.ConfigureNativePathfinderCallback
-      configureNativeDistance =
-      _noopConfigure,
-  pathfinder_internal.ConfigureNativeGraph2dCallback configureNativeGraph2d =
-      _noopConfigureGraph,
-  pathfinder_internal.ConfigureNativePathfinderCallback
-      configureNativeTraversal =
-      _noopConfigure,
-  pathfinder_internal.NativePathfinderVoidCallback rebuildNativeFrontier =
-      _noopVoid,
-  pathfinder_internal.NativePathfinderVoidCallback computeNativePathfinder =
-      _noopVoid,
-  pathfinder_internal.NativePathfinderVoidCallback computeStepNativePathfinder =
-      _noopVoid,
-}) {
-  return pathfinder_internal.createTcodPathfinderForTest(
-    width: width,
-    height: height,
-    costs: List<int>.filled(width * height, 1),
-    createNativePathfinder: ({required width, required height}) =>
-        ffi.Pointer<bindings.TCOD_Pathfinder>.fromAddress(0xD10),
-    deleteNativePathfinder: (_) {},
-    configureNativeDistance: configureNativeDistance,
-    configureNativeGraph2d: configureNativeGraph2d,
-    configureNativeTraversal: configureNativeTraversal,
-    rebuildNativeFrontier: rebuildNativeFrontier,
-    computeNativePathfinder: computeNativePathfinder,
-    computeStepNativePathfinder: computeStepNativePathfinder,
+TcodPathfinder _pathfinder(List<int> costs, {_FakeFrontier? frontier}) {
+  final path = internal.createTcodPathfinderForTest(
+    TcodSimpleGraph.fromFlat(width: costs.length, height: 1, costs: costs),
+    frontier ?? _FakeFrontier(),
   );
+  addTearDown(path.dispose);
+  return path;
 }
 
-void _setTraversal(
-  ffi.Pointer<ffi.Int32> traversal, {
-  required int width,
-  required int x,
-  required int y,
-  required int nextX,
-  required int nextY,
-}) {
-  final offset = (y * width + x) * 2;
-  traversal[offset] = nextY;
-  traversal[offset + 1] = nextX;
+final class _FakeFrontier implements PathfinderFrontier {
+  final _nodes = <PathfinderNode>[];
+  int disposeCount = 0;
+
+  @override
+  void push(TcodPathPoint point, int distance) {
+    _nodes.add((point: point, distance: distance));
+    _nodes.sort((a, b) => a.distance.compareTo(b.distance));
+  }
+
+  @override
+  PathfinderNode? pop() => _nodes.isEmpty ? null : _nodes.removeAt(0);
+
+  @override
+  void clear() => _nodes.clear();
+
+  @override
+  void dispose() => disposeCount++;
 }
-
-void _noopConfigure(
-  ffi.Pointer<bindings.TCOD_Pathfinder> nativePathfinder,
-  ffi.Pointer<ffi.Int32> buffer, {
-  required int width,
-}) {}
-
-void _noopConfigureGraph(
-  ffi.Pointer<bindings.TCOD_Pathfinder> nativePathfinder,
-  ffi.Pointer<ffi.Int32> costs, {
-  required int width,
-  required int cardinalCost,
-  required int diagonalCost,
-}) {}
-
-void _noopVoid() {}

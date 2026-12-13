@@ -117,6 +117,38 @@ void main() {
 
 See [`doc/rendering.md`](doc/rendering.md) for a fuller rendering walkthrough.
 
+## Weighted Grid Paths
+
+`TcodSimpleGraph` copies a rectangular cost grid indexed as `cost[x][y]`. Positive
+values are the cost to enter a cell, and zero or negative values block it.
+The cardinal and diagonal multipliers scale each move. A multiplier of
+zero disables that direction.
+
+```dart
+final graph = TcodSimpleGraph(
+  cost: [
+    [1, 1],
+    [8, 1],
+    [1, 1],
+  ],
+  cardinal: 2,
+  diagonal: 0,
+);
+final pathfinder = TcodPathfinder(graph);
+try {
+  pathfinder.addRoot((x: 0, y: 0));
+  final path = pathfinder.pathTo((x: 2, y: 0));
+  print(path);
+} finally {
+  pathfinder.dispose();
+}
+```
+
+Add multiple roots to search from all of them. `resolve(goal: point)`
+settles one goal and keeps the remaining frontier for later queries.
+Call `resolve()` for the whole field. The `distance` and `traversal`
+snapshots are also indexed as `[x][y]`.
+
 ## Status
 
 `dart_tcod` is usable and tested against real native libraries. The core

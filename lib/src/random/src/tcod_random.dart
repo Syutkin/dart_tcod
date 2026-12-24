@@ -1,4 +1,7 @@
 import 'dart:ffi' as ffi;
+import 'dart:typed_data';
+
+import 'package:ffi/ffi.dart' show calloc;
 
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../wrapper/wrapper.dart';
@@ -74,18 +77,130 @@ typedef _CallNativeRandomDiceStringCallback =
       String expression,
     );
 
-/// Snapshot of a native libtcod random generator state.
-final class TcodRandomState extends OwnedNativeResource {
-  TcodRandomState._(this._nativeRandomState, this._deleteNativeRandomState);
+/// Immutable snapshot that can outlive its generator and be restored repeatedly.
+final class TcodRandomState {
+  TcodRandomState._(this._bytes);
 
-  ffi.Pointer<bindings.TCOD_Random> _nativeRandomState;
-  final DeleteNativeRandomCallback _deleteNativeRandomState;
+  final Uint8List _bytes;
 
-  @override
-  void disposeResource() {
-    final nativeRandomState = _nativeRandomState;
-    _nativeRandomState = ffi.nullptr;
-    _deleteNativeRandomState(nativeRandomState);
+  /// Explicit seed of this sequence, or null if libtcod chose it.
+  int? get seed =>
+      _bytes[10] == 0 ? null : ByteData.sublistView(_bytes).getUint32(11);
+
+  /// Algorithm used by the saved generator.
+  TcodRandomAlgorithm get algorithm =>
+      TcodRandomAlgorithm.values.firstWhere((a) => a.value == _bytes[6]);
+
+  /// Effective distribution, including the default linear distribution.
+  TcodRandomDistribution get distribution =>
+      TcodRandomDistribution.values.firstWhere((d) => d.value == _bytes[7]);
+
+  /// Return an independent copy of the big-endian version 1 bytes.
+  Uint8List toBytes() => Uint8List.fromList(_bytes);
+
+  // Version 1 stores only the active algorithm's fields, never native padding.
+  static const _magic = 0x54435253; // TCRS
+  static const _version = 1;
+  static const _headerSize = 15;
+  static const _mtWords = 624;
+  static const _cmwcWords = 4096;
+
+  static int _byteLength(bool mt) =>
+      _headerSize + (mt ? _mtWords : _cmwcWords + 1) * 4;
+
+  /// Validate and copy a serialized snapshot.
+  ///
+  /// Throws [FormatException] for unsupported versions or invalid structure.
+  factory TcodRandomState.fromBytes(Uint8List bytes) {
+    final data = ByteData.sublistView(bytes);
+    if (bytes.length < _headerSize || data.getUint32(0) != _magic) {
+      throw const FormatException('Invalid random state header');
+    }
+    final version = data.getUint16(4);
+    if (version != _version) {
+      throw FormatException('Unsupported random state version $version');
+    }
+    final algorithm = data.getUint8(6);
+    final mt = algorithm == TcodRandomAlgorithm.mersenneTwister.value;
+    if (!mt && algorithm != TcodRandomAlgorithm.cmwc.value) {
+      throw const FormatException('Unknown random algorithm');
+    }
+    final distribution = data.getUint8(7);
+    if (!TcodRandomDistribution.values.any((d) => d.value == distribution)) {
+      throw const FormatException('Unknown random distribution');
+    }
+    final cursor = data.getUint16(8);
+    // MT uses 624 to request the next twist, CMWC wraps at 4096.
+    if (cursor > (mt ? _mtWords : _cmwcWords - 1) ||
+        bytes.length != _byteLength(mt)) {
+      throw const FormatException('Invalid random state cursor or length');
+    }
+
+    final hasSeed = data.getUint8(10);
+    if (hasSeed > 1 || (hasSeed == 0 && data.getUint32(11) != 0)) {
+      throw const FormatException('Invalid random state seed encoding');
+    }
+
+    // The twist discards the low 31 bits of mt[0]. An all-zero effective
+    // state would never escape the Gaussian rejection loop.
+    if (mt &&
+        data.getUint32(_headerSize) < 0x80000000 &&
+        !bytes.skip(_headerSize + 4).any((byte) => byte != 0)) {
+      throw const FormatException('Degenerate Mersenne Twister state');
+    }
+    if (!mt && data.getUint32(_headerSize) >= 809430660) {
+      throw const FormatException('Invalid CMWC carry');
+    }
+
+    return TcodRandomState._(Uint8List.fromList(bytes));
+  }
+
+  void _writeTo(ffi.Pointer<bindings.TCOD_Random> pointer) {
+    final data = ByteData.sublistView(_bytes);
+    final algorithm = data.getUint8(6);
+    final mt = algorithm == TcodRandomAlgorithm.mersenneTwister.value;
+    final distribution = data.getUint8(7);
+    final cursor = data.getUint16(8);
+    final native = pointer.ref.mt_cmwc
+      ..algorithmAsInt = algorithm
+      ..distributionAsInt = distribution;
+    if (mt) {
+      native.cur_mt = cursor;
+    } else {
+      native.cur = cursor;
+      native.c = data.getUint32(_headerSize);
+    }
+    final words = mt ? native.mt : native.Q;
+    final start = mt ? _headerSize : _headerSize + 4;
+    for (var i = 0; i < (mt ? _mtWords : _cmwcWords); i++) {
+      words[i] = data.getUint32(start + 4 * i);
+    }
+  }
+
+  factory TcodRandomState._fromNative(
+    ffi.Pointer<bindings.TCOD_Random> pointer,
+    int? seed,
+  ) {
+    final native = pointer.ref.mt_cmwc;
+    final mt =
+        native.algorithmAsInt == TcodRandomAlgorithm.mersenneTwister.value;
+    final data = ByteData(_byteLength(mt))
+      ..setUint32(0, _magic)
+      ..setUint16(4, _version)
+      ..setUint8(6, native.algorithmAsInt)
+      ..setUint8(7, native.distributionAsInt)
+      ..setUint16(8, mt ? native.cur_mt : native.cur)
+      ..setUint8(10, seed == null ? 0 : 1)
+      ..setUint32(11, seed ?? 0);
+    if (!mt) {
+      data.setUint32(_headerSize, native.c);
+    }
+    final words = mt ? native.mt : native.Q;
+    final start = mt ? _headerSize : _headerSize + 4;
+    for (var i = 0; i < (mt ? _mtWords : _cmwcWords); i++) {
+      data.setUint32(start + 4 * i, words[i]);
+    }
+    return TcodRandomState._(data.buffer.asUint8List());
   }
 }
 
@@ -140,9 +255,9 @@ final class TcodRandomDice {
 /// Safe owner for a native libtcod random generator.
 final class TcodRandom extends OwnedNativeResource {
   TcodRandom._(
-    this.algorithm,
-    this.seed,
-    this.distribution,
+    this._algorithm,
+    this._seed,
+    this._distribution,
     this._nativeRandom,
     this._deleteNativeRandom,
     this._saveNativeRandomState,
@@ -202,9 +317,36 @@ final class TcodRandom extends OwnedNativeResource {
     );
   }
 
-  final TcodRandomAlgorithm algorithm;
-  final int? seed;
-  final TcodRandomDistribution? distribution;
+  /// Create an independent generator positioned at [state].
+  ///
+  /// Call [dispose] when finished.
+  factory TcodRandom.fromState(TcodRandomState state) {
+    final random = TcodRandom.create(
+      algorithm: state.algorithm,
+      seed: state.seed,
+    );
+    try {
+      random.restoreState(state);
+      return random;
+    } catch (_) {
+      random.dispose();
+      rethrow;
+    }
+  }
+
+  /// The current algorithm, including changes made by [restoreState].
+  TcodRandomAlgorithm get algorithm => _algorithm;
+  TcodRandomAlgorithm _algorithm;
+
+  /// Explicit seed of the current sequence, or null if libtcod chose it.
+  int? get seed => _seed;
+  int? _seed;
+
+  /// The configured distribution, or null for an unspecified default.
+  /// After [restoreState] this reports the snapshot's effective distribution.
+  TcodRandomDistribution? get distribution => _distribution;
+  TcodRandomDistribution? _distribution;
+
   ffi.Pointer<bindings.TCOD_Random> _nativeRandom;
   final DeleteNativeRandomCallback _deleteNativeRandom;
   final SaveNativeRandomStateCallback _saveNativeRandomState;
@@ -225,9 +367,11 @@ final class TcodRandom extends OwnedNativeResource {
       operation: 'saveState',
     );
     final nativeRandomState = _saveNativeRandomState(nativeRandom);
-    final state = TcodRandomState._(nativeRandomState, _deleteNativeRandom);
-    state.registerNativeFinalizer(nativeRandomState, _deleteNativeRandom);
-    return state;
+    try {
+      return TcodRandomState._fromNative(nativeRandomState, seed);
+    } finally {
+      _deleteNativeRandom(nativeRandomState);
+    }
   }
 
   /// Restore this random generator from [state].
@@ -236,11 +380,16 @@ final class TcodRandom extends OwnedNativeResource {
       this,
       operation: 'restoreState',
     );
-    final nativeRandomState = nativeRandomStateHandleForOperation(
-      state,
-      operation: 'restoreState',
-    );
-    _restoreNativeRandomState(nativeRandom, nativeRandomState);
+    final temporary = calloc<bindings.TCOD_Random>();
+    try {
+      state._writeTo(temporary);
+      _restoreNativeRandomState(nativeRandom, temporary);
+      _seed = state.seed;
+      _algorithm = state.algorithm;
+      _distribution = state.distribution;
+    } finally {
+      calloc.free(temporary);
+    }
   }
 
   /// Return a random integer in the inclusive range `[min, max]`.
@@ -469,14 +618,6 @@ ffi.Pointer<bindings.TCOD_Random> nativeRandomHandleForOperation(
   return random._nativeRandom;
 }
 
-ffi.Pointer<bindings.TCOD_Random> nativeRandomStateHandleForOperation(
-  TcodRandomState state, {
-  required String operation,
-}) {
-  state.ensureNotDisposed(operation);
-  return state._nativeRandomState;
-}
-
 void _noopSetNativeRandomDistribution(
   ffi.Pointer<bindings.TCOD_Random> nativeRandom,
   TcodRandomDistribution distribution,
@@ -485,7 +626,7 @@ void _noopSetNativeRandomDistribution(
 ffi.Pointer<bindings.TCOD_Random> _noopSaveNativeRandomState(
   ffi.Pointer<bindings.TCOD_Random> nativeRandom,
 ) {
-  return ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xA11CE);
+  throw StateError('Provide a saveNativeRandomState callback for this test');
 }
 
 void _noopRestoreNativeRandomState(

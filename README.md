@@ -21,7 +21,7 @@ Supported targets:
 - Poll or wait for keyboard, mouse, text, window, and quit events.
 - Draw console tiles, text, rectangles, frames, semigraphics, and colors.
 - Load tilesheets and manage tileset glyph data.
-- Use deterministic random number generators and dice helpers.
+- Use deterministic random number generators, [portable snapshots](doc/random_state.md), and dice helpers.
 - Build maps, update transparency/walkability, and compute field of view.
 - Find paths with map-backed paths, Dijkstra maps, and grid pathfinders.
 - Load, save, mutate, transform, and blit images.

@@ -21,9 +21,103 @@ void main() {
     () {
       tearDown(internal_runtime.debugResetDefaultTcodRuntimeForTest);
 
+      for (final seed in <int?>[null, 0, 0xffffffff]) {
+        test('preserves seed $seed through both restore paths', () {
+          _configureNativeRuntime();
+          final source = TcodRandom.create(seed: seed);
+          addTearDown(source.dispose);
+          source.nextInt(_intMin, _intMax);
+          final saved = source.saveState();
+          expect(saved.seed, seed);
+          final state = TcodRandomState.fromBytes(saved.toBytes());
+          expect(state.seed, seed);
+          final restored = TcodRandom.fromState(state);
+          addTearDown(restored.dispose);
+          final target = TcodRandom.create(seed: 42);
+          addTearDown(target.dispose);
+          target.restoreState(state);
+          final expected = source.nextInt(_intMin, _intMax);
+          for (final rng in [restored, target]) {
+            expect(rng.seed, seed);
+            expect(rng.saveState().toBytes(), saved.toBytes());
+            expect(rng.nextInt(_intMin, _intMax), expected);
+          }
+        });
+      }
+
       for (final algorithm in TcodRandomAlgorithm.values) {
+        test('$algorithm bytes resume across a full state cycle', () {
+          _configureNativeRuntime();
+          final source = TcodRandom.create(
+            seed: _seed,
+            algorithm: algorithm,
+            distribution: TcodRandomDistribution.gaussianRange,
+          );
+          addTearDown(source.dispose);
+          final other = algorithm == TcodRandomAlgorithm.cmwc
+              ? TcodRandomAlgorithm.mersenneTwister
+              : TcodRandomAlgorithm.cmwc;
+          final target = TcodRandom.create(seed: 1, algorithm: other);
+          addTearDown(target.dispose);
+          for (final advance in [0, 17]) {
+            for (var i = 0; i < advance; i++) {
+              source.nextInt(_intMin, _intMax);
+            }
+            final bytes = source.saveState().toBytes();
+            final loaded = TcodRandomState.fromBytes(bytes);
+            target.restoreState(loaded);
+            expect(target.algorithm, algorithm);
+            expect(target.distribution, source.distribution);
+            expect(target.seed, _seed);
+            expect(target.saveState().toBytes(), bytes);
+
+            List<int> sample(TcodRandom rng) =>
+                List.generate(4100, (_) => rng.nextInt(_intMin, _intMax));
+            expect(sample(target), sample(source));
+          }
+        });
+
         for (final distribution in _distributionCases) {
           final distributionLabel = distribution?.name ?? 'default';
+
+          test(
+            '$algorithm $distributionLabel fromState resumes independently',
+            () {
+              _configureNativeRuntime();
+              final source = TcodRandom.create(
+                seed: _seed,
+                algorithm: algorithm,
+                distribution: distribution,
+              );
+              addTearDown(source.dispose);
+              source.nextInt(_intMin, _intMax);
+              final bytes = source.saveState().toBytes();
+              final expected = List.generate(
+                _sampleCount,
+                (_) => source.nextInt(_intMin, _intMax),
+              );
+              source.dispose();
+
+              final restored = TcodRandom.fromState(
+                TcodRandomState.fromBytes(bytes),
+              );
+              addTearDown(restored.dispose);
+              expect(restored.algorithm, algorithm);
+              expect(
+                restored.distribution,
+                distribution ?? TcodRandomDistribution.linear,
+              );
+              expect(restored.seed, _seed);
+              expect(restored.saveState().toBytes(), bytes);
+              expect(
+                List.generate(
+                  _sampleCount,
+                  (_) => restored.nextInt(_intMin, _intMax),
+                ),
+                expected,
+              );
+            },
+          );
 
           test(
             '$algorithm $distributionLabel nextInt is deterministic for a fixed seed',
@@ -66,12 +160,11 @@ void main() {
       test('saveState and restoreState repeat a native sequence suffix', () {
         _configureNativeRuntime();
         TcodRandom? random;
-        TcodRandomState? state;
 
         try {
           random = TcodRandom.create(seed: _seed);
           random.nextInt(_intMin, _intMax);
-          state = random.saveState();
+          final state = random.saveState();
 
           final firstSuffix = List<int>.generate(
             _sampleCount,
@@ -85,7 +178,6 @@ void main() {
 
           expect(restoredSuffix, firstSuffix);
         } finally {
-          state?.dispose();
           random?.dispose();
         }
       });

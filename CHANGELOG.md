@@ -1,5 +1,14 @@
 ## Unreleased
 
+- **Breaking** `TcodRandomState` is now an immutable Dart object that stores
+  the serialized state in a private `Uint8List`. It no longer extends
+  `OwnedNativeResource` or holds a native pointer. Remove calls to
+  `state.dispose()`. Continue to call `dispose()` on `TcodRandom`.
+
+- Added `TcodRandom.fromState(state)` and portable snapshots with `toBytes()`
+  and `TcodRandomState.fromBytes()`. Snapshots expose `seed`, `algorithm` and
+  `distribution`. Both restore paths update all three properties.
+
 - Added `TcodContext.sdlRenderer` for borrowed access to an SDL renderer.
 
 - Added `TcodTileset.renderToRgba(console)` to render a console to a packed

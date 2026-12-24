@@ -3,6 +3,7 @@ import 'dart:ffi' as ffi;
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
 import 'package:dart_tcod/src/random/src/tcod_random.dart' as internal;
+import 'package:ffi/ffi.dart' show calloc;
 import 'package:test/test.dart';
 
 void main() {
@@ -150,70 +151,34 @@ void main() {
       },
     );
 
-    test('saveState and restoreState route through native callbacks', () {
-      final randomPointer = ffi.Pointer<bindings.TCOD_Random>.fromAddress(
-        0xC047,
-      );
-      final statePointer = ffi.Pointer<bindings.TCOD_Random>.fromAddress(
-        0xC048,
-      );
-      ({int randomAddress, int stateAddress})? capturedRestore;
-      final deletedAddresses = <int>[];
-
+    test('saveState releases the native copy before returning', () {
+      final pointer = calloc<bindings.TCOD_Random>();
+      final backup = calloc<bindings.TCOD_Random>();
+      backup.ref.mt_cmwc.mt[0] = 0xdeadbeef;
+      final deleted = <int>[];
       final random = internal.createTcodRandomForTest(
         createNativeRandom:
             ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
-                randomPointer,
-        deleteNativeRandom: (nativeRandom) {
-          deletedAddresses.add(nativeRandom.address);
+                pointer,
+        deleteNativeRandom: (handle) {
+          deleted.add(handle.address);
+          calloc.free(handle);
         },
-        saveNativeRandomState: (nativeRandom) {
-          expect(nativeRandom.address, randomPointer.address);
-          return statePointer;
-        },
-        restoreNativeRandomState: (nativeRandom, nativeRandomState) {
-          capturedRestore = (
-            randomAddress: nativeRandom.address,
-            stateAddress: nativeRandomState.address,
-          );
+        saveNativeRandomState: (handle) {
+          expect(handle, pointer);
+          return backup;
         },
       );
-
       final state = random.saveState();
-      random.restoreState(state);
-      state.dispose();
+      expect(deleted, [backup.address]);
       random.dispose();
-
-      expect(capturedRestore, (randomAddress: 0xC047, stateAddress: 0xC048));
-      expect(deletedAddresses, <int>[0xC048, 0xC047]);
-    });
-
-    test('restoreState rejects disposed state before native callback', () {
-      var restoreCalls = 0;
-      final random = internal.createTcodRandomForTest(
-        createNativeRandom:
-            ({required bindings.TCOD_random_algo_t algorithm, int? seed}) =>
-                ffi.Pointer<bindings.TCOD_Random>.fromAddress(0xC049),
-        deleteNativeRandom: (_) {},
-        restoreNativeRandomState: (_, _) {
-          restoreCalls++;
-        },
-      );
-      final state = random.saveState()..dispose();
-
+      expect(deleted, [backup.address, pointer.address]);
+      expect(state.toBytes().sublist(15, 19), [0xde, 0xad, 0xbe, 0xef]);
+      expect(random.saveState, throwsA(isA<TcodDisposedException>()));
       expect(
         () => random.restoreState(state),
-        throwsA(
-          isA<TcodDisposedException>()
-              .having(
-                (error) => error.resourceType,
-                'resourceType',
-                'TcodRandomState',
-              )
-              .having((error) => error.operation, 'operation', 'restoreState'),
-        ),
+        throwsA(isA<TcodDisposedException>()),
       );
-      expect(restoreCalls, 0);
     });
 
     test(

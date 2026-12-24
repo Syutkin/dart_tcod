@@ -55,7 +55,7 @@ export 'src/console/console.dart'
         TcodFrameDecoration,
         TcodTextAlignment;
 export 'src/heightmap/heightmap.dart' show TcodHeightmap;
-export 'src/image/image.dart' show TcodImage;
+export 'src/image/image.dart' show TcodImage, TcodRgbaImage;
 export 'src/map/map.dart' show TcodFovAlgorithm, TcodMap, computeFov;
 export 'src/noise/noise.dart'
     show TcodNoise, TcodNoiseAlgorithm, TcodNoiseImplementation;

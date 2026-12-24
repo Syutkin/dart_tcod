@@ -171,7 +171,7 @@ final class TcodImage extends OwnedNativeResource {
     );
   }
 
-  /// Load an image from a PNG or BMP [path].
+  /// Load RGB pixels from a PNG or BMP [path]. Native loading discards alpha.
   factory TcodImage.load(String path) {
     final nativeCalls = TcodImageNativeCalls.forDefaultRuntime();
     return _createTcodImageFromPointer(
@@ -329,7 +329,8 @@ final class TcodImage extends OwnedNativeResource {
     );
   }
 
-  /// Return the alpha value at pixel [x], [y].
+  /// Native libtcod 2.3.4 returns 255 for every valid pixel.
+  @Deprecated('Use TcodRgbaImage.load(path).getPixel(x, y).a for PNG alpha.')
   int getAlpha(int x, int y) {
     final nativeImage = nativeImageHandleForOperation(
       this,
@@ -360,7 +361,7 @@ final class TcodImage extends OwnedNativeResource {
     _setNativeKeyColor(nativeImage, color);
   }
 
-  /// Return whether pixel [x], [y] is transparent.
+  /// Check transparency using the native key color. PNG alpha is discarded.
   bool isPixelTransparent(int x, int y) {
     final nativeImage = nativeImageHandleForOperation(
       this,

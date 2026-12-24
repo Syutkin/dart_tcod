@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Added `TcodRgbaImage` for PNG decoding, editing, saving and extracting
+  RGBA tiles in Dart. Deprecated `TcodImage.getAlpha()` because native
+  libtcod 2.3.4 discards PNG transparency.
+
 - **Breaking** `TcodRandomState` is now an immutable Dart object that stores
   the serialized state in a private `Uint8List`. It no longer extends
   `OwnedNativeResource` or holds a native pointer. Remove calls to

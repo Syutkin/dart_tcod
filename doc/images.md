@@ -9,7 +9,29 @@ Use the public package entrypoint:
 import 'package:dart_tcod/dart_tcod.dart';
 ```
 
-Call `dispose()` when an image is no longer needed.
+Call `dispose()` when a native `TcodImage` is no longer needed.
+
+## RGBA sprites
+
+Use `TcodRgbaImage` for PNG pixels with transparency. It stores 8-bit RGBA
+channels in Dart memory and needs no disposal. Read a file with `load` or
+pass encoded PNG bytes to `fromBytes`. Both read the first frame.
+
+```dart
+final page = TcodRgbaImage.load('assets/goblins.png');
+final alpha = page.getPixel(16, 32).a;
+final pixels = page.getRegion(x: 16, y: 32, width: 16, height: 16);
+tileset.setTile(0xe000, pixels);
+```
+
+`getRegion` uses zero-based pixel coordinates from the top left. The full
+region must fit inside the image. The returned list is an independent
+row-major copy. For `setTile`, use the destination tile width and height.
+
+Use `TcodRgbaImage.create(width: 16, height: 16)` for a transparent image,
+`setPixel(x, y, color)` to write a `TcodRgbaColor`, and `save(path)` to write PNG.
+Calling `toTcodImage()` discards alpha and returns a separate native RGB image
+that the caller must dispose.
 
 ## Loading And Saving
 
@@ -49,8 +71,9 @@ try {
 
 ## Pixel Access
 
-Use `getPixel(...)`, `putPixel(...)`, `getAlpha(...)`, and
-`isPixelTransparent(...)` for direct pixel work.
+Native libtcod 2.3.4 discards PNG alpha. The deprecated
+`TcodImage.getAlpha(...)` returns 255 for valid pixels. Use
+`TcodImage.isPixelTransparent(...)` to check the native color key.
 
 ```dart
 final image = TcodImage.create(width: 16, height: 16);
@@ -60,7 +83,6 @@ try {
   image.putPixel(3, 4, const TcodColor(r: 240, g: 200, b: 120));
 
   final color = image.getPixel(3, 4);
-  final alpha = image.getAlpha(3, 4);
 } finally {
   image.dispose();
 }

@@ -17,6 +17,16 @@ void main() {
     () {
       tearDown(internal_runtime.debugResetDefaultTcodRuntimeForTest);
 
+      test('copies RGBA to an independent native RGB image', () {
+        _configureNativeRuntime();
+        final rgba = TcodRgbaImage.create(width: 2, height: 1)
+          ..setPixel(1, 0, const TcodRgbaColor(r: 20, g: 30, b: 40, a: 128));
+        final native = rgba.toTcodImage();
+        addTearDown(native.dispose);
+        expect(native.getPixel(1, 0), const TcodColor(r: 20, g: 30, b: 40));
+        expect(rgba.getPixel(1, 0).a, 128);
+      });
+
       test('loads, mutates, transforms, and saves a fixture image', () {
         _configureNativeRuntime();
         final environment = resolveSmokeEnvironment();

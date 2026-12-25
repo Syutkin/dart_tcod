@@ -29,7 +29,7 @@ region must fit inside the image. The returned list is an independent
 row-major copy. For `setTile`, use the destination tile width and height.
 
 Use `TcodRgbaImage.create(width: 16, height: 16)` for a transparent image,
-`setPixel(x, y, color)` to write a `TcodRgbaColor`, and `save(path)` to write PNG.
+`setPixel(x, y, color)` to write a `TcodColor`, and `save(path)` to write PNG.
 Calling `toTcodImage()` discards alpha and returns a separate native RGB image
 that the caller must dispose.
 

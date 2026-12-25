@@ -68,5 +68,4 @@ export 'src/random/random.dart'
         TcodRandomDice,
         TcodRandomDistribution,
         TcodRandomState;
-export 'src/tileset/tileset.dart'
-    show TcodRgbaColor, TcodTileset, TcodTilesetCharmap;
+export 'src/tileset/tileset.dart' show TcodTileset, TcodTilesetCharmap;

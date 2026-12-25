@@ -62,8 +62,8 @@ void main() {
         tile,
         const TcodConsoleTile(
           codePoint: 64,
-          foreground: TcodColor(r: 10, g: 20, b: 30),
-          background: TcodColor(r: 50, g: 60, b: 70),
+          foreground: TcodColor(r: 10, g: 20, b: 30, a: 40),
+          background: TcodColor(r: 50, g: 60, b: 70, a: 80),
         ),
       );
       expect(nativeTile.fg.a, 40);
@@ -86,6 +86,20 @@ void main() {
       expect((nativeTile.bg.r, nativeTile.bg.g, nativeTile.bg.b), (4, 5, 6));
       expect(nativeTile.fg.a, 255);
       expect(nativeTile.bg.a, 255);
+    });
+
+    test('tilesRgb preserves independent foreground and background alpha', () {
+      final allocated = _allocateConsoleWithTiles(width: 1, height: 1);
+      addTearDown(allocated.console.dispose);
+      const tile = TcodConsoleTile(
+        codePoint: 64,
+        foreground: TcodColor(r: 255, g: 255, b: 255, a: 128),
+        background: TcodColor.transparent,
+      );
+      allocated.console.tilesRgb[0][0] = tile;
+      expect(allocated.nativeTiles.ref.fg.a, 128);
+      expect(allocated.nativeTiles.ref.bg.a, 0);
+      expect(allocated.console.tilesRgb[0][0], tile);
     });
 
     test('tilesRgb.fillRect writes a rectangular tile block', () {

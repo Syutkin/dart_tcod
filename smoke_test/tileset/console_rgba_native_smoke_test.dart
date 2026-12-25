@@ -19,8 +19,8 @@ void main() {
         const green = TcodColor(r: 30, g: 190, b: 40);
         const blue = TcodColor(r: 50, g: 60, b: 180);
         tileset.setTile(glyph, const [
-          TcodRgbaColor(r: 255, g: 255, b: 255, a: 255),
-          TcodRgbaColor(r: 0, g: 0, b: 0, a: 0),
+          TcodColor(r: 255, g: 255, b: 255, a: 255),
+          TcodColor(r: 0, g: 0, b: 0, a: 0),
         ]);
         console.putCharEx(0, 0, glyph, red, blue);
         console.putCharEx(1, 0, space, red, green);

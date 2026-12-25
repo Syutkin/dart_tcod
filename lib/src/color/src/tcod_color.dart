@@ -1,21 +1,44 @@
 import '../../wrapper/src/color_native_calls.dart';
 
-/// Immutable RGB color value used by the first public draw API.
+/// Immutable RGBA color. RGB arithmetic and HSV adjustments preserve the
+/// receiver's alpha. Interpolation blends all four channels.
 final class TcodColor {
-  /// Create an RGB color value from 8-bit [r], [g], and [b] channels.
-  const TcodColor({required this.r, required this.g, required this.b})
-    : assert(r >= _minChannel && r <= _maxChannel),
-      assert(g >= _minChannel && g <= _maxChannel),
-      assert(b >= _minChannel && b <= _maxChannel);
+  /// Create a color with 8-bit channels. Alpha defaults to fully opaque.
+  const TcodColor({
+    required this.r,
+    required this.g,
+    required this.b,
+    this.a = 255,
+  }) : assert(r >= _minChannel && r <= _maxChannel),
+       assert(g >= _minChannel && g <= _maxChannel),
+       assert(b >= _minChannel && b <= _maxChannel),
+       assert(a >= _minChannel && a <= _maxChannel);
 
   const TcodColor._unchecked({
     required this.r,
     required this.g,
     required this.b,
+    required this.a,
   });
 
   /// Create an RGB color from a packed `0xRRGGBB` integer.
-  factory TcodColor.fromHex(int value) => _tcodColorFromHex(value);
+  factory TcodColor.fromHex(int value, {int a = 255}) =>
+      _tcodColorFromHex(value, a);
+
+  /// Return a copy with the given alpha.
+  TcodColor withAlpha(int a) {
+    requireValidTcodColor(this, 'color');
+    _requireValidChannel(a, 'a');
+    return TcodColor._unchecked(r: r, g: g, b: b, a: a);
+  }
+
+  /// Decode a packed 0xRRGGBBAA color.
+  factory TcodColor.fromHexRgba(int value) {
+    if (value < 0 || value > 0xFFFFFFFF) {
+      throw RangeError.range(value, 0, 0xFFFFFFFF, 'value');
+    }
+    return TcodColor.fromHex(value >> 8, a: value & 255);
+  }
 
   /// Create an RGB color from HSV components.
   factory TcodColor.fromHsv({
@@ -34,6 +57,8 @@ final class TcodColor {
       ),
     );
   }
+
+  static const transparent = TcodColor(r: 0, g: 0, b: 0, a: 0);
 
   // libtcod color palette values from libtcod_int.h.
   static const black = TcodColor(r: 0, g: 0, b: 0);
@@ -241,6 +266,10 @@ final class TcodColor {
   final int r;
   final int g;
   final int b;
+  final int a;
+
+  /// Return all four channels packed as 0xRRGGBBAA.
+  int get hexRgbaValue => (hexValue << 8) | a;
 
   /// Return this color as a packed `0xRRGGBB` integer.
   int get hexValue => tcodColorToHex(this);
@@ -262,7 +291,10 @@ final class TcodColor {
   /// Return the saturated addition of this color and [other].
   TcodColor add(TcodColor other) {
     requireValidTcodColor(other, 'other');
-    return TcodColor.fromHex(_colorNativeCalls().add(hexValue, other.hexValue));
+    return TcodColor.fromHex(
+      _colorNativeCalls().add(hexValue, other.hexValue),
+      a: a,
+    );
   }
 
   /// Return the saturated subtraction of [other] from this color.
@@ -270,6 +302,7 @@ final class TcodColor {
     requireValidTcodColor(other, 'other');
     return TcodColor.fromHex(
       _colorNativeCalls().subtract(hexValue, other.hexValue),
+      a: a,
     );
   }
 
@@ -278,6 +311,7 @@ final class TcodColor {
     requireValidTcodColor(other, 'other');
     return TcodColor.fromHex(
       _colorNativeCalls().multiply(hexValue, other.hexValue),
+      a: a,
     );
   }
 
@@ -286,6 +320,7 @@ final class TcodColor {
     _requireFinite(value, 'value');
     return TcodColor.fromHex(
       _colorNativeCalls().multiplyScalar(hexValue, value),
+      a: a,
     );
   }
 
@@ -298,6 +333,7 @@ final class TcodColor {
     }
     return TcodColor.fromHex(
       _colorNativeCalls().lerp(hexValue, other.hexValue, coefficient),
+      a: (a + (other.a - a) * coefficient).round(),
     );
   }
 
@@ -317,13 +353,14 @@ final class TcodColor {
         saturation: saturation,
         value: value,
       ),
+      a: a,
     );
   }
 
   /// Return a new color with its hue replaced.
   TcodColor setHue(double hue) {
     _requireFinite(hue, 'hue');
-    return TcodColor.fromHex(_colorNativeCalls().setHue(hexValue, hue));
+    return TcodColor.fromHex(_colorNativeCalls().setHue(hexValue, hue), a: a);
   }
 
   /// Return a new color with its saturation replaced.
@@ -331,19 +368,26 @@ final class TcodColor {
     _requireFinite(saturation, 'saturation');
     return TcodColor.fromHex(
       _colorNativeCalls().setSaturation(hexValue, saturation),
+      a: a,
     );
   }
 
   /// Return a new color with its value replaced.
   TcodColor setValue(double value) {
     _requireFinite(value, 'value');
-    return TcodColor.fromHex(_colorNativeCalls().setValue(hexValue, value));
+    return TcodColor.fromHex(
+      _colorNativeCalls().setValue(hexValue, value),
+      a: a,
+    );
   }
 
   /// Return a new color with hue shifted by [shift] degrees.
   TcodColor shiftHue(double shift) {
     _requireFinite(shift, 'shift');
-    return TcodColor.fromHex(_colorNativeCalls().shiftHue(hexValue, shift));
+    return TcodColor.fromHex(
+      _colorNativeCalls().shiftHue(hexValue, shift),
+      a: a,
+    );
   }
 
   /// Return a new color with saturation and value scaled.
@@ -359,6 +403,7 @@ final class TcodColor {
         saturationCoefficient: saturationCoefficient,
         valueCoefficient: valueCoefficient,
       ),
+      a: a,
     );
   }
 
@@ -371,65 +416,28 @@ final class TcodColor {
     final hexColors = <int>[
       for (final color in colors) tcodColorToHex(color, name: 'colors'),
     ];
-    return _colorNativeCalls()
-        .generateMap(colors: hexColors, indexes: indexes)
-        .map(TcodColor.fromHex)
-        .toList(growable: false);
+    final rgb = _colorNativeCalls().generateMap(
+      colors: hexColors,
+      indexes: indexes,
+    );
+    var key = 0;
+    return List.generate(rgb.length, (i) {
+      if (i > indexes[key + 1]) key++;
+      final t = (i - indexes[key]) / (indexes[key + 1] - indexes[key]);
+      final alpha = colors[key].a + (colors[key + 1].a - colors[key].a) * t;
+      return TcodColor.fromHex(rgb[i], a: alpha.round());
+    }, growable: false);
   }
-
-  @override
-  bool operator ==(Object other) {
-    return other is TcodColor && other.r == r && other.g == g && other.b == b;
-  }
-
-  @override
-  int get hashCode => Object.hash(r, g, b);
-
-  @override
-  String toString() => 'TcodColor(r: $r, g: $g, b: $b)';
-}
-
-/// Immutable RGBA color value used by native pixel APIs.
-final class TcodRgbaColor {
-  /// Create an RGBA color value from 8-bit channels.
-  const TcodRgbaColor({
-    required this.r,
-    required this.g,
-    required this.b,
-    this.a = _maxChannel,
-  }) : assert(r >= _minChannel && r <= _maxChannel),
-       assert(g >= _minChannel && g <= _maxChannel),
-       assert(b >= _minChannel && b <= _maxChannel),
-       assert(a >= _minChannel && a <= _maxChannel);
-
-  const TcodRgbaColor._unchecked({
-    required this.r,
-    required this.g,
-    required this.b,
-    required this.a,
-  });
-
-  /// Create an RGBA color from an RGB [color] and optional alpha [a].
-  factory TcodRgbaColor.fromColor(TcodColor color, {int a = _maxChannel}) {
-    requireValidTcodColor(color, 'color');
-    _requireValidChannel(a, 'a');
-    return TcodRgbaColor._unchecked(r: color.r, g: color.g, b: color.b, a: a);
-  }
-
-  final int r;
-  final int g;
-  final int b;
-  final int a;
 
   /// Return [source] blended onto this destination color.
-  TcodRgbaColor alphaBlend(TcodRgbaColor source) {
-    requireValidTcodRgbaColor(this, 'destination');
-    requireValidTcodRgbaColor(source, 'source');
+  TcodColor alphaBlend(TcodColor source) {
+    requireValidTcodColor(this, 'destination');
+    requireValidTcodColor(source, 'source');
     final blended = _alphaBlend(
       destination: (r: r, g: g, b: b, a: a),
       source: (r: source.r, g: source.g, b: source.b, a: source.a),
     );
-    return TcodRgbaColor._unchecked(
+    return TcodColor._unchecked(
       r: blended.r,
       g: blended.g,
       b: blended.b,
@@ -438,19 +446,20 @@ final class TcodRgbaColor {
   }
 
   @override
-  bool operator ==(Object other) {
-    return other is TcodRgbaColor &&
-        other.r == r &&
-        other.g == g &&
-        other.b == b &&
-        other.a == a;
-  }
+  bool operator ==(Object other) =>
+      other is TcodColor &&
+      other.r == r &&
+      other.g == g &&
+      other.b == b &&
+      other.a == a;
 
   @override
   int get hashCode => Object.hash(r, g, b, a);
 
   @override
-  String toString() => 'TcodRgbaColor(r: $r, g: $g, b: $b, a: $a)';
+  String toString() => a == 255
+      ? 'TcodColor(r: $r, g: $g, b: $b)'
+      : 'TcodColor(r: $r, g: $g, b: $b, a: $a)';
 }
 
 ({int r, int g, int b, int a}) _alphaBlend({
@@ -509,7 +518,8 @@ TcodColorNativeCalls Function() _colorNativeCallsFactory =
 
 TcodColorNativeCalls _colorNativeCalls() => _colorNativeCallsFactory();
 
-TcodColor _tcodColorFromHex(int value) {
+TcodColor _tcodColorFromHex(int value, int a) {
+  _requireValidChannel(a, 'a');
   if (value < 0 || value > _maxHexColor) {
     throw RangeError.range(value, 0x000000, _maxHexColor, 'value');
   }
@@ -518,6 +528,7 @@ TcodColor _tcodColorFromHex(int value) {
     r: (value >> 16) & _maxChannel,
     g: (value >> 8) & _maxChannel,
     b: value & _maxChannel,
+    a: a,
   );
 }
 
@@ -530,6 +541,7 @@ void requireValidTcodColor(TcodColor color, String name) {
   _requireValidChannel(color.r, '$name.r');
   _requireValidChannel(color.g, '$name.g');
   _requireValidChannel(color.b, '$name.b');
+  _requireValidChannel(color.a, '$name.a');
 }
 
 void requireValidOptionalTcodColor(TcodColor? color, String name) {
@@ -540,25 +552,12 @@ void requireValidOptionalTcodColor(TcodColor? color, String name) {
   requireValidTcodColor(color, name);
 }
 
-void requireValidTcodRgbaColor(TcodRgbaColor color, String name) {
-  _requireValidChannel(color.r, '$name.r');
-  _requireValidChannel(color.g, '$name.g');
-  _requireValidChannel(color.b, '$name.b');
-  _requireValidChannel(color.a, '$name.a');
-}
-
 TcodColor createUncheckedTcodColorForTest({
   required int r,
   required int g,
   required int b,
-}) => TcodColor._unchecked(r: r, g: g, b: b);
-
-TcodRgbaColor createUncheckedTcodRgbaColorForTest({
-  required int r,
-  required int g,
-  required int b,
-  required int a,
-}) => TcodRgbaColor._unchecked(r: r, g: g, b: b, a: a);
+  int a = 255,
+}) => TcodColor._unchecked(r: r, g: g, b: b, a: a);
 
 void _requireValidChannel(int value, String name) {
   if (value < _minChannel || value > _maxChannel) {

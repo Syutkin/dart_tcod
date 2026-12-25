@@ -20,8 +20,8 @@ void main() {
         internal_runtime.debugResetDefaultTcodRuntimeForTest();
         final tileset = TcodTileset.create(tileWidth: 1, tileHeight: 1);
         addTearDown(tileset.dispose);
-        const first = [TcodRgbaColor(r: 1, g: 2, b: 3)];
-        const second = [TcodRgbaColor(r: 4, g: 5, b: 6)];
+        const first = [TcodColor(r: 1, g: 2, b: 3)];
+        const second = [TcodColor(r: 4, g: 5, b: 6)];
         tileset.setTile(65, first);
         tileset.setTile(66, first);
         expect(tileset.getTile(65), first);

@@ -54,10 +54,10 @@ final class TcodRgbaImage {
   int get height => _image.height;
 
   /// Return the pixel at zero-based coordinates from the top left.
-  TcodRgbaColor getPixel(int x, int y) {
+  TcodColor getPixel(int x, int y) {
     _checkPixel(x, y);
     final pixel = _image.getPixel(x, y);
-    return TcodRgbaColor(
+    return TcodColor(
       r: pixel.r.toInt(),
       g: pixel.g.toInt(),
       b: pixel.b.toInt(),
@@ -66,9 +66,9 @@ final class TcodRgbaImage {
   }
 
   /// Replace all four channels at [x], [y].
-  void setPixel(int x, int y, TcodRgbaColor color) {
+  void setPixel(int x, int y, TcodColor color) {
     _checkPixel(x, y);
-    requireValidTcodRgbaColor(color, 'color');
+    requireValidTcodColor(color, 'color');
     _image.setPixelRgba(x, y, color.r, color.g, color.b, color.a);
   }
 
@@ -78,7 +78,7 @@ final class TcodRgbaImage {
   }
 
   /// Copy a nonempty rectangle of pixels in row-major order.
-  List<TcodRgbaColor> getRegion({
+  List<TcodColor> getRegion({
     required int x,
     required int y,
     required int width,

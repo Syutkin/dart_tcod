@@ -468,7 +468,7 @@ final class TcodContextNativeCalls {
       ..r = viewport.clearColor.r
       ..g = viewport.clearColor.g
       ..b = viewport.clearColor.b
-      ..a = 255;
+      ..a = viewport.clearColor.a;
     return pointer;
   }
 

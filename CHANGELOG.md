@@ -1,5 +1,10 @@
 ## Unreleased
 
+- **Breaking** Removed `TcodRgbaColor`. Use `TcodColor` with optional
+  `a = 255` and replace `TcodRgbaColor.fromColor(color, a: n)` with
+  `color.withAlpha(n)`. Color equality includes alpha and
+  `console.tilesRgb` preserves both alpha channels.
+
 - Added `TcodRgbaImage` for PNG decoding, editing, saving and extracting
   RGBA tiles in Dart. Deprecated `TcodImage.getAlpha()` because native
   libtcod 2.3.4 discards PNG transparency.

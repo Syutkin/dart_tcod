@@ -66,6 +66,31 @@ void main() {
       expect(color.b, 3);
     });
 
+    test('round-trips packed RGB and RGBA values', () {
+      const color = TcodColor(r: 1, g: 2, b: 3, a: 4);
+      expect(TcodColor.white.a, 255);
+      expect(TcodColor.black.withAlpha(0), TcodColor.transparent);
+      expect(color.hexValue, 0x010203);
+      expect(color.hexRgbaValue, 0x01020304);
+      expect(TcodColor.fromHexRgba(color.hexRgbaValue), color);
+      expect(TcodColor.fromHex(0x010203, a: 4), color);
+      expect(() => color.withAlpha(-1), throwsRangeError);
+      expect(() => TcodColor.fromHex(0, a: 256), throwsRangeError);
+      expect(() => TcodColor.fromHexRgba(0x100000000), throwsRangeError);
+    });
+
+    test('preserves alpha for RGB operations and interpolates gradients', () {
+      final color = TcodColor.black.withAlpha(42);
+      expect(color.add(TcodColor.white).a, 42);
+      expect(color.shiftHue(30).a, 42);
+      expect(color.lerp(TcodColor.white, 0.5).a, 149);
+      final gradient = TcodColor.generateMap(
+        colors: [TcodColor.transparent, color, TcodColor.white],
+        indexes: [0, 2, 4],
+      );
+      expect(gradient.map((c) => c.a), [0, 21, 42, 149, 255]);
+    });
+
     test('exposes the libtcod palette from the public package entrypoint', () {
       const colors = <({TcodColor color, int r, int g, int b, int hex})>[
         (color: TcodColor.black, r: 0, g: 0, b: 0, hex: 0x000000),
@@ -271,39 +296,20 @@ void main() {
     });
   });
 
-  group('TcodRgbaColor', () {
-    test('is available from the public package entrypoint', () {
-      const color = TcodRgbaColor(r: 1, g: 2, b: 3);
-
-      expect(color.r, 1);
-      expect(color.g, 2);
-      expect(color.b, 3);
+  group('TcodColor alpha', () {
+    test('withAlpha changes only the alpha channel', () {
+      const color = TcodColor(r: 10, g: 20, b: 30);
+      expect(
+        color.withAlpha(128),
+        const TcodColor(r: 10, g: 20, b: 30, a: 128),
+      );
       expect(color.a, 255);
     });
 
-    test('supports explicit alpha', () {
-      const color = TcodRgbaColor(r: 1, g: 2, b: 3, a: 4);
-
-      expect(color.a, 4);
-    });
-
-    test('creates RGBA values from RGB colors', () {
-      final opaque = TcodRgbaColor.fromColor(
-        const TcodColor(r: 10, g: 20, b: 30),
-      );
-      final translucent = TcodRgbaColor.fromColor(
-        const TcodColor(r: 10, g: 20, b: 30),
-        a: 128,
-      );
-
-      expect(opaque, const TcodRgbaColor(r: 10, g: 20, b: 30));
-      expect(translucent, const TcodRgbaColor(r: 10, g: 20, b: 30, a: 128));
-    });
-
     test('supports value equality and hashCode', () {
-      const left = TcodRgbaColor(r: 10, g: 20, b: 30, a: 40);
-      const right = TcodRgbaColor(r: 10, g: 20, b: 30, a: 40);
-      const different = TcodRgbaColor(r: 10, g: 20, b: 30, a: 41);
+      const left = TcodColor(r: 10, g: 20, b: 30, a: 40);
+      const right = TcodColor(r: 10, g: 20, b: 30, a: 40);
+      const different = TcodColor(r: 10, g: 20, b: 30, a: 41);
 
       expect(left, right);
       expect(left.hashCode, right.hashCode);
@@ -312,46 +318,42 @@ void main() {
 
     test('constructor asserts when RGBA channels are outside byte range', () {
       expect(
-        () => TcodRgbaColor(r: -1, g: 2, b: 3),
+        () => TcodColor(r: -1, g: 2, b: 3),
         throwsA(isA<AssertionError>()),
       );
       expect(
-        () => TcodRgbaColor(r: 1, g: 256, b: 3),
+        () => TcodColor(r: 1, g: 256, b: 3),
         throwsA(isA<AssertionError>()),
       );
       expect(
-        () => TcodRgbaColor(r: 1, g: 2, b: 3, a: 256),
+        () => TcodColor(r: 1, g: 2, b: 3, a: 256),
         throwsA(isA<AssertionError>()),
-      );
-      expect(
-        () => TcodRgbaColor.fromColor(const TcodColor(r: 1, g: 2, b: 3), a: -1),
-        throwsA(isA<RangeError>()),
       );
     });
 
     test('toString includes RGBA channels', () {
-      const color = TcodRgbaColor(r: 7, g: 8, b: 9, a: 10);
+      const color = TcodColor(r: 7, g: 8, b: 9, a: 10);
 
-      expect(color.toString(), 'TcodRgbaColor(r: 7, g: 8, b: 9, a: 10)');
+      expect(color.toString(), 'TcodColor(r: 7, g: 8, b: 9, a: 10)');
     });
 
     test('alphaBlend returns blended RGBA color', () {
-      const destination = TcodRgbaColor(r: 100, g: 150, b: 200, a: 255);
-      const source = TcodRgbaColor(r: 200, g: 50, b: 100, a: 128);
+      const destination = TcodColor(r: 100, g: 150, b: 200, a: 255);
+      const source = TcodColor(r: 200, g: 50, b: 100, a: 128);
 
       expect(
         destination.alphaBlend(source),
-        const TcodRgbaColor(r: 150, g: 99, b: 149, a: 255),
+        const TcodColor(r: 150, g: 99, b: 149, a: 255),
       );
     });
 
     test('alphaBlend handles transparent colors without native lookup', () {
-      const transparent = TcodRgbaColor(r: 10, g: 20, b: 30, a: 0);
-      const source = TcodRgbaColor(r: 200, g: 50, b: 100, a: 0);
+      const transparent = TcodColor(r: 10, g: 20, b: 30, a: 0);
+      const source = TcodColor(r: 200, g: 50, b: 100, a: 0);
 
       expect(
         transparent.alphaBlend(source),
-        const TcodRgbaColor(r: 0, g: 0, b: 0, a: 0),
+        const TcodColor(r: 0, g: 0, b: 0, a: 0),
       );
     });
   });

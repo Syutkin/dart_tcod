@@ -6,9 +6,9 @@ import 'package:image/image.dart' as img;
 import 'package:test/test.dart';
 
 void main() {
-  const clear = TcodRgbaColor(r: 0, g: 0, b: 0, a: 0);
-  const half = TcodRgbaColor(r: 12, g: 34, b: 56, a: 128);
-  const opaque = TcodRgbaColor(r: 65, g: 65, b: 65);
+  const clear = TcodColor(r: 0, g: 0, b: 0, a: 0);
+  const half = TcodColor(r: 12, g: 34, b: 56, a: 128);
+  const opaque = TcodColor(r: 65, g: 65, b: 65);
 
   test('copies an offset rectangle in row-major order', () {
     final image = TcodRgbaImage.create(width: 4, height: 3)
@@ -25,7 +25,7 @@ void main() {
     final directory = Directory.systemTemp.createTempSync('tcod-rgba-');
     addTearDown(() => directory.deleteSync(recursive: true));
     final path = '${directory.path}/sprites.png';
-    const hidden = TcodRgbaColor(r: 100, g: 40, b: 22, a: 0);
+    const hidden = TcodColor(r: 100, g: 40, b: 22, a: 0);
     TcodRgbaImage.create(width: 3, height: 1)
       ..setPixel(0, 0, hidden)
       ..setPixel(1, 0, half)

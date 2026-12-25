@@ -120,9 +120,15 @@ dimensions and glyph code points. File access failures raise
 The returned `TcodTileset` owns a native resource. Keep it alive for any context
 that was created with it, and call `dispose()` when finished.
 
-Tileset pixel APIs use `TcodRgbaColor`, because native tiles are row-major
-`TCOD_ColorRGBA` buffers and alpha controls glyph transparency. `TcodColor`
-remains the RGB value type for console and image colors.
+Tileset pixels, RGBA images and console tiles use `TcodColor`.
+Alpha defaults to 255
+(opaque). Use `TcodColor.transparent` for transparent black or
+`color.withAlpha(128)` for a translucent copy.
+
+`hexValue` and `fromHex` use `0xRRGGBB`. Use `hexRgbaValue` and
+`fromHexRgba` to round-trip all four channels as `0xRRGGBBAA`.
+RGB arithmetic and HSV adjustments keep the original alpha. Both `lerp`
+and `generateMap` interpolate alpha along with RGB.
 
 ## Contexts And Consoles
 
@@ -164,9 +170,10 @@ The first rendering surface supports direct tile and color writes:
 - `drawSemigraphics(...)` draws a column-major RGB pixel grid as 2x2 Unicode
   semigraphic tiles.
 - `tilesRgb` exposes a mutable column-major native tile buffer view as
-  `tiles[x][y]`.
+  `tiles[x][y]`. It preserves both foreground and background alpha.
+  Native RGB calls such as `putCharEx` ignore the supplied alpha.
 
-Use `TcodColor` for RGB colors. Codepoints are integer Unicode scalar values;
+Codepoints are integer Unicode scalar values;
 for ASCII literals, `'#'.codeUnitAt(0)` is usually enough.
 
 For image blitting and semigraphic pixel-grid examples, read

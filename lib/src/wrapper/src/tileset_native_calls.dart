@@ -94,7 +94,7 @@ final class TcodTilesetNativeCalls {
   ffi.Pointer<bindings.TCOD_Tileset> loadRaw({
     required int width,
     required int height,
-    required List<TcodRgbaColor> pixels,
+    required List<TcodColor> pixels,
     required int columns,
     required int rows,
     required List<int> charmap,
@@ -276,7 +276,7 @@ final class TcodTilesetNativeCalls {
   bool getTileInto(
     ffi.Pointer<bindings.TCOD_Tileset> tileset,
     int codePoint,
-    List<TcodRgbaColor> out,
+    List<TcodColor> out,
   ) {
     requireNonNullPointer(
       tileset,
@@ -327,7 +327,7 @@ final class TcodTilesetNativeCalls {
   void setTile(
     ffi.Pointer<bindings.TCOD_Tileset> tileset,
     int codePoint,
-    List<TcodRgbaColor> pixels,
+    List<TcodColor> pixels,
   ) {
     requireNonNullPointer(
       tileset,
@@ -407,7 +407,7 @@ final class TcodTilesetNativeCalls {
   }
 
   ffi.Pointer<bindings.TCOD_ColorRGBA> _marshalRgbaPixels(
-    List<TcodRgbaColor> pixels,
+    List<TcodColor> pixels,
     NativeAllocationScope scope,
   ) {
     if (pixels.isEmpty) {
@@ -419,14 +419,14 @@ final class TcodTilesetNativeCalls {
     );
     for (var index = 0; index < pixels.length; index++) {
       final pixel = pixels[index];
-      requireValidTcodRgbaColor(pixel, 'pixels[$index]');
+      requireValidTcodColor(pixel, 'pixels[$index]');
       _writeNativeRgba(nativePixels[index], pixel);
     }
     return nativePixels;
   }
 }
 
-void _writeNativeRgba(bindings.TCOD_ColorRGBA native, TcodRgbaColor color) {
+void _writeNativeRgba(bindings.TCOD_ColorRGBA native, TcodColor color) {
   native
     ..r = color.r
     ..g = color.g
@@ -434,6 +434,6 @@ void _writeNativeRgba(bindings.TCOD_ColorRGBA native, TcodRgbaColor color) {
     ..a = color.a;
 }
 
-TcodRgbaColor _fromNativeRgba(bindings.TCOD_ColorRGBA native) {
-  return TcodRgbaColor(r: native.r, g: native.g, b: native.b, a: native.a);
+TcodColor _fromNativeRgba(bindings.TCOD_ColorRGBA native) {
+  return TcodColor(r: native.r, g: native.g, b: native.b, a: native.a);
 }

@@ -31,7 +31,7 @@ typedef LoadRawNativeTilesetCallback =
     ffi.Pointer<bindings.TCOD_Tileset> Function({
       required int width,
       required int height,
-      required List<TcodRgbaColor> pixels,
+      required List<TcodColor> pixels,
       required int columns,
       required int rows,
       required List<int> charmap,
@@ -55,13 +55,13 @@ typedef GetNativeTilesetTileCallback =
     bool Function(
       ffi.Pointer<bindings.TCOD_Tileset> nativeTileset,
       int codePoint,
-      List<TcodRgbaColor> out,
+      List<TcodColor> out,
     );
 typedef SetNativeTilesetTileCallback =
     void Function(
       ffi.Pointer<bindings.TCOD_Tileset> nativeTileset,
       int codePoint,
-      List<TcodRgbaColor> pixels,
+      List<TcodColor> pixels,
     );
 typedef AssignNativeTilesetTileCallback =
     void Function(
@@ -159,7 +159,7 @@ final class TcodTileset extends OwnedNativeResource {
   factory TcodTileset.loadRaw({
     required int width,
     required int height,
-    required List<TcodRgbaColor> pixels,
+    required List<TcodColor> pixels,
     required int columns,
     required int rows,
     required List<int> charmap,
@@ -321,10 +321,10 @@ final class TcodTileset extends OwnedNativeResource {
   }
 
   /// Return a copied row-major RGBA tile for [codePoint], or `null`.
-  List<TcodRgbaColor>? getTile(int codePoint) {
-    final pixels = List<TcodRgbaColor>.filled(
+  List<TcodColor>? getTile(int codePoint) {
+    final pixels = List<TcodColor>.filled(
       _tilePixelCount,
-      const TcodRgbaColor(r: 0, g: 0, b: 0, a: 0),
+      const TcodColor(r: 0, g: 0, b: 0, a: 0),
     );
     return getTileInto(codePoint, pixels) ? pixels : null;
   }
@@ -332,7 +332,7 @@ final class TcodTileset extends OwnedNativeResource {
   /// Fill [out] with the row-major RGBA tile for [codePoint].
   ///
   /// Returns `false` if this tileset has no tile for [codePoint].
-  bool getTileInto(int codePoint, List<TcodRgbaColor> out) {
+  bool getTileInto(int codePoint, List<TcodColor> out) {
     final nativeTileset = nativeTilesetHandleForContext(
       this,
       operation: 'getTileInto',
@@ -343,7 +343,7 @@ final class TcodTileset extends OwnedNativeResource {
   }
 
   /// Set the tile for [codePoint] from row-major RGBA [pixels].
-  void setTile(int codePoint, List<TcodRgbaColor> pixels) {
+  void setTile(int codePoint, List<TcodColor> pixels) {
     final nativeTileset = nativeTilesetHandleForContext(
       this,
       operation: 'setTile',
@@ -351,7 +351,7 @@ final class TcodTileset extends OwnedNativeResource {
     _requireNonNegativeCodePoint(codePoint, 'codePoint');
     _requireTilePixelBufferLength(pixels, 'pixels', expected: _tilePixelCount);
     for (var index = 0; index < pixels.length; index++) {
-      requireValidTcodRgbaColor(pixels[index], 'pixels[$index]');
+      requireValidTcodColor(pixels[index], 'pixels[$index]');
     }
     _setNativeTile(nativeTileset, codePoint, pixels);
   }
@@ -587,7 +587,7 @@ TcodTileset _loadMemoryTcodTileset({
 TcodTileset _loadRawTcodTileset({
   required int width,
   required int height,
-  required List<TcodRgbaColor> pixels,
+  required List<TcodColor> pixels,
   required int columns,
   required int rows,
   required List<int> charmap,
@@ -606,10 +606,10 @@ TcodTileset _loadRawTcodTileset({
   _requireNonEmptyCharmap(charmap);
   _requireExactLength(pixels.length, width * height, 'pixels.length');
   for (var index = 0; index < pixels.length; index++) {
-    requireValidTcodRgbaColor(pixels[index], 'pixels[$index]');
+    requireValidTcodColor(pixels[index], 'pixels[$index]');
   }
   final nativeCharmap = List<int>.of(charmap, growable: false);
-  final nativePixels = List<TcodRgbaColor>.of(pixels, growable: false);
+  final nativePixels = List<TcodColor>.of(pixels, growable: false);
   final nativeTileset = loadNativeTileset(
     width: width,
     height: height,
@@ -851,7 +851,7 @@ void _requireNonNegativeTileId(int value) {
 }
 
 void _requireTilePixelBufferLength(
-  List<TcodRgbaColor> pixels,
+  List<TcodColor> pixels,
   String name, {
   required int expected,
 }) {
@@ -891,7 +891,7 @@ int _unsupportedGetNativeTileHeight(
 bool _unsupportedGetNativeTile(
   ffi.Pointer<bindings.TCOD_Tileset> nativeTileset,
   int codePoint,
-  List<TcodRgbaColor> out,
+  List<TcodColor> out,
 ) {
   throw StateError('getNativeTile is not configured for this test.');
 }
@@ -899,7 +899,7 @@ bool _unsupportedGetNativeTile(
 void _unsupportedSetNativeTile(
   ffi.Pointer<bindings.TCOD_Tileset> nativeTileset,
   int codePoint,
-  List<TcodRgbaColor> pixels,
+  List<TcodColor> pixels,
 ) {
   throw StateError('setNativeTile is not configured for this test.');
 }

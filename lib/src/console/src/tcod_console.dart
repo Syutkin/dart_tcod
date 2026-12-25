@@ -101,9 +101,9 @@ typedef BlitKeyColorNativeConsoleCallback =
       required TcodColor keyColor,
     });
 
-/// Immutable snapshot of one console tile with a glyph and RGB colors.
+/// Immutable snapshot of one console tile with a glyph and RGBA colors.
 final class TcodConsoleTile {
-  /// Create a tile snapshot with a Unicode [codePoint] and RGB colors.
+  /// Create a tile snapshot with a Unicode [codePoint] and RGBA colors.
   const TcodConsoleTile({
     required this.codePoint,
     required this.foreground,
@@ -148,7 +148,7 @@ final class TcodConsoleTile {
   }
 }
 
-/// Mutable 2D RGB tile view over a console's native tile buffer.
+/// Mutable 2D RGBA tile view over a console's native tile buffer.
 final class TcodConsoleTilesRgbView {
   const TcodConsoleTilesRgbView._(this._console);
 
@@ -1021,12 +1021,12 @@ bindings.TCOD_ColorRGBA _writeNativeRgba(
     ..r = value.r
     ..g = value.g
     ..b = value.b
-    ..a = 255;
+    ..a = value.a;
   return color;
 }
 
 TcodColor _tcodColorFromNativeRgba(bindings.TCOD_ColorRGBA color) {
-  return TcodColor(r: color.r, g: color.g, b: color.b);
+  return TcodColor(r: color.r, g: color.g, b: color.b, a: color.a);
 }
 
 ffi.Pointer<bindings.TCOD_ConsoleTile> _nativeTilePointerForConsole(

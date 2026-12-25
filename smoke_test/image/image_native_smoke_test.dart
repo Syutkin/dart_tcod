@@ -20,7 +20,7 @@ void main() {
       test('copies RGBA to an independent native RGB image', () {
         _configureNativeRuntime();
         final rgba = TcodRgbaImage.create(width: 2, height: 1)
-          ..setPixel(1, 0, const TcodRgbaColor(r: 20, g: 30, b: 40, a: 128));
+          ..setPixel(1, 0, const TcodColor(r: 20, g: 30, b: 40, a: 128));
         final native = rgba.toTcodImage();
         addTearDown(native.dispose);
         expect(native.getPixel(1, 0), const TcodColor(r: 20, g: 30, b: 40));

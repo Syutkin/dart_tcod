@@ -79,7 +79,7 @@ ffi.Pointer<bindings.TCOD_Tileset> _createdTilesetPointer = ffi.nullptr;
 List<int> _capturedCharmap = <int>[];
 List<int> _capturedBytes = <int>[];
 int? _capturedBdfTerminator;
-List<TcodRgbaColor> _capturedPixels = <TcodRgbaColor>[];
+List<TcodColor> _capturedPixels = <TcodColor>[];
 ffi.Pointer<bindings.TCOD_Tileset>? _deletedTileset;
 ffi.Pointer<bindings.TCOD_Tileset>? _defaultTileset;
 ffi.Pointer<bindings.TCOD_Tileset>? _setDefaultTileset;
@@ -252,9 +252,9 @@ void main() {
       final tileset = calls.loadRaw(
         width: 2,
         height: 1,
-        pixels: const <TcodRgbaColor>[
-          TcodRgbaColor(r: 1, g: 2, b: 3, a: 4),
-          TcodRgbaColor(r: 5, g: 6, b: 7, a: 8),
+        pixels: const <TcodColor>[
+          TcodColor(r: 1, g: 2, b: 3, a: 4),
+          TcodColor(r: 5, g: 6, b: 7, a: 8),
         ],
         columns: 2,
         rows: 1,
@@ -269,9 +269,9 @@ void main() {
         rows: 1,
         n: 2,
       ));
-      expect(_capturedPixels, <TcodRgbaColor>[
-        const TcodRgbaColor(r: 1, g: 2, b: 3, a: 4),
-        const TcodRgbaColor(r: 5, g: 6, b: 7, a: 8),
+      expect(_capturedPixels, <TcodColor>[
+        const TcodColor(r: 1, g: 2, b: 3, a: 4),
+        const TcodColor(r: 5, g: 6, b: 7, a: 8),
       ]);
     });
 
@@ -305,9 +305,9 @@ void main() {
 
     test('getTileInto copies native RGBA pixels into output list', () {
       final calls = TcodTilesetNativeCalls(_fakeBindings);
-      final out = List<TcodRgbaColor>.filled(
+      final out = List<TcodColor>.filled(
         2,
-        const TcodRgbaColor(r: 0, g: 0, b: 0, a: 0),
+        const TcodColor(r: 0, g: 0, b: 0, a: 0),
       );
 
       final found = calls.getTileInto(
@@ -317,9 +317,9 @@ void main() {
       );
 
       expect(found, isTrue);
-      expect(out, <TcodRgbaColor>[
-        const TcodRgbaColor(r: 1, g: 2, b: 3, a: 4),
-        const TcodRgbaColor(r: 5, g: 6, b: 7, a: 8),
+      expect(out, <TcodColor>[
+        const TcodColor(r: 1, g: 2, b: 3, a: 4),
+        const TcodColor(r: 5, g: 6, b: 7, a: 8),
       ]);
     });
 
@@ -328,9 +328,9 @@ void main() {
       () {
         _nextTileResult = -1;
         final calls = TcodTilesetNativeCalls(_fakeBindings);
-        final out = List<TcodRgbaColor>.filled(
+        final out = List<TcodColor>.filled(
           1,
-          const TcodRgbaColor(r: 0, g: 0, b: 0),
+          const TcodColor(r: 0, g: 0, b: 0),
         );
 
         expect(
@@ -353,7 +353,7 @@ void main() {
         () => calls.getTileInto(
           ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90B),
           65,
-          List<TcodRgbaColor>.filled(1, const TcodRgbaColor(r: 0, g: 0, b: 0)),
+          List<TcodColor>.filled(1, const TcodColor(r: 0, g: 0, b: 0)),
         ),
         throwsA(
           isA<TcodNativeException>().having(
@@ -371,7 +371,7 @@ void main() {
       calls.setTile(
         ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C),
         66,
-        const <TcodRgbaColor>[TcodRgbaColor(r: 9, g: 8, b: 7, a: 6)],
+        const <TcodColor>[TcodColor(r: 9, g: 8, b: 7, a: 6)],
       );
       calls.assignTile(
         ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C),
@@ -379,8 +379,8 @@ void main() {
         codePoint: 66,
       );
 
-      expect(_capturedPixels, <TcodRgbaColor>[
-        const TcodRgbaColor(r: 9, g: 8, b: 7, a: 6),
+      expect(_capturedPixels, <TcodColor>[
+        const TcodColor(r: 9, g: 8, b: 7, a: 6),
       ]);
       expect(_capturedAssignArgs, (tileId: 3, codePoint: 66));
     });
@@ -558,9 +558,9 @@ ffi.Pointer<bindings.TCOD_Tileset> _fakeTilesetLoadRaw(
     rows: rows,
     n: n,
   );
-  _capturedPixels = <TcodRgbaColor>[
+  _capturedPixels = <TcodColor>[
     for (var index = 0; index < width * height; index++)
-      TcodRgbaColor(
+      TcodColor(
         r: pixels[index].r,
         g: pixels[index].g,
         b: pixels[index].b,
@@ -610,13 +610,8 @@ int _fakeTilesetSetTile(
   int codePoint,
   ffi.Pointer<bindings.TCOD_ColorRGBA> buffer,
 ) {
-  _capturedPixels = <TcodRgbaColor>[
-    TcodRgbaColor(
-      r: buffer[0].r,
-      g: buffer[0].g,
-      b: buffer[0].b,
-      a: buffer[0].a,
-    ),
+  _capturedPixels = <TcodColor>[
+    TcodColor(r: buffer[0].r, g: buffer[0].g, b: buffer[0].b, a: buffer[0].a),
   ];
   return _nextTileResult;
 }
@@ -691,7 +686,7 @@ void _resetFakeState() {
   _capturedCharmap = <int>[];
   _capturedBytes = <int>[];
   _capturedBdfTerminator = null;
-  _capturedPixels = <TcodRgbaColor>[];
+  _capturedPixels = <TcodColor>[];
   _deletedTileset = null;
   _defaultTileset = null;
   _setDefaultTileset = null;

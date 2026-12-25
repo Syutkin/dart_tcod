@@ -178,10 +178,10 @@ void main() {
         getNativeTileHeight: (_) => 2,
         getNativeTile: (nativeTileset, codePoint, out) {
           calls.add('get:${nativeTileset.address}:$codePoint:${out.length}');
-          out[0] = const TcodRgbaColor(r: 1, g: 2, b: 3, a: 4);
-          out[1] = const TcodRgbaColor(r: 5, g: 6, b: 7, a: 8);
-          out[2] = const TcodRgbaColor(r: 9, g: 10, b: 11, a: 12);
-          out[3] = const TcodRgbaColor(r: 13, g: 14, b: 15, a: 16);
+          out[0] = const TcodColor(r: 1, g: 2, b: 3, a: 4);
+          out[1] = const TcodColor(r: 5, g: 6, b: 7, a: 8);
+          out[2] = const TcodColor(r: 9, g: 10, b: 11, a: 12);
+          out[3] = const TcodColor(r: 13, g: 14, b: 15, a: 16);
           return true;
         },
         setNativeTile: (nativeTileset, codePoint, pixels) {
@@ -193,20 +193,20 @@ void main() {
             },
       );
 
-      final out = List<TcodRgbaColor>.filled(
+      final out = List<TcodColor>.filled(
         4,
-        const TcodRgbaColor(r: 0, g: 0, b: 0, a: 0),
+        const TcodColor(r: 0, g: 0, b: 0, a: 0),
       );
 
       expect(tileset.getTileInto(65, out), isTrue);
-      expect(out.first, const TcodRgbaColor(r: 1, g: 2, b: 3, a: 4));
+      expect(out.first, const TcodColor(r: 1, g: 2, b: 3, a: 4));
       expect(
         tileset.getTile(65),
-        equals(<TcodRgbaColor>[
-          const TcodRgbaColor(r: 1, g: 2, b: 3, a: 4),
-          const TcodRgbaColor(r: 5, g: 6, b: 7, a: 8),
-          const TcodRgbaColor(r: 9, g: 10, b: 11, a: 12),
-          const TcodRgbaColor(r: 13, g: 14, b: 15, a: 16),
+        equals(<TcodColor>[
+          const TcodColor(r: 1, g: 2, b: 3, a: 4),
+          const TcodColor(r: 5, g: 6, b: 7, a: 8),
+          const TcodColor(r: 9, g: 10, b: 11, a: 12),
+          const TcodColor(r: 13, g: 14, b: 15, a: 16),
         ]),
       );
       tileset.setTile(66, out);
@@ -274,12 +274,12 @@ void main() {
       expect(
         () => tileset.getTileInto(
           -1,
-          List<TcodRgbaColor>.filled(4, const TcodRgbaColor(r: 0, g: 0, b: 0)),
+          List<TcodColor>.filled(4, const TcodColor(r: 0, g: 0, b: 0)),
         ),
         throwsA(isA<RangeError>()),
       );
       expect(
-        () => tileset.setTile(65, const <TcodRgbaColor>[]),
+        () => tileset.setTile(65, const <TcodColor>[]),
         throwsA(isA<ArgumentError>()),
       );
       expect(

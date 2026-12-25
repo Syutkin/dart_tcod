@@ -18,6 +18,7 @@ Supported targets:
 ## Features
 
 - Create `libtcod` rendering contexts and present console output.
+- [Render consoles to SDL textures](doc/rendering.md#rendering-consoles-to-sdl-textures) for custom composition.
 - Poll or wait for keyboard, mouse, text, window, and quit events.
 - Draw console tiles, text, rectangles, frames, semigraphics, and colors.
 - Load tilesheets and manage tileset glyph data.

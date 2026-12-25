@@ -116,6 +116,7 @@ const _excludedFunctions = {
 const _sdlFunctions = {
   'SDL_CreateSurface',
   'SDL_DestroySurface',
+  'SDL_DestroyTexture',
   'SDL_GetError',
   'SDL_PollEvent',
   'SDL_PumpEvents',

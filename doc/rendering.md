@@ -156,6 +156,61 @@ column and `y` is the vertical row.
 Both `TcodContext` and `TcodConsole` own native resources. Call `dispose()` for
 deterministic cleanup.
 
+## Rendering consoles to SDL textures
+
+Use one `TcodSdlAtlas` per renderer and tileset. Each `TcodSdlTexture` binds
+one console to its own RGBA render target. Create these objects once and call
+`render()` after updating the console. The call restores the previous SDL
+render target and leaves composition and presentation to the application.
+
+The following function takes two existing consoles. The application supplies
+`update` to advance a frame and `present` to draw both textures in order
+and present once using the same SDL renderer.
+
+```dart
+void drawLayers(
+  TcodContext context,
+  TcodTileset tileset,
+  TcodConsole terrain,
+  TcodConsole actors,
+  bool Function() update,
+  void Function(int terrainAddress, int actorsAddress) present,
+) {
+  final renderer = context.sdlRenderer;
+  if (renderer == null) throw StateError('An SDL renderer is required.');
+  final atlas = TcodSdlAtlas.create(renderer: renderer, tileset: tileset);
+  try {
+    final floor = TcodSdlTexture.create(atlas: atlas, console: terrain);
+    final sprites = TcodSdlTexture.create(atlas: atlas, console: actors);
+    while (update()) {
+      floor.render();
+      sprites.render();
+      present(floor.address, sprites.address);
+    }
+  } finally {
+    atlas.dispose(); // Releases both textures and their caches.
+  }
+}
+```
+
+- `width` and `height` are pixel dimensions. An 80×50 console with 16×16
+  tiles produces a 1280×800 texture. Render once before sampling it.
+- Set every background on a transparent layer to `TcodColor.transparent`
+  through `tilesRgb`, including empty cells. A glyph drawn over transparent
+  black produces premultiplied RGBA. Use `SDL_BLENDMODE_BLEND_PREMULTIPLIED`
+  when compositing that texture to avoid darkening translucent edges twice.
+- By default each texture has its own cache. Pass `cached: false` for full
+  redraws. After `SDL_EVENT_RENDER_TARGETS_RESET` or external changes to the
+  texture, call `invalidateCache()` before the next `render()`.
+- Use the [same SDL runtime](runtime_installation.md#sdl3-interop) and render
+  thread throughout. The texture address is borrowed. Never destroy it via
+  SDL or retain it after disposal. The atlas retains the native tileset.
+  Keep the source console alive for every render.
+- Call `texture.dispose()` to release one layer early. Disposing an atlas
+  releases all its textures. Disposing the context releases all remaining
+  atlases before destroying the renderer. These calls are idempotent.
+  Console and tileset wrappers remain the caller's responsibility.
+
 ## Drawing
 
 The first rendering surface supports direct tile and color writes:

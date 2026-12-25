@@ -41,22 +41,8 @@ List<ffi.DynamicLibrary> _openSymbolResolutionLibraries(
   ];
 
   libraries.add(
-    ffi.DynamicLibrary.open(_packagedSdlLibraryPath(environment.host)),
+    ffi.DynamicLibrary.open(packagedSdlLibraryPath(environment.host)),
   );
 
   return libraries;
-}
-
-String _packagedSdlLibraryPath(SmokeHost host) {
-  final fileName = switch (host.platform.name) {
-    'linux' => 'libSDL3.so.0',
-    'macos' => 'libSDL3.dylib',
-    'windows' => 'SDL3.dll',
-    final platform => throw UnsupportedError(
-      'Unsupported smoke platform: $platform',
-    ),
-  };
-  return host.packagedLibraryUri
-      .resolve(fileName)
-      .toFilePath(windows: host.platform.name == 'windows');
 }

@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Added `TcodSdlAtlas` and `TcodSdlTexture` to render consoles into SDL3
+  textures with optional per-cell caching and explicit cache invalidation.
+
 - **Breaking** Removed `TcodRgbaColor`. Use `TcodColor` with optional
   `a = 255` and replace `TcodRgbaColor.fromColor(color, a: n)` with
   `color.withAlpha(n)`. Color equality includes alpha and

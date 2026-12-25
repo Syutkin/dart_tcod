@@ -1,4 +1,5 @@
-export 'src/tcod_context.dart' show TcodContext, TcodSdlRenderer;
+export 'src/tcod_context.dart'
+    show TcodContext, TcodSdlAtlas, TcodSdlRenderer, TcodSdlTexture;
 export 'src/tcod_context_event.dart';
 export 'src/tcod_context_input.dart';
 export 'src/tcod_context_options.dart';

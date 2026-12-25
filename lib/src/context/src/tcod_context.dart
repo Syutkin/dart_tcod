@@ -3,6 +3,7 @@ import 'dart:ffi' as ffi;
 
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../console/src/tcod_console.dart';
+import '../../runtime/src/tcod_library.dart';
 import '../../tileset/src/tcod_tileset.dart';
 import '../../wrapper/wrapper.dart';
 import 'tcod_context_event.dart';
@@ -11,6 +12,8 @@ import 'tcod_context_input.dart';
 import 'tcod_context_options.dart';
 import 'tcod_renderer_type.dart';
 import 'tcod_viewport_options.dart';
+
+part 'tcod_sdl_texture.dart';
 
 typedef CreateNativeContextCallback =
     ffi.Pointer<bindings.TCOD_Context> Function({
@@ -143,6 +146,7 @@ final class TcodContext extends OwnedNativeResource {
   }
 
   final TcodContextOptions options;
+  final _atlases = <SdlAtlasNative>{};
   ffi.Pointer<bindings.TCOD_Context> _nativeContext;
   final DeleteNativeContextCallback _deleteNativeContext;
   final PresentNativeConsoleCallback _presentNativeConsole;
@@ -420,6 +424,7 @@ final class TcodContext extends OwnedNativeResource {
   void disposeResource() {
     final nativeContext = _nativeContext;
     _nativeContext = ffi.nullptr;
+    _disposeAtlases(_atlases);
     _deleteNativeContext(nativeContext);
   }
 }
@@ -706,7 +711,11 @@ TcodContext _createTcodContext({
     minimizeWindowCallback,
     restoreWindowCallback,
   );
-  context.registerNativeFinalizer(nativeContext, deleteNativeContext);
+  final atlases = context._atlases;
+  context.registerNativeFinalizer(nativeContext, (pointer) {
+    _disposeAtlases(atlases);
+    deleteNativeContext(pointer);
+  });
   return context;
 }
 

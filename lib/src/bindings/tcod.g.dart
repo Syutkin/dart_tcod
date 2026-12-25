@@ -54,6 +54,20 @@ class TcodBindings {
         void Function(ffi.Pointer<SDL_Surface>)
       >();
 
+  /// Destroy the specified texture.
+  void SDL_DestroyTexture(ffi.Pointer<SDL_Texture> texture) {
+    return _SDL_DestroyTexture(texture);
+  }
+
+  late final _SDL_DestroyTexturePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<SDL_Texture>)>>(
+        'SDL_DestroyTexture',
+      );
+  late final _SDL_DestroyTexture =
+      _SDL_DestroyTexturePtr.asFunction<
+        void Function(ffi.Pointer<SDL_Texture>)
+      >();
+
   /// Retrieve a message about the last error that occurred on the current
   /// thread.
   ffi.Pointer<ffi.Char> SDL_GetError() {
@@ -13658,6 +13672,7 @@ final class SDL_RenderEvent extends ffi.Struct {
     ..ref.windowID = windowID;
 }
 
+/// A structure representing rendering state
 final class SDL_Renderer extends ffi.Opaque {}
 
 /// The SDL keyboard scancode representation.
@@ -14594,6 +14609,7 @@ final class SDL_TextInputEvent extends ffi.Struct {
     ..ref.text = text;
 }
 
+/// An efficient driver-specific representation of pixel data
 final class SDL_Texture extends ffi.Opaque {}
 
 /// Touch finger event structure (event.tfinger.*)

@@ -17,4 +17,5 @@ export 'src/noise_native_calls.dart';
 export 'src/path_native_calls.dart';
 export 'src/pathfinder_native_calls.dart';
 export 'src/random_native_calls.dart';
+export 'src/sdl_texture_native.dart';
 export 'src/tileset_native_calls.dart';

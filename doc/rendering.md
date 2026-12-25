@@ -111,6 +111,14 @@ path. Pass the number of tile columns and rows in the image, plus a charmap
 that maps Unicode codepoints to tiles. The built-in libtcod tilesheet mapping is
 available as `TcodTilesetCharmap.tcod`.
 
+Both `TcodTileset.loadTilesheet` and `TcodTileset.loadTilesheetFromMemory`
+accept `spacing` (pixels between adjacent tiles) and `margin` (pixels on each
+outer edge). Both default to zero, which keeps the native PNG loader.
+For example, a 2×2 grid of 8×16 tiles with `spacing: 1, margin: 2` requires a
+21×37 PNG. With padding, Dart decodes the PNG and skips the separators
+when copying pixels to libtcod. Negative offsets throw `RangeError`.
+A padded grid with empty or partial tiles throws `FormatException`.
+
 Load BDF bitmap fonts with `TcodTileset.loadBdf(path: 'font.bdf')` or
 `TcodTileset.loadBdfFromMemory(bytes: bytes)`. The font supplies its tile
 dimensions and glyph code points. File access failures raise

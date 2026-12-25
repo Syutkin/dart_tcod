@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../color/color.dart';
 import '../../console/src/tcod_console.dart';
+import '../../image/src/tcod_rgba_image.dart';
 import '../../wrapper/wrapper.dart';
 
 typedef CreateNativeTilesetCallback =
@@ -110,12 +111,30 @@ final class TcodTileset extends OwnedNativeResource {
   }
 
   /// Load a PNG font as a tilesheet and return a [TcodTileset].
+  ///
+  /// [spacing] is the gap between adjacent tiles and [margin] is the border
+  /// on each edge, both in non-negative pixels. With padding, the remaining
+  /// image must divide into whole tiles or a [FormatException] is thrown.
   factory TcodTileset.loadTilesheet({
     required String path,
     required int columns,
     required int rows,
     required List<int> charmap,
+    int spacing = 0,
+    int margin = 0,
   }) {
+    if (spacing != 0 || margin != 0) {
+      _requireNonBlankPath(path);
+      return _loadPaddedTileset(
+        path: path,
+        decode: () => TcodRgbaImage.load(path),
+        columns: columns,
+        rows: rows,
+        charmap: charmap,
+        spacing: spacing,
+        margin: margin,
+      );
+    }
     final nativeCalls = TcodTilesetNativeCalls.forDefaultRuntime();
     return _loadTcodTileset(
       path: path,
@@ -133,12 +152,29 @@ final class TcodTileset extends OwnedNativeResource {
   }
 
   /// Load a PNG tilesheet from in-memory [bytes].
+  ///
+  /// [spacing] is the gap between adjacent tiles and [margin] is the border
+  /// on each edge, both in non-negative pixels. With padding, the remaining
+  /// image must divide into whole tiles or a [FormatException] is thrown.
   factory TcodTileset.loadTilesheetFromMemory({
     required Uint8List bytes,
     required int columns,
     required int rows,
     required List<int> charmap,
+    int spacing = 0,
+    int margin = 0,
   }) {
+    if (spacing != 0 || margin != 0) {
+      _requireNonEmptyBytes(bytes);
+      return _loadPaddedTileset(
+        decode: () => TcodRgbaImage.fromBytes(bytes),
+        columns: columns,
+        rows: rows,
+        charmap: charmap,
+        spacing: spacing,
+        margin: margin,
+      );
+    }
     final nativeCalls = TcodTilesetNativeCalls.forDefaultRuntime();
     return _loadMemoryTcodTileset(
       bytes: bytes,
@@ -584,7 +620,72 @@ TcodTileset _loadMemoryTcodTileset({
   );
 }
 
+TcodTileset _loadPaddedTileset({
+  String? path,
+  required TcodRgbaImage Function() decode,
+  required int columns,
+  required int rows,
+  required List<int> charmap,
+  required int spacing,
+  required int margin,
+}) {
+  _requirePositiveGridDimension(columns, 'columns');
+  _requirePositiveGridDimension(rows, 'rows');
+  _requireNonEmptyCharmap(charmap);
+  RangeError.checkNotNegative(spacing, 'spacing');
+  RangeError.checkNotNegative(margin, 'margin');
+
+  final image = decode();
+  int packedSize(int size, int count) {
+    // Check that each tile has at least one pixel before multiplying gaps.
+    final inner = size - 2 * margin;
+    if (margin <= size ~/ 2 &&
+        inner >= count &&
+        (count == 1 || spacing <= (inner - count) ~/ (count - 1))) {
+      final packed = inner - (count - 1) * spacing;
+      if (packed % count == 0) return packed;
+    }
+    throw FormatException(
+      'Image ${image.width}x${image.height} does not fit a ${columns}x$rows '
+      'grid with spacing $spacing and margin $margin.',
+    );
+  }
+
+  final width = packedSize(image.width, columns);
+  final height = packedSize(image.height, rows);
+  final tileWidth = width ~/ columns;
+  final tileHeight = height ~/ rows;
+  // libtcod expects scanlines across the full sheet, including every column.
+  final pixels = <TcodColor>[
+    for (var y = 0; y < height; y++)
+      for (var x = 0; x < width; x++)
+        image.getPixel(
+          margin + x + (x ~/ tileWidth) * spacing,
+          margin + y + (y ~/ tileHeight) * spacing,
+        ),
+  ];
+
+  final nativeCalls = TcodTilesetNativeCalls.forDefaultRuntime();
+  return _loadRawTcodTileset(
+    path: path,
+    width: width,
+    height: height,
+    pixels: pixels,
+    columns: columns,
+    rows: rows,
+    charmap: charmap,
+    loadNativeTileset: nativeCalls.loadRaw,
+    deleteNativeTileset: nativeCalls.deleteTileset,
+    getNativeTileWidth: nativeCalls.getTileWidth,
+    getNativeTileHeight: nativeCalls.getTileHeight,
+    getNativeTile: nativeCalls.getTileInto,
+    setNativeTile: nativeCalls.setTile,
+    assignNativeTile: nativeCalls.assignTile,
+  );
+}
+
 TcodTileset _loadRawTcodTileset({
+  String? path,
   required int width,
   required int height,
   required List<TcodColor> pixels,
@@ -619,7 +720,7 @@ TcodTileset _loadRawTcodTileset({
     charmap: nativeCharmap,
   );
   return _wrapNativeTileset(
-    path: null,
+    path: path,
     columns: columns,
     rows: rows,
     charmap: nativeCharmap,

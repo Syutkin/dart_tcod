@@ -5,10 +5,52 @@ import 'dart:typed_data';
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
 import 'package:dart_tcod/src/tileset/src/tcod_tileset.dart' as internal;
+import 'package:image/image.dart' as img;
 import 'package:test/test.dart';
 
 void main() {
   group('TcodTileset', () {
+    test('rejects negative padding before opening or decoding the PNG', () {
+      expect(
+        () => TcodTileset.loadTilesheet(
+          path: 'missing.png',
+          columns: 1,
+          rows: 1,
+          charmap: const [65],
+          spacing: -1,
+        ),
+        throwsRangeError,
+      );
+      expect(
+        () => TcodTileset.loadTilesheetFromMemory(
+          bytes: Uint8List(1),
+          columns: 1,
+          rows: 1,
+          charmap: const [65],
+          margin: -1,
+        ),
+        throwsRangeError,
+      );
+    });
+
+    test('rejects partial or empty tiles after removing padding', () {
+      final bytes = img.encodePng(img.Image(width: 8, height: 6));
+      TcodTileset load({int spacing = 0, int margin = 0, int rows = 2}) =>
+          TcodTileset.loadTilesheetFromMemory(
+            bytes: bytes,
+            columns: 2,
+            rows: rows,
+            charmap: const [65],
+            spacing: spacing,
+            margin: margin,
+          );
+      expect(() => load(spacing: 1), throwsFormatException);
+      expect(() => load(margin: 1, rows: 3), throwsFormatException);
+      expect(() => load(margin: 3), throwsFormatException);
+      expect(() => load(spacing: 6), throwsFormatException);
+      expect(() => load(spacing: 2, rows: 0), throwsRangeError);
+    });
+
     test('rejects a blank BDF path and empty BDF data', () {
       expect(() => TcodTileset.loadBdf(path: '   '), throwsArgumentError);
       expect(

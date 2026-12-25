@@ -1,5 +1,8 @@
 ## Unreleased
 
+- Added optional pixel `spacing` and `margin` to `TcodTileset.loadTilesheet`
+  and `TcodTileset.loadTilesheetFromMemory`.
+
 - Added `TcodSdlAtlas` and `TcodSdlTexture` to render consoles into SDL3
   textures with optional per-cell caching and explicit cache invalidation.
 

@@ -14,6 +14,41 @@ void main() {
     () {
       tearDown(internal_runtime.debugResetDefaultTcodRuntimeForTest);
 
+      test('drawing after clearTransparent requires a visible foreground', () {
+        _configureNativeRuntime();
+        final console = TcodConsole.create(width: 6, height: 4);
+        addTearDown(console.dispose);
+        const ink = TcodColor(r: 30, g: 120, b: 200);
+        console.clearTransparent();
+        console.print(0, 0, 'Я', foreground: ink);
+        console.printRect(1, 0, 1, 1, 'B', foreground: ink);
+        console.drawRect(2, 0, 1, 1, codePoint: 35, foreground: ink);
+        console.drawFrame(0, 1, 6, 3, foreground: ink);
+        console.print(3, 0, 'C');
+        console.setChar(4, 0, 64);
+
+        final tiles = console.tilesRgb;
+        for (final (x, y, glyph) in [
+          (0, 0, 'Я'),
+          (1, 0, 'B'),
+          (2, 0, '#'),
+          (0, 1, '┌'),
+        ]) {
+          expect(
+            tiles[x][y],
+            TcodConsoleTile(
+              codePoint: glyph.codeUnitAt(0),
+              foreground: ink,
+              background: TcodColor.transparent,
+            ),
+          );
+        }
+        expect(tiles[3][0].foreground, TcodColor.transparent);
+        expect(tiles[4][0].foreground, TcodColor.transparent);
+        console.setForeground(4, 0, ink);
+        expect(tiles[4][0].foreground, ink);
+      });
+
       test('drawRect draws and clears lines with explicit colors', () {
         _configureNativeRuntime();
         final console = TcodConsole.create(width: 3, height: 3);

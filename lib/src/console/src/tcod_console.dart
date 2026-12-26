@@ -1,4 +1,5 @@
 import 'dart:ffi' as ffi;
+import 'dart:io' show Platform;
 
 import '../../bindings/tcod.g.dart' as bindings;
 import '../../color/src/tcod_color.dart';
@@ -328,6 +329,20 @@ final class TcodConsole extends OwnedNativeResource {
   void clear() {
     ensureNotDisposed('clear');
     _clearNativeConsole();
+  }
+
+  /// Reset all code points to zero and both colors to transparent black.
+  ///
+  /// Use an explicit foreground when printing or drawing after this call.
+  /// [setChar] alone preserves the transparent foreground.
+  void clearTransparent() {
+    ensureNotDisposed('clearTransparent');
+    final console = _nativeConsole.ref;
+    _memset(
+      console.tiles.cast<ffi.Void>(),
+      0,
+      console.elements * ffi.sizeOf<bindings.TCOD_ConsoleTile>(),
+    );
   }
 
   /// Change the character on the tile at [x], [y] without changing its colors.
@@ -1028,6 +1043,19 @@ bindings.TCOD_ColorRGBA _writeNativeRgba(
 TcodColor _tcodColorFromNativeRgba(bindings.TCOD_ColorRGBA color) {
   return TcodColor(r: color.r, g: color.g, b: color.b, a: color.a);
 }
+
+final _memset =
+    (Platform.isWindows
+            ? ffi.DynamicLibrary.open('ucrtbase.dll')
+            : ffi.DynamicLibrary.process())
+        .lookupFunction<
+          ffi.Pointer<ffi.Void> Function(
+            ffi.Pointer<ffi.Void>,
+            ffi.Int,
+            ffi.Size,
+          ),
+          ffi.Pointer<ffi.Void> Function(ffi.Pointer<ffi.Void>, int, int)
+        >('memset');
 
 ffi.Pointer<bindings.TCOD_ConsoleTile> _nativeTilePointerForConsole(
   TcodConsole console, {

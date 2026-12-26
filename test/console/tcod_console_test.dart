@@ -38,6 +38,42 @@ void main() {
       expect(TcodBackgroundFlag.overlay, isA<TcodBackgroundFlag>());
     });
 
+    test('clearTransparent resets every tile in the existing buffer', () {
+      final console = _allocateConsoleWithTiles(width: 3, height: 2).console;
+      addTearDown(console.dispose);
+      final tiles = console.tilesRgb;
+      for (var x = 0; x < tiles.width; x++) {
+        for (var y = 0; y < tiles.height; y++) {
+          tiles[x][y] = const TcodConsoleTile(
+            codePoint: 0x2500,
+            foreground: TcodColor.white,
+            background: TcodColor.white,
+          );
+        }
+      }
+
+      console.clearTransparent();
+
+      for (var x = 0; x < tiles.width; x++) {
+        for (var y = 0; y < tiles.height; y++) {
+          expect(
+            tiles[x][y],
+            const TcodConsoleTile(
+              codePoint: 0,
+              foreground: TcodColor.transparent,
+              background: TcodColor.transparent,
+            ),
+          );
+        }
+      }
+    });
+
+    test('clearTransparent rejects a disposed console', () {
+      final console = _allocateConsoleWithTiles(width: 1, height: 1).console;
+      console.dispose();
+      expect(console.clearTransparent, throwsA(isA<TcodDisposedException>()));
+    });
+
     test('tilesRgb reads tile snapshots from the native console buffer', () {
       final allocated = _allocateConsoleWithTiles(width: 3, height: 2);
       addTearDown(allocated.console.dispose);

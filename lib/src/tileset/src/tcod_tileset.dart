@@ -7,7 +7,9 @@ import '../../bindings/tcod.g.dart' as bindings;
 import '../../color/color.dart';
 import '../../console/src/tcod_console.dart';
 import '../../image/src/tcod_rgba_image.dart';
+import '../../runtime/src/tcod_exception.dart';
 import '../../wrapper/wrapper.dart';
+import 'fallback_font.dart';
 
 typedef CreateNativeTilesetCallback =
     ffi.Pointer<bindings.TCOD_Tileset> Function({
@@ -36,11 +38,6 @@ typedef LoadRawNativeTilesetCallback =
       required int columns,
       required int rows,
       required List<int> charmap,
-    });
-typedef LoadFallbackNativeTilesetCallback =
-    ffi.Pointer<bindings.TCOD_Tileset> Function({
-      required int tileWidth,
-      required int tileHeight,
     });
 typedef LoadTrueTypeNativeTilesetCallback =
     ffi.Pointer<bindings.TCOD_Tileset> Function({
@@ -218,23 +215,32 @@ final class TcodTileset extends OwnedNativeResource {
     );
   }
 
-  /// Load the platform fallback font as a tileset.
+  /// Try [path], then [family], then the platform monospace font.
+  ///
+  /// Relative paths use the working directory. If no font loads, create an
+  /// empty tileset with the requested tile dimensions.
+  /// Dispose the returned tileset when finished.
   factory TcodTileset.loadFallbackFont({
     required int tileWidth,
     required int tileHeight,
+    String? family,
+    String? path,
   }) {
-    final nativeCalls = TcodTilesetNativeCalls.forDefaultRuntime();
-    return _loadFallbackTcodTileset(
-      tileWidth: tileWidth,
-      tileHeight: tileHeight,
-      loadNativeTileset: nativeCalls.loadFallbackFont,
-      deleteNativeTileset: nativeCalls.deleteTileset,
-      getNativeTileWidth: nativeCalls.getTileWidth,
-      getNativeTileHeight: nativeCalls.getTileHeight,
-      getNativeTile: nativeCalls.getTileInto,
-      setNativeTile: nativeCalls.setTile,
-      assignNativeTile: nativeCalls.assignTile,
-    );
+    _requirePositiveGridDimension(tileWidth, 'tileWidth');
+    _requirePositiveGridDimension(tileHeight, 'tileHeight');
+    for (final file in fallbackFontPaths(path: path, family: family)) {
+      try {
+        return TcodTileset.loadTrueType(
+          path: file,
+          tileWidth: tileWidth,
+          tileHeight: tileHeight,
+        );
+      } on TcodNativeException {
+        // A matched file may be unreadable or use an unsupported format.
+        continue;
+      }
+    }
+    return TcodTileset.create(tileWidth: tileWidth, tileHeight: tileHeight);
   }
 
   /// Load a BDF font file as an owned tileset.
@@ -724,38 +730,6 @@ TcodTileset _loadRawTcodTileset({
     columns: columns,
     rows: rows,
     charmap: nativeCharmap,
-    nativeTileset: nativeTileset,
-    deleteNativeTileset: deleteNativeTileset,
-    getNativeTileWidth: getNativeTileWidth,
-    getNativeTileHeight: getNativeTileHeight,
-    getNativeTile: getNativeTile,
-    setNativeTile: setNativeTile,
-    assignNativeTile: assignNativeTile,
-  );
-}
-
-TcodTileset _loadFallbackTcodTileset({
-  required int tileWidth,
-  required int tileHeight,
-  required LoadFallbackNativeTilesetCallback loadNativeTileset,
-  required DeleteNativeTilesetCallback deleteNativeTileset,
-  required GetNativeTilesetDimensionCallback getNativeTileWidth,
-  required GetNativeTilesetDimensionCallback getNativeTileHeight,
-  required GetNativeTilesetTileCallback getNativeTile,
-  required SetNativeTilesetTileCallback setNativeTile,
-  required AssignNativeTilesetTileCallback assignNativeTile,
-}) {
-  _requirePositiveGridDimension(tileWidth, 'tileWidth');
-  _requirePositiveGridDimension(tileHeight, 'tileHeight');
-  final nativeTileset = loadNativeTileset(
-    tileWidth: tileWidth,
-    tileHeight: tileHeight,
-  );
-  return _wrapNativeTileset(
-    path: null,
-    columns: null,
-    rows: null,
-    charmap: null,
     nativeTileset: nativeTileset,
     deleteNativeTileset: deleteNativeTileset,
     getNativeTileWidth: getNativeTileWidth,

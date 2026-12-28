@@ -1,5 +1,11 @@
 ## Unreleased
 
+- [`TcodTileset.loadFallbackFont`](doc/rendering.md#fallback-fonts)
+  tries the optional `path`, then `family`, then the platform default.
+  If all fail, the factory creates an empty tileset.
+  Family lookup uses Fontconfig on Linux, the Windows font registry, and
+  Core Text on macOS. The tileset exposes the selected file through `path`.
+
 - Added optional pixel `spacing` and `margin` to `TcodTileset.loadTilesheet`
   and `TcodTileset.loadTilesheetFromMemory`.
 

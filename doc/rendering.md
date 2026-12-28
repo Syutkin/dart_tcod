@@ -138,6 +138,37 @@ Alpha defaults to 255
 RGB arithmetic and HSV adjustments keep the original alpha. Both `lerp`
 and `generateMap` interpolate alpha along with RGB.
 
+### Fallback fonts
+
+The factory constructor `TcodTileset.loadFallbackFont` tries an explicit file,
+a named family, then the platform monospace font. It skips omitted options,
+missing files and fonts that libtcod cannot load. It returns the first
+loaded tileset or an empty tileset with the requested tile dimensions.
+An empty tileset has a null `path` and can be populated with `setTile`.
+
+```dart
+final font = TcodTileset.loadFallbackFont(
+  tileWidth: 16,
+  tileHeight: 16,
+  path: 'data/fonts/Mono.ttf',
+  family: 'DejaVu Sans Mono',
+);
+try {
+  print(font.path);
+} finally {
+  font.dispose();
+}
+```
+
+- Relative paths start at the process working directory. Use
+  `TcodTileset.loadTrueType` to require one specific file.
+- Linux checks the family names returned by Fontconfig's `fc-match`.
+  Windows checks user and system font registrations. macOS uses Core Text.
+- Omit both selectors or use `family: 'monospace'` to request the default.
+  Linux uses `fc-match monospace`, Windows uses `%SystemRoot%\Fonts\LUCON.TTF`,
+  and macOS uses `/System/Library/Fonts/SFNSMono.ttf`.
+- Blank selectors and embedded NUL characters throw `ArgumentError`.
+
 ## Contexts And Consoles
 
 Create a rendering context with `TcodContext.create(...)` and

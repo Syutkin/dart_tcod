@@ -215,7 +215,6 @@ leaving raw/internal observer and SDL surface rendering APIs deferred.
 - `TCOD_tileset_assign_tile`
 - `TCOD_tileset_notify_tile_changed`
 - `TCOD_tileset_reserve`
-- `TCOD_tileset_load_fallback_font_`
 - `TCOD_load_truetype_font_`
 - `TCOD_get_default_tileset`
 - `TCOD_set_default_tileset`
@@ -226,8 +225,8 @@ leaving raw/internal observer and SDL surface rendering APIs deferred.
   remains RGB-only for `TCOD_color_t` and `TCOD_ColorRGB` APIs.
 - `TcodTileset.create` creates blank owned tilesets with explicit tile pixel
   dimensions.
-- `loadTilesheetFromMemory`, `loadRaw`, `loadFallbackFont`, and `loadTrueType`
-  all return owned `TcodTileset` wrappers.
+- `loadTilesheetFromMemory`, `loadRaw`, and `loadTrueType` return owned
+  `TcodTileset` wrappers. `loadFallbackFont` returns an owned tileset, empty if no font loads.
 - `getTile`, `getTileInto`, and `setTile` use copied row-major
   `List<TcodRgbaColor>` buffers. Raw tile pointers do not escape.
 - `defaultTileset` returns a new owned wrapper for libtcod's retained global

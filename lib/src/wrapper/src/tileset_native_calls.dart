@@ -121,22 +121,6 @@ final class TcodTilesetNativeCalls {
     });
   }
 
-  ffi.Pointer<bindings.TCOD_Tileset> loadFallbackFont({
-    required int tileWidth,
-    required int tileHeight,
-  }) {
-    return callAndRequirePointer(
-      _bindingsLibrary,
-      () => _bindingsLibrary.TCOD_tileset_load_fallback_font_(
-        tileWidth,
-        tileHeight,
-      ),
-      operation: 'load fallback tileset',
-      nativeSymbol: 'TCOD_tileset_load_fallback_font_',
-      fallbackMessage: 'Fallback tileset load returned NULL.',
-    );
-  }
-
   ffi.Pointer<bindings.TCOD_Tileset> loadBdfFromMemory({
     required Uint8List bytes,
   }) {
@@ -297,6 +281,12 @@ final class TcodTilesetNativeCalls {
           out[index] = _fromNativeRgba(buffer[index]);
         }
         return true;
+      }
+      // With a non-null tileset, libtcod reports an unassigned code point
+      // as TCOD_E_INVALID_ARGUMENT, even when it supplies an error message.
+      if (error == bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT) {
+        clearNativeError(_bindingsLibrary);
+        return false;
       }
       final nativeMessage = readNativeErrorMessage(_bindingsLibrary);
       if (nativeMessage == null) {

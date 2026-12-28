@@ -53,8 +53,6 @@ typedef _TilesetTileNative =
     );
 typedef _TilesetAssignNative =
     ffi.Int Function(ffi.Pointer<bindings.TCOD_Tileset>, ffi.Int, ffi.Int);
-typedef _TilesetFallbackNative =
-    ffi.Pointer<bindings.TCOD_Tileset> Function(ffi.Int, ffi.Int);
 typedef _TilesetTrueTypeNative =
     ffi.Pointer<bindings.TCOD_Tileset> Function(
       ffi.Pointer<ffi.Char>,
@@ -275,18 +273,8 @@ void main() {
       ]);
     });
 
-    test('loadFallbackFont and loadTrueType return owned pointers', () {
-      _createdTilesetPointer = ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(
-        0x907,
-      );
+    test('loadTrueType returns an owned pointer', () {
       final calls = TcodTilesetNativeCalls(_fakeBindings);
-
-      expect(
-        calls.loadFallbackFont(tileWidth: 8, tileHeight: 10).address,
-        0x907,
-      );
-      expect(_capturedCreateArgs, (tileWidth: 8, tileHeight: 10));
-
       _createdTilesetPointer = ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(
         0x908,
       );
@@ -343,6 +331,21 @@ void main() {
         );
       },
     );
+
+    test('getTileInto treats an unassigned code point as missing', () {
+      _nextTileResult = bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT.value;
+      _nextTilesetTileErrorMessage =
+          'Codepoint 65 is not assigned to a tile in this tileset.';
+      final calls = TcodTilesetNativeCalls(_fakeBindings);
+      expect(
+        calls.getTileInto(
+          ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90A),
+          65,
+          List<TcodColor>.filled(1, const TcodColor(r: 0, g: 0, b: 0)),
+        ),
+        isFalse,
+      );
+    });
 
     test('getTileInto propagates native error messages', () {
       _nextTileResult = -1;
@@ -455,10 +458,6 @@ final bindings.TcodBindings _fakeBindings = bindings.TcodBindings.fromLookup(
       ffi.Pointer.fromFunction<_TilesetAssignNative>(
         _fakeTilesetAssignTile,
         -1,
-      ).cast<T>(),
-    'TCOD_tileset_load_fallback_font_' =>
-      ffi.Pointer.fromFunction<_TilesetFallbackNative>(
-        _fakeTilesetFallback,
       ).cast<T>(),
     'TCOD_load_truetype_font_' =>
       ffi.Pointer.fromFunction<_TilesetTrueTypeNative>(
@@ -623,14 +622,6 @@ int _fakeTilesetAssignTile(
 ) {
   _capturedAssignArgs = (tileId: tileId, codePoint: codePoint);
   return _nextAssignResult;
-}
-
-ffi.Pointer<bindings.TCOD_Tileset> _fakeTilesetFallback(
-  int tileWidth,
-  int tileHeight,
-) {
-  _capturedCreateArgs = (tileWidth: tileWidth, tileHeight: tileHeight);
-  return _createdTilesetPointer;
 }
 
 ffi.Pointer<bindings.TCOD_Tileset> _fakeTilesetTrueType(

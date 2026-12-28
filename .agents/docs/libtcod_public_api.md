@@ -318,7 +318,7 @@ Future public wrapper decisions should follow the ownership rules in
 - [x] `TcodTileset.getTile(...)` -> `TCOD_tileset_get_tile_`
 - [x] `TcodTileset.defaultTileset` -> `TCOD_get_default_tileset`
 - [x] `TcodTileset.setDefaultTileset(...)` -> `TCOD_set_default_tileset`
-- [x] `TcodTileset.loadFallbackFont(...)` -> `TCOD_tileset_load_fallback_font_`
+- [x] `TcodTileset.loadFallbackFont(...)` -> Dart platform default, family or file lookup and `TCOD_load_truetype_font_`
 - [x] `TcodTileset.loadTrueType(...)` -> `TCOD_load_truetype_font_`
 - [x] `TcodTileset.loadBdf(...)` -> Dart file read and `TCOD_load_bdf_memory`
 - [x] `TcodTileset.loadBdfFromMemory(...)` -> `TCOD_load_bdf_memory`

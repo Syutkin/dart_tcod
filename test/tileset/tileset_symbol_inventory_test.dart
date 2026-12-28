@@ -55,8 +55,6 @@ typedef _TilesetGetTileNative =
       ffi.Pointer<bindings.TCOD_Tileset>,
       ffi.Int,
     );
-typedef _TilesetFallbackNative =
-    ffi.Pointer<bindings.TCOD_Tileset> Function(ffi.Int, ffi.Int);
 typedef _TilesetTrueTypeNative =
     ffi.Pointer<bindings.TCOD_Tileset> Function(
       ffi.Pointer<ffi.Char>,
@@ -79,6 +77,7 @@ void main() {
         'TCOD_tileset_reserve',
         'TCOD_load_bdf',
         'TCOD_tileset_load_truetype_',
+        'TCOD_tileset_load_fallback_font_',
         'TCOD_tileset_render_to_surface',
       ];
       final bindingsLibrary = bindings.TcodBindings.fromLookup(
@@ -136,10 +135,6 @@ void main() {
             'TCOD_tileset_get_tile' =>
               ffi.Pointer.fromFunction<_TilesetGetTileNative>(
                 _fakeTilesetGetTile,
-              ).cast<T>(),
-            'TCOD_tileset_load_fallback_font_' =>
-              ffi.Pointer.fromFunction<_TilesetFallbackNative>(
-                _fakeTilesetFallback,
               ).cast<T>(),
             'TCOD_load_truetype_font_' =>
               ffi.Pointer.fromFunction<_TilesetTrueTypeNative>(
@@ -203,7 +198,6 @@ void main() {
       bindingsLibrary.TCOD_tileset_set_tile_(tileset, 65, pixels);
       bindingsLibrary.TCOD_tileset_assign_tile(tileset, 0, 65);
       bindingsLibrary.TCOD_tileset_get_tile(tileset, 65);
-      bindingsLibrary.TCOD_tileset_load_fallback_font_(8, 8);
       bindingsLibrary.TCOD_load_truetype_font_(filename, 8, 8);
       bindingsLibrary.TCOD_get_default_tileset();
       bindingsLibrary.TCOD_set_default_tileset(tileset);
@@ -224,7 +218,6 @@ void main() {
           'TCOD_tileset_set_tile_',
           'TCOD_tileset_assign_tile',
           'TCOD_tileset_get_tile',
-          'TCOD_tileset_load_fallback_font_',
           'TCOD_load_truetype_font_',
           'TCOD_get_default_tileset',
           'TCOD_set_default_tileset',
@@ -301,13 +294,6 @@ ffi.Pointer<bindings.TCOD_ColorRGBA> _fakeTilesetGetTile(
   int codePoint,
 ) {
   return ffi.Pointer<bindings.TCOD_ColorRGBA>.fromAddress(0x408);
-}
-
-ffi.Pointer<bindings.TCOD_Tileset> _fakeTilesetFallback(
-  int tileWidth,
-  int tileHeight,
-) {
-  return ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x409);
 }
 
 ffi.Pointer<bindings.TCOD_Tileset> _fakeTilesetTrueType(

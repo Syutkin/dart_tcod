@@ -213,6 +213,7 @@ example coverage, and public rendering docs are in place.
 - [x] P5-09 Add `TcodContext`.
 - [x] P5-10 Add `TcodConsole`.
 - [x] P5-11 Add `TcodTileset`.
+- [x] Resolve fallback fonts in Dart by platform default, family or file path.
 - [x] P5-12 Add minimal draw methods: `clear`, `setChar`, `setForeground`, `setBackground`, `putCharEx`, `present`.
 - [x] P5-15 Update the example to render real content instead of only loading the library.
 - [x] P5-13 Add parameter validation tests for the first wrapper methods.

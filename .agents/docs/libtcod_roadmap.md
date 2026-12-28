@@ -285,7 +285,7 @@ Deliver the first real vertical slice: open a context, create a console, draw ti
 - Expose `TcodContextOptions`.
 - Expose `TcodContext`.
 - Expose `TcodConsole`.
-- Expose `TcodTileset`.
+- Expose `TcodTileset` with fallback font selection by platform default, family or path.
 - Expose minimal draw methods first:
   - `clear`
   - `setChar`

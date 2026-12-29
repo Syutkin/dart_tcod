@@ -11,6 +11,27 @@ import 'package:dart_tcod/src/tileset/src/platform/fallback_font_windows.dart'
 import 'package:test/test.dart';
 
 void main() {
+  test(
+    'loadTrueType rejects directories and empty files before native loading',
+    () {
+      final directory = Directory.systemTemp.createTempSync('dart-tcod-font-');
+      addTearDown(() => directory.deleteSync(recursive: true));
+      final empty = File('${directory.path}/empty.ttf')..createSync();
+      for (final path in [directory.path, empty.path]) {
+        expect(
+          () => TcodTileset.loadTrueType(
+            path: path,
+            tileWidth: 12,
+            tileHeight: 18,
+          ),
+          throwsA(
+            isA<FileSystemException>().having((e) => e.path, 'path', path),
+          ),
+        );
+      }
+    },
+  );
+
   test('explicit paths bypass font matching', () {
     for (final path in [
       'data/My Font.ttf',

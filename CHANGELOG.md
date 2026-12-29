@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Prevented native crashes when loading directories or empty files as
+  TrueType fonts. `loadTrueType` throws `FileSystemException` for these
+  paths and `loadFallbackFont` skips them.
+
 - Added [`TcodTileset.getTileBytes`](doc/rendering.md#reading-tile-pixels) and
   [`TcodRgbaImage.getRegionBytes`](doc/images.md#rgba-sprites) for reading
   packed RGBA pixels. Tile reads now reuse the native buffer.

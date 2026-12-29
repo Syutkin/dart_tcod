@@ -33,14 +33,17 @@ void main() {
     expect(fromPath.path, copy.path);
     expect(fromPath.getTile(65), glyph);
 
-    final fromDefault = TcodTileset.loadFallbackFont(
-      path: directory.path,
-      family: 'Missing-Family-For-Dart-Tcod-Test',
-      tileWidth: 12,
-      tileHeight: 18,
-    );
-    addTearDown(fromDefault.dispose);
-    expect(fromDefault.path, font.path);
+    final empty = File('${directory.path}/empty.ttf')..createSync();
+    for (final path in [directory.path, empty.path]) {
+      final fromDefault = TcodTileset.loadFallbackFont(
+        path: path,
+        family: 'Missing-Family-For-Dart-Tcod-Test',
+        tileWidth: 12,
+        tileHeight: 18,
+      );
+      addTearDown(fromDefault.dispose);
+      expect(fromDefault.path, font.path);
+    }
   }, skip: nativeSmokeEnabled ? false : nativeSmokeSkipMessage);
 
   test('loads a named family with the platform font service', () {

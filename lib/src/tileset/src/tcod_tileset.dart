@@ -235,6 +235,8 @@ final class TcodTileset extends OwnedNativeResource {
           tileWidth: tileWidth,
           tileHeight: tileHeight,
         );
+      } on FileSystemException {
+        continue;
       } on TcodNativeException {
         // A matched file may be unreadable or use an unsupported format.
         continue;
@@ -267,11 +269,27 @@ final class TcodTileset extends OwnedNativeResource {
       _loadBdfTcodTileset(bytes);
 
   /// Load a TrueType font file as a tileset.
+  ///
+  /// Throws [FileSystemException] for empty files and non-regular files.
   factory TcodTileset.loadTrueType({
     required String path,
     required int tileWidth,
     required int tileHeight,
   }) {
+    _requireNonBlankPath(path);
+    _requirePositiveGridDimension(tileWidth, 'tileWidth');
+    _requirePositiveGridDimension(tileHeight, 'tileHeight');
+    // libtcod can pass a zero-length buffer to stb_truetype for directories
+    // and empty files. Leave missing paths to libtcod for its diagnostics.
+    final stat = FileStat.statSync(path);
+    if (stat.type != FileSystemEntityType.notFound) {
+      if (stat.type != FileSystemEntityType.file) {
+        throw FileSystemException('Expected a regular font file', path);
+      }
+      if (stat.size == 0) {
+        throw FileSystemException('Font file is empty', path);
+      }
+    }
     final nativeCalls = TcodTilesetNativeCalls.forDefaultRuntime();
     return _loadTrueTypeTcodTileset(
       path: path,
@@ -810,9 +828,6 @@ TcodTileset _loadTrueTypeTcodTileset({
   required SetNativeTilesetTileCallback setNativeTile,
   required AssignNativeTilesetTileCallback assignNativeTile,
 }) {
-  _requireNonBlankPath(path);
-  _requirePositiveGridDimension(tileWidth, 'tileWidth');
-  _requirePositiveGridDimension(tileHeight, 'tileHeight');
   final nativeTileset = loadNativeTileset(
     path: path,
     tileWidth: tileWidth,

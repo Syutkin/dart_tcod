@@ -53,7 +53,7 @@ typedef GetNativeTilesetTileCallback =
     bool Function(
       ffi.Pointer<bindings.TCOD_Tileset> nativeTileset,
       int codePoint,
-      List<TcodColor> out,
+      Uint8List out,
     );
 typedef SetNativeTilesetTileCallback =
     void Function(
@@ -371,6 +371,15 @@ final class TcodTileset extends OwnedNativeResource {
     return getTileInto(codePoint, pixels) ? pixels : null;
   }
 
+  /// Copy the tile into a packed, row-major RGBA buffer, or return `null`
+  /// if libtcod reports a missing tile. The copy survives [dispose].
+  Uint8List? getTileBytes(int codePoint) {
+    ensureNotDisposed('getTileBytes');
+    _requireNonNegativeCodePoint(codePoint, 'codePoint');
+    final bytes = Uint8List(_tilePixelCount * 4);
+    return _getNativeTile(_nativeTileset, codePoint, bytes) ? bytes : null;
+  }
+
   /// Fill [out] with the row-major RGBA tile for [codePoint].
   ///
   /// Returns `false` if this tileset has no tile for [codePoint].
@@ -381,7 +390,18 @@ final class TcodTileset extends OwnedNativeResource {
     );
     _requireNonNegativeCodePoint(codePoint, 'codePoint');
     _requireTilePixelBufferLength(out, 'out', expected: _tilePixelCount);
-    return _getNativeTile(nativeTileset, codePoint, out);
+    final rgba = _packedTile;
+    if (!_getNativeTile(nativeTileset, codePoint, rgba)) return false;
+    for (var i = 0; i < _tilePixelCount; i++) {
+      final offset = i * 4;
+      out[i] = TcodColor(
+        r: rgba[offset],
+        g: rgba[offset + 1],
+        b: rgba[offset + 2],
+        a: rgba[offset + 3],
+      );
+    }
+    return true;
   }
 
   // Reuse the packed pixels for colors and masks. RGBA input skips this copy.
@@ -1004,7 +1024,7 @@ int _unsupportedGetNativeTileHeight(
 bool _unsupportedGetNativeTile(
   ffi.Pointer<bindings.TCOD_Tileset> nativeTileset,
   int codePoint,
-  List<TcodColor> out,
+  Uint8List out,
 ) {
   throw StateError('getNativeTile is not configured for this test.');
 }

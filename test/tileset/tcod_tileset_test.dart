@@ -222,10 +222,9 @@ void main() {
         getNativeTileHeight: (_) => 2,
         getNativeTile: (nativeTileset, codePoint, out) {
           calls.add('get:${nativeTileset.address}:$codePoint:${out.length}');
-          out[0] = const TcodColor(r: 1, g: 2, b: 3, a: 4);
-          out[1] = const TcodColor(r: 5, g: 6, b: 7, a: 8);
-          out[2] = const TcodColor(r: 9, g: 10, b: 11, a: 12);
-          out[3] = const TcodColor(r: 13, g: 14, b: 15, a: 16);
+          for (var i = 0; i < out.length; i++) {
+            out[i] = i + 1;
+          }
           return true;
         },
         setNativeTile: (nativeTileset, codePoint, pixels) {
@@ -254,12 +253,15 @@ void main() {
           const TcodColor(r: 13, g: 14, b: 15, a: 16),
         ]),
       );
+      expect(tileset.getTileBytes(65), [for (var i = 1; i <= 16; i++) i]);
       tileset.setTile(66, out);
       tileset.assignTile(tileId: 3, codePoint: 67);
 
       expect(calls, <String>[
-        'get:2594:65:4',
-        'get:2594:65:4',
+        'get:2594:65:16',
+        'get:2594:65:16',
+        'get:2594:65:16',
+
         'set:2594:66',
         'assign:2594:3:67',
       ]);
@@ -312,6 +314,7 @@ void main() {
       );
 
       expect(tileset.getTile(65), isNull);
+      expect(tileset.getTileBytes(65), isNull);
     });
 
     test('tile methods reject invalid inputs before native callbacks', () {
@@ -364,6 +367,7 @@ void main() {
           throwsArgumentError,
         );
       }
+      expect(() => tileset.getTileBytes(-1), throwsRangeError);
       expect(() => tileset.setTileBytes(-1, Uint8List(4)), throwsRangeError);
       for (final value in [-1, 256]) {
         final invalid = createUncheckedTcodColorForTest(
@@ -385,6 +389,10 @@ void main() {
         );
       }
       tileset.dispose();
+      expect(
+        () => tileset.getTileBytes(65),
+        throwsA(isA<TcodDisposedException>()),
+      );
       expect(
         () => tileset.setTileBytes(65, Uint8List(4)),
         throwsA(isA<TcodDisposedException>()),

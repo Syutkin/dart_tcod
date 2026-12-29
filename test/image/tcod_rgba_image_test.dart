@@ -21,6 +21,36 @@ void main() {
     expect(image.getPixel(1, 1), clear);
   });
 
+  test('getRegionBytes copies only the requested columns of each row', () {
+    final image = TcodRgbaImage.create(width: 4, height: 3)
+      ..setPixel(1, 1, half)
+      ..setPixel(2, 1, opaque)
+      ..setPixel(3, 1, half)
+      ..setPixel(2, 2, half);
+    final bytes = image.getRegionBytes(x: 1, y: 1, width: 2, height: 2);
+    image.setPixel(1, 1, clear);
+    expect(bytes, [
+      12,
+      34,
+      56,
+      128,
+      65,
+      65,
+      65,
+      255,
+      0,
+      0,
+      0,
+      0,
+      12,
+      34,
+      56,
+      128,
+    ]);
+    bytes.fillRange(0, bytes.length, 0);
+    expect(image.getPixel(2, 2), half);
+  });
+
   test('round trips PNG pixels with full, partial and zero opacity', () {
     final directory = Directory.systemTemp.createTempSync('tcod-rgba-');
     addTearDown(() => directory.deleteSync(recursive: true));
@@ -33,6 +63,20 @@ void main() {
       ..save(path);
     final image = TcodRgbaImage.load(path);
     expect((image.width, image.height), (3, 1));
+    expect(image.getRegionBytes(x: 0, y: 0, width: 3, height: 1), [
+      100,
+      40,
+      22,
+      0,
+      12,
+      34,
+      56,
+      128,
+      65,
+      65,
+      65,
+      255,
+    ]);
     expect(image.getRegion(x: 0, y: 0, width: 3, height: 1), [
       hidden,
       half,
@@ -42,7 +86,14 @@ void main() {
 
   test('decodes an RGB PNG as opaque', () {
     final rgb = img.Image(width: 1, height: 1)..setPixelRgb(0, 0, 65, 65, 65);
-    expect(TcodRgbaImage.fromBytes(img.encodePng(rgb)).getPixel(0, 0), opaque);
+    final image = TcodRgbaImage.fromBytes(img.encodePng(rgb));
+    expect(image.getPixel(0, 0), opaque);
+    expect(image.getRegionBytes(x: 0, y: 0, width: 1, height: 1), [
+      65,
+      65,
+      65,
+      255,
+    ]);
   });
 
   test('reports invalid PNG data and includes the path for files', () {
@@ -66,6 +117,18 @@ void main() {
   test('rejects invalid dimensions, pixels and regions', () {
     expect(() => TcodRgbaImage.create(width: 0, height: 1), throwsRangeError);
     final image = TcodRgbaImage.create(width: 3, height: 2);
+    expect(
+      () => image.getRegionBytes(x: -1, y: 0, width: 1, height: 1),
+      throwsRangeError,
+    );
+    expect(
+      () => image.getRegionBytes(x: 1, y: 0, width: 3, height: 1),
+      throwsRangeError,
+    );
+    expect(
+      () => image.getRegionBytes(x: 1, y: 1, width: 1, height: 0),
+      throwsRangeError,
+    );
     expect(() => image.getPixel(-1, 0), throwsRangeError);
     expect(() => image.setPixel(0, 2, half), throwsRangeError);
     expect(

@@ -84,14 +84,41 @@ final class TcodRgbaImage {
     required int width,
     required int height,
   }) {
-    _checkPixel(x, y);
-    RangeError.checkValueInInterval(width, 1, this.width - x, 'width');
-    RangeError.checkValueInInterval(height, 1, this.height - y, 'height');
+    _checkRegion(x, y, width, height);
     return [
       for (var row = y; row < y + height; row++)
         for (var column = x; column < x + width; column++)
           getPixel(column, row),
     ];
+  }
+
+  /// Copy a nonempty rectangle into a packed, row-major RGBA buffer.
+  ///
+  /// The result contains four bytes per pixel, with no row padding.
+  Uint8List getRegionBytes({
+    required int x,
+    required int y,
+    required int width,
+    required int height,
+  }) {
+    _checkRegion(x, y, width, height);
+    // All constructors store unpaletted 8-bit RGBA pixels.
+    final source = _image.toUint8List();
+    final stride = _image.rowStride;
+    final rowBytes = width * 4;
+    final result = Uint8List(rowBytes * height);
+    var offset = y * stride + x * 4;
+    for (var start = 0; start < result.length; start += rowBytes) {
+      result.setRange(start, start + rowBytes, source, offset);
+      offset += stride;
+    }
+    return result;
+  }
+
+  void _checkRegion(int x, int y, int width, int height) {
+    _checkPixel(x, y);
+    RangeError.checkValueInInterval(width, 1, this.width - x, 'width');
+    RangeError.checkValueInInterval(height, 1, this.height - y, 'height');
   }
 
   /// Write this image as a PNG file.

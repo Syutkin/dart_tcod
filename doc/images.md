@@ -20,13 +20,15 @@ pass encoded PNG bytes to `fromBytes`. Both read the first frame.
 ```dart
 final page = TcodRgbaImage.load('assets/goblins.png');
 final alpha = page.getPixel(16, 32).a;
-final pixels = page.getRegion(x: 16, y: 32, width: 16, height: 16);
-tileset.setTile(0xe000, pixels);
+final pixels = page.getRegionBytes(x: 16, y: 32, width: 16, height: 16);
+tileset.setTileBytes(0xe000, pixels);
 ```
 
-`getRegion` uses zero-based pixel coordinates from the top left. The full
-region must fit inside the image. The returned list is an independent
-row-major copy. For `setTile`, use the destination tile width and height.
+`getRegionBytes` returns a packed RGBA `Uint8List`. Use `getRegion` for a
+list of `TcodColor` values. Both return independent row-major copies and
+use zero-based pixel coordinates from the top left. The full region must
+fit inside the image. To copy a region to a tile, use the destination
+tile width and height.
 
 Use `TcodRgbaImage.create(width: 16, height: 16)` for a transparent image,
 `setPixel(x, y, color)` to write a `TcodColor`, and `save(path)` to write PNG.

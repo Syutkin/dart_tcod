@@ -291,81 +291,46 @@ void main() {
       ));
     });
 
-    test('getTileInto copies native RGBA pixels into output list', () {
-      final calls = TcodTilesetNativeCalls(_fakeBindings);
-      final out = List<TcodColor>.filled(
-        2,
-        const TcodColor(r: 0, g: 0, b: 0, a: 0),
-      );
+    group('getTileInto', () {
+      final pointer = ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x909);
+      late TcodTilesetNativeCalls calls;
+      setUp(() {
+        calls = TcodTilesetNativeCalls(_fakeBindings);
+        addTearDown(() => calls.deleteTileset(pointer));
+      });
 
-      final found = calls.getTileInto(
-        ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x909),
-        65,
-        out,
-      );
+      test('copies native RGBA pixels into the output buffer', () {
+        final out = Uint8List(8);
+        expect(calls.getTileInto(pointer, 65, out), isTrue);
+        expect(out, [1, 2, 3, 4, 5, 6, 7, 8]);
+      });
 
-      expect(found, isTrue);
-      expect(out, <TcodColor>[
-        const TcodColor(r: 1, g: 2, b: 3, a: 4),
-        const TcodColor(r: 5, g: 6, b: 7, a: 8),
-      ]);
-    });
-
-    test(
-      'getTileInto returns false for missing tiles without native message',
-      () {
+      test('returns false for missing tiles without native message', () {
         _nextTileResult = -1;
-        final calls = TcodTilesetNativeCalls(_fakeBindings);
-        final out = List<TcodColor>.filled(
-          1,
-          const TcodColor(r: 0, g: 0, b: 0),
-        );
+        expect(calls.getTileInto(pointer, 65, Uint8List(8)), isFalse);
+      });
 
+      test('treats an unassigned code point as missing', () {
+        _nextTileResult = bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT.value;
+        _nextTilesetTileErrorMessage =
+            'Codepoint 65 is not assigned to a tile in this tileset.';
+        expect(calls.getTileInto(pointer, 65, Uint8List(8)), isFalse);
+      });
+
+      test('propagates native error messages', () {
+        _nextTileResult = -1;
+        _nextTilesetTileErrorMessage = 'Could not read tile.';
         expect(
-          calls.getTileInto(
-            ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90A),
-            65,
-            out,
+          () => calls.getTileInto(pointer, 65, Uint8List(8)),
+          throwsA(
+            isA<TcodNativeException>().having(
+              (error) => error.nativeMessage,
+              'nativeMessage',
+              'Could not read tile.',
+            ),
           ),
-          isFalse,
         );
-      },
-    );
-
-    test('getTileInto treats an unassigned code point as missing', () {
-      _nextTileResult = bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT.value;
-      _nextTilesetTileErrorMessage =
-          'Codepoint 65 is not assigned to a tile in this tileset.';
-      final calls = TcodTilesetNativeCalls(_fakeBindings);
-      expect(
-        calls.getTileInto(
-          ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90A),
-          65,
-          List<TcodColor>.filled(1, const TcodColor(r: 0, g: 0, b: 0)),
-        ),
-        isFalse,
-      );
-    });
-
-    test('getTileInto propagates native error messages', () {
-      _nextTileResult = -1;
-      _nextTilesetTileErrorMessage = 'Could not read tile.';
-      final calls = TcodTilesetNativeCalls(_fakeBindings);
-
-      expect(
-        () => calls.getTileInto(
-          ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90B),
-          65,
-          List<TcodColor>.filled(1, const TcodColor(r: 0, g: 0, b: 0)),
-        ),
-        throwsA(
-          isA<TcodNativeException>().having(
-            (error) => error.nativeMessage,
-            'nativeMessage',
-            'Could not read tile.',
-          ),
-        ),
-      );
+      });
     });
 
     test('setTile and assignTile route native calls', () {

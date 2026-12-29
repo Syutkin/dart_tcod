@@ -138,6 +138,20 @@ Alpha defaults to 255
 RGB arithmetic and HSV adjustments keep the original alpha. Both `lerp`
 and `generateMap` interpolate alpha along with RGB.
 
+### Reading tile pixels
+
+Use `tileset.getTileBytes(codePoint)` to copy a tile as a packed RGBA
+`Uint8List` with four bytes per pixel in row-major order. The copy remains
+valid after disposal. Like `getTile`, it returns `null` when libtcod reports
+a missing tile. Some tilesets map unassigned characters to a blank tile.
+
+```dart
+final bytes = source.getTileBytes(codePoint);
+if (bytes != null) destination.setTileBytes(codePoint, bytes);
+```
+
+Use matching tile dimensions for both tilesets.
+
 ### Writing tile pixels
 
 Use `tileset.setTile(codePoint, colors)` for a row-major list of

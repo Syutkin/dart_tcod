@@ -267,49 +267,54 @@ final class TcodTilesetNativeCalls {
     return _bindingsLibrary.TCOD_tileset_get_tile_height_(tileset);
   }
 
+  void _ensureTileCapacity(int length) {
+    if (_tileCapacity < length) {
+      final buffer = pkg_ffi.malloc<ffi.Uint8>(length);
+      if (_tileBuffer != ffi.nullptr) pkg_ffi.malloc.free(_tileBuffer);
+      _tileBuffer = buffer;
+      _tileCapacity = length;
+    }
+  }
+
   bool getTileInto(
     ffi.Pointer<bindings.TCOD_Tileset> tileset,
     int codePoint,
-    List<TcodColor> out,
+    Uint8List out,
   ) {
     requireNonNullPointer(
       tileset,
       operation: 'get tileset tile',
       nativeSymbol: 'TCOD_tileset_get_tile_',
     );
-    return withNativeAllocationScope((scope) {
-      final buffer = scope.allocateArray<bindings.TCOD_ColorRGBA>(out.length);
+    _ensureTileCapacity(out.length);
+    clearNativeError(_bindingsLibrary);
+    final error = _bindingsLibrary.TCOD_tileset_get_tile_(
+      tileset,
+      codePoint,
+      _tileBuffer.cast(),
+    );
+    if (error == bindings.TCOD_Error.TCOD_E_OK ||
+        error == bindings.TCOD_Error.TCOD_E_WARN) {
+      out.setAll(0, _tileBuffer.asTypedList(out.length));
+      return true;
+    }
+    // With a non-null tileset, libtcod reports an unassigned code point
+    // as TCOD_E_INVALID_ARGUMENT, even when it supplies an error message.
+    if (error == bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT) {
       clearNativeError(_bindingsLibrary);
-      final error = _bindingsLibrary.TCOD_tileset_get_tile_(
-        tileset,
-        codePoint,
-        buffer,
-      );
-      if (error == bindings.TCOD_Error.TCOD_E_OK ||
-          error == bindings.TCOD_Error.TCOD_E_WARN) {
-        for (var index = 0; index < out.length; index++) {
-          out[index] = _fromNativeRgba(buffer[index]);
-        }
-        return true;
-      }
-      // With a non-null tileset, libtcod reports an unassigned code point
-      // as TCOD_E_INVALID_ARGUMENT, even when it supplies an error message.
-      if (error == bindings.TCOD_Error.TCOD_E_INVALID_ARGUMENT) {
-        clearNativeError(_bindingsLibrary);
-        return false;
-      }
-      final nativeMessage = readNativeErrorMessage(_bindingsLibrary);
-      if (nativeMessage == null) {
-        return false;
-      }
-      throw TcodNativeException(
-        operation: 'get tileset tile',
-        nativeSymbol: 'TCOD_tileset_get_tile_',
-        errorCode: error.value,
-        nativeMessage: nativeMessage,
-        fallbackMessage: 'Native libtcod call returned ${error.name}.',
-      );
-    });
+      return false;
+    }
+    final nativeMessage = readNativeErrorMessage(_bindingsLibrary);
+    if (nativeMessage == null) {
+      return false;
+    }
+    throw TcodNativeException(
+      operation: 'get tileset tile',
+      nativeSymbol: 'TCOD_tileset_get_tile_',
+      errorCode: error.value,
+      nativeMessage: nativeMessage,
+      fallbackMessage: 'Native libtcod call returned ${error.name}.',
+    );
   }
 
   ffi.Pointer<bindings.TCOD_ColorRGBA> getTile(
@@ -334,12 +339,7 @@ final class TcodTilesetNativeCalls {
       operation: 'set tileset tile',
       nativeSymbol: 'TCOD_tileset_set_tile_',
     );
-    if (_tileCapacity < rgba.length) {
-      final buffer = pkg_ffi.malloc<ffi.Uint8>(rgba.length);
-      if (_tileBuffer != ffi.nullptr) pkg_ffi.malloc.free(_tileBuffer);
-      _tileBuffer = buffer;
-      _tileCapacity = rgba.length;
-    }
+    _ensureTileCapacity(rgba.length);
     _tileBuffer.asTypedList(rgba.length).setAll(0, rgba);
     callAndRequireSuccess(
       _bindingsLibrary,
@@ -436,8 +436,4 @@ void _writeNativeRgba(bindings.TCOD_ColorRGBA native, TcodColor color) {
     ..g = color.g
     ..b = color.b
     ..a = color.a;
-}
-
-TcodColor _fromNativeRgba(bindings.TCOD_ColorRGBA native) {
-  return TcodColor(r: native.r, g: native.g, b: native.b, a: native.a);
 }

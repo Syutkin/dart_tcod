@@ -10,6 +10,34 @@ void main() {
     'console RGBA rendering',
     skip: nativeSmokeEnabled ? false : nativeSmokeSkipMessage,
     () {
+      test(
+        'packed reads survive edits and disposal and can be copied to another tile',
+        () {
+          final tileset = TcodTileset.create(tileWidth: 2, tileHeight: 1);
+          addTearDown(tileset.dispose);
+          final expected = Uint8List.fromList([20, 10, 30, 0, 4, 5, 6, 128]);
+          tileset.setTileBytes(65, expected);
+          final bytes = tileset.getTileBytes(65)!;
+          tileset.setTileBytes(66, bytes);
+          bytes[0] = 0;
+          expect(tileset.getTileBytes(65), expected);
+          final copy = tileset.getTileBytes(66)!;
+          tileset.setTileBytes(66, Uint8List.fromList([0, 255]));
+          expect(tileset.getTileBytes(66), [
+            255,
+            255,
+            255,
+            0,
+            255,
+            255,
+            255,
+            255,
+          ]);
+          tileset.dispose();
+          expect(copy, expected);
+        },
+      );
+
       test('mixed writes copy each tile before the next write', () {
         final tileset = TcodTileset.create(tileWidth: 2, tileHeight: 1);
         addTearDown(tileset.dispose);

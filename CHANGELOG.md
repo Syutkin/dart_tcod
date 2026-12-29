@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Added [`TcodTileset.getTileBytes`](doc/rendering.md#reading-tile-pixels) and
+  [`TcodRgbaImage.getRegionBytes`](doc/images.md#rgba-sprites) for reading
+  packed RGBA pixels. Tile reads now reuse the native buffer.
+
 - Added [`TcodTileset.setTileBytes`](doc/rendering.md#writing-tile-pixels) for
   packed RGBA data and alpha masks. Repeated tile writes reuse a native
   buffer, and `setTile` validates and packs colors in a single pass.

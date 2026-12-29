@@ -32,6 +32,8 @@ documented implementation decision.
 
 The repository-root `libtcod/` directory is a pinned git submodule. Treat its checked-out commit as intentional project state, and do not retarget or update that submodule unless the user explicitly asks for it.
 
+Whenever you check an API or behavior in `libtcod`, also review the corresponding implementation in [python-tcod](https://github.com/libtcod/python-tcod), even when the local sources are clear. Use the Python binding as a reference for wrapper design and the pinned `libtcod` sources as the authority for native behavior.
+
 When reading local upstream sources, start from the umbrella headers and then open only the specific headers needed for the current milestone.
 
 Do not scan the entire `libtcod/` submodule by default. Avoid unrelated upstream directories, examples, tests, build files, packaging files, generated files, and deprecated code unless they are needed to resolve an ambiguity.

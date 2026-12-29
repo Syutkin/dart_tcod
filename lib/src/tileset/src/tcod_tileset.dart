@@ -59,7 +59,7 @@ typedef SetNativeTilesetTileCallback =
     void Function(
       ffi.Pointer<bindings.TCOD_Tileset> nativeTileset,
       int codePoint,
-      List<TcodColor> pixels,
+      Uint8List rgba,
     );
 typedef AssignNativeTilesetTileCallback =
     void Function(
@@ -384,18 +384,56 @@ final class TcodTileset extends OwnedNativeResource {
     return _getNativeTile(nativeTileset, codePoint, out);
   }
 
+  // Reuse the packed pixels for colors and masks. RGBA input skips this copy.
+  late final Uint8List _packedTile = Uint8List(_tilePixelCount * 4);
+
   /// Set the tile for [codePoint] from row-major RGBA [pixels].
   void setTile(int codePoint, List<TcodColor> pixels) {
-    final nativeTileset = nativeTilesetHandleForContext(
-      this,
-      operation: 'setTile',
-    );
+    ensureNotDisposed('setTile');
     _requireNonNegativeCodePoint(codePoint, 'codePoint');
     _requireTilePixelBufferLength(pixels, 'pixels', expected: _tilePixelCount);
-    for (var index = 0; index < pixels.length; index++) {
-      requireValidTcodColor(pixels[index], 'pixels[$index]');
+    final rgba = _packedTile;
+    for (var i = 0; i < _tilePixelCount; i++) {
+      final color = pixels[i];
+      // Any bit outside the low byte indicates an invalid channel.
+      if ((color.r | color.g | color.b | color.a) >>> 8 != 0) {
+        requireValidTcodColor(color, 'pixels[$i]');
+      }
+      final offset = i * 4;
+      rgba[offset] = color.r;
+      rgba[offset + 1] = color.g;
+      rgba[offset + 2] = color.b;
+      rgba[offset + 3] = color.a;
     }
-    _setNativeTile(nativeTileset, codePoint, pixels);
+    _setNativeTile(_nativeTileset, codePoint, rgba);
+  }
+
+  /// Copy one row-major tile from [bytes].
+  ///
+  /// One byte per pixel supplies alpha for white glyphs. Four bytes per pixel
+  /// supply red, green, blue and alpha in that order. Other lengths throw
+  /// [ArgumentError]. The caller can reuse [bytes] immediately after the call.
+  void setTileBytes(int codePoint, Uint8List bytes) {
+    ensureNotDisposed('setTileBytes');
+    _requireNonNegativeCodePoint(codePoint, 'codePoint');
+    final count = _tilePixelCount;
+    if (bytes.length == count * 4) {
+      _setNativeTile(_nativeTileset, codePoint, bytes);
+      return;
+    }
+    if (bytes.length != count) {
+      throw ArgumentError.value(
+        bytes.length,
+        'bytes.length',
+        'expected $count alpha bytes or ${count * 4} RGBA bytes',
+      );
+    }
+    final rgba = _packedTile;
+    rgba.fillRange(0, rgba.length, 255);
+    for (var i = 0; i < count; i++) {
+      rgba[i * 4 + 3] = bytes[i];
+    }
+    _setNativeTile(_nativeTileset, codePoint, rgba);
   }
 
   /// Assign [codePoint] to an existing tile index [tileId].
@@ -974,7 +1012,7 @@ bool _unsupportedGetNativeTile(
 void _unsupportedSetNativeTile(
   ffi.Pointer<bindings.TCOD_Tileset> nativeTileset,
   int codePoint,
-  List<TcodColor> pixels,
+  Uint8List rgba,
 ) {
   throw StateError('setNativeTile is not configured for this test.');
 }

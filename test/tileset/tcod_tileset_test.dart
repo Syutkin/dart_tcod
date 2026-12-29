@@ -4,6 +4,8 @@ import 'dart:typed_data';
 
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:dart_tcod/src/bindings/tcod.g.dart' as bindings;
+import 'package:dart_tcod/src/color/src/tcod_color.dart'
+    show createUncheckedTcodColorForTest;
 import 'package:dart_tcod/src/tileset/src/tcod_tileset.dart' as internal;
 import 'package:image/image.dart' as img;
 import 'package:test/test.dart';
@@ -227,7 +229,8 @@ void main() {
           return true;
         },
         setNativeTile: (nativeTileset, codePoint, pixels) {
-          calls.add('set:${nativeTileset.address}:$codePoint:${pixels.length}');
+          calls.add('set:${nativeTileset.address}:$codePoint');
+          expect(pixels, [for (var i = 1; i <= 16; i++) i]);
         },
         assignNativeTile:
             (nativeTileset, {required int tileId, required int codePoint}) {
@@ -257,8 +260,35 @@ void main() {
       expect(calls, <String>[
         'get:2594:65:4',
         'get:2594:65:4',
-        'set:2594:66:4',
+        'set:2594:66',
         'assign:2594:3:67',
+      ]);
+    });
+
+    test('setTileBytes accepts RGBA and white alpha masks in row order', () {
+      final writes = <List<int>>[];
+      final tileset = internal.createTcodTilesetForTest(
+        tileWidth: 2,
+        tileHeight: 2,
+        createNativeTileset: ({required tileWidth, required tileHeight}) =>
+            ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0xB01),
+        deleteNativeTileset: (_) {},
+        getNativeTileWidth: (_) => 2,
+        getNativeTileHeight: (_) => 2,
+        setNativeTile: (_, code, rgba) {
+          expect(code, 0x416);
+          writes.add(rgba.toList());
+        },
+      );
+      addTearDown(tileset.dispose);
+      final bytes = Uint8List.fromList(List.generate(18, (i) => i));
+      tileset.setTileBytes(0x416, Uint8List.sublistView(bytes, 1, 17));
+      tileset.setTileBytes(0x416, Uint8List.fromList([0, 1, 127, 255]));
+      expect(writes, [
+        bytes.sublist(1, 17),
+        [
+          for (final a in [0, 1, 127, 255]) ...[255, 255, 255, a],
+        ],
       ]);
     });
 
@@ -327,6 +357,41 @@ void main() {
       expect(
         () => tileset.assignTile(tileId: -1, codePoint: 65),
         throwsA(isA<RangeError>()),
+      );
+      for (final length in [0, 3, 5, 12, 15, 17]) {
+        expect(
+          () => tileset.setTileBytes(65, Uint8List(length)),
+          throwsArgumentError,
+        );
+      }
+      expect(() => tileset.setTileBytes(-1, Uint8List(4)), throwsRangeError);
+      for (final value in [-1, 256]) {
+        final invalid = createUncheckedTcodColorForTest(
+          r: 1,
+          g: 2,
+          b: 3,
+          a: value,
+        );
+        expect(
+          () => tileset.setTile(65, [
+            TcodColor.white,
+            invalid,
+            TcodColor.black,
+            TcodColor.black,
+          ]),
+          throwsA(
+            isA<RangeError>().having((e) => e.name, 'name', 'pixels[1].a'),
+          ),
+        );
+      }
+      tileset.dispose();
+      expect(
+        () => tileset.setTileBytes(65, Uint8List(4)),
+        throwsA(isA<TcodDisposedException>()),
+      );
+      expect(
+        () => tileset.setTile(65, const []),
+        throwsA(isA<TcodDisposedException>()),
       );
       expect(nativeCalls, 0);
     });

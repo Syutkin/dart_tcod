@@ -25,6 +25,11 @@ final class TcodTilesetNativeCalls {
 
   final bindings.TcodBindings _bindingsLibrary;
 
+  // Each tileset retains its native calls through the delete callback.
+  // libtcod copies the pixels before returning, so one staging buffer suffices.
+  ffi.Pointer<ffi.Uint8> _tileBuffer = ffi.nullptr;
+  int _tileCapacity = 0;
+
   ffi.Pointer<bindings.TCOD_Tileset> createTileset({
     required int tileWidth,
     required int tileHeight,
@@ -170,6 +175,11 @@ final class TcodTilesetNativeCalls {
       operation: 'delete tileset',
       nativeSymbol: 'TCOD_tileset_delete',
     );
+    if (_tileBuffer != ffi.nullptr) {
+      pkg_ffi.malloc.free(_tileBuffer);
+      _tileBuffer = ffi.nullptr;
+      _tileCapacity = 0;
+    }
     _bindingsLibrary.TCOD_tileset_delete(tileset);
   }
 
@@ -317,26 +327,30 @@ final class TcodTilesetNativeCalls {
   void setTile(
     ffi.Pointer<bindings.TCOD_Tileset> tileset,
     int codePoint,
-    List<TcodColor> pixels,
+    Uint8List rgba,
   ) {
     requireNonNullPointer(
       tileset,
       operation: 'set tileset tile',
       nativeSymbol: 'TCOD_tileset_set_tile_',
     );
-    withNativeAllocationScope((scope) {
-      final pixelsPointer = _marshalRgbaPixels(pixels, scope);
-      callAndRequireSuccess(
-        _bindingsLibrary,
-        () => _bindingsLibrary.TCOD_tileset_set_tile_(
-          tileset,
-          codePoint,
-          pixelsPointer,
-        ),
-        operation: 'set tileset tile',
-        nativeSymbol: 'TCOD_tileset_set_tile_',
-      );
-    });
+    if (_tileCapacity < rgba.length) {
+      final buffer = pkg_ffi.malloc<ffi.Uint8>(rgba.length);
+      if (_tileBuffer != ffi.nullptr) pkg_ffi.malloc.free(_tileBuffer);
+      _tileBuffer = buffer;
+      _tileCapacity = rgba.length;
+    }
+    _tileBuffer.asTypedList(rgba.length).setAll(0, rgba);
+    callAndRequireSuccess(
+      _bindingsLibrary,
+      () => _bindingsLibrary.TCOD_tileset_set_tile_(
+        tileset,
+        codePoint,
+        _tileBuffer.cast(),
+      ),
+      operation: 'set tileset tile',
+      nativeSymbol: 'TCOD_tileset_set_tile_',
+    );
   }
 
   void assignTile(

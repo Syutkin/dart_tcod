@@ -1,5 +1,9 @@
 ## Unreleased
 
+- Added [`TcodTileset.setTileBytes`](doc/rendering.md#writing-tile-pixels) for
+  packed RGBA data and alpha masks. Repeated tile writes reuse a native
+  buffer, and `setTile` validates and packs colors in a single pass.
+
 - [`TcodTileset.loadFallbackFont`](doc/rendering.md#fallback-fonts)
   tries the optional `path`, then `family`, then the platform default.
   If all fail, the factory creates an empty tileset.

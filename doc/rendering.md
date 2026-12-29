@@ -138,6 +138,22 @@ Alpha defaults to 255
 RGB arithmetic and HSV adjustments keep the original alpha. Both `lerp`
 and `generateMap` interpolate alpha along with RGB.
 
+### Writing tile pixels
+
+Use `tileset.setTile(codePoint, colors)` for a row-major list of
+`TcodColor` values. If you already have a `Uint8List`, use
+`tileset.setTileBytes(codePoint, bytes)`. The buffer length determines
+the format for a tile with `tileWidth * tileHeight` pixels.
+
+| Bytes per pixel | Format |
+| --- | --- |
+| 1 | Alpha mask with white RGB channels. Zero is transparent and 255 is opaque. |
+| 4 | Packed RGBA in red, green, blue, alpha order. |
+
+Both formats start at the top left and have no row padding. Other lengths
+throw `ArgumentError`. The tileset copies the input before returning, so you
+can reuse the same buffer for the next glyph.
+
 ### Fallback fonts
 
 The factory constructor `TcodTileset.loadFallbackFont` tries an explicit file,

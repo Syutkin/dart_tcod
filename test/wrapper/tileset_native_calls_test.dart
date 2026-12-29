@@ -371,11 +371,9 @@ void main() {
     test('setTile and assignTile route native calls', () {
       final calls = TcodTilesetNativeCalls(_fakeBindings);
 
-      calls.setTile(
-        ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C),
-        66,
-        const <TcodColor>[TcodColor(r: 9, g: 8, b: 7, a: 6)],
-      );
+      final pointer = ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C);
+      addTearDown(() => calls.deleteTileset(pointer));
+      calls.setTile(pointer, 66, Uint8List.fromList([9, 8, 7, 6]));
       calls.assignTile(
         ffi.Pointer<bindings.TCOD_Tileset>.fromAddress(0x90C),
         tileId: 3,

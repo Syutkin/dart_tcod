@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 import 'package:dart_tcod/dart_tcod.dart';
 import 'package:test/test.dart';
 
@@ -8,6 +10,29 @@ void main() {
     'console RGBA rendering',
     skip: nativeSmokeEnabled ? false : nativeSmokeSkipMessage,
     () {
+      test('mixed writes copy each tile before the next write', () {
+        final tileset = TcodTileset.create(tileWidth: 2, tileHeight: 1);
+        addTearDown(tileset.dispose);
+        const first = TcodColor(r: 8, g: 50, b: 200, a: 70);
+        const second = TcodColor(r: 1, g: 2, b: 3, a: 4);
+        final data = Uint8List.fromList([99, 8, 50, 200, 70, 1, 2, 3, 4]);
+        tileset.setTileBytes(65, Uint8List.sublistView(data, 1));
+        tileset.setTile(66, const [second, first]);
+        tileset.setTileBytes(67, Uint8List.sublistView(data, 0, 2));
+        data.fillRange(0, data.length, 0);
+        expect(tileset.getTile(65), [first, second]);
+        expect(tileset.getTile(66), [second, first]);
+        expect(tileset.getTile(67), [
+          TcodColor.white.withAlpha(99),
+          TcodColor.white.withAlpha(8),
+        ]);
+        tileset.setTileBytes(65, Uint8List.fromList([0, 255]));
+        expect(tileset.getTile(65), [
+          TcodColor.white.withAlpha(0),
+          TcodColor.white,
+        ]);
+      });
+
       test('renders glyphs and backgrounds to a standalone pixel buffer', () {
         final tileset = TcodTileset.create(tileWidth: 2, tileHeight: 1);
         addTearDown(tileset.dispose);
